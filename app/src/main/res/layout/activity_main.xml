@@ -360,7 +360,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
+                        android:contentDescription="@string/action_clear_filters"
                         android:fontFamily="sans-serif-medium"
+                        android:minWidth="48dp"
+                        android:minHeight="48dp"
                         android:text="@string/action_clear_filters"
                         android:visibility="gone"
                         app:cornerRadius="14dp" />
