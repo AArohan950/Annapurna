@@ -34,8 +34,6 @@ import java.util.Set;
  */
 public final class PantryExpiryNotifier {
 
-    public static final String CHANNEL_ID = "annapurna_pantry_expiry";
-
     static final String KEY_NOTIFIED_SIGNATURES = "pantry_expiry_notified_signatures";
 
     private static final int NOTIFICATION_ID = 4101;
@@ -47,11 +45,11 @@ public final class PantryExpiryNotifier {
     public static void ensureNotificationChannel(Context context) {
         if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager nm = context.getSystemService(NotificationManager.class);
-        if (nm == null || nm.getNotificationChannel(CHANNEL_ID) != null) return;
+        if (nm == null || nm.getNotificationChannel(AnnapurnaApp.CHANNEL_ID_PANTRY_EXPIRY) != null) return;
 
         NotificationChannel channel = new NotificationChannel(
-                CHANNEL_ID,
-                context.getString(R.string.notification_channel_pantry_expiry_name),
+                AnnapurnaApp.CHANNEL_ID_PANTRY_EXPIRY,
+                context.getString(AnnapurnaApp.CHANNEL_NAME_PANTRY_EXPIRY),
                 NotificationManager.IMPORTANCE_DEFAULT
         );
         channel.setDescription(
@@ -201,7 +199,7 @@ public final class PantryExpiryNotifier {
         String title = appContext.getResources().getQuantityString(
                 R.plurals.pantry_expiry_notification_title_plurals,
                 items.size(), items.size());
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(appContext, CHANNEL_ID)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(appContext, AnnapurnaApp.CHANNEL_ID_PANTRY_EXPIRY)
                 .setSmallIcon(R.drawable.ic_grocery_list)
                 .setContentTitle(title)
                 .setContentText(appContext.getString(

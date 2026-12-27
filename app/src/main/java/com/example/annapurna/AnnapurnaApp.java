@@ -15,6 +15,12 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class AnnapurnaApp extends Application {
+    public static final String CHANNEL_ID_TIMER = "annapurna_cooking_timer";
+    public static final int CHANNEL_NAME_TIMER = R.string.notification_channel_timer_name;
+
+    public static final String CHANNEL_ID_PANTRY_EXPIRY = "annapurna_pantry_expiry";
+    public static final int CHANNEL_NAME_PANTRY_EXPIRY =
+            R.string.notification_channel_pantry_expiry_name;
 
     public static final String ACTION_SHORTCUT_ADD_RECIPE = "com.example.annapurna.action.ADD_RECIPE";
     public static final String ACTION_SHORTCUT_GROCERY = "com.example.annapurna.action.GROCERY_LIST";
