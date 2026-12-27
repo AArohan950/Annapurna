@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS_DIR = ROOT / "docs"
 
 def main():
-    url = "https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna-v2.15.0.apk"
+    url = "https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna.apk"
     qr = qrcode.QRCode(
         version=1,
         error_correction=qrcode.constants.ERROR_CORRECT_H,
