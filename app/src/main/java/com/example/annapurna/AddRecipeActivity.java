@@ -863,7 +863,7 @@ public class AddRecipeActivity extends BaseActivity {
                             binding.editVideoUrl.setText(finalParsed.sourceUrl);
                         }
                         Toast.makeText(this, R.string.toast_import_blocked_manual_entry,
-                                Toast.LENGTH_LONG).show();
+                                Toast.LENGTH_SHORT).show();
                         return;
                     }
 

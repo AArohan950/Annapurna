@@ -670,7 +670,7 @@ public class SettingsActivity extends BaseActivity {
                 if (!isFinishing() && !isDestroyed()) {
                     String msg = getResources().getQuantityString(
                             R.plurals.toast_import_summary_plurals, importedCount, importedCount, skippedDuplicates);
-                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
                 }
             });
         });
