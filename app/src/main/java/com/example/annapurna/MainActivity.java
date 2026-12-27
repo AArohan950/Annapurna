@@ -4,9 +4,11 @@
 package com.example.annapurna;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -20,6 +22,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.splashscreen.SplashScreen;
@@ -31,9 +34,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.example.annapurna.databinding.ActivityMainBinding;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
-import com.google.android.material.chip.Chip;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -43,12 +46,10 @@ import java.util.Random;
 
 public class MainActivity extends BaseActivity {
 
-    // Sort modes and category keys live in RecipeFilterHelper.
     private static final int SORT_NEWEST = RecipeFilterHelper.SORT_NEWEST;
     private static final int SORT_AZ = RecipeFilterHelper.SORT_AZ;
     private static final int SORT_QUICKEST = RecipeFilterHelper.SORT_QUICKEST;
     private static final int SORT_FAVORITES = RecipeFilterHelper.SORT_FAVORITES;
-    // Shortcut ids declared in AnnapurnaApp; reportShortcutUsed needs the same values.
     private static final String SHORTCUT_ADD_RECIPE = "add_recipe";
     private static final String SHORTCUT_GROCERY_LIST = "grocery_list";
 
@@ -71,9 +72,15 @@ public class MainActivity extends BaseActivity {
     private boolean twoPane;
     private boolean suppressCategoryAnnouncement;
 
+    /**
+     * Tracks the currently visible dialog so Ctrl+K is ignored while one is open.
+     */
+    private AlertDialog currentDialog;
+
     private final ActivityResultLauncher<Intent> recipeDetailLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
-                if (result.getResultCode() == RecipeDetailActivity.RESULT_RECIPE_DELETED && result.getData() != null) {
+                if (result.getResultCode() == RecipeDetailActivity.RESULT_RECIPE_DELETED
+                        && result.getData() != null) {
                     int deletedId = result.getData().getIntExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, -1);
                     handleRecipeDeletedWithUndo(deletedId);
                 }
@@ -89,6 +96,9 @@ public class MainActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        if (getResources().getConfiguration().keyboard == Configuration.KEYBOARD_QWERTY) {
+            binding.etSearch.setHint(R.string.search_recipes_shortcut);
+        }
         handleShortcutIntent(getIntent());
         if (savedInstanceState == null) {
             checkBackupReminderOnLaunch();
@@ -96,9 +106,6 @@ public class MainActivity extends BaseActivity {
 
         currentSortMode = ThemeHelper.getSavedSortMode(this);
 
-        // Restore browsing state across a fold/unfold or rotation resize.
-        // Search text is restored before its TextWatcher is registered below,
-        // and the category chip before its checked-state listener.
         if (savedInstanceState != null) {
             String savedCategory = savedInstanceState.getString(STATE_SELECTED_CATEGORY);
             if (savedCategory != null) {
@@ -159,7 +166,6 @@ public class MainActivity extends BaseActivity {
             }
         });
 
-        // Observe LiveData from Room via ViewModel
         recipeViewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
         recipeViewModel.getAllRecipes().observe(this, recipes -> {
             fullRecipeList = recipes != null ? recipes : new ArrayList<>();
@@ -234,7 +240,8 @@ public class MainActivity extends BaseActivity {
                 modeLabelRes = R.string.theme_mode_light;
             }
             ThemeHelper.saveAppearance(this, nextMode);
-            Toast.makeText(this, getString(R.string.toast_switched_theme, getString(modeLabelRes)), Toast.LENGTH_SHORT)
+            Toast.makeText(this, getString(R.string.toast_switched_theme, getString(modeLabelRes)),
+                    Toast.LENGTH_SHORT)
                     .show();
             recreate();
         });
@@ -292,6 +299,31 @@ public class MainActivity extends BaseActivity {
             }
             return false;
         });
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_K
+                && (event.isCtrlPressed() || event.isMetaPressed())) {
+            if (!isDialogOpen()) {
+                focusSearch();
+                return true;
+            }
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    private boolean isDialogOpen() {
+        return currentDialog != null && currentDialog.isShowing();
+    }
+
+    private void focusSearch() {
+        binding.etSearch.requestFocus();
+        binding.etSearch.setSelection(binding.etSearch.length());
+        InputMethodManager imm = getSystemService(InputMethodManager.class);
+        if (imm != null) {
+            imm.showSoftInput(binding.etSearch, InputMethodManager.SHOW_IMPLICIT);
+        }
     }
 
     @Override
@@ -378,7 +410,6 @@ public class MainActivity extends BaseActivity {
         binding.chipGroupCategories.check(chipId);
     }
 
-    /** Expanded windows show the recipe beside the list; compact ones open it. */
     private void openRecipe(RecipeEntity recipe) {
         selectedRecipeId = recipe.getId();
         if (twoPane) {
@@ -394,7 +425,6 @@ public class MainActivity extends BaseActivity {
         recipeDetailLauncher.launch(intent);
     }
 
-    /** Rebinds the detail pane after a resize or a recipe list update. */
     private void refreshDetailPane() {
         if (!twoPane) {
             return;
@@ -572,11 +602,9 @@ public class MainActivity extends BaseActivity {
     private void rebuildLabelChips() {
         binding.chipGroupLabels.removeAllViews();
 
-        // Show total recipe count for All Labels.
         addLabelChip(0, getString(R.string.cat_with_count,
                 getString(R.string.cat_all_labels), fullRecipeList.size()));
 
-        // Show recipe count for each individual label.
         for (RecipeLabelEntity label : allLabels) {
             String name = label.getName() != null ? label.getName() : "";
 
@@ -606,8 +634,9 @@ public class MainActivity extends BaseActivity {
     private void showManageLabelsDialog() {
         List<String> items = new ArrayList<>();
         items.add(getString(R.string.action_add_label));
-        for (RecipeLabelEntity label : allLabels) items.add(label.getName());
-        new MaterialAlertDialogBuilder(this)
+        for (RecipeLabelEntity label : allLabels)
+            items.add(label.getName());
+        currentDialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.action_manage_labels)
                 .setItems(items.toArray(new CharSequence[0]), (dialog, which) -> {
                     if (which == 0) {
@@ -622,15 +651,15 @@ public class MainActivity extends BaseActivity {
     }
 
     private void showLabelActionsDialog(RecipeLabelEntity label) {
-        CharSequence[] actions = {getString(R.string.action_rename), getString(R.string.action_delete)};
-        new MaterialAlertDialogBuilder(this)
+        CharSequence[] actions = { getString(R.string.action_rename), getString(R.string.action_delete) };
+        currentDialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(label.getName())
                 .setItems(actions, (dialog, which) -> {
                     if (which == 0) {
                         showLabelNameDialog(R.string.dialog_rename_label_title, label.getName(),
                                 name -> recipeViewModel.renameLabel(label.getId(), name));
                     } else {
-                        new MaterialAlertDialogBuilder(this)
+                        currentDialog = new MaterialAlertDialogBuilder(this)
                                 .setTitle(R.string.dialog_delete_label_title)
                                 .setMessage(getString(R.string.dialog_delete_label_message, label.getName()))
                                 .setPositiveButton(R.string.action_delete,
@@ -643,7 +672,9 @@ public class MainActivity extends BaseActivity {
                 .show();
     }
 
-    private interface LabelNameCallback { void onName(String name); }
+    private interface LabelNameCallback {
+        void onName(String name);
+    }
 
     private void showLabelNameDialog(@StringRes int titleRes, String initial, LabelNameCallback callback) {
         EditText input = new EditText(this);
@@ -652,7 +683,7 @@ public class MainActivity extends BaseActivity {
         input.setSelection(input.getText().length());
         int padding = (int) (20 * getResources().getDisplayMetrics().density);
         input.setPadding(padding, padding, padding, padding);
-        new MaterialAlertDialogBuilder(this)
+        currentDialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(titleRes)
                 .setView(input)
                 .setPositiveButton(R.string.action_save, (dialog, which) -> {
@@ -674,7 +705,8 @@ public class MainActivity extends BaseActivity {
             return;
         }
         RecipeEntity picked = pool.get(randomPicker.nextInt(pool.size()));
-        Toast.makeText(this, getString(R.string.toast_surprise_recipe, picked.getName()), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, getString(R.string.toast_surprise_recipe, picked.getName()), Toast.LENGTH_SHORT)
+                .show();
         openRecipe(picked);
     }
 
@@ -688,14 +720,19 @@ public class MainActivity extends BaseActivity {
 
     private void updateCategoryChipCounts() {
         updateCategoryChipLabel(binding.chipAll, RecipeFilterHelper.CATEGORY_ALL, R.string.cat_all);
-        updateCategoryChipLabel(binding.chipFavorites, RecipeFilterHelper.CATEGORY_FAVORITES, R.string.cat_favorites);
+        updateCategoryChipLabel(binding.chipFavorites, RecipeFilterHelper.CATEGORY_FAVORITES,
+                R.string.cat_favorites);
         updateCategoryChipLabel(binding.chipQuick, RecipeFilterHelper.CATEGORY_QUICK, R.string.cat_quick);
-        updateCategoryChipLabel(binding.chipBreakfast, RecipeFilterHelper.CATEGORY_BREAKFAST, R.string.cat_breakfast);
-        updateCategoryChipLabel(binding.chipMainCourse, RecipeFilterHelper.CATEGORY_MAIN_COURSE, R.string.cat_main_course);
+        updateCategoryChipLabel(binding.chipBreakfast, RecipeFilterHelper.CATEGORY_BREAKFAST,
+                R.string.cat_breakfast);
+        updateCategoryChipLabel(binding.chipMainCourse, RecipeFilterHelper.CATEGORY_MAIN_COURSE,
+                R.string.cat_main_course);
         updateCategoryChipLabel(binding.chipSweets, RecipeFilterHelper.CATEGORY_SWEETS, R.string.cat_sweets);
         updateCategoryChipLabel(binding.chipSnacks, RecipeFilterHelper.CATEGORY_SNACKS, R.string.cat_snacks);
-        updateCategoryChipLabel(binding.chipBeverages, RecipeFilterHelper.CATEGORY_BEVERAGES, R.string.cat_beverages);
-        updateCategoryChipLabel(binding.chipSideDish, RecipeFilterHelper.CATEGORY_SIDE_DISH, R.string.cat_side_dish);
+        updateCategoryChipLabel(binding.chipBeverages, RecipeFilterHelper.CATEGORY_BEVERAGES,
+                R.string.cat_beverages);
+        updateCategoryChipLabel(binding.chipSideDish, RecipeFilterHelper.CATEGORY_SIDE_DISH,
+                R.string.cat_side_dish);
     }
 
     private void updateCategoryChipLabel(Chip chip, String categoryKey, @StringRes int labelRes) {
@@ -710,22 +747,17 @@ public class MainActivity extends BaseActivity {
         handleShortcutIntent(intent);
     }
 
-    /**
-     * Launch-time backup reminder check (#109). Re-arms the alarm (alarms do
-     * not survive a reboot) and, if a reminder is due, shows it in the app so
-     * it still reaches users who have not granted notification permission.
-     */
     private void checkBackupReminderOnLaunch() {
         long now = System.currentTimeMillis();
         BackupReminderHelper.ensureBaseline(this, now);
         if (BackupReminderHelper.shouldShowNow(this, now)) {
             BackupReminderHelper.markShown(this, now);
             BackupReminderReceiver.schedule(this);
-            new MaterialAlertDialogBuilder(this)
+            currentDialog = new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.dialog_backup_reminder_title)
                     .setMessage(R.string.dialog_backup_reminder_message)
-                    .setPositiveButton(R.string.action_backup_now, (dialog, which) ->
-                            startActivity(new Intent(MainActivity.this, SettingsActivity.class)))
+                    .setPositiveButton(R.string.action_backup_now,
+                            (dialog, which) -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)))
                     .setNegativeButton(R.string.action_backup_reminder_later, null)
                     .show();
         } else {
@@ -753,7 +785,8 @@ public class MainActivity extends BaseActivity {
             binding.rvRecipes.setVisibility(View.GONE);
             binding.layoutEmptyState.setVisibility(View.VISIBLE);
             boolean hasAnyRecipes = !fullRecipeList.isEmpty();
-            binding.txtEmptyTitle.setText(hasAnyRecipes ? R.string.empty_filtered_title : R.string.empty_recipes_title);
+            binding.txtEmptyTitle
+                    .setText(hasAnyRecipes ? R.string.empty_filtered_title : R.string.empty_recipes_title);
             binding.txtEmptySubtitle
                     .setText(hasAnyRecipes ? R.string.empty_filtered_subtitle : R.string.empty_recipes_subtitle);
             binding.btnEmptyAddRecipe.setVisibility(hasAnyRecipes ? View.GONE : View.VISIBLE);

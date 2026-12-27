@@ -31,6 +31,7 @@
 
     <!-- Home Screen -->
     <string name="search_recipes">पाककृती शोधा&#8230;</string>
+<string name="search_recipes_shortcut">Search recipes&#8230; (Ctrl+K)</string>
     <string name="cat_all">सर्व</string>
     <string name="cat_favorites">आवडत्या</string>
     <string name="cat_quick">झटपट (&lt;30मि)</string>
