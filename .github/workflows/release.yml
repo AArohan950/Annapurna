@@ -119,6 +119,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
+          rm -rf release-assets
           mkdir -p release-assets
           shopt -s nullglob
           apks=(app/build/outputs/apk/release/*.apk)
@@ -130,19 +131,19 @@ jobs:
             base="$(basename "$apk")"
             case "$base" in
               *universal*)
-                dest="release-assets/Annapurna-${TAG}.apk"
+                dest="release-assets/Annapurna.apk"
                 ;;
               *arm64-v8a*)
-                dest="release-assets/Annapurna-${TAG}-arm64-v8a.apk"
+                dest="release-assets/Annapurna-arm64-v8a.apk"
                 ;;
               *armeabi-v7a*)
-                dest="release-assets/Annapurna-${TAG}-armeabi-v7a.apk"
+                dest="release-assets/Annapurna-armeabi-v7a.apk"
                 ;;
               *x86_64*)
-                dest="release-assets/Annapurna-${TAG}-x86_64.apk"
+                dest="release-assets/Annapurna-x86_64.apk"
                 ;;
               *x86*)
-                dest="release-assets/Annapurna-${TAG}-x86.apk"
+                dest="release-assets/Annapurna-x86.apk"
                 ;;
               *)
                 echo "::error::Unexpected release APK name: $base"
@@ -154,11 +155,11 @@ jobs:
           done
           # Expect the universal APK plus one split per configured ABI.
           for expected in \
-            "Annapurna-${TAG}.apk" \
-            "Annapurna-${TAG}-arm64-v8a.apk" \
-            "Annapurna-${TAG}-armeabi-v7a.apk" \
-            "Annapurna-${TAG}-x86_64.apk" \
-            "Annapurna-${TAG}-x86.apk"; do
+            "Annapurna.apk" \
+            "Annapurna-arm64-v8a.apk" \
+            "Annapurna-armeabi-v7a.apk" \
+            "Annapurna-x86_64.apk" \
+            "Annapurna-x86.apk"; do
             if [ ! -s "release-assets/$expected" ]; then
               echo "::error::Missing expected release APK: $expected"
               exit 1
@@ -183,10 +184,10 @@ jobs:
           body: |
             ## Downloads
 
-            - `Annapurna-${{ github.ref_name }}.apk` - universal APK, works on every supported device.
-            - `Annapurna-${{ github.ref_name }}-arm64-v8a.apk` - smaller split for most modern phones.
-            - `Annapurna-${{ github.ref_name }}-armeabi-v7a.apk` - smaller split for older 32-bit ARM devices.
-            - `Annapurna-${{ github.ref_name }}-x86_64.apk` / `Annapurna-${{ github.ref_name }}-x86.apk` - splits for x86_64 / x86 devices and emulators.
+            - `Annapurna.apk` - universal APK, works on every supported device.
+            - `Annapurna-arm64-v8a.apk` - smaller split for most modern phones.
+            - `Annapurna-armeabi-v7a.apk` - smaller split for older 32-bit ARM devices.
+            - `Annapurna-x86_64.apk` / `Annapurna-x86.apk` - splits for x86_64 / x86 devices and emulators.
             - `SHA256SUMS.txt` - SHA-256 checksums for every APK above.
 
             Verify a download before installing:
