@@ -28,6 +28,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import static org.junit.Assert.assertFalse;
+
 @RunWith(RobolectricTestRunner.class)
 @Config(application = Application.class, sdk = 35)
 public class PantryExpiryNotifierTest {
@@ -142,5 +144,18 @@ public class PantryExpiryNotifierTest {
         assertEquals(2, parsed.pantryItems.size());
         assertEquals(Long.valueOf(expiry), parsed.pantryItems.get(0).getExpiryDateMillis());
         assertNull(parsed.pantryItems.get(1).getExpiryDateMillis());
+    }
+
+    @Test
+    public void nullContextDoesNotCrash() {
+        PantryExpiryNotifier.ensureNotificationChannel(null);
+        PantryExpiryNotifier.schedulePeriodicCheck(null);
+        PantryExpiryNotifier.cancelPeriodicCheck(null);
+        assertEquals(0, PantryExpiryNotifier.checkAndNotify(null));
+    }
+
+    @Test
+    public void nullContextHasNoNotificationPermission() {
+        assertFalse(PantryExpiryNotifier.hasNotificationPermission(null));
     }
 }

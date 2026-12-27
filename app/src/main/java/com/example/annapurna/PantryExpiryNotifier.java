@@ -163,6 +163,7 @@ public final class PantryExpiryNotifier {
     }
 
     static boolean hasNotificationPermission(Context context) {
+        if (context == null) return false;
         return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
                 || ContextCompat.checkSelfPermission(
                         context, Manifest.permission.POST_NOTIFICATIONS)
