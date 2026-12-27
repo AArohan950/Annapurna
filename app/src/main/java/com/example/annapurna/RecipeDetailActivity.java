@@ -716,10 +716,10 @@ public class RecipeDetailActivity extends BaseActivity {
                 if (isTtsReady && ttsUsedFallbackLanguage) {
                     if (TtsLanguageHelper.LANGUAGE_HINDI.equals(selectedLang)) {
                         Toast.makeText(this, R.string.toast_tts_hindi_voice_missing,
-                                Toast.LENGTH_LONG).show();
+                                Toast.LENGTH_SHORT).show();
                     } else if (TtsLanguageHelper.LANGUAGE_MARATHI.equals(selectedLang)) {
                         Toast.makeText(this, R.string.toast_tts_marathi_voice_missing,
-                                Toast.LENGTH_LONG).show();
+                                Toast.LENGTH_SHORT).show();
                     }
                 }
                 textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
@@ -982,7 +982,7 @@ public class RecipeDetailActivity extends BaseActivity {
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
-                    Toast.makeText(this, getString(R.string.toast_meal_planned, rName, displayDay, displayMeal), Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, getString(R.string.toast_meal_planned, rName, displayDay, displayMeal), Toast.LENGTH_SHORT).show();
                 }
             });
         });
