@@ -716,10 +716,10 @@ public class RecipeDetailActivity extends BaseActivity {
                 if (isTtsReady && ttsUsedFallbackLanguage) {
                     if (TtsLanguageHelper.LANGUAGE_HINDI.equals(selectedLang)) {
                         Toast.makeText(this, R.string.toast_tts_hindi_voice_missing,
-                                Toast.LENGTH_SHORT).show();
+                                Toast.LENGTH_LONG).show();
                     } else if (TtsLanguageHelper.LANGUAGE_MARATHI.equals(selectedLang)) {
                         Toast.makeText(this, R.string.toast_tts_marathi_voice_missing,
-                                Toast.LENGTH_SHORT).show();
+                                Toast.LENGTH_LONG).show();
                     }
                 }
                 textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
