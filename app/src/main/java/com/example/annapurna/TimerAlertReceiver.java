@@ -23,7 +23,6 @@ import androidx.core.content.ContextCompat;
  */
 public class TimerAlertReceiver extends BroadcastReceiver {
 
-    public static final String CHANNEL_ID = "annapurna_cooking_timer";
     public static final String EXTRA_RECIPE_NAME = "timer_recipe_name";
     public static final String EXTRA_RECIPE_ID = "timer_recipe_id";
 
@@ -59,7 +58,7 @@ public class TimerAlertReceiver extends BroadcastReceiver {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, CHANNEL_ID)
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(context, AnnapurnaApp.CHANNEL_ID_TIMER)
                 .setSmallIcon(R.drawable.ic_timer)
                 .setContentTitle(context.getString(R.string.timer_notification_title))
                 .setContentText(context.getString(R.string.timer_notification_body, recipeName))
@@ -79,11 +78,11 @@ public class TimerAlertReceiver extends BroadcastReceiver {
     public static void ensureNotificationChannel(Context context) {
         if (context == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager nm = context.getSystemService(NotificationManager.class);
-        if (nm == null || nm.getNotificationChannel(CHANNEL_ID) != null) return;
+        if (nm == null || nm.getNotificationChannel(AnnapurnaApp.CHANNEL_ID_TIMER) != null) return;
 
         NotificationChannel channel = new NotificationChannel(
-                CHANNEL_ID,
-                context.getString(R.string.notification_channel_timer_name),
+                AnnapurnaApp.CHANNEL_ID_TIMER,
+                context.getString(AnnapurnaApp.CHANNEL_NAME_TIMER),
                 NotificationManager.IMPORTANCE_HIGH
         );
         channel.setDescription(context.getString(R.string.notification_channel_timer_desc));
