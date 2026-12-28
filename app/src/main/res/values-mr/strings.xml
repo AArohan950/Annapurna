@@ -93,7 +93,6 @@
     <string name="hint_fats">स्निग्ध पदार्थ / फॅट्स (g)</string>
     <string name="hint_video_url">YouTube, Instagram किंवा रेसिपी वेब लिंक पेस्ट करा</string>
     <string name="action_import_web_recipe">व्हिडिओ / वेब माहिती आयात करा</string>
-    <string name="action_importing_recipe">आयात होत आहे…</string>
     <string name="action_clear_media">व्हिडिओ काढा</string>
     <string name="media_badge_youtube">YouTube व्हिडिओ</string>
     <string name="media_badge_instagram">Instagram Reel</string>
@@ -137,7 +136,6 @@
     <string name="toast_youtube_imported">YouTube व्हिडिओ तपशील आयात केला!</string>
     <string name="toast_instagram_imported">Instagram Reel तपशील आयात केला!</string>
     <string name="toast_web_import_failed">वेब पृष्ठाचा तपशील मिळू शकला नाही</string>
-    <string name="import_placeholder_recipe_name">आयात केलेली पाककृती (नाव बदला)</string>
     <string name="toast_import_blocked_manual_entry">तपशील मिळू शकला नाही — ते खाजगी असू शकते किंवा लॉगिनमागे असू शकते. लिंक ठेवली आहे; कृपया नाव स्वतः लिहा.</string>
     <string name="dialog_discard_title">बदल रद्द करायचे?</string>
     <string name="dialog_discard_message">तुमच्याकडे जतन न केलेले बदल आहेत. जतन न करता बाहेर पडायचे का?</string>
@@ -284,6 +282,8 @@
     <string name="toast_pantry_already_exists">ही वस्तू आधीच तुमच्या पँट्रीमध्ये आहे</string>
     <string name="toast_no_unpurchased_grocery">शेअर करण्यासाठी कोणत्याही शिल्लक वस्तू नाहीत</string>
     <string name="share_grocery_chooser">किराणा यादी शेअर करा</string>
+    <string name="dialog_share_grocery_title">किराणा यादी शेअर करा</string>
+    <string name="option_share_json">JSON म्हणून शेअर करा</string>
     <string name="desc_sort_grocery">किराणा यादी क्रमवारी लावा</string>
     <string name="sort_grocery_default">डीफॉल्ट क्रम</string>
 
@@ -384,7 +384,6 @@
     <string name="toast_delete_recipes_failed">पाककृती हटवण्यात अयशस्वी</string>
     <string name="toast_export_success">बॅकअप यशस्वीरित्या निर्यात झाला!</string>
     <string name="toast_export_failed">निर्यात अयशस्वी</string>
-    <string name="toast_import_empty_or_failed">बॅकअप फाइलमध्ये वैध डेटा आढळला नाही</string>
     <plurals name="toast_import_summary_plurals">
         <item quantity="one">%1$d पाककृती आयात केली (%2$d डुप्लिकेट वगळली)</item>
         <item quantity="other">%1$d पाककृती आयात केल्या (%2$d डुप्लिकेट वगळल्या)</item>
@@ -618,4 +617,10 @@
     <string name="share_qr_dialog_message">अन्नपूर्णा थेट डाउनलोड करण्यासाठी कोणत्याही फोन कॅमेऱ्याने हा QR कोड स्कॅन करा.</string>
     <string name="btn_close">बंद करा</string>
     <string name="btn_export_apk">इन्स्टॉल केलेले APK एक्सपोर्ट आणि शेअर करा</string>
+    <string name="dialog_import_failed_title">बॅकअप पुनर्संचयित करता आला नाही</string>
+    <string name="dialog_import_failed_message">निवडलेली फाइल रिकामी, खराब झालेली किंवा असमर्थित स्वरूपातील दिसते. कृपया वैध अन्नपूर्णा JSON किंवा ZIP बॅकअप निवडा आणि पुन्हा प्रयत्न करा.</string>
+    <string name="dialog_notification_rationale_title">सूचनांना परवानगी द्या</string>
+    <string name="dialog_notification_rationale_message">अन्नपूर्णा सूचनांचा वापर फक्त कुकिंग टायमर, पँट्री एक्सपायरी अलर्ट आणि तुम्ही सुरू केलेल्या बॅकअप आठवणींसाठी करते.</string>
+    <string name="action_allow">परवानगी द्या</string>
+    <string name="action_not_now">आता नाही</string>
 </resources>

@@ -44,6 +44,9 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -358,6 +361,28 @@ public class GroceryListActivity extends BaseActivity {
         );
     }
 
+    static String formatGroceryShareJson(List<GroceryItemEntity> items, int sortMode) {
+        List<String> names = GroceryGroupingHelper.unpurchasedNames(
+                sortGroceryItems(items, sortMode));
+        JSONArray jsonArray = new JSONArray();
+        for (String name : names) {
+            if (name != null) {
+                String trimmed = name.trim();
+                if (!trimmed.isEmpty()) {
+                    jsonArray.put(trimmed);
+                }
+            }
+        }
+        if (jsonArray.length() == 0) {
+            return "";
+        }
+        try {
+            return jsonArray.toString(2);
+        } catch (JSONException e) {
+            return jsonArray.toString();
+        }
+    }
+
     private void copyGroceryList() {
         String body = buildGroceryListBody();
         if (body.isEmpty()) {
@@ -376,6 +401,29 @@ public class GroceryListActivity extends BaseActivity {
     }
 
     private void shareGroceryList() {
+        if (GroceryGroupingHelper.unpurchasedNames(
+                sortGroceryItems(currentGroceryItems, currentSortMode)).isEmpty()) {
+            Toast.makeText(this, R.string.toast_no_unpurchased_grocery, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] options = new String[]{
+                getString(R.string.option_share_plain_text),
+                getString(R.string.option_share_json)
+        };
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.dialog_share_grocery_title)
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        shareGroceryListAsPlainText();
+                    } else if (which == 1) {
+                        shareGroceryListAsJson();
+                    }
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private void shareGroceryListAsPlainText() {
         String body = buildGroceryListBody();
         if (body.isEmpty()) {
             Toast.makeText(this, R.string.toast_no_unpurchased_grocery, Toast.LENGTH_SHORT).show();
@@ -384,6 +432,19 @@ public class GroceryListActivity extends BaseActivity {
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
         shareIntent.setType(MIME_TEXT_PLAIN);
         shareIntent.putExtra(Intent.EXTRA_TEXT, body);
+        startActivity(Intent.createChooser(shareIntent, getString(R.string.share_grocery_chooser)));
+    }
+
+    private void shareGroceryListAsJson() {
+        String json = formatGroceryShareJson(currentGroceryItems, currentSortMode);
+        if (json.isEmpty()) {
+            Toast.makeText(this, R.string.toast_no_unpurchased_grocery, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType(MIME_TEXT_PLAIN);
+        shareIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.title_grocery_list));
+        shareIntent.putExtra(Intent.EXTRA_TEXT, json);
         startActivity(Intent.createChooser(shareIntent, getString(R.string.share_grocery_chooser)));
     }
 
@@ -673,7 +734,17 @@ public class GroceryListActivity extends BaseActivity {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
             askedNotificationPermissionThisSession = true;
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.dialog_notification_rationale_title)
+                        .setMessage(R.string.dialog_notification_rationale_message)
+                        .setPositiveButton(R.string.action_allow, (dialog, which) ->
+                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS))
+                        .setNegativeButton(R.string.action_not_now, null)
+                        .show();
+            } else {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
         }
     }
 

@@ -1,0 +1,16 @@
+What's new in v2.17.1 (Build 34):
+
+* Link Import Security and Reliability:
+  * Added manual redirect loop validation, HTTPS downgrade blocking, SSRF host guards, gzip/deflate decoding, raw byte caps, Retry-After parsing, scoped User-Agent fallback on 403/429, locale aware Accept-Language headers, and URL shortener expansion.
+  * Hardened thumbnail saving with URI checks, image magic byte verification, and UUID filenames, plus eager local caching during import.
+  * Added pinterest.in and regional Pinterest domains, Reddit/Substack/Threads/Vimeo/Dailymotion detection, expanded tracking parameter cleanup, YouTube timestamp cues, multi link extraction, and Unicode/IDN safe URL parsing.
+* Video Signal Mining and Offline Macro Estimation:
+  * Fixed video description macro extraction so calorie lines are preserved and parsed across shorthand, ranges, percentage splits, and localized labels (English, Hindi, Marathi, Gujarati, Tamil, and Bengali).
+  * Added YouTube captionTracks transcript fallback, chapter marker extraction with intro skip timestamps, linked full recipe blog discovery, sponsor stripping, bilingual deduplication, whistle/flame/temperature cues, and JSON-LD micronutrient and dietary tag parsing.
+  * Added a 100% offline ingredient macro estimator with spoken English/Hindi/Hinglish quantities, Indian kitchen units (katori, chammach, mutthi, tola, pav, glass), ingredient specific cup densities, regional aliases, deep frying oil guard, custom overrides, and optional user triggered Open Food Facts lookup.
+* Import UX, Translation, and Storage:
+  * Moved web imports into AddRecipeViewModel so fetched recipes survive rotation, added Cancel during active import, selective checkbox diff preview on manual overwrite, fixed auto trigger overwrites on category and macros, and stopped injecting placeholder titles on blocked imports.
+  * Protected numeric quantities and fractions during translation, added Hinglish detection, prioritized recipe fields before notes, and added Import Tools dialog (offline macro estimator, Open Food Facts lookup, translate again, batch link paste, queue manager, history search, local import diagnostics, and opt in assisted WebView import).
+  * Upgraded Room schema to v11 (MIGRATION_10_11) to persist fiber, sugar, sodium, saturated fat, serving weight, nutrition provenance, original untranslated text, cookware, dietary tags, yield text, and intro skip timestamp.
+* Maintenance and Quality:
+  * Removed 19 unused Java stub files, renamed misleading workflow titles, fixed outdated checkout action comments, improved title first search ranking, added corrupted backup and notification rationale dialogs across all 6 locales, cleared all Android Lint warnings and CodeQL alerts, and added unit test suites covering networking, offline macros, video signal extraction, store resilience, link/parser upgrades, receivers, and adapter logic.

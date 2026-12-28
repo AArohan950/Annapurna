@@ -37,8 +37,8 @@ android {
         applicationId = "io.github.shashanks1011.annapurna"
         minSdk = 24
         targetSdk = 37
-        versionCode = 32
-        versionName = "2.16.0"
+        versionCode = 34
+        versionName = "2.17.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -264,7 +264,7 @@ tasks.named<JacocoCoverageVerification>("testDebugUnitTestCoverageVerification")
 }
 
 dependencies {
-    androidTestImplementation("tools.fastlane:screengrab:2.1.1")
+    androidTestImplementation(libs.fastlane.screengrab)
 }
 
 

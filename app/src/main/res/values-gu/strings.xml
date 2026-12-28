@@ -93,7 +93,6 @@
     <string name="hint_fats">फैट्स (g)</string>
     <string name="hint_video_url">YouTube, Instagram या रेसिपी पेज लिंक पेस्ट करें</string>
     <string name="action_import_web_recipe">वीडियो / वेब जानकारी आयात करें</string>
-    <string name="action_importing_recipe">आयात हो रहा है…</string>
     <string name="action_clear_media">वीडियो हटाएं</string>
     <string name="media_badge_youtube">YouTube वीडियो</string>
     <string name="media_badge_instagram">Instagram Reel</string>
@@ -137,7 +136,6 @@
     <string name="toast_youtube_imported">YouTube वीडियो का विवरण आयात किया गया!</string>
     <string name="toast_instagram_imported">Instagram Reel का विवरण आयात किया गया!</string>
     <string name="toast_web_import_failed">वेब पेज का विवरण प्राप्त नहीं हो सका</string>
-    <string name="import_placeholder_recipe_name">आयात की गई रेसिपी (नाम बदलें)</string>
     <string name="toast_import_blocked_manual_entry">विवरण नहीं मिल सका — यह निजी हो सकता है या लॉगिन के पीछे हो सकता है। लिंक रखा गया है; कृपया नाम स्वयं लिखें।</string>
     <string name="dialog_discard_title">बदलाव छोड़ें?</string>
     <string name="dialog_discard_message">आपके पास सहेजे न गए बदलाव हैं। क्या आप सहेजे बिना बाहर जाना चाहते हैं?</string>
@@ -284,6 +282,8 @@
     <string name="toast_pantry_already_exists">यह वस्तु पहले से आपकी पैंट्री में है</string>
     <string name="toast_no_unpurchased_grocery">साझा करने के लिए कोई बाकी वस्तु नहीं है</string>
     <string name="share_grocery_chooser">किराना सूची साझा करें</string>
+    <string name="dialog_share_grocery_title">કરિયાણાની યાદી શેર કરો</string>
+    <string name="option_share_json">JSON તરીકે શેર કરો</string>
     <string name="desc_sort_grocery">किराना सूची क्रमबद्ध करें</string>
     <string name="sort_grocery_default">डिफ़ॉल्ट क्रम</string>
 
@@ -384,7 +384,6 @@
     <string name="toast_delete_recipes_failed">व्यंजन हटाने में विफल</string>
     <string name="toast_export_success">बैकअप सफलतापूर्वक निर्यात किया गया!</string>
     <string name="toast_export_failed">निर्यात विफल रहा</string>
-    <string name="toast_import_empty_or_failed">बैकअप फ़ाइल में कोई मान्य डेटा नहीं मिला</string>
     <plurals name="toast_import_summary_plurals">
         <item quantity="one">%1$d व्यंजन आयात हुआ (%2$d डुप्लिकेट छोड़ा गया)</item>
         <item quantity="other">%1$d व्यंजन आयात हुए (%2$d डुप्लिकेट छोड़े गए)</item>
@@ -618,4 +617,10 @@
     <string name="share_qr_dialog_message">અન્નપૂર્ણા સીધા ડાઉનલોડ કરવા માટે કોઈપણ ફોન કેમેરાથી આ QR કોડ સ્કેન કરો.</string>
     <string name="btn_close">બંધ કરો</string>
     <string name="btn_export_apk">ઇન્સ્ટોલ કરેલ APK નિકાસ અને શેર કરો</string>
+    <string name="dialog_import_failed_title">બેકઅપ પુનઃસ્થાપિત થઈ શક્યો નથી</string>
+    <string name="dialog_import_failed_message">પસંદ કરેલી ફાઇલ ખાલી, ક્ષતિગ્રસ્ત અથવા અસમર્થિત ફોર્મેટમાં જણાય છે. કૃપા કરીને માન્ય અન્નપૂર્ણા JSON અથવા ZIP બેકઅપ પસંદ કરી ફરી પ્રયાસ કરો.</string>
+    <string name="dialog_notification_rationale_title">સૂચનાઓની મંજૂરી આપો</string>
+    <string name="dialog_notification_rationale_message">અન્નપૂર્ણા સૂચનાઓનો ઉપયોગ ફક્ત રસોઈ ટાઈમર, પેન્ટ્રી એક્સપાયરી એલર્ટ અને તમે ચાલુ કરેલા બેકઅપ રિમાઇન્ડર માટે જ કરે છે.</string>
+    <string name="action_allow">મંજૂરી આપો</string>
+    <string name="action_not_now">હમણાં નહીં</string>
 </resources>

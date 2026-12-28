@@ -108,3 +108,8 @@ Pull requests and pushes to `master` are checked automatically by GitHub Actions
 
 If your change modifies any workflow under `.github/workflows/`, keep every `uses:` reference pinned to its full 40-character commit SHA (required by repository Actions policy). Please also review [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) when participating in issues and pull requests.
 
+
+
+## AI Policy
+
+You may use AI tools to help with a contribution, but the work you submit is yours and you are responsible for every line of it. Make sure you understand your changes well enough to explain them, and test and verify them before you open a pull request. Write your issue comments and pull request descriptions in your own words. Please do not submit low effort or mass generated pull requests just to collect points. Those will be closed.

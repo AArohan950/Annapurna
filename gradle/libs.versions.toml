@@ -25,6 +25,7 @@ leakcanary = "2.14"
 robolectric = "4.18.1"
 mlkitTranslate = "17.0.3"
 mlkitLanguageId = "17.0.6"
+fastlaneScreengrab = "2.1.1"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -52,6 +53,7 @@ leakcanary = { group = "com.squareup.leakcanary", name = "leakcanary-android", v
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
 mlkit-translate = { group = "com.google.mlkit", name = "translate", version.ref = "mlkitTranslate" }
 mlkit-language-id = { group = "com.google.mlkit", name = "language-id", version.ref = "mlkitLanguageId" }
+fastlane-screengrab = { group = "tools.fastlane", name = "screengrab", version.ref = "fastlaneScreengrab" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

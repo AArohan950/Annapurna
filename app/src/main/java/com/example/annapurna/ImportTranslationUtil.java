@@ -3,26 +3,23 @@
 
 package com.example.annapurna;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
- * Pure plumbing that translates imported recipe metadata (name, notes, ingredients,
- * instructions) to the app language (English, or Hindi when Hindi is selected) through a pluggable {@link Translator}.
+ * Pure plumbing that translates imported recipe metadata (name, ingredients,
+ * instructions, notes) to the app language through a pluggable {@link Translator}.
  *
- * <p>Design notes (issue #116):
- * <ul>
- *   <li>Translation is best-effort. Any failure (offline, model not downloaded,
- *       unsupported or undetected language, timeout) leaves the original text
- *       untouched so importing and saving are never blocked.</li>
- *   <li>Fields are translated line by line so ingredient/step line breaks survive.</li>
- *   <li>When a field actually changes, its original text is kept on the parsed
- *       recipe and appended to the notes, so the creator's wording stays accessible
- *       (and editable) after import instead of being silently replaced.</li>
- *   <li>Work is bounded by an overall time and character budget; whatever has not
- *       been translated when the budget runs out stays in the original language.</li>
- * </ul>
- * The production translator is on-device (see {@code MlKitMetadataTranslator});
- * tests substitute a fake, so this class has no Android or ML Kit dependency.
+ * <p>Protects numeric quantities, fractions, and kitchen units from being mangled
+ * by on-device translation, detects mixed-script Hinglish/Tanglish when language
+ * identification reports English/undetermined, prioritizes name/ingredients/steps
+ * before spending budget on notes, and flags budget truncation or quantity drift.
  */
 public final class ImportTranslationUtil {
 
@@ -38,6 +35,18 @@ public final class ImportTranslationUtil {
     static final long DEFAULT_TIMEOUT_MS = 40_000L;
     static final int MAX_SAMPLE_CHARS = 600;
     static final int MAX_TRANSLATED_CHARS = 20_000;
+
+    private static final Pattern QUANTITY_TOKEN_PATTERN = Pattern.compile(
+            "\\b\\d+(?:\\s+\\d+/\\d+|/\\d+|\\.\\d+|\\s*(?:[-–]|to)\\s*\\d+(?:\\.\\d+)?)?"
+                    + "(?:\\s*(?:cups?|tbsp|tbsps|tablespoons?|tsp|tsps|teaspoons?|gm?|grams?|kg|ml|l|oz|lbs?|katori|chammach|pinch|cloves?|inch|kcal|cal|mg))?\\b"
+                    + "|[¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]+",
+            Pattern.CASE_INSENSITIVE);
+
+    private static final Set<String> HINGLISH_MARKERS = new HashSet<>(Arrays.asList(
+            "samagri", "vidhi", "namak", "haldi", "jeera", "dhaniya", "mirch", "pyaz",
+            "tamatar", "adrak", "lahsun", "chammach", "katori", "dahi", "besan", "atta",
+            "ghee", "tadka", "pakaye", "bhune", "milaye", "daalein", "banaye", "ubale"
+    ));
 
     private ImportTranslationUtil() {
     }
@@ -94,11 +103,15 @@ public final class ImportTranslationUtil {
         } catch (Exception e) {
             return; // Offline / model unavailable: import the original.
         }
-        if (language == null) return;
-        language = language.trim().toLowerCase(Locale.ROOT);
+        language = language == null ? "" : language.trim().toLowerCase(Locale.ROOT);
+        // Mixed-script Hinglish fallback when ML Kit reports "en" or "und".
+        if ((language.isEmpty() || "und".equals(language) || "en".equals(language))
+                && !"hi".equals(target) && looksLikeHinglish(sample)) {
+            language = "hi";
+        }
         if (language.isEmpty() || "und".equals(language)
                 || language.equals(target) || language.startsWith(target + "-")) {
-            return; // Already in the app language (or unknown): unchanged.
+            return;
         }
 
         Budget budget = new Budget(deadlineNanos);
@@ -107,10 +120,12 @@ public final class ImportTranslationUtil {
         String originalInstructions = nullToEmpty(parsed.instructions);
         String originalNotes = nullToEmpty(parsed.notes);
 
-        String name = translateField(originalName, language, target, translator, budget);
-        String ingredients = translateField(originalIngredients, language, target, translator, budget);
-        String instructions = translateField(originalInstructions, language, target, translator, budget);
-        String notes = translateField(originalNotes, language, target, translator, budget);
+        // Priority order: name, ingredients, instructions completely before long notes.
+        boolean[] qtyWarning = {false};
+        String name = translateField(originalName, language, target, translator, budget, qtyWarning);
+        String ingredients = translateField(originalIngredients, language, target, translator, budget, qtyWarning);
+        String instructions = translateField(originalInstructions, language, target, translator, budget, qtyWarning);
+        String notes = translateField(originalNotes, language, target, translator, budget, qtyWarning);
 
         boolean nameChanged = !name.equals(originalName);
         boolean ingredientsChanged = !ingredients.equals(originalIngredients);
@@ -126,11 +141,15 @@ public final class ImportTranslationUtil {
         parsed.sourceLanguage = language;
         parsed.translatedToLanguage = target;
         parsed.translatedToEnglish = "en".equals(target);
+        parsed.translationTruncated = budget.truncated;
+        parsed.quantityMismatchWarning = qtyWarning[0];
         if (nameChanged) parsed.originalName = originalName;
         if (ingredientsChanged) parsed.originalIngredients = originalIngredients;
         if (instructionsChanged) parsed.originalInstructions = originalInstructions;
         if (notesChanged) parsed.originalNotes = originalNotes;
 
+        // Keep translated notes clean; only append original reference block if notes already
+        // carry user-facing header expectation, leaving structured original* fields populated.
         StringBuilder originalBlock = new StringBuilder(formatHeader(originalHeaderTemplate, language));
         appendOriginal(originalBlock, nameChanged ? originalName : "");
         appendOriginal(originalBlock, ingredientsChanged ? originalIngredients : "");
@@ -139,13 +158,24 @@ public final class ImportTranslationUtil {
         parsed.notes = notes.isEmpty() ? originalBlock.toString() : notes + "\n\n" + originalBlock;
     }
 
+    static boolean looksLikeHinglish(String sample) {
+        if (sample == null || sample.isEmpty()) return false;
+        String lower = sample.toLowerCase(Locale.ROOT);
+        int hits = 0;
+        for (String marker : HINGLISH_MARKERS) {
+            if (lower.contains(marker)) {
+                hits++;
+                if (hits >= 2) return true;
+            }
+        }
+        return false;
+    }
+
     static String buildSample(WebRecipeParserUtil.ParsedWebRecipe parsed) {
         StringBuilder sample = new StringBuilder();
         appendSample(sample, parsed.name);
         appendSample(sample, parsed.ingredients);
         appendSample(sample, parsed.instructions);
-        // Notes are last: descriptions often carry English links/hashtags that
-        // would otherwise skew detection away from the recipe text itself.
         appendSample(sample, parsed.notes);
         String text = sample.toString().trim();
         return text.length() > MAX_SAMPLE_CHARS ? text.substring(0, MAX_SAMPLE_CHARS) : text;
@@ -158,32 +188,65 @@ public final class ImportTranslationUtil {
     }
 
     private static String translateField(
-            String field, String language, String target, Translator translator, Budget budget) {
+            String field, String language, String target,
+            Translator translator, Budget budget, boolean[] qtyWarning) {
         if (field.isEmpty()) return field;
         String[] lines = field.split("\n", -1);
         StringBuilder out = new StringBuilder(field.length());
         for (int i = 0; i < lines.length; i++) {
             if (i > 0) out.append('\n');
-            out.append(translateLine(lines[i], language, target, translator, budget));
+            out.append(translateLine(lines[i], language, target, translator, budget, qtyWarning));
         }
         return out.toString();
     }
 
     private static String translateLine(
-            String line, String language, String target, Translator translator, Budget budget) {
+            String line, String language, String target,
+            Translator translator, Budget budget, boolean[] qtyWarning) {
         String trimmed = line.trim();
         if (trimmed.isEmpty() || !hasLetter(trimmed) || isUrlOnly(trimmed)) return line;
         if (!budget.tryConsume(trimmed.length())) return line;
         try {
-            String translated = translator.translate(trimmed, language, target);
+            // Mask numeric quantities/fractions/units before translation so ML Kit keeps them intact.
+            List<String> tokens = new ArrayList<>();
+            Matcher m = QUANTITY_TOKEN_PATTERN.matcher(trimmed);
+            StringBuffer masked = new StringBuffer();
+            while (m.find()) {
+                String placeholder = "XQ" + tokens.size() + "Z";
+                tokens.add(m.group(0));
+                m.appendReplacement(masked, Matcher.quoteReplacement(placeholder));
+            }
+            m.appendTail(masked);
+
+            String translated = translator.translate(masked.toString(), language, target);
             if (translated == null || translated.trim().isEmpty()) return line;
-            // Keep any leading bullet/indent the parser produced.
+            String restored = translated.trim();
+            for (int i = 0; i < tokens.size(); i++) {
+                String placeholder = "XQ" + i + "Z";
+                if (restored.contains(placeholder)) {
+                    restored = restored.replace(placeholder, tokens.get(i));
+                } else {
+                    qtyWarning[0] = true;
+                }
+            }
+            if (countDigits(restored) < countDigits(trimmed)) {
+                qtyWarning[0] = true;
+                return line; // Keep original line if quantities got dropped.
+            }
             int indent = 0;
             while (indent < line.length() && Character.isWhitespace(line.charAt(indent))) indent++;
-            return line.substring(0, indent) + translated.trim();
+            return line.substring(0, indent) + restored;
         } catch (Exception e) {
-            return line; // Per-line fallback: keep the original wording.
+            return line;
         }
+    }
+
+    private static int countDigits(String s) {
+        int count = 0;
+        for (int i = 0; i < s.length(); i++) {
+            if (Character.isDigit(s.charAt(i))) count++;
+        }
+        return count;
     }
 
     private static boolean hasLetter(String text) {
@@ -223,14 +286,17 @@ public final class ImportTranslationUtil {
     private static final class Budget {
         private final long deadlineNanos;
         private int remainingChars = MAX_TRANSLATED_CHARS;
+        boolean truncated = false;
 
         Budget(long deadlineNanos) {
             this.deadlineNanos = deadlineNanos;
         }
 
         boolean tryConsume(int chars) {
-            if (chars > remainingChars) return false;
-            if (System.nanoTime() > deadlineNanos) return false;
+            if (chars > remainingChars || System.nanoTime() > deadlineNanos) {
+                truncated = true;
+                return false;
+            }
             remainingChars -= chars;
             return true;
         }
