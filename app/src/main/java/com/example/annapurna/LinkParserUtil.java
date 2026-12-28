@@ -362,10 +362,13 @@ public class LinkParserUtil {
     public static boolean isSocialSource(String source) {
         return SOURCE_YOUTUBE.equals(source) || SOURCE_INSTAGRAM.equals(source)
                 || SOURCE_TIKTOK.equals(source) || SOURCE_FACEBOOK.equals(source)
-                || SOURCE_X.equals(source) || SOURCE_PINTEREST.equals(source);
+                || SOURCE_X.equals(source) || SOURCE_PINTEREST.equals(source)
+                || SOURCE_REDDIT.equals(source) || SOURCE_SUBSTACK.equals(source)
+                || SOURCE_THREADS.equals(source) || SOURCE_VIMEO.equals(source)
+                || SOURCE_DAILYMOTION.equals(source);
     }
 
-    /** True when the link points at one specific TikTok/Facebook/X/Pinterest post. */
+    /** True when the link points at one specific social video or post. */
     public static boolean isValidSocialPostUrl(String url) {
         URI uri = parseWebUri(url);
         if (uri == null) return false;
@@ -377,8 +380,8 @@ public class LinkParserUtil {
 
     /**
      * Public oEmbed endpoint for platforms that offer one without a token
-     * (TikTok, X, Pinterest), or null when there is none (Facebook needs a
-     * token, so its links go through the OpenGraph page fetch instead).
+     * (TikTok, X, Pinterest, Vimeo, Dailymotion, Reddit), or null when there
+     * is none (Facebook, Substack, and Threads go through page fetch instead).
      */
     public static String getSocialOEmbedUrl(String cleanUrl, String source) {
         if (cleanUrl == null || cleanUrl.isEmpty()) return null;
@@ -389,6 +392,12 @@ public class LinkParserUtil {
             endpoint = "https://publish.twitter.com/oembed?url=";
         } else if (SOURCE_PINTEREST.equals(source)) {
             endpoint = "https://www.pinterest.com/oembed.json?url=";
+        } else if (SOURCE_VIMEO.equals(source)) {
+            endpoint = "https://vimeo.com/api/oembed.json?url=";
+        } else if (SOURCE_DAILYMOTION.equals(source)) {
+            endpoint = "https://www.dailymotion.com/services/oembed?url=";
+        } else if (SOURCE_REDDIT.equals(source)) {
+            endpoint = "https://www.reddit.com/oembed?url=";
         } else {
             return null;
         }

@@ -183,9 +183,7 @@ public final class AddRecipeImportHelper {
             // Fetch watch page whenever title, ingredients, instructions, or macros are missing.
             if (parsed.name.isEmpty() || parsed.ingredients.isEmpty()
                     || parsed.instructions.isEmpty() || parsed.calories.isEmpty()) {
-                String langParam = (targetLanguage != null && !targetLanguage.trim().isEmpty())
-                        ? "&hl=" + targetLanguage.trim().toLowerCase(Locale.ROOT)
-                        : "";
+                String langParam = buildSafeHlParam(targetLanguage);
                 String watchUrl = ytId != null
                         ? LinkParserUtil.getCanonicalYouTubeUrl(ytId) + langParam : effectiveUrl;
                 FetchResult watch = fetchUrl(watchUrl, 1_200_000, null, acceptLang, cancelled);
@@ -228,71 +226,104 @@ public final class AddRecipeImportHelper {
                     }
                 }
             }
-            if (parsed.name.isEmpty() && ytId != null) {
+            if (parsed.name.isEmpty() && ytId != null && (cancelled == null || !cancelled.get())) {
                 FetchResult embed = fetchUrl(
-                        "https://www.youtube.com/embed/" + ytId, 500_000, null);
+                        "https://www.youtube.com/embed/" + ytId, 500_000, null, acceptLang, cancelled);
                 sawBlocked |= embed.looksBlocked();
                 sawFailure |= embed.isHttpError();
+                lastStatus = embed.status;
+                lastCharset = embed.charsetName;
+                maxRetryAfter = Math.max(maxRetryAfter, embed.retryAfterMs);
+                if (!embed.errorReason.isEmpty()) lastErrorReason = embed.errorReason;
                 if (!embed.body.isEmpty()) {
+                    branch = "youtube_embed";
                     mergeParsedRecipe(parsed,
                             WebRecipeParserUtil.parseYouTubeHtml(embed.body, ytId));
                 }
             }
         } else if (LinkParserUtil.SOURCE_INSTAGRAM.equals(source)) {
-            String igUrl = LinkParserUtil.buildCleanInstagramPostUrl(cleanUrl);
+            String igUrl = LinkParserUtil.buildCleanInstagramPostUrl(effectiveUrl);
             FetchResult page = fetchUrl(
                     igUrl,
                     500_000,
-                    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+                    "facebookexternalhit/1.1 (+https://www.facebook.com/externalhit_uatext.php)",
+                    acceptLang,
+                    cancelled
             );
             sawBlocked |= page.looksBlocked();
             sawFailure |= page.isHttpError();
+            lastStatus = page.status;
+            lastCharset = page.charsetName;
+            maxRetryAfter = Math.max(maxRetryAfter, page.retryAfterMs);
+            if (!page.errorReason.isEmpty()) lastErrorReason = page.errorReason;
+            branch = "instagram_page";
             if (!page.body.isEmpty()) {
                 mergeParsedRecipe(parsed, WebRecipeParserUtil.parseInstagramHtml(page.body));
             }
-            if (parsed.chef.isEmpty() || parsed.name.isEmpty()
-                    || (!parsed.hasRichDetails && parsed.notes.isEmpty())) {
-                String embedUrl = LinkParserUtil.getInstagramEmbedCaptionedUrl(cleanUrl);
+            if ((parsed.chef.isEmpty() || parsed.name.isEmpty()
+                    || (!parsed.hasRichDetails && parsed.notes.isEmpty()))
+                    && (cancelled == null || !cancelled.get())) {
+                String embedUrl = LinkParserUtil.getInstagramEmbedCaptionedUrl(effectiveUrl);
                 if (!embedUrl.isEmpty()) {
-                    FetchResult embed = fetchUrl(embedUrl, 500_000, null);
+                    FetchResult embed = fetchUrl(embedUrl, 500_000, null, acceptLang, cancelled);
                     sawBlocked |= embed.looksBlocked();
                     sawFailure |= embed.isHttpError();
+                    lastStatus = embed.status;
+                    lastCharset = embed.charsetName;
+                    maxRetryAfter = Math.max(maxRetryAfter, embed.retryAfterMs);
+                    if (!embed.errorReason.isEmpty()) lastErrorReason = embed.errorReason;
                     if (!embed.body.isEmpty()) {
+                        branch = "instagram_embed";
                         mergeParsedRecipe(parsed,
                                 WebRecipeParserUtil.parseInstagramHtml(embed.body));
                     }
                 }
             }
         } else if (LinkParserUtil.isSocialSource(source)) {
-            // TikTok, Facebook, X, Pinterest: public oEmbed first where one
-            // exists, then the post page OpenGraph tags. Facebook has no
-            // token-free oEmbed, so it relies on the page fetch; login walls
-            // fall through to manual entry with the link preserved.
-            String oEmbedUrl = LinkParserUtil.getSocialOEmbedUrl(cleanUrl, source);
-            if (oEmbedUrl != null) {
-                FetchResult oEmbed = fetchUrl(oEmbedUrl, 100_000, null);
+            // Social platforms: public oEmbed first where one exists, then
+            // the post page OpenGraph tags. Login walls fall through to manual
+            // entry with the resolved link preserved.
+            String oEmbedUrl = LinkParserUtil.getSocialOEmbedUrl(effectiveUrl, source);
+            if (oEmbedUrl != null && (cancelled == null || !cancelled.get())) {
+                FetchResult oEmbed = fetchUrl(oEmbedUrl, 100_000, null, acceptLang, cancelled);
                 sawBlocked |= oEmbed.looksBlocked();
                 sawFailure |= oEmbed.isHttpError();
+                lastStatus = oEmbed.status;
+                lastCharset = oEmbed.charsetName;
+                maxRetryAfter = Math.max(maxRetryAfter, oEmbed.retryAfterMs);
+                if (!oEmbed.errorReason.isEmpty()) lastErrorReason = oEmbed.errorReason;
                 if (!oEmbed.body.isEmpty()) {
+                    branch = branch + "_oembed";
                     mergeParsedRecipe(parsed,
                             WebRecipeParserUtil.parseSocialOEmbedJson(oEmbed.body));
                 }
             }
-            if (parsed.name.isEmpty() || !parsed.hasRichDetails) {
+            if ((parsed.name.isEmpty() || !parsed.hasRichDetails)
+                    && (cancelled == null || !cancelled.get())) {
                 String ua = LinkParserUtil.SOURCE_FACEBOOK.equals(source)
-                        ? "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)"
+                        ? "facebookexternalhit/1.1 (+https://www.facebook.com/externalhit_uatext.php)"
                         : null;
-                FetchResult page = fetchUrl(cleanUrl, 600_000, ua);
+                FetchResult page = fetchUrl(effectiveUrl, 600_000, ua, acceptLang, cancelled);
                 sawBlocked |= page.looksBlocked();
                 sawFailure |= page.isHttpError();
+                lastStatus = page.status;
+                lastCharset = page.charsetName;
+                maxRetryAfter = Math.max(maxRetryAfter, page.retryAfterMs);
+                if (!page.errorReason.isEmpty()) lastErrorReason = page.errorReason;
                 if (!page.body.isEmpty()) {
+                    branch = source.toLowerCase(Locale.ROOT) + "_page";
                     mergeParsedRecipe(parsed, WebRecipeParserUtil.parseHtml(page.body));
                 }
             }
         } else {
-            FetchResult page = fetchUrl(cleanUrl, 450_000, null);
+            FetchResult page = fetchUrl(effectiveUrl, 450_000, null, acceptLang, cancelled);
             sawBlocked |= page.looksBlocked();
             sawFailure |= page.isHttpError();
+            lastStatus = page.status;
+            lastCharset = page.charsetName;
+            maxRetryAfter = Math.max(maxRetryAfter, page.retryAfterMs);
+            if (!page.errorReason.isEmpty()) lastErrorReason = page.errorReason;
+            branch = "web_page";
             if (!page.body.isEmpty()) {
                 mergeParsedRecipe(parsed, WebRecipeParserUtil.parseHtml(page.body));
             }
@@ -389,7 +420,7 @@ public final class AddRecipeImportHelper {
         if (source.instructions.length() > target.instructions.length()) {
             target.instructions = source.instructions;
         }
-        if (source.notes.length() > target.notes.length() && target.notes.isEmpty()) {
+        if (source.notes.length() > target.notes.length()) {
             target.notes = source.notes;
         }
         if (target.servings == 0 && source.servings > 0) target.servings = source.servings;
@@ -446,6 +477,20 @@ public final class AddRecipeImportHelper {
                 || !target.notes.isEmpty();
     }
 
+    /** Formats a validated 2-letter {@code &hl=} query parameter for YouTube watch requests. */
+    static String buildSafeHlParam(String targetLanguage) {
+        if (targetLanguage == null || targetLanguage.trim().isEmpty()) return "";
+        String norm = targetLanguage.trim().toLowerCase(Locale.ROOT);
+        int dash = norm.indexOf('-');
+        String base = dash > 0 ? norm.substring(0, dash) : norm;
+        if (base.length() == 2
+                && base.charAt(0) >= 'a' && base.charAt(0) <= 'z'
+                && base.charAt(1) >= 'a' && base.charAt(1) <= 'z') {
+            return "&hl=" + base;
+        }
+        return "";
+    }
+
     private static boolean isBetterTitle(String current, String candidate) {
         if (candidate == null || candidate.trim().isEmpty()) return false;
         if (current == null || current.isEmpty()) return true;
@@ -469,14 +514,6 @@ public final class AddRecipeImportHelper {
         return 2;
     }
 
-    /**
-     * Fetches a URL without swallowing the outcome: HTTP errors keep their
-     * status (and error body, which often carries the login-wall markers) so
-     * callers can tell "blocked" apart from "empty metadata".
-     */
-    static FetchResult fetchUrl(String targetUrl, int maxChars, String customUserAgent) {
-        return fetchUrl(targetUrl, maxChars, customUserAgent, "en-US,en;q=0.9", null);
-    }
 
     /** Hardened fetch delegating redirects, SSRF checks, gzip/deflate, raw byte cap, and caching to ImportNetworkUtil. */
     static FetchResult fetchUrl(String targetUrl, int maxChars, String customUserAgent,

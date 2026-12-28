@@ -502,7 +502,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private void showOfflineQueueBadgeIfPending() {
-        int pendingCount = ImportQueueStore.size(this);
+        int pendingCount = ImportQueueStore.pendingCount(this);
         if (pendingCount <= 0) return;
         String msg = getResources().getQuantityString(
                 R.plurals.queue_pending_banner_plurals, pendingCount, pendingCount);
