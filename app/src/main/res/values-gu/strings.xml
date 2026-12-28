@@ -708,4 +708,10 @@
     <string name="import_tools_webview_message">પેજ લોડ થવા દો, પછી દેખાતી રેસીપી લેવા કાઢો દબાવો.</string>
     <string name="import_tools_webview_extract">કાઢો</string>
     <string name="share_multi_url_title">રેસીપી લિંક પસંદ કરો</string>
+    <string name="import_warn_roundup_page">આ લિંક એક રેસીપી કરતાં યાદી જેવી લાગે છે.</string>
+    <string name="import_warn_quantity_drift">ભાષાંતર પછી સામગ્રીનું માપ તપાસો.</string>
+    <string name="import_warn_macro_sanity">કેલરી તપાસો: સામગ્રી પ્રમાણે મૂલ્યો ઓછા લાગે છે.</string>
+    <string name="import_note_per_100g">નોંધ: પોષણ મૂલ્યો પ્રતિ 100 ગ્રામ અથવા 100 મિલી માટે છે.</string>
+    <string name="import_note_pinned_comment_cue">માપ પિન કરેલી કમેન્ટ અથવા બાયો લિંકમાં છે.</string>
+    <string name="import_warn_translation_truncated">લાંબી નોંધોનું ભાષાંતર બાકી રખાયું છે.</string>
 </resources>

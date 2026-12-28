@@ -45,7 +45,11 @@ public final class ImportTranslationUtil {
     private static final Set<String> HINGLISH_MARKERS = new HashSet<>(Arrays.asList(
             "samagri", "vidhi", "namak", "haldi", "jeera", "dhaniya", "mirch", "pyaz",
             "tamatar", "adrak", "lahsun", "chammach", "katori", "dahi", "besan", "atta",
-            "ghee", "tadka", "pakaye", "bhune", "milaye", "daalein", "banaye", "ubale"
+            "ghee", "tadka", "pakaye", "bhune", "milaye", "daalein", "banaye", "ubale",
+            "kruti", "sahitya", "meeth", "kanda", "lasun", "tel", "vatun", "ghala",
+            "rit", "mith", "tel", "vadhar", "nakho",
+            "seyimurai", "thevaiyana", "uppu", "manjal", "milagai", "vengayam", "thakkali",
+            "upokoron", "pronali", "lobon", "holud", "jire", "peyaj", "roshun", "ada"
     ));
 
     private ImportTranslationUtil() {
@@ -162,8 +166,11 @@ public final class ImportTranslationUtil {
         if (sample == null || sample.isEmpty()) return false;
         String lower = sample.toLowerCase(Locale.ROOT);
         int hits = 0;
-        for (String marker : HINGLISH_MARKERS) {
-            if (lower.contains(marker)) {
+        String[] words = lower.split("[^a-z]+");
+        Set<String> seen = new HashSet<>();
+        for (String word : words) {
+            if (word.isEmpty() || !seen.add(word)) continue;
+            if (HINGLISH_MARKERS.contains(word)) {
                 hits++;
                 if (hits >= 2) return true;
             }

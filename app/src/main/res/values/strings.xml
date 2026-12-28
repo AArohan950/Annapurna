@@ -708,4 +708,10 @@
     <string name="import_tools_webview_message">Wait for the page to load, then tap Extract to parse visible recipe data.</string>
     <string name="import_tools_webview_extract">Extract</string>
     <string name="share_multi_url_title">Choose recipe link</string>
+    <string name="import_warn_roundup_page">This link looks like a recipe roundup list rather than a single dish.</string>
+    <string name="import_warn_quantity_drift">Check ingredient quantities after translation.</string>
+    <string name="import_warn_macro_sanity">Double check calories: values look unusually low for the listed ingredients.</string>
+    <string name="import_note_per_100g">Note: source nutrition values are reported per 100g or 100ml.</string>
+    <string name="import_note_pinned_comment_cue">Creator mentioned measurements are in a pinned comment or bio link.</string>
+    <string name="import_warn_translation_truncated">Long notes skipped the translation budget.</string>
 </resources>

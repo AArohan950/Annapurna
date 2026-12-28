@@ -708,4 +708,10 @@
     <string name="import_tools_webview_message">பக்கம் ஏற்றப்படும் வரை காத்திருந்து பின் பிரித்தெடு என்பதை தட்டவும்.</string>
     <string name="import_tools_webview_extract">பிரித்தெடு</string>
     <string name="share_multi_url_title">சமையல் இணைப்பைத் தேர்ந்தெடு</string>
+    <string name="import_warn_roundup_page">இந்த இணைப்பு ஒரு சமையலுக்கு பதில் பட்டியலாக தெரிகிறது.</string>
+    <string name="import_warn_quantity_drift">மொழிபெயர்ப்பிற்கு பிறகு அளவுகளை சரிபார்க்கவும்.</string>
+    <string name="import_warn_macro_sanity">கலோரிகளை சரிபார்க்கவும்: பொருட்களுடன் ஒப்பிடுகையில் குறைவாக உள்ளது.</string>
+    <string name="import_note_per_100g">குறிப்பு: ஊட்டச்சத்து மதிப்புகள் 100 கிராம் அல்லது 100 மிலிக்குரியவை.</string>
+    <string name="import_note_pinned_comment_cue">அளவுகள் பின் செய்யப்பட்ட கருத்தில் அல்லது பயோ இணைப்பில் உள்ளன.</string>
+    <string name="import_warn_translation_truncated">நீண்ட குறிப்புகள் மொழிபெயர்க்கப்படவில்லை.</string>
 </resources>

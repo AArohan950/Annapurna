@@ -196,7 +196,7 @@ public final class AddRecipeImportHelper {
                 if (!watch.body.isEmpty()) {
                     branch = "youtube_watch";
                     mergeParsedRecipe(parsed,
-                            WebRecipeParserUtil.parseYouTubeHtml(watch.body, ytId));
+                            WebRecipeParserUtil.parseYouTubeHtml(watch.body, ytId, effectiveUrl, targetLanguage));
                 }
             }
             // Tier 3: YouTube timedtext caption tracks when description omits steps or macros.
@@ -238,7 +238,7 @@ public final class AddRecipeImportHelper {
                 if (!embed.body.isEmpty()) {
                     branch = "youtube_embed";
                     mergeParsedRecipe(parsed,
-                            WebRecipeParserUtil.parseYouTubeHtml(embed.body, ytId));
+                            WebRecipeParserUtil.parseYouTubeHtml(embed.body, ytId, effectiveUrl, targetLanguage));
                 }
             }
         } else if (LinkParserUtil.SOURCE_INSTAGRAM.equals(source)) {
@@ -258,7 +258,8 @@ public final class AddRecipeImportHelper {
             if (!page.errorReason.isEmpty()) lastErrorReason = page.errorReason;
             branch = "instagram_page";
             if (!page.body.isEmpty()) {
-                mergeParsedRecipe(parsed, WebRecipeParserUtil.parseInstagramHtml(page.body));
+                mergeParsedRecipe(parsed,
+                        WebRecipeParserUtil.parseInstagramHtml(page.body, effectiveUrl, targetLanguage));
             }
             if ((parsed.chef.isEmpty() || parsed.name.isEmpty()
                     || (!parsed.hasRichDetails && parsed.notes.isEmpty()))
@@ -275,7 +276,7 @@ public final class AddRecipeImportHelper {
                     if (!embed.body.isEmpty()) {
                         branch = "instagram_embed";
                         mergeParsedRecipe(parsed,
-                                WebRecipeParserUtil.parseInstagramHtml(embed.body));
+                                WebRecipeParserUtil.parseInstagramHtml(embed.body, effectiveUrl, targetLanguage));
                     }
                 }
             }
@@ -312,7 +313,8 @@ public final class AddRecipeImportHelper {
                 if (!page.errorReason.isEmpty()) lastErrorReason = page.errorReason;
                 if (!page.body.isEmpty()) {
                     branch = source.toLowerCase(Locale.ROOT) + "_page";
-                    mergeParsedRecipe(parsed, WebRecipeParserUtil.parseHtml(page.body));
+                    mergeParsedRecipe(parsed,
+                            WebRecipeParserUtil.parseHtml(page.body, effectiveUrl, targetLanguage));
                 }
             }
         } else {
@@ -325,7 +327,8 @@ public final class AddRecipeImportHelper {
             if (!page.errorReason.isEmpty()) lastErrorReason = page.errorReason;
             branch = "web_page";
             if (!page.body.isEmpty()) {
-                mergeParsedRecipe(parsed, WebRecipeParserUtil.parseHtml(page.body));
+                mergeParsedRecipe(parsed,
+                        WebRecipeParserUtil.parseHtml(page.body, effectiveUrl, targetLanguage));
             }
         }
 
@@ -336,7 +339,8 @@ public final class AddRecipeImportHelper {
             FetchResult blog = fetchUrl(parsed.linkedBlogUrl, 450_000, null, acceptLang, cancelled);
             if (blog.status == 200 && !blog.body.isEmpty()) {
                 branch = branch + "+linked_blog";
-                mergeParsedRecipe(parsed, WebRecipeParserUtil.parseHtml(blog.body));
+                mergeParsedRecipe(parsed,
+                        WebRecipeParserUtil.parseHtml(blog.body, parsed.linkedBlogUrl, targetLanguage));
             }
         }
 
@@ -470,6 +474,10 @@ public final class AddRecipeImportHelper {
         }
         if (target.sourceUrl.isEmpty()) target.sourceUrl = source.sourceUrl;
         target.importBlocked = target.importBlocked || source.importBlocked;
+        target.isRoundupPage = target.isRoundupPage || source.isRoundupPage;
+        target.isPer100gNutrition = target.isPer100gNutrition || source.isPer100gNutrition;
+        target.hasPinnedCommentCue = target.hasPinnedCommentCue || source.hasPinnedCommentCue;
+        target.calorieSanityPassed = target.calorieSanityPassed && source.calorieSanityPassed;
         target.hasRichDetails = !target.ingredients.isEmpty()
                 || !target.instructions.isEmpty()
                 || target.prepTimeMinutes > 0
