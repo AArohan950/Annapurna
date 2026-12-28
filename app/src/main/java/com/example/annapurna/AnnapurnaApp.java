@@ -5,14 +5,19 @@ package com.example.annapurna;
 
 import android.app.Application;
 import android.content.Intent;
+import android.net.ConnectivityManager;
+import android.net.Network;
 
+import androidx.annotation.NonNull;
 import androidx.core.content.pm.ShortcutInfoCompat;
 import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.drawable.IconCompat;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class AnnapurnaApp extends Application {
     public static final String CHANNEL_ID_TIMER = "annapurna_cooking_timer";
@@ -26,6 +31,7 @@ public class AnnapurnaApp extends Application {
     public static final String ACTION_SHORTCUT_GROCERY = "com.example.annapurna.action.GROCERY_LIST";
 
     private final ExecutorService diskIOExecutor = Executors.newFixedThreadPool(2);
+    private final AtomicBoolean isDrainingQueue = new AtomicBoolean(false);
 
     @Override
     public void onCreate() {
@@ -36,10 +42,122 @@ public class AnnapurnaApp extends Application {
         diskIOExecutor.execute(() -> PantryExpiryNotifier.schedulePeriodicCheck(this));
         diskIOExecutor.execute(() -> PantryExpiryNotifier.checkAndNotify(this));
         diskIOExecutor.execute(() -> MediaStorageCleanupUtil.cleanupOrphanedLocalMedia(this));
+        registerQueueReconnectSync();
     }
 
     public ExecutorService getDiskIOExecutor() {
         return diskIOExecutor;
+    }
+
+    /** Drains ready offline-queued recipe links automatically when connectivity returns. */
+    private void registerQueueReconnectSync() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            cm.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
+                @Override
+                public void onAvailable(@NonNull Network network) {
+                    drainOfflineQueueIfReady();
+                }
+            });
+        } catch (Exception ignored) {
+            // Never block app startup on restricted devices.
+        }
+    }
+
+    public void drainOfflineQueueIfReady() {
+        if (!isDrainingQueue.compareAndSet(false, true)) return;
+        diskIOExecutor.execute(() -> {
+            try {
+                if (!ImportQueueStore.isOnline(this)) return;
+                List<ImportQueueStore.QueuedItem> items = ImportQueueStore.queuedItems(this);
+                if (items.isEmpty()) return;
+                long now = System.currentTimeMillis();
+                AppDatabase db = AppDatabase.getInstance(this);
+                for (ImportQueueStore.QueuedItem item : items) {
+                    if (item.nextRetryAfterMillis > now) continue;
+                    if (item.retryCount >= 3) continue;
+                    String cleanUrl = LinkParserUtil.normalizeWebUrl(item.url);
+                    if (cleanUrl.isEmpty()) {
+                        ImportQueueStore.remove(this, item.url);
+                        continue;
+                    }
+                    try {
+                        String source = LinkParserUtil.detectSource(cleanUrl);
+                        WebRecipeParserUtil.ParsedWebRecipe parsed =
+                                AddRecipeImportHelper.fetchAndParseRecipe(
+                                        this, cleanUrl, source,
+                                        ThemeHelper.isTranslateImportsEnabled(this),
+                                        getString(R.string.import_original_text_header),
+                                        LanguageHelper.effectiveAppLanguageCode(this),
+                                        null);
+                        if (parsed != null && !parsed.needsManualEntry && !parsed.name.isEmpty()) {
+                            boolean duplicateExists = false;
+                            if (!LinkParserUtil.duplicateImportKey(parsed.sourceUrl).isEmpty()) {
+                                for (RecipeEntity existing : db.recipeDao().getAllRecipesList()) {
+                                    if (LinkParserUtil.isSameImportUrl(parsed.sourceUrl, existing.getVideoPath())) {
+                                        duplicateExists = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (duplicateExists) {
+                                ImportQueueStore.remove(this, item.url);
+                                continue;
+                            }
+                            String thumbUrl = parsed.thumbnailUrl;
+                            if (RemoteThumbnailSaver.isRemoteThumbnail(thumbUrl)) {
+                                String saved = RemoteThumbnailSaver.saveThumbnailLocally(this, thumbUrl);
+                                if (saved != null) thumbUrl = saved;
+                            }
+                            RecipeEntity entity = new RecipeEntity(
+                                    parsed.name,
+                                    parsed.chef.isEmpty() ? getString(R.string.app_name) : parsed.chef,
+                                    parsed.category.isEmpty() ? "General" : parsed.category,
+                                    parsed.sourceUrl
+                            );
+                            entity.setIngredients(parsed.ingredients);
+                            entity.setInstructions(parsed.instructions);
+                            entity.setCookingNotes(parsed.notes);
+                            entity.setCalories(parsed.calories);
+                            entity.setProtein(parsed.protein);
+                            entity.setCarbs(parsed.carbs);
+                            entity.setFats(parsed.fats);
+                            entity.setFiber(parsed.fiber);
+                            entity.setSugar(parsed.sugar);
+                            entity.setSodium(parsed.sodium);
+                            entity.setSaturatedFat(parsed.saturatedFat);
+                            entity.setServingWeightGrams(parsed.servingWeightGrams);
+                            entity.setNutritionSource(parsed.nutritionSource);
+                            entity.setSourceLanguage(parsed.sourceLanguage);
+                            entity.setOriginalName(parsed.originalName);
+                            entity.setOriginalIngredients(parsed.originalIngredients);
+                            entity.setOriginalInstructions(parsed.originalInstructions);
+                            entity.setCookware(parsed.cookware);
+                            entity.setDietaryTags(parsed.dietaryTags);
+                            entity.setYieldText(parsed.yieldText);
+                            entity.setIntroSkipSeconds(parsed.introSkipSeconds);
+                            entity.setVideoSource(LinkParserUtil.detectSource(parsed.sourceUrl));
+                            entity.setThumbnailUrl(thumbUrl);
+                            long newId = db.recipeDao().insertRecipe(entity);
+                            if (newId > 0) {
+                                ImportHistoryStore.record(this, new ImportHistoryStore.Entry(
+                                        (int) newId, entity.getName(), entity.getVideoPath(),
+                                        entity.getVideoSource(), System.currentTimeMillis()));
+                            }
+                            ImportQueueStore.remove(this, item.url);
+                        } else {
+                            ImportQueueStore.recordFailure(this, item.url, "incomplete_or_blocked",
+                                    parsed != null ? parsed.retryAfterMs : 0L);
+                        }
+                    } catch (Exception e) {
+                        ImportQueueStore.recordFailure(this, item.url, "network_error", 0L);
+                    }
+                }
+            } finally {
+                isDrainingQueue.set(false);
+            }
+        });
     }
 
     private void publishAppShortcuts() {

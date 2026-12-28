@@ -631,6 +631,26 @@ public final class VideoSignalExtractor {
         return "";
     }
 
+    /** Extracts accessible pinned creator comment text from YouTube watch HTML when present. */
+    public static String extractYouTubePinnedCommentText(String html) {
+        if (html == null || html.isEmpty()) return "";
+        int pinIdx = html.indexOf("\"pinnedCommentBadge\"");
+        if (pinIdx < 0) pinIdx = html.indexOf("\"pinnedCommentBadgeRenderer\"");
+        if (pinIdx < 0) return "";
+        int start = Math.max(0, pinIdx - 1200);
+        int end = Math.min(html.length(), pinIdx + 3000);
+        String window = html.substring(start, end);
+        Matcher content = Pattern.compile("\"contentText\"\\s*:\\s*\\{\\s*\"runs\"\\s*:\\s*\\[(.*?)\\]",
+                Pattern.DOTALL).matcher(window);
+        if (!content.find()) return "";
+        StringBuilder sb = new StringBuilder();
+        Matcher runText = Pattern.compile("\"text\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\]){1,400})\"").matcher(content.group(1));
+        while (runText.find()) {
+            sb.append(runText.group(1).replace("\\n", "\n").replace("\\\"", "\"").replace("\\\\", "\\"));
+        }
+        return sb.toString().trim();
+    }
+
     private static boolean isNonSocialRecipeUrl(String url) {
         if (url == null || !ImportNetworkUtil.isAllowedRemoteUrl(url)) return false;
         String src = LinkParserUtil.detectSource(url);

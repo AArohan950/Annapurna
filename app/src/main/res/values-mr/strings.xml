@@ -625,4 +625,21 @@
     <string name="dialog_notification_rationale_message">अन्नपूर्णा सूचनांचा वापर फक्त कुकिंग टायमर, पँट्री एक्सपायरी अलर्ट आणि तुम्ही सुरू केलेल्या बॅकअप आठवणींसाठी करते.</string>
     <string name="action_allow">परवानगी द्या</string>
     <string name="action_not_now">आता नाही</string>
+    <plurals name="queue_pending_banner_plurals">
+        <item quantity="one">ऑफलाइन रांगेत %1$d पाककृती दुवा प्रतीक्षेत आहे</item>
+        <item quantity="other">ऑफलाइन रांगेत %1$d पाककृती दुवे प्रतीक्षेत आहेत</item>
+    </plurals>
+    <string name="queue_action_retry_now">आता प्रयत्न करा</string>
+    <string name="queue_retrying_toast">रांगेतील दुवे पुन्हा आयात होत आहेत…</string>
+    <string name="share_sheet_quick_save_title">शेअर केलेला पाककृती दुवा</string>
+    <string name="share_sheet_import_now">संपूर्ण पाककृती आयात करा</string>
+    <string name="share_sheet_save_to_queue">रांगेत पटकन जतन करा</string>
+    <string name="share_sheet_open_form">फॉर्म उघडा</string>
+    <string name="share_sheet_queued_toast">दुवा ऑफलाइन आयात रांगेत जतन केला</string>
+    <string name="toast_duplicate_resolved_url">सूचना: हा दुवा जतन केलेल्या %1$s पाककृतीशी जुळतो</string>
+    <string name="nut_fiber_format">फायबर: %1$s ग्रॅम</string>
+    <string name="nut_sodium_format">सोडियम: %1$s मिग्रॅ</string>
+    <string name="nut_source_format">स्रोत: %1$s</string>
+    <string name="nut_rdi_radar_format">दैनिक %%: प्रो %1$d%% | का %2$d%% | फॅ %3$d%% | फा %4$d%% | सो %5$d%%</string>
+    <string name="dialog_original_text_title">मूळ मजकूर (%1$s)</string>
 </resources>

@@ -625,4 +625,21 @@
     <string name="dialog_notification_rationale_message">Annapurna uses notifications only for cooking timers, pantry expiry alerts, and backup reminders you choose to turn on.</string>
     <string name="action_allow">Allow</string>
     <string name="action_not_now">Not now</string>
+    <plurals name="queue_pending_banner_plurals">
+        <item quantity="one">%1$d recipe link waiting in offline queue</item>
+        <item quantity="other">%1$d recipe links waiting in offline queue</item>
+    </plurals>
+    <string name="queue_action_retry_now">Retry now</string>
+    <string name="queue_retrying_toast">Retrying queued recipe imports…</string>
+    <string name="share_sheet_quick_save_title">Shared recipe link</string>
+    <string name="share_sheet_import_now">Import full recipe</string>
+    <string name="share_sheet_save_to_queue">Quick save link to queue</string>
+    <string name="share_sheet_open_form">Open form</string>
+    <string name="share_sheet_queued_toast">Saved link to offline import queue</string>
+    <string name="toast_duplicate_resolved_url">Heads up: this link matches saved recipe %1$s</string>
+    <string name="nut_fiber_format">Fiber: %1$s g</string>
+    <string name="nut_sodium_format">Sodium: %1$s mg</string>
+    <string name="nut_source_format">Source: %1$s</string>
+    <string name="nut_rdi_radar_format">Daily %%: P %1$d%% | C %2$d%% | F %3$d%% | Fib %4$d%% | Na %5$d%%</string>
+    <string name="dialog_original_text_title">Original wording (%1$s)</string>
 </resources>
