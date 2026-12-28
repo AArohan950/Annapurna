@@ -264,7 +264,7 @@ tasks.named<JacocoCoverageVerification>("testDebugUnitTestCoverageVerification")
 }
 
 dependencies {
-    androidTestImplementation("tools.fastlane:screengrab:2.1.1")
+    androidTestImplementation(libs.fastlane.screengrab)
 }
 
 

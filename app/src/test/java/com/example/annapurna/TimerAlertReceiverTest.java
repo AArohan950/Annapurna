@@ -46,7 +46,7 @@ public class TimerAlertReceiverTest {
     @Test
     public void ensureNotificationChannel_createsHighImportanceChannel() {
         TimerAlertReceiver.ensureNotificationChannel(app);
-        NotificationChannel channel = notificationManager.getNotificationChannel(TimerAlertReceiver.CHANNEL_ID);
+        NotificationChannel channel = notificationManager.getNotificationChannel(AnnapurnaApp.CHANNEL_ID_TIMER);
         assertNotNull(channel);
         assertEquals(NotificationManager.IMPORTANCE_HIGH, channel.getImportance());
     }

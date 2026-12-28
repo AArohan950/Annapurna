@@ -134,7 +134,6 @@ public class AddRecipeViewModel extends AndroidViewModel {
 
     @Override
     protected void onCleared() {
-        super.onCleared();
         activeCancelFlag.set(true);
     }
 }

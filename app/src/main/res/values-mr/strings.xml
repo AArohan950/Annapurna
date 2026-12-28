@@ -93,7 +93,6 @@
     <string name="hint_fats">स्निग्ध पदार्थ / फॅट्स (g)</string>
     <string name="hint_video_url">YouTube, Instagram किंवा रेसिपी वेब लिंक पेस्ट करा</string>
     <string name="action_import_web_recipe">व्हिडिओ / वेब माहिती आयात करा</string>
-    <string name="action_importing_recipe">आयात होत आहे…</string>
     <string name="action_clear_media">व्हिडिओ काढा</string>
     <string name="media_badge_youtube">YouTube व्हिडिओ</string>
     <string name="media_badge_instagram">Instagram Reel</string>
@@ -137,7 +136,6 @@
     <string name="toast_youtube_imported">YouTube व्हिडिओ तपशील आयात केला!</string>
     <string name="toast_instagram_imported">Instagram Reel तपशील आयात केला!</string>
     <string name="toast_web_import_failed">वेब पृष्ठाचा तपशील मिळू शकला नाही</string>
-    <string name="import_placeholder_recipe_name">आयात केलेली पाककृती (नाव बदला)</string>
     <string name="toast_import_blocked_manual_entry">तपशील मिळू शकला नाही — ते खाजगी असू शकते किंवा लॉगिनमागे असू शकते. लिंक ठेवली आहे; कृपया नाव स्वतः लिहा.</string>
     <string name="dialog_discard_title">बदल रद्द करायचे?</string>
     <string name="dialog_discard_message">तुमच्याकडे जतन न केलेले बदल आहेत. जतन न करता बाहेर पडायचे का?</string>
@@ -386,7 +384,6 @@
     <string name="toast_delete_recipes_failed">पाककृती हटवण्यात अयशस्वी</string>
     <string name="toast_export_success">बॅकअप यशस्वीरित्या निर्यात झाला!</string>
     <string name="toast_export_failed">निर्यात अयशस्वी</string>
-    <string name="toast_import_empty_or_failed">बॅकअप फाइलमध्ये वैध डेटा आढळला नाही</string>
     <plurals name="toast_import_summary_plurals">
         <item quantity="one">%1$d पाककृती आयात केली (%2$d डुप्लिकेट वगळली)</item>
         <item quantity="other">%1$d पाककृती आयात केल्या (%2$d डुप्लिकेट वगळल्या)</item>

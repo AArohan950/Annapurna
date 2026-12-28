@@ -150,9 +150,23 @@ public final class OfflineMacroEstimator {
             Pattern.CASE_INSENSITIVE);
     private static final Pattern LEADING_QTY_UNIT_PATTERN = Pattern.compile(
             "^\\s*(\\d+(?:\\s+\\d+/\\d+|/\\d+|\\.\\d+)?)\\s*([a-zA-Z]+(?:\\s+[a-zA-Z]+)?)?\\s*(.*)$");
-    private static final Pattern GROUP_HEADER_PATTERN = Pattern.compile(
-            "^(?:for\\s+(?:the\\s+)?|.*के\\s*लिए)\\s*[A-Za-z\\u0900-\\u097F\\s]{2,30}:?$",
-            Pattern.CASE_INSENSITIVE);
+
+    private static boolean containsDigit(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            if (Character.isDigit(s.charAt(i))) return true;
+        }
+        return false;
+    }
+
+    /** Linear-time group header detector (no regex backtracking). */
+    private static boolean isGroupHeader(String text) {
+        if (text == null) return false;
+        String trimmed = text.trim();
+        if (trimmed.length() < 5 || trimmed.length() > 45) return false;
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("for ")) return true;
+        return trimmed.contains("के लिए") || trimmed.contains("केलिए");
+    }
 
     private static final Map<String, Double> SPOKEN_NUMBERS;
     private static final Map<String, String> ALIASES;
@@ -533,7 +547,7 @@ public final class OfflineMacroEstimator {
         for (String raw : lines) {
             if (raw == null || raw.trim().isEmpty()) continue;
             String trimmed = raw.trim();
-            if (GROUP_HEADER_PATTERN.matcher(trimmed).matches()) {
+            if (isGroupHeader(trimmed)) {
                 merged.put("header_" + merged.size(), trimmed);
                 continue;
             }
@@ -571,7 +585,7 @@ public final class OfflineMacroEstimator {
             for (String raw : ingredientsText.split("\\r?\\n")) {
                 String trimmed = raw.trim().replaceFirst("^[•\\-*]+\\s*", "");
                 if (trimmed.isEmpty()) continue;
-                if (GROUP_HEADER_PATTERN.matcher(trimmed).matches() && !trimmed.matches(".*\\d.*")) {
+                if (isGroupHeader(trimmed) && !containsDigit(trimmed)) {
                     currentGroup = trimmed.replaceAll(":$", "").trim();
                     continue;
                 }

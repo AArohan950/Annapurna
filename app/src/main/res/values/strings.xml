@@ -93,7 +93,6 @@
     <string name="hint_fats">Fats (g)</string>
     <string name="hint_video_url">Paste YouTube, Instagram, or Recipe Page Link</string>
     <string name="action_import_web_recipe">Import Video / Recipe Info</string>
-    <string name="action_importing_recipe">Importing…</string>
     <string name="action_clear_media">Remove Video</string>
     <string name="media_badge_youtube">YouTube Video</string>
     <string name="media_badge_instagram">Instagram Reel</string>
@@ -137,7 +136,6 @@
     <string name="toast_youtube_imported">YouTube video details imported!</string>
     <string name="toast_instagram_imported">Instagram reel details imported!</string>
     <string name="toast_web_import_failed">Could not fetch web page details</string>
-    <string name="import_placeholder_recipe_name">Imported recipe (edit name)</string>
     <string name="toast_import_blocked_manual_entry">Couldn\'t fetch details — it may be private or behind a login. Link kept; please enter the name manually.</string>
     <string name="dialog_discard_title">Discard Changes?</string>
     <string name="dialog_discard_message">You have unsaved changes. Are you sure you want to leave without saving?</string>
@@ -386,7 +384,6 @@
     <string name="toast_delete_recipes_failed">Failed to delete recipes</string>
     <string name="toast_export_success">Backup exported successfully!</string>
     <string name="toast_export_failed">Export failed</string>
-    <string name="toast_import_empty_or_failed">No valid data found in backup file</string>
     <plurals name="toast_import_summary_plurals">
         <item quantity="one">Imported %1$d recipe (%2$d duplicate skipped)</item>
         <item quantity="other">Imported %1$d recipes (%2$d duplicates skipped)</item>
