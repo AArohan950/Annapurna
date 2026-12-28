@@ -1226,10 +1226,18 @@ public class AddRecipeActivity extends BaseActivity {
             });
         }
 
-        if (finalParsed.quantityMismatchWarning) {
-            Toast.makeText(this, "Check ingredient quantities after translation.", Toast.LENGTH_LONG).show();
+        if (finalParsed.isRoundupPage) {
+            Toast.makeText(this, R.string.import_warn_roundup_page, Toast.LENGTH_LONG).show();
+        } else if (finalParsed.quantityMismatchWarning) {
+            Toast.makeText(this, R.string.import_warn_quantity_drift, Toast.LENGTH_LONG).show();
+        } else if (!finalParsed.calorieSanityPassed) {
+            Toast.makeText(this, R.string.import_warn_macro_sanity, Toast.LENGTH_LONG).show();
+        } else if (finalParsed.isPer100gNutrition) {
+            Toast.makeText(this, R.string.import_note_per_100g, Toast.LENGTH_LONG).show();
+        } else if (finalParsed.hasPinnedCommentCue && finalParsed.ingredients.isEmpty()) {
+            Toast.makeText(this, R.string.import_note_pinned_comment_cue, Toast.LENGTH_LONG).show();
         } else if (finalParsed.translationTruncated) {
-            Toast.makeText(this, "Long notes skipped translation budget.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.import_warn_translation_truncated, Toast.LENGTH_LONG).show();
         } else if (!finalParsed.macroConfidenceSummary.isEmpty()) {
             Toast.makeText(this, finalParsed.macroConfidenceSummary, Toast.LENGTH_LONG).show();
         }

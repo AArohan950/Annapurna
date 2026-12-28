@@ -708,4 +708,10 @@
     <string name="import_tools_webview_message">पेज लोड होने दें, फिर दृश्य रेसिपी निकालने के लिए निकालें दबाएं।</string>
     <string name="import_tools_webview_extract">निकालें</string>
     <string name="share_multi_url_title">रेसिपी लिंक चुनें</string>
+    <string name="import_warn_roundup_page">यह लिंक एक रेसिपी की बजाय रेसिपी सूची जैसा लगता है।</string>
+    <string name="import_warn_quantity_drift">अनुवाद के बाद सामग्री की मात्रा जांच लें।</string>
+    <string name="import_warn_macro_sanity">कैलोरी जांच लें: दी गई सामग्री के हिसाब से मान कम लगते हैं।</string>
+    <string name="import_note_per_100g">सूचना: पोषण मान प्रति 100 ग्राम या 100 मिली के हैं।</string>
+    <string name="import_note_pinned_comment_cue">निर्माता के अनुसार मात्रा पिन की गई टिप्पणी या बायो लिंक में है।</string>
+    <string name="import_warn_translation_truncated">लंबी टिप्पणियों का अनुवाद नहीं किया गया।</string>
 </resources>

@@ -246,12 +246,16 @@ public final class VideoSignalExtractor {
         MacroSignals signals = new MacroSignals();
         signals.nutritionSource = sourceTag != null ? sourceTag : "creator_description";
         if (text == null || text.trim().isEmpty()) return signals;
+        text = ExtractionAccuracyUtil.normalizeIndicDigits(text);
 
         String lower = text.toLowerCase(Locale.ROOT);
         signals.perBatch = lower.contains("total macros") || lower.contains("entire recipe")
                 || lower.contains("entire batch") || lower.contains("whole recipe")
                 || lower.contains("for full batch");
-        signals.per100g = lower.contains("per 100g") || lower.contains("per 100 g");
+        signals.per100g = ExtractionAccuracyUtil.isPer100gUnit(lower);
+        if (signals.per100g && !signals.nutritionSource.endsWith("_per_100g")) {
+            signals.nutritionSource = signals.nutritionSource + "_per_100g";
+        }
 
         // 1. Compact social media shorthand first
         Matcher sm = SHORTHAND_MACROS.matcher(text);

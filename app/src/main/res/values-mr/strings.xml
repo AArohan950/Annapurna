@@ -708,4 +708,10 @@
     <string name="import_tools_webview_message">पृष्ठ लोड होऊ द्या, नंतर दिसणारी पाककृती काढण्यासाठी काढा दाबा.</string>
     <string name="import_tools_webview_extract">काढा</string>
     <string name="share_multi_url_title">पाककृती दुवा निवडा</string>
+    <string name="import_warn_roundup_page">हा दुवा एका पाककृतीऐवजी यादीसारखा दिसतो.</string>
+    <string name="import_warn_quantity_drift">भाषांतरानंतर साहित्याचे प्रमाण तपासा.</string>
+    <string name="import_warn_macro_sanity">कॅलरी तपासा: साहित्याच्या मानाने मूल्ये कमी दिसतात.</string>
+    <string name="import_note_per_100g">सूचना: पोषण मूल्ये प्रति 100 ग्रॅम किंवा 100 मिलीसाठी आहेत.</string>
+    <string name="import_note_pinned_comment_cue">मापे पिन केलेल्या कमेंटमध्ये किंवा बायो दुव्यात आहेत.</string>
+    <string name="import_warn_translation_truncated">लांब टिपांचे भाषांतर वगळले गेले.</string>
 </resources>

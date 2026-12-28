@@ -708,4 +708,10 @@
     <string name="import_tools_webview_message">পাতা লোড হওয়া পর্যন্ত অপেক্ষা করুন, তারপর দৃশ্যমান রেসিপি নিতে সংগ্রহ করুন চাপুন।</string>
     <string name="import_tools_webview_extract">সংগ্রহ করুন</string>
     <string name="share_multi_url_title">রেসিপি লিঙ্ক বেছে নিন</string>
+    <string name="import_warn_roundup_page">এই লিঙ্কটি একটি রেসিপির বদলে তালিকার মতো মনে হচ্ছে।</string>
+    <string name="import_warn_quantity_drift">অনুবাদের পর উপকরণের পরিমাণ যাচাই করুন।</string>
+    <string name="import_warn_macro_sanity">ক্যালোরি যাচাই করুন: উপকরণের তুলনায় মান কম মনে হচ্ছে।</string>
+    <string name="import_note_per_100g">নোট: পুষ্টিগুণ প্রতি 100 গ্রাম বা 100 মিলি হিসেবে দেওয়া আছে।</string>
+    <string name="import_note_pinned_comment_cue">পরিমাপ পিন করা মন্তব্য বা বায়ো লিঙ্কে দেওয়া আছে।</string>
+    <string name="import_warn_translation_truncated">দীর্ঘ নোট অনুবাদ করা হয়নি।</string>
 </resources>
