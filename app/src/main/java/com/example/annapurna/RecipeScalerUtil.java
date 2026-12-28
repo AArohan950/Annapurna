@@ -78,7 +78,43 @@ public class RecipeScalerUtil {
         rules.put("qt", new MetricRule(946.0, "ml"));
         rules.put("quart", new MetricRule(946.0, "ml"));
         rules.put("quarts", new MetricRule(946.0, "ml"));
+        // Indian & regional kitchen units
+        rules.put("katori", new MetricRule(150.0, "ml"));
+        rules.put("small katori", new MetricRule(100.0, "ml"));
+        rules.put("bowl", new MetricRule(240.0, "ml"));
+        rules.put("glass", new MetricRule(250.0, "ml"));
+        rules.put("chammach", new MetricRule(5.0, "ml"));
+        rules.put("chhota chammach", new MetricRule(5.0, "ml"));
+        rules.put("bada chammach", new MetricRule(15.0, "ml"));
+        rules.put("mutthi", new MetricRule(30.0, "g"));
+        rules.put("pinch", new MetricRule(0.35, "g"));
+        rules.put("clove", new MetricRule(4.0, "g"));
+        rules.put("cloves", new MetricRule(4.0, "g"));
+        rules.put("sprig", new MetricRule(2.0, "g"));
+        rules.put("sprigs", new MetricRule(2.0, "g"));
+        rules.put("inch", new MetricRule(10.0, "g"));
+        rules.put("tola", new MetricRule(11.66, "g"));
+        rules.put("pav", new MetricRule(250.0, "g"));
         METRIC_RULES = Collections.unmodifiableMap(rules);
+    }
+
+    /** Converts Unicode vulgar fractions (e.g. ½, ¼) into ASCII equivalents (1/2, 1/4). */
+    public static String replaceVulgarFractions(String input) {
+        if (input == null || input.isEmpty()) return "";
+        StringBuilder out = new StringBuilder(input.length() + 4);
+        for (int i = 0; i < input.length(); i++) {
+            char c = input.charAt(i);
+            int idx = VULGAR_FRACTION_CHARS.indexOf(c);
+            if (idx >= 0) {
+                if (i > 0 && Character.isDigit(input.charAt(i - 1))) {
+                    out.append(' ');
+                }
+                out.append(VULGAR_FRACTION_ASCII[idx]);
+            } else {
+                out.append(c);
+            }
+        }
+        return out.toString();
     }
 
     private static final Pattern RANGE_SEPARATOR =
@@ -540,6 +576,12 @@ public class RecipeScalerUtil {
         }
         if (!safeText(recipe.getFats()).isEmpty()) {
             parts.add("Fats: " + scaleNutritionValue(recipe.getFats(), baseServings, targetServings) + "g");
+        }
+        if (!safeText(recipe.getFiber()).isEmpty()) {
+            parts.add("Fiber: " + scaleNutritionValue(recipe.getFiber(), baseServings, targetServings) + "g");
+        }
+        if (!safeText(recipe.getNutritionSource()).isEmpty() && !parts.isEmpty()) {
+            parts.add("Source: " + safeText(recipe.getNutritionSource()).replace('_', ' '));
         }
         return parts;
     }

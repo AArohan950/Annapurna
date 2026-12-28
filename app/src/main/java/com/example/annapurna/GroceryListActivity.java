@@ -734,7 +734,17 @@ public class GroceryListActivity extends BaseActivity {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
             askedNotificationPermissionThisSession = true;
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.dialog_notification_rationale_title)
+                        .setMessage(R.string.dialog_notification_rationale_message)
+                        .setPositiveButton(R.string.action_allow, (dialog, which) ->
+                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS))
+                        .setNegativeButton(R.string.action_not_now, null)
+                        .show();
+            } else {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            }
         }
     }
 

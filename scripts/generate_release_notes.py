@@ -15,7 +15,7 @@ def get_current_version():
     code_match = re.search(r'versionCode\s*=\s*(\d+)', text)
     name_match = re.search(r'versionName\s*=\s*"([^"]+)"', text)
     code = int(code_match.group(1)) if code_match else 32
-    name = name_match.group(1) if name_match else "2.16.0"
+    name = name_match.group(1) if name_match else "2.17.0"
     return code, name
 
 def get_recent_commits():

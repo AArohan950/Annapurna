@@ -3,13 +3,8 @@
 
 package com.example.annapurna;
 
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.SequenceInputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import android.content.Context;
+
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.CharacterCodingException;
@@ -19,6 +14,8 @@ import java.nio.charset.IllegalCharsetNameException;
 import java.nio.charset.StandardCharsets;
 import java.nio.charset.UnsupportedCharsetException;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,8 +30,15 @@ import java.util.regex.Pattern;
  */
 public final class AddRecipeImportHelper {
 
-    private static final String DEFAULT_USER_AGENT =
-            "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36";
+    /** Reused translator instance so language-id/translate clients are not recreated per import. */
+    private static MlKitMetadataTranslator sharedTranslator;
+
+    private static synchronized MlKitMetadataTranslator getSharedTranslator() {
+        if (sharedTranslator == null) {
+            sharedTranslator = new MlKitMetadataTranslator();
+        }
+        return sharedTranslator;
+    }
 
     /** How much of a response is inspected for a BOM / meta charset declaration. */
     static final int CHARSET_SNIFF_BYTES = 8192;
@@ -56,10 +60,23 @@ public final class AddRecipeImportHelper {
     static final class FetchResult {
         final int status;
         final String body;
+        final String charsetName;
+        final long retryAfterMs;
+        final long elapsedMs;
+        final String errorReason;
 
         FetchResult(int status, String body) {
+            this(status, body, "UTF-8", 0L, 0L, "");
+        }
+
+        FetchResult(int status, String body, String charsetName,
+                    long retryAfterMs, long elapsedMs, String errorReason) {
             this.status = status;
             this.body = body == null ? "" : body;
+            this.charsetName = charsetName == null ? "" : charsetName;
+            this.retryAfterMs = retryAfterMs;
+            this.elapsedMs = elapsedMs;
+            this.errorReason = errorReason == null ? "" : errorReason;
         }
 
         boolean isHttpError() {
@@ -105,41 +122,110 @@ public final class AddRecipeImportHelper {
             String cleanUrl, String source, boolean translateEnabled,
             String originalHeaderTemplate, String targetLanguage)
             throws Exception {
+        return fetchAndParseRecipe(null, cleanUrl, source, translateEnabled,
+                originalHeaderTemplate, targetLanguage, null);
+    }
+
+    /** Full pipeline with optional context (diagnostics + custom macros) and cancellation flag. */
+    public static WebRecipeParserUtil.ParsedWebRecipe fetchAndParseRecipe(
+            Context context,
+            String cleanUrl, String source, boolean translateEnabled,
+            String originalHeaderTemplate, String targetLanguage,
+            AtomicBoolean cancelled)
+            throws Exception {
         WebRecipeParserUtil.ParsedWebRecipe parsed = new WebRecipeParserUtil.ParsedWebRecipe();
         if (cleanUrl == null || cleanUrl.isEmpty()) {
             parsed.needsManualEntry = true;
             return parsed;
         }
-        parsed.sourceUrl = cleanUrl;
+        String effectiveUrl = ImportNetworkUtil.isShortenerUrl(cleanUrl)
+                ? ImportNetworkUtil.resolveShortUrl(cleanUrl, cancelled)
+                : cleanUrl;
+        if (!effectiveUrl.equals(cleanUrl)) {
+            String normalizedResolved = LinkParserUtil.normalizeWebUrl(effectiveUrl);
+            if (!normalizedResolved.isEmpty()) effectiveUrl = normalizedResolved;
+            source = LinkParserUtil.detectSource(effectiveUrl);
+        }
+        parsed.sourceUrl = effectiveUrl;
+        String acceptLang = ImportNetworkUtil.buildAcceptLanguageHeader(targetLanguage);
         boolean sawBlocked = false;
         boolean sawFailure = false;
+        long totalStart = System.currentTimeMillis();
+        String branch = source != null && !source.isEmpty() ? source.toLowerCase(Locale.ROOT) : "web";
+        int lastStatus = 0;
+        String lastCharset = "";
+        long maxRetryAfter = 0L;
+        String lastErrorReason = "";
 
         if (LinkParserUtil.SOURCE_YOUTUBE.equals(source)) {
-            String ytId = LinkParserUtil.extractYouTubeId(cleanUrl);
-            // Thumbnail-only fallback up front, so it survives every fetch failing.
+            String ytId = LinkParserUtil.extractYouTubeId(effectiveUrl);
+            int urlStartSec = LinkParserUtil.extractYouTubeTimestampSeconds(cleanUrl);
+            if (urlStartSec > 0) parsed.introSkipSeconds = urlStartSec;
             if (ytId != null) {
                 String thumb = LinkParserUtil.getYouTubeThumbnailUrl(ytId);
                 if (thumb != null) parsed.thumbnailUrl = thumb;
             }
-            String oEmbedUrl = LinkParserUtil.getYouTubeOEmbedUrl(cleanUrl);
+            String oEmbedUrl = LinkParserUtil.getYouTubeOEmbedUrl(effectiveUrl);
             if (oEmbedUrl != null) {
-                FetchResult oEmbed = fetchUrl(oEmbedUrl, 50_000, null);
+                FetchResult oEmbed = fetchUrl(oEmbedUrl, 50_000, null, acceptLang, cancelled);
                 sawBlocked |= oEmbed.looksBlocked();
                 sawFailure |= oEmbed.isHttpError();
+                lastStatus = oEmbed.status;
+                lastCharset = oEmbed.charsetName;
+                maxRetryAfter = Math.max(maxRetryAfter, oEmbed.retryAfterMs);
+                if (!oEmbed.errorReason.isEmpty()) lastErrorReason = oEmbed.errorReason;
                 if (!oEmbed.body.isEmpty()) {
+                    branch = "youtube_oembed";
                     mergeParsedRecipe(parsed,
                             WebRecipeParserUtil.parseYouTubeOEmbedJson(oEmbed.body, ytId));
                 }
             }
-            if (parsed.name.isEmpty()) {
+            // Fetch watch page whenever title, ingredients, instructions, or macros are missing.
+            if (parsed.name.isEmpty() || parsed.ingredients.isEmpty()
+                    || parsed.instructions.isEmpty() || parsed.calories.isEmpty()) {
+                String langParam = (targetLanguage != null && !targetLanguage.trim().isEmpty())
+                        ? "&hl=" + targetLanguage.trim().toLowerCase(Locale.ROOT)
+                        : "";
                 String watchUrl = ytId != null
-                        ? LinkParserUtil.getCanonicalYouTubeUrl(ytId) + "&hl=en" : cleanUrl;
-                FetchResult watch = fetchUrl(watchUrl, 1_200_000, null);
+                        ? LinkParserUtil.getCanonicalYouTubeUrl(ytId) + langParam : effectiveUrl;
+                FetchResult watch = fetchUrl(watchUrl, 1_200_000, null, acceptLang, cancelled);
                 sawBlocked |= watch.looksBlocked();
                 sawFailure |= watch.isHttpError();
+                lastStatus = watch.status;
+                lastCharset = watch.charsetName;
+                maxRetryAfter = Math.max(maxRetryAfter, watch.retryAfterMs);
+                if (!watch.errorReason.isEmpty()) lastErrorReason = watch.errorReason;
                 if (!watch.body.isEmpty()) {
+                    branch = "youtube_watch";
                     mergeParsedRecipe(parsed,
                             WebRecipeParserUtil.parseYouTubeHtml(watch.body, ytId));
+                }
+            }
+            // Tier 3: YouTube timedtext caption tracks when description omits steps or macros.
+            if ((parsed.ingredients.isEmpty() || parsed.instructions.isEmpty() || parsed.calories.isEmpty())
+                    && !parsed.captionTracks.isEmpty()
+                    && (cancelled == null || !cancelled.get())) {
+                VideoSignalExtractor.CaptionTrack best = parsed.captionTracks.get(0);
+                FetchResult captions = fetchUrl(best.baseUrl, 400_000, null, acceptLang, cancelled);
+                if (captions.status == 200 && !captions.body.isEmpty()) {
+                    String transcript = VideoSignalExtractor.parseTimedTextTranscript(captions.body);
+                    if (!transcript.isEmpty()) {
+                        VideoSignalExtractor.MacroSignals spokenMacros =
+                                VideoSignalExtractor.extractMacrosFromText(
+                                        transcript, parsed.servings, "youtube_captions");
+                        if (spokenMacros.hasAnyMacro() && parsed.calories.isEmpty()) {
+                            parsed.calories = spokenMacros.calories;
+                            if (parsed.protein.isEmpty()) parsed.protein = spokenMacros.protein;
+                            if (parsed.carbs.isEmpty()) parsed.carbs = spokenMacros.carbs;
+                            if (parsed.fats.isEmpty()) parsed.fats = spokenMacros.fats;
+                            parsed.nutritionSource = "youtube_captions";
+                            parsed.nutritionSnippet = spokenMacros.sourceSnippet;
+                        }
+                        if (parsed.instructions.isEmpty()) {
+                            WebRecipeParserUtil.extractRecipeFromVideoDescription(transcript, parsed);
+                        }
+                        branch = "youtube_captions";
+                    }
                 }
             }
             if (parsed.name.isEmpty() && ytId != null) {
@@ -212,21 +298,72 @@ public final class AddRecipeImportHelper {
             }
         }
 
+        // Tier 2: follow a linked full-recipe blog URL found inside a video description.
+        if (!parsed.linkedBlogUrl.isEmpty()
+                && (parsed.ingredients.isEmpty() || parsed.instructions.isEmpty() || parsed.calories.isEmpty())
+                && (cancelled == null || !cancelled.get())) {
+            FetchResult blog = fetchUrl(parsed.linkedBlogUrl, 450_000, null, acceptLang, cancelled);
+            if (blog.status == 200 && !blog.body.isEmpty()) {
+                branch = branch + "+linked_blog";
+                mergeParsedRecipe(parsed, WebRecipeParserUtil.parseHtml(blog.body));
+            }
+        }
+
+        // Tier 5: 100% offline macro estimation when ingredients exist without macros.
+        if (parsed.calories.isEmpty() && !parsed.ingredients.isEmpty()) {
+            Map<String, CustomIngredientStore.CustomMacroEntry> custom =
+                    context != null ? CustomIngredientStore.asLookupMap(context) : null;
+            OfflineMacroEstimator.MacroEstimate est = OfflineMacroEstimator.estimate(
+                    parsed.ingredients, parsed.instructions, parsed.servings, custom);
+            if (est.matchedCount > 0 && est.caloriesPerServing > 0) {
+                parsed.calories = VideoSignalExtractor.formatClean(est.caloriesPerServing);
+                parsed.protein = VideoSignalExtractor.formatClean(est.proteinPerServing);
+                parsed.carbs = VideoSignalExtractor.formatClean(est.carbsPerServing);
+                parsed.fats = VideoSignalExtractor.formatClean(est.fatsPerServing);
+                if (parsed.fiber.isEmpty() && est.fiberPerServing > 0) {
+                    parsed.fiber = VideoSignalExtractor.formatClean(est.fiberPerServing);
+                }
+                if (parsed.sodium.isEmpty() && est.sodiumMgPerServing > 0) {
+                    parsed.sodium = VideoSignalExtractor.formatClean(est.sodiumMgPerServing);
+                }
+                parsed.nutritionSource = "offline_estimate";
+                parsed.macroConfidenceSummary = est.confidenceSummary();
+            }
+        }
+
         WebRecipeParserUtil.sanitizeNoiseFields(parsed);
-        parsed.sourceUrl = cleanUrl;
+        parsed.sourceUrl = effectiveUrl;
+        parsed.httpStatus = lastStatus;
+        parsed.parserBranch = branch;
+        parsed.detectedCharset = lastCharset;
+        parsed.retryAfterMs = maxRetryAfter;
+        parsed.elapsedMs = System.currentTimeMillis() - totalStart;
+
         if (parsed.name.isEmpty()) {
-            // Nothing usable fetched: manual entry with the link (and any
-            // thumbnail/chef that did come through) instead of an empty import.
             parsed.needsManualEntry = true;
             parsed.importBlocked = sawBlocked || sawFailure;
         } else {
             parsed.needsManualEntry = false;
             parsed.importBlocked = false;
         }
-        if (translateEnabled) {
-            try (MlKitMetadataTranslator translator = new MlKitMetadataTranslator()) {
+
+        if (context != null) {
+            ImportDiagnosticsStore.record(context, new ImportDiagnosticsStore.DiagnosticEntry(
+                    System.currentTimeMillis(),
+                    ImportDiagnosticsStore.hostForUrl(effectiveUrl),
+                    lastStatus,
+                    branch,
+                    lastCharset,
+                    parsed.elapsedMs,
+                    !lastErrorReason.isEmpty() ? lastErrorReason
+                            : (parsed.importBlocked ? "blocked_or_wall" : "ok")
+            ));
+        }
+
+        if (translateEnabled && (cancelled == null || !cancelled.get())) {
+            try {
                 ImportTranslationUtil.translateIfNeeded(
-                        parsed, true, translator, originalHeaderTemplate, targetLanguage);
+                        parsed, true, getSharedTranslator(), originalHeaderTemplate, targetLanguage);
             } catch (Exception ignored) {
                 // Keep the original metadata; translation must never block import.
             }
@@ -234,22 +371,72 @@ public final class AddRecipeImportHelper {
         return parsed;
     }
 
+    /** Quality-based merge preferring richer text fields and higher-resolution thumbnails. */
     public static void mergeParsedRecipe(
             WebRecipeParserUtil.ParsedWebRecipe target,
             WebRecipeParserUtil.ParsedWebRecipe source
     ) {
         if (target == null || source == null) return;
         WebRecipeParserUtil.sanitizeNoiseFields(source);
-        if (target.name.isEmpty()) target.name = source.name;
-        if (target.chef.isEmpty()) target.chef = source.chef;
-        if (target.thumbnailUrl.isEmpty()) target.thumbnailUrl = source.thumbnailUrl;
-        if (target.ingredients.isEmpty()) target.ingredients = source.ingredients;
-        if (target.instructions.isEmpty()) target.instructions = source.instructions;
-        if (target.notes.isEmpty()) target.notes = source.notes;
-        if (target.servings == 0) target.servings = source.servings;
-        if (target.prepTimeMinutes == 0) target.prepTimeMinutes = source.prepTimeMinutes;
-        if (target.cookTimeMinutes == 0) target.cookTimeMinutes = source.cookTimeMinutes;
-        if (target.category.isEmpty()) target.category = source.category;
+        if (isBetterTitle(target.name, source.name)) target.name = source.name;
+        if (target.chef.isEmpty() && !source.chef.isEmpty()) target.chef = source.chef;
+        if (isBetterThumbnail(target.thumbnailUrl, source.thumbnailUrl)) {
+            target.thumbnailUrl = source.thumbnailUrl;
+        }
+        if (source.ingredients.length() > target.ingredients.length()) {
+            target.ingredients = source.ingredients;
+        }
+        if (source.instructions.length() > target.instructions.length()) {
+            target.instructions = source.instructions;
+        }
+        if (source.notes.length() > target.notes.length() && target.notes.isEmpty()) {
+            target.notes = source.notes;
+        }
+        if (target.servings == 0 && source.servings > 0) target.servings = source.servings;
+        if (target.prepTimeMinutes == 0 && source.prepTimeMinutes > 0) {
+            target.prepTimeMinutes = source.prepTimeMinutes;
+        }
+        if (target.cookTimeMinutes == 0 && source.cookTimeMinutes > 0) {
+            target.cookTimeMinutes = source.cookTimeMinutes;
+        }
+        if (target.category.isEmpty() || (target.categoryGuessed && !source.category.isEmpty() && !source.categoryGuessed)) {
+            if (!source.category.isEmpty()) {
+                target.category = source.category;
+                target.categoryGuessed = source.categoryGuessed;
+            }
+        }
+        if (target.calories.isEmpty()) target.calories = source.calories;
+        if (target.protein.isEmpty()) target.protein = source.protein;
+        if (target.carbs.isEmpty()) target.carbs = source.carbs;
+        if (target.fats.isEmpty()) target.fats = source.fats;
+        if (target.fiber.isEmpty()) target.fiber = source.fiber;
+        if (target.sugar.isEmpty()) target.sugar = source.sugar;
+        if (target.sodium.isEmpty()) target.sodium = source.sodium;
+        if (target.saturatedFat.isEmpty()) target.saturatedFat = source.saturatedFat;
+        if (target.servingWeightGrams.isEmpty()) target.servingWeightGrams = source.servingWeightGrams;
+        if (target.nutritionSource.isEmpty()) target.nutritionSource = source.nutritionSource;
+        if (target.nutritionSnippet.isEmpty()) target.nutritionSnippet = source.nutritionSnippet;
+        if (target.yieldText.isEmpty()) target.yieldText = source.yieldText;
+        if (target.difficulty.isEmpty()) target.difficulty = source.difficulty;
+        if (target.cookware.isEmpty()) target.cookware = source.cookware;
+        if (target.dietaryTags.isEmpty()) target.dietaryTags = source.dietaryTags;
+        if (target.occasionHint.isEmpty()) target.occasionHint = source.occasionHint;
+        if (target.budgetNote.isEmpty()) target.budgetNote = source.budgetNote;
+        if (target.whistleNote.isEmpty()) target.whistleNote = source.whistleNote;
+        if (target.flameNote.isEmpty()) target.flameNote = source.flameNote;
+        if (target.detectedTemp.isEmpty()) target.detectedTemp = source.detectedTemp;
+        if (target.linkedBlogUrl.isEmpty()) target.linkedBlogUrl = source.linkedBlogUrl;
+        if (target.companionLinks.isEmpty()) target.companionLinks = source.companionLinks;
+        if (target.introSkipSeconds == 0 && source.introSkipSeconds > 0) {
+            target.introSkipSeconds = source.introSkipSeconds;
+        }
+        target.isVerticalVideo = target.isVerticalVideo || source.isVerticalVideo;
+        if (target.captionTracks.isEmpty() && !source.captionTracks.isEmpty()) {
+            target.captionTracks = source.captionTracks;
+        }
+        if (target.chapterMarkers.isEmpty() && !source.chapterMarkers.isEmpty()) {
+            target.chapterMarkers = source.chapterMarkers;
+        }
         if (target.sourceUrl.isEmpty()) target.sourceUrl = source.sourceUrl;
         target.importBlocked = target.importBlocked || source.importBlocked;
         target.hasRichDetails = !target.ingredients.isEmpty()
@@ -259,81 +446,56 @@ public final class AddRecipeImportHelper {
                 || !target.notes.isEmpty();
     }
 
+    private static boolean isBetterTitle(String current, String candidate) {
+        if (candidate == null || candidate.trim().isEmpty()) return false;
+        if (current == null || current.isEmpty()) return true;
+        boolean curTrunc = current.endsWith("...") || current.endsWith("…");
+        boolean candTrunc = candidate.endsWith("...") || candidate.endsWith("…");
+        return curTrunc && !candTrunc;
+    }
+
+    private static boolean isBetterThumbnail(String current, String candidate) {
+        if (candidate == null || candidate.trim().isEmpty()) return false;
+        if (current == null || current.trim().isEmpty()) return true;
+        return thumbQualityScore(candidate) > thumbQualityScore(current);
+    }
+
+    private static int thumbQualityScore(String url) {
+        String lower = url.toLowerCase(Locale.ROOT);
+        if (lower.contains("maxresdefault")) return 4;
+        if (lower.contains("sddefault")) return 3;
+        if (lower.contains("hqdefault")) return 2;
+        if (lower.contains("mqdefault")) return 1;
+        return 2;
+    }
+
     /**
      * Fetches a URL without swallowing the outcome: HTTP errors keep their
      * status (and error body, which often carries the login-wall markers) so
      * callers can tell "blocked" apart from "empty metadata".
      */
     static FetchResult fetchUrl(String targetUrl, int maxChars, String customUserAgent) {
-        HttpURLConnection conn = null;
-        try {
-            URL url = new URL(targetUrl);
-            conn = (HttpURLConnection) url.openConnection();
-            conn.setConnectTimeout(7000);
-            conn.setReadTimeout(7000);
-            conn.setInstanceFollowRedirects(true);
-            String ua = (customUserAgent != null && !customUserAgent.isEmpty())
-                    ? customUserAgent
-                    : DEFAULT_USER_AGENT;
-            conn.setRequestProperty("User-Agent", ua);
-            // Accept-Language is intentionally fixed to English: it only asks the server
-            // which language variant to serve (e.g. YouTube/Instagram chrome and captions),
-            // it does not declare an encoding. Recipe text itself is returned in whatever
-            // language the page uses, and its bytes are decoded with the charset resolved
-            // below, so Hindi/Marathi/Spanish titles are not affected by this header.
-            conn.setRequestProperty("Accept-Language", "en-US,en;q=0.9");
-
-            int status = conn.getResponseCode();
-            InputStream stream = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
-            if (stream == null) {
-                return new FetchResult(status, "");
-            }
-            DecodedStream decoded = openDecodedStream(conn);
-            StringBuilder body = new StringBuilder();
-            try (BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(decoded.stream, decoded.charset))) {
-                String line;
-                while ((line = reader.readLine()) != null && body.length() < maxChars) {
-                    body.append(line).append("\n");
-                }
-            }
-            return new FetchResult(status, repairMojibake(body.toString()));
-        } catch (Exception e) {
-            return new FetchResult(-1, "");
-        } finally {
-            if (conn != null) conn.disconnect();
-        }
+        return fetchUrl(targetUrl, maxChars, customUserAgent, "en-US,en;q=0.9", null);
     }
 
-    // The stream and its charset must be resolved together: when the Content-Type header
-    // carries no usable charset, the first bytes are read up front to sniff a BOM or meta
-    // declaration and then replayed into the decoder, so no content is lost.
-    private static final class DecodedStream {
-        final InputStream stream;
-        final Charset charset;
-
-        DecodedStream(InputStream stream, Charset charset) {
-            this.stream = stream;
-            this.charset = charset;
+    /** Hardened fetch delegating redirects, SSRF checks, gzip/deflate, raw byte cap, and caching to ImportNetworkUtil. */
+    static FetchResult fetchUrl(String targetUrl, int maxChars, String customUserAgent,
+                                String acceptLanguage, AtomicBoolean cancelled) {
+        int rawByteLimit = Math.min(Math.max(maxChars, 16_384) * 2, 2_500_000);
+        ImportNetworkUtil.RawResponse response = ImportNetworkUtil.fetchBytes(
+                targetUrl, rawByteLimit, customUserAgent, acceptLanguage, true, cancelled);
+        if (response.bytes.length == 0) {
+            return new FetchResult(response.status, "", "", response.retryAfterMs,
+                    response.elapsedMs, response.errorReason);
         }
-    }
-
-    private static DecodedStream openDecodedStream(HttpURLConnection conn) throws Exception {
-        InputStream raw = conn.getInputStream();
-        Charset headerCharset = charsetFromContentType(conn.getContentType());
-        if (headerCharset != null) {
-            return new DecodedStream(raw, headerCharset);
+        Charset charset = resolveCharset(response.contentType, response.bytes,
+                Math.min(response.bytes.length, CHARSET_SNIFF_BYTES));
+        String decoded = repairMojibake(new String(response.bytes, charset));
+        if (decoded.length() > maxChars) {
+            decoded = decoded.substring(0, maxChars);
         }
-        byte[] prefix = new byte[CHARSET_SNIFF_BYTES];
-        int length = 0;
-        while (length < prefix.length) {
-            int read = raw.read(prefix, length, prefix.length - length);
-            if (read < 0) break;
-            length += read;
-        }
-        Charset charset = charsetFromPrefix(prefix, length);
-        InputStream replayed = new SequenceInputStream(new ByteArrayInputStream(prefix, 0, length), raw);
-        return new DecodedStream(replayed, charset);
+        return new FetchResult(response.status, decoded, charset.name(),
+                response.retryAfterMs, response.elapsedMs, response.errorReason);
     }
 
     /**

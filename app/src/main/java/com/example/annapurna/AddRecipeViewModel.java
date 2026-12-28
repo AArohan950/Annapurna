@@ -8,12 +8,37 @@ import android.app.Application;
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MutableLiveData;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class AddRecipeViewModel extends AndroidViewModel {
 
+    public static final class ImportOutcome {
+        public final WebRecipeParserUtil.ParsedWebRecipe parsed;
+        public final String source;
+        public final boolean isAutoTrigger;
+        public final boolean failed;
+        public final String localThumbnailUri;
+
+        public ImportOutcome(WebRecipeParserUtil.ParsedWebRecipe parsed,
+                             String source,
+                             boolean isAutoTrigger,
+                             boolean failed,
+                             String localThumbnailUri) {
+            this.parsed = parsed;
+            this.source = source;
+            this.isAutoTrigger = isAutoTrigger;
+            this.failed = failed;
+            this.localThumbnailUri = localThumbnailUri != null ? localThumbnailUri : "";
+        }
+    }
+
     private final RecipeRepository repository;
+    private final MutableLiveData<Boolean> importingState = new MutableLiveData<>(false);
+    private final MutableLiveData<ImportOutcome> importOutcome = new MutableLiveData<>(null);
+    private AtomicBoolean activeCancelFlag = new AtomicBoolean(false);
 
     public AddRecipeViewModel(@NonNull Application application) {
         super(application);
@@ -32,6 +57,65 @@ public class AddRecipeViewModel extends AndroidViewModel {
         return repository.getLabelsForRecipe(recipeId);
     }
 
+    public LiveData<Boolean> getImportingState() {
+        return importingState;
+    }
+
+    public LiveData<ImportOutcome> getImportOutcome() {
+        return importOutcome;
+    }
+
+    public void clearImportOutcome() {
+        importOutcome.setValue(null);
+    }
+
+    public void cancelActiveImport() {
+        activeCancelFlag.set(true);
+        importingState.postValue(false);
+    }
+
+    public void startWebImport(String cleanUrl, String source, boolean translateEnabled,
+                               String originalHeaderTemplate, String targetLanguage,
+                               boolean isAutoTrigger) {
+        activeCancelFlag.set(true);
+        AtomicBoolean cancelFlag = new AtomicBoolean(false);
+        activeCancelFlag = cancelFlag;
+        importingState.postValue(true);
+
+        Application app = getApplication();
+        ((AnnapurnaApp) app).getDiskIOExecutor().execute(() -> {
+            try {
+                WebRecipeParserUtil.ParsedWebRecipe parsed =
+                        AddRecipeImportHelper.fetchAndParseRecipe(
+                                app,
+                                cleanUrl,
+                                source,
+                                translateEnabled,
+                                originalHeaderTemplate,
+                                targetLanguage,
+                                cancelFlag
+                        );
+                if (cancelFlag.get()) {
+                    importingState.postValue(false);
+                    return;
+                }
+                // Eagerly persist remote CDN thumbnail locally so expiring links never break.
+                String localThumb = "";
+                if (parsed.thumbnailUrl != null && RemoteThumbnailSaver.isRemoteThumbnail(parsed.thumbnailUrl)) {
+                    String saved = RemoteThumbnailSaver.saveThumbnailLocally(app, parsed.thumbnailUrl);
+                    if (saved != null) localThumb = saved;
+                }
+                importingState.postValue(false);
+                importOutcome.postValue(new ImportOutcome(parsed, source, isAutoTrigger, false, localThumb));
+            } catch (Exception e) {
+                if (!cancelFlag.get()) {
+                    importingState.postValue(false);
+                    importOutcome.postValue(new ImportOutcome(null, source, isAutoTrigger, true, ""));
+                }
+            }
+        });
+    }
+
     public void createLabel(String name) {
         repository.createLabel(name);
     }
@@ -46,5 +130,11 @@ public class AddRecipeViewModel extends AndroidViewModel {
 
     public void checkDuplicateByImportUrl(String url, int excludeId, RecipeRepository.DuplicateRecipeCallback callback) {
         repository.findDuplicateRecipeByImportUrl(url, excludeId, callback);
+    }
+
+    @Override
+    protected void onCleared() {
+        super.onCleared();
+        activeCancelFlag.set(true);
     }
 }
