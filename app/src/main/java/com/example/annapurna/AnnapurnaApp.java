@@ -65,99 +65,129 @@ public class AnnapurnaApp extends Application {
         }
     }
 
-    public void drainOfflineQueueIfReady() {
-        if (!isDrainingQueue.compareAndSet(false, true)) return;
-        diskIOExecutor.execute(() -> {
-            try {
-                if (!ImportQueueStore.isOnline(this)) return;
-                List<ImportQueueStore.QueuedItem> items = ImportQueueStore.queuedItems(this);
-                if (items.isEmpty()) return;
-                long now = System.currentTimeMillis();
-                AppDatabase db = AppDatabase.getInstance(this);
-                for (ImportQueueStore.QueuedItem item : items) {
-                    if (item.nextRetryAfterMillis > now) continue;
-                    if (item.retryCount >= 3) continue;
-                    String cleanUrl = LinkParserUtil.normalizeWebUrl(item.url);
-                    if (cleanUrl.isEmpty()) {
-                        ImportQueueStore.remove(this, item.url);
-                        continue;
-                    }
-                    try {
-                        String source = LinkParserUtil.detectSource(cleanUrl);
-                        WebRecipeParserUtil.ParsedWebRecipe parsed =
-                                AddRecipeImportHelper.fetchAndParseRecipe(
-                                        this, cleanUrl, source,
-                                        ThemeHelper.isTranslateImportsEnabled(this),
-                                        getString(R.string.import_original_text_header),
-                                        LanguageHelper.effectiveAppLanguageCode(this),
-                                        null);
-                        if (parsed != null && !parsed.needsManualEntry && !parsed.name.isEmpty()) {
-                            boolean duplicateExists = false;
-                            if (!LinkParserUtil.duplicateImportKey(parsed.sourceUrl).isEmpty()) {
-                                for (RecipeEntity existing : db.recipeDao().getAllRecipesList()) {
-                                    if (LinkParserUtil.isSameImportUrl(parsed.sourceUrl, existing.getVideoPath())) {
-                                        duplicateExists = true;
-                                        break;
-                                    }
+    /** Outcome summary for one sequential offline queue drain pass. */
+    public static final class QueueBatchResult {
+        public final int imported;
+        public final int skippedDuplicates;
+        public final int failed;
+
+        public QueueBatchResult(int imported, int skippedDuplicates, int failed) {
+            this.imported = imported;
+            this.skippedDuplicates = skippedDuplicates;
+            this.failed = failed;
+        }
+    }
+
+    /** Drains ready offline queued links on a background thread and returns counts. */
+    public QueueBatchResult drainOfflineQueueNow() {
+        if (!isDrainingQueue.compareAndSet(false, true)) {
+            return new QueueBatchResult(0, 0, 0);
+        }
+        int imported = 0;
+        int skippedDuplicates = 0;
+        int failed = 0;
+        try {
+            if (!ImportQueueStore.isOnline(this)) {
+                return new QueueBatchResult(0, 0, 0);
+            }
+            List<ImportQueueStore.QueuedItem> items = ImportQueueStore.queuedItems(this);
+            if (items.isEmpty()) {
+                return new QueueBatchResult(0, 0, 0);
+            }
+            long now = System.currentTimeMillis();
+            AppDatabase db = AppDatabase.getInstance(this);
+            for (ImportQueueStore.QueuedItem item : items) {
+                if (item.nextRetryAfterMillis > now) continue;
+                if (item.retryCount >= ImportQueueStore.MAX_AUTO_RETRIES) continue;
+                String cleanUrl = LinkParserUtil.normalizeWebUrl(item.url);
+                if (cleanUrl.isEmpty()) {
+                    ImportQueueStore.remove(this, item.url);
+                    continue;
+                }
+                try {
+                    String source = LinkParserUtil.detectSource(cleanUrl);
+                    WebRecipeParserUtil.ParsedWebRecipe parsed =
+                            AddRecipeImportHelper.fetchAndParseRecipe(
+                                    this, cleanUrl, source,
+                                    ThemeHelper.isTranslateImportsEnabled(this),
+                                    getString(R.string.import_original_text_header),
+                                    LanguageHelper.effectiveAppLanguageCode(this),
+                                    null);
+                    if (parsed != null && !parsed.needsManualEntry && !parsed.name.isEmpty()) {
+                        boolean duplicateExists = false;
+                        if (!LinkParserUtil.duplicateImportKey(parsed.sourceUrl).isEmpty()) {
+                            for (RecipeEntity existing : db.recipeDao().getAllRecipesList()) {
+                                if (LinkParserUtil.isSameImportUrl(parsed.sourceUrl, existing.getVideoPath())) {
+                                    duplicateExists = true;
+                                    break;
                                 }
                             }
-                            if (duplicateExists) {
-                                ImportQueueStore.remove(this, item.url);
-                                continue;
-                            }
-                            String thumbUrl = parsed.thumbnailUrl;
-                            if (RemoteThumbnailSaver.isRemoteThumbnail(thumbUrl)) {
-                                String saved = RemoteThumbnailSaver.saveThumbnailLocally(this, thumbUrl);
-                                if (saved != null) thumbUrl = saved;
-                            }
-                            RecipeEntity entity = new RecipeEntity(
-                                    parsed.name,
-                                    parsed.chef.isEmpty() ? getString(R.string.app_name) : parsed.chef,
-                                    parsed.category.isEmpty() ? "General" : parsed.category,
-                                    parsed.sourceUrl
-                            );
-                            entity.setIngredients(parsed.ingredients);
-                            entity.setInstructions(parsed.instructions);
-                            entity.setCookingNotes(parsed.notes);
-                            entity.setCalories(parsed.calories);
-                            entity.setProtein(parsed.protein);
-                            entity.setCarbs(parsed.carbs);
-                            entity.setFats(parsed.fats);
-                            entity.setFiber(parsed.fiber);
-                            entity.setSugar(parsed.sugar);
-                            entity.setSodium(parsed.sodium);
-                            entity.setSaturatedFat(parsed.saturatedFat);
-                            entity.setServingWeightGrams(parsed.servingWeightGrams);
-                            entity.setNutritionSource(parsed.nutritionSource);
-                            entity.setSourceLanguage(parsed.sourceLanguage);
-                            entity.setOriginalName(parsed.originalName);
-                            entity.setOriginalIngredients(parsed.originalIngredients);
-                            entity.setOriginalInstructions(parsed.originalInstructions);
-                            entity.setCookware(parsed.cookware);
-                            entity.setDietaryTags(parsed.dietaryTags);
-                            entity.setYieldText(parsed.yieldText);
-                            entity.setIntroSkipSeconds(parsed.introSkipSeconds);
-                            entity.setVideoSource(LinkParserUtil.detectSource(parsed.sourceUrl));
-                            entity.setThumbnailUrl(thumbUrl);
-                            long newId = db.recipeDao().insertRecipe(entity);
-                            if (newId > 0) {
-                                ImportHistoryStore.record(this, new ImportHistoryStore.Entry(
-                                        (int) newId, entity.getName(), entity.getVideoPath(),
-                                        entity.getVideoSource(), System.currentTimeMillis()));
-                            }
-                            ImportQueueStore.remove(this, item.url);
-                        } else {
-                            ImportQueueStore.recordFailure(this, item.url, "incomplete_or_blocked",
-                                    parsed != null ? parsed.retryAfterMs : 0L);
                         }
-                    } catch (Exception e) {
-                        ImportQueueStore.recordFailure(this, item.url, "network_error", 0L);
+                        if (duplicateExists) {
+                            ImportQueueStore.remove(this, item.url);
+                            skippedDuplicates++;
+                            continue;
+                        }
+                        String thumbUrl = parsed.thumbnailUrl;
+                        if (RemoteThumbnailSaver.isRemoteThumbnail(thumbUrl)) {
+                            String saved = RemoteThumbnailSaver.saveThumbnailLocally(this, thumbUrl);
+                            if (saved != null) thumbUrl = saved;
+                        }
+                        RecipeEntity entity = new RecipeEntity(
+                                parsed.name,
+                                parsed.chef.isEmpty() ? getString(R.string.app_name) : parsed.chef,
+                                parsed.category.isEmpty() ? "General" : parsed.category,
+                                parsed.sourceUrl
+                        );
+                        entity.setIngredients(parsed.ingredients);
+                        entity.setInstructions(parsed.instructions);
+                        entity.setCookingNotes(parsed.notes);
+                        entity.setCalories(parsed.calories);
+                        entity.setProtein(parsed.protein);
+                        entity.setCarbs(parsed.carbs);
+                        entity.setFats(parsed.fats);
+                        entity.setFiber(parsed.fiber);
+                        entity.setSugar(parsed.sugar);
+                        entity.setSodium(parsed.sodium);
+                        entity.setSaturatedFat(parsed.saturatedFat);
+                        entity.setServingWeightGrams(parsed.servingWeightGrams);
+                        entity.setNutritionSource(parsed.nutritionSource);
+                        entity.setSourceLanguage(parsed.sourceLanguage);
+                        entity.setOriginalName(parsed.originalName);
+                        entity.setOriginalIngredients(parsed.originalIngredients);
+                        entity.setOriginalInstructions(parsed.originalInstructions);
+                        entity.setCookware(parsed.cookware);
+                        entity.setDietaryTags(parsed.dietaryTags);
+                        entity.setYieldText(parsed.yieldText);
+                        entity.setIntroSkipSeconds(parsed.introSkipSeconds);
+                        entity.setVideoSource(LinkParserUtil.detectSource(parsed.sourceUrl));
+                        entity.setThumbnailUrl(thumbUrl);
+                        long newId = db.recipeDao().insertRecipe(entity);
+                        if (newId > 0) {
+                            ImportHistoryStore.record(this, new ImportHistoryStore.Entry(
+                                    (int) newId, entity.getName(), entity.getVideoPath(),
+                                    entity.getVideoSource(), System.currentTimeMillis()));
+                        }
+                        ImportQueueStore.remove(this, item.url);
+                        imported++;
+                    } else {
+                        ImportQueueStore.recordFailure(this, item.url, "incomplete_or_blocked",
+                                parsed != null ? parsed.retryAfterMs : 0L);
+                        failed++;
                     }
+                } catch (Exception e) {
+                    ImportQueueStore.recordFailure(this, item.url, "network_error", 0L);
+                    failed++;
                 }
-            } finally {
-                isDrainingQueue.set(false);
             }
-        });
+        } finally {
+            isDrainingQueue.set(false);
+        }
+        return new QueueBatchResult(imported, skippedDuplicates, failed);
+    }
+
+    public void drainOfflineQueueIfReady() {
+        diskIOExecutor.execute(this::drainOfflineQueueNow);
     }
 
     private void publishAppShortcuts() {

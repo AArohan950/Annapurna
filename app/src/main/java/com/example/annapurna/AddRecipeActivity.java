@@ -363,7 +363,7 @@ public class AddRecipeActivity extends BaseActivity {
                     : "";
             List<String> urls = LinkParserUtil.extractAllUrls(urlText);
             if (urls.size() > 1) {
-                showMultiUrlPicker(urls);
+                showMultiUrlPicker(urls, false);
                 return;
             }
             importRecipeFromWebUrl(urlText, false);
@@ -374,14 +374,18 @@ public class AddRecipeActivity extends BaseActivity {
         });
     }
 
-    private void showMultiUrlPicker(List<String> urls) {
+    private void showMultiUrlPicker(List<String> urls, boolean isShareFlow) {
         String[] choices = urls.toArray(new String[0]);
         new MaterialAlertDialogBuilder(this)
-                .setTitle("Pick recipe link")
+                .setTitle(R.string.share_multi_url_title)
                 .setItems(choices, (d, idx) -> {
                     String selected = choices[idx];
-                    binding.editVideoUrl.setText(selected);
-                    importRecipeFromWebUrl(selected, false);
+                    if (isShareFlow) {
+                        showShareQuickSaveSheet(selected);
+                    } else {
+                        binding.editVideoUrl.setText(selected);
+                        importRecipeFromWebUrl(selected, false);
+                    }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -421,6 +425,37 @@ public class AddRecipeActivity extends BaseActivity {
                 WebRecipeParserUtil.ParsedWebRecipe parsed = WebRecipeParserUtil.parseHtml(html);
                 parsed.sourceUrl = url;
                 applyImportedRecipe(parsed, LinkParserUtil.detectSource(url), false, "");
+            }
+            @Override public void onOpenRecipeRequested(int recipeId) {
+                ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+                    RecipeEntity existing = AppDatabase.getInstance(AddRecipeActivity.this)
+                            .recipeDao().getRecipeByIdDirect(recipeId);
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (existing == null) {
+                            Toast.makeText(AddRecipeActivity.this,
+                                    R.string.import_tools_history_missing_recipe,
+                                    Toast.LENGTH_SHORT).show();
+                        } else {
+                            Intent detail = new Intent(AddRecipeActivity.this, RecipeDetailActivity.class);
+                            detail.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipeId);
+                            startActivity(detail);
+                        }
+                    });
+                });
+            }
+            @Override public void onUndoImportRequested(int recipeId, String title) {
+                ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+                    AppDatabase.getInstance(AddRecipeActivity.this)
+                            .recipeDao().deleteRecipesByIds(java.util.Collections.singletonList(recipeId));
+                    ImportHistoryStore.remove(AddRecipeActivity.this, recipeId);
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        Toast.makeText(AddRecipeActivity.this,
+                                getString(R.string.import_tools_history_undone, title),
+                                Toast.LENGTH_SHORT).show();
+                    });
+                });
             }
         });
     }
@@ -683,17 +718,22 @@ public class AddRecipeActivity extends BaseActivity {
                     binding.editVideoUrl.setText(LinkParserUtil.extractUrl(sharedText));
                     return;
                 }
-                String extractedUrl = LinkParserUtil.normalizeWebUrl(sharedText);
-                if (extractedUrl.startsWith("https://") || extractedUrl.startsWith("http://")) {
-                    showShareQuickSaveSheet(extractedUrl);
+                java.util.List<String> allUrls = LinkParserUtil.extractAllUrls(sharedText);
+                if (allUrls.size() >= 2) {
+                    showMultiUrlPicker(allUrls, true);
                 } else {
-                    // Treat plain multi-line OCR/recipe text directly via OcrImportHelper.
-                    WebRecipeParserUtil.ParsedWebRecipe ocrParsed =
-                            OcrImportHelper.toParsedRecipe(sharedText);
-                    if (ocrParsed.hasRichDetails) {
-                        applyImportedRecipe(ocrParsed, LinkParserUtil.SOURCE_LOCAL, false, "");
+                    String extractedUrl = LinkParserUtil.normalizeWebUrl(sharedText);
+                    if (extractedUrl.startsWith("https://") || extractedUrl.startsWith("http://")) {
+                        showShareQuickSaveSheet(extractedUrl);
                     } else {
-                        binding.editVideoUrl.setText(extractedUrl);
+                        // Treat plain multi-line OCR/recipe text directly via OcrImportHelper.
+                        WebRecipeParserUtil.ParsedWebRecipe ocrParsed =
+                                OcrImportHelper.toParsedRecipe(sharedText);
+                        if (ocrParsed.hasRichDetails) {
+                            applyImportedRecipe(ocrParsed, LinkParserUtil.SOURCE_LOCAL, false, "");
+                        } else {
+                            binding.editVideoUrl.setText(extractedUrl);
+                        }
                     }
                 }
             }
