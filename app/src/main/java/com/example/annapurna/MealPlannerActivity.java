@@ -234,7 +234,7 @@ public class MealPlannerActivity extends BaseActivity {
         return true;
     }
 
-    private void confirmClearWeek() {
+        private void confirmClearWeek() {
         diskExecutor.execute(() -> {
             List<MealPlanEntity> all = db.mealPlanDao().getAllMealPlansList();
             runOnUiThread(() -> {
@@ -251,8 +251,20 @@ public class MealPlannerActivity extends BaseActivity {
                             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
                             runOnUiThread(() -> {
                                 if (!isFinishing() && !isDestroyed()) {
-                                    Toast.makeText(this, R.string.toast_week_cleared, Toast.LENGTH_SHORT).show();
                                     loadMealPlansForDay(currentDay);
+                                    Snackbar.make(binding.getRoot(), R.string.toast_week_cleared, Snackbar.LENGTH_LONG)
+                                            .setAction(R.string.action_undo, v -> diskExecutor.execute(() -> {
+                                                for (MealPlanEntity plan : all) {
+                                                    db.mealPlanDao().insertOrUpdateMealPlan(plan);
+                                                }
+                                                TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+                                                runOnUiThread(() -> {
+                                                    if (!isFinishing() && !isDestroyed()) {
+                                                        loadMealPlansForDay(currentDay);
+                                                    }
+                                                });
+                                            }))
+                                            .show();
                                 }
                             });
                         }))
@@ -260,7 +272,7 @@ public class MealPlannerActivity extends BaseActivity {
                         .show();
             });
         });
-    }
+    }   
 
     private void openPlannedRecipe(String mealType) {
         MealPlanEntity plan = currentDayPlans.get(mealType);
