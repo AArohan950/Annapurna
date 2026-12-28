@@ -185,26 +185,24 @@ public class SettingsActivity extends BaseActivity {
         });
     }
 
-    private static final String KEY_SETTINGS_SCROLL_Y = "settings_last_scroll_y";
-
     private void saveCurrentScrollPosition() {
         if (binding != null && binding.scrollViewSettings != null) {
             int y = binding.scrollViewSettings.getScrollY();
-            ThemeHelper.getPrefs(this).edit().putInt(KEY_SETTINGS_SCROLL_Y, y).apply();
+            ThemeHelper.getPrefs(this).edit().putInt(ThemeHelper.KEY_SETTINGS_SCROLL_Y, y).apply();
         }
     }
 
     private void restoreScrollPosition(Bundle savedInstanceState) {
         int savedScrollY = 0;
         if (savedInstanceState != null) {
-            savedScrollY = savedInstanceState.getInt(KEY_SETTINGS_SCROLL_Y, 0);
+            savedScrollY = savedInstanceState.getInt(ThemeHelper.KEY_SETTINGS_SCROLL_Y, 0);
         }
         if (savedScrollY <= 0) {
-            savedScrollY = ThemeHelper.getPrefs(this).getInt(KEY_SETTINGS_SCROLL_Y, 0);
+            savedScrollY = ThemeHelper.getPrefs(this).getInt(ThemeHelper.KEY_SETTINGS_SCROLL_Y, 0);
         }
         if (savedScrollY > 0) {
             final int targetY = savedScrollY;
-            ThemeHelper.getPrefs(this).edit().remove(KEY_SETTINGS_SCROLL_Y).apply();
+            ThemeHelper.getPrefs(this).edit().remove(ThemeHelper.KEY_SETTINGS_SCROLL_Y).apply();
             if (binding != null && binding.scrollViewSettings != null) {
                 binding.scrollViewSettings.getViewTreeObserver().addOnGlobalLayoutListener(
                         new ViewTreeObserver.OnGlobalLayoutListener() {
@@ -225,7 +223,7 @@ public class SettingsActivity extends BaseActivity {
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         if (binding != null && binding.scrollViewSettings != null) {
-            outState.putInt(KEY_SETTINGS_SCROLL_Y, binding.scrollViewSettings.getScrollY());
+            outState.putInt(ThemeHelper.KEY_SETTINGS_SCROLL_Y, binding.scrollViewSettings.getScrollY());
         }
     }
 
