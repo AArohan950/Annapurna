@@ -13,6 +13,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Paint;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -42,6 +43,9 @@ import com.example.annapurna.databinding.ActivityGroceryListBinding;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
+
+import org.json.JSONArray;
+import org.json.JSONException;
 
 import java.text.DateFormat;
 import java.util.ArrayList;
@@ -357,6 +361,28 @@ public class GroceryListActivity extends BaseActivity {
         );
     }
 
+    static String formatGroceryShareJson(List<GroceryItemEntity> items, int sortMode) {
+        List<String> names = GroceryGroupingHelper.unpurchasedNames(
+                sortGroceryItems(items, sortMode));
+        JSONArray jsonArray = new JSONArray();
+        for (String name : names) {
+            if (name != null) {
+                String trimmed = name.trim();
+                if (!trimmed.isEmpty()) {
+                    jsonArray.put(trimmed);
+                }
+            }
+        }
+        if (jsonArray.length() == 0) {
+            return "";
+        }
+        try {
+            return jsonArray.toString(2);
+        } catch (JSONException e) {
+            return jsonArray.toString();
+        }
+    }
+
     private void copyGroceryList() {
         String body = buildGroceryListBody();
         if (body.isEmpty()) {
@@ -375,6 +401,29 @@ public class GroceryListActivity extends BaseActivity {
     }
 
     private void shareGroceryList() {
+        if (GroceryGroupingHelper.unpurchasedNames(
+                sortGroceryItems(currentGroceryItems, currentSortMode)).isEmpty()) {
+            Toast.makeText(this, R.string.toast_no_unpurchased_grocery, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] options = new String[]{
+                getString(R.string.option_share_plain_text),
+                getString(R.string.option_share_json)
+        };
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.dialog_share_grocery_title)
+                .setItems(options, (dialog, which) -> {
+                    if (which == 0) {
+                        shareGroceryListAsPlainText();
+                    } else if (which == 1) {
+                        shareGroceryListAsJson();
+                    }
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private void shareGroceryListAsPlainText() {
         String body = buildGroceryListBody();
         if (body.isEmpty()) {
             Toast.makeText(this, R.string.toast_no_unpurchased_grocery, Toast.LENGTH_SHORT).show();
@@ -383,6 +432,19 @@ public class GroceryListActivity extends BaseActivity {
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
         shareIntent.setType(MIME_TEXT_PLAIN);
         shareIntent.putExtra(Intent.EXTRA_TEXT, body);
+        startActivity(Intent.createChooser(shareIntent, getString(R.string.share_grocery_chooser)));
+    }
+
+    private void shareGroceryListAsJson() {
+        String json = formatGroceryShareJson(currentGroceryItems, currentSortMode);
+        if (json.isEmpty()) {
+            Toast.makeText(this, R.string.toast_no_unpurchased_grocery, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent shareIntent = new Intent(Intent.ACTION_SEND);
+        shareIntent.setType(MIME_TEXT_PLAIN);
+        shareIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.title_grocery_list));
+        shareIntent.putExtra(Intent.EXTRA_TEXT, json);
         startActivity(Intent.createChooser(shareIntent, getString(R.string.share_grocery_chooser)));
     }
 
@@ -460,6 +522,36 @@ public class GroceryListActivity extends BaseActivity {
         txtExpiryHelp.setPadding(0, 0, 0, pad / 2);
         root.addView(txtExpiryHelp);
 
+        Runnable[] refreshRef = new Runnable[1];
+        // Last removed pantry item, kept so the inline Undo row can restore it (with its expiry date).
+        PantryItemEntity[] lastRemoved = new PantryItemEntity[1];
+
+        LinearLayout undoRow = new LinearLayout(this);
+        undoRow.setOrientation(LinearLayout.HORIZONTAL);
+        undoRow.setGravity(Gravity.CENTER_VERTICAL);
+        undoRow.setVisibility(View.GONE);
+        TextView txtUndo = new TextView(this);
+        txtUndo.setTextSize(14f);
+        txtUndo.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        MaterialButton btnUndo = new MaterialButton(
+                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        btnUndo.setText(R.string.action_undo);
+        btnUndo.setMinHeight((int) (48 * density));
+        btnUndo.setOnClickListener(v -> {
+            PantryItemEntity restored = lastRemoved[0];
+            if (restored == null) return;
+            lastRemoved[0] = null;
+            undoRow.setVisibility(View.GONE);
+            diskExecutor.execute(() -> {
+                db.pantryDao().insertPantryItem(restored);
+                if (restored.getExpiryDateMillis() != null) onPantryExpiryChanged();
+                refreshRef[0].run();
+            });
+        });
+        undoRow.addView(txtUndo);
+        undoRow.addView(btnUndo);
+        root.addView(undoRow);
+
         ScrollView scrollView = new ScrollView(this);
         LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -472,7 +564,6 @@ public class GroceryListActivity extends BaseActivity {
         scrollView.addView(listContainer);
         root.addView(scrollView);
 
-        Runnable[] refreshRef = new Runnable[1];
         refreshRef[0] = () -> diskExecutor.execute(() -> {
             List<PantryItemEntity> items = db.pantryDao().getAvailablePantryItemsList();
             runOnUiThread(() -> {
@@ -499,7 +590,14 @@ public class GroceryListActivity extends BaseActivity {
                                 getString(R.string.desc_remove_pantry_item, item.getName()));
                         btnRemove.setMinHeight((int) (48 * density));
                         btnRemove.setOnClickListener(v -> diskExecutor.execute(() -> {
+                            PantryItemEntity removed = GroceryGroupingHelper.copyPantryItem(item);
                             db.pantryDao().deletePantryItem(item);
+                            runOnUiThread(() -> {
+                                if (isFinishing() || isDestroyed()) return;
+                                lastRemoved[0] = removed;
+                                txtUndo.setText(getString(R.string.pantry_item_removed, removed.getName()));
+                                undoRow.setVisibility(View.VISIBLE);
+                            });
                             if (refreshRef[0] != null) refreshRef[0].run();
                         }));
                         nameRow.addView(name);

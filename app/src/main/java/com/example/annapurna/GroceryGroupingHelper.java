@@ -57,6 +57,20 @@ public final class GroceryGroupingHelper {
         return copy;
     }
 
+    /** Detached copy of a pantry item (id, name, quantity, availability, expiry), so removing it can be undone. */
+    public static PantryItemEntity copyPantryItem(PantryItemEntity item) {
+        if (item == null) {
+            return null;
+        }
+        PantryItemEntity copy = new PantryItemEntity();
+        copy.setId(item.getId());
+        copy.setName(item.getName());
+        copy.setQuantity(item.getQuantity());
+        copy.setAvailable(item.isAvailable());
+        copy.setExpiryDateMillis(item.getExpiryDateMillis());
+        return copy;
+    }
+
     /** Detached copies of the purchased items, so clearing them can be undone. */
     public static List<GroceryItemEntity> snapshotPurchasedItems(List<GroceryItemEntity> items) {
         List<GroceryItemEntity> snapshot = new ArrayList<>();
@@ -153,5 +167,90 @@ public final class GroceryGroupingHelper {
                 && Objects.equals(oldItem.getName(), newItem.getName())
                 && Objects.equals(oldItem.getSource(), newItem.getSource())
                 && oldItem.isPurchased() == newItem.isPurchased();
+    }
+
+    /**
+     * Classifies a grocery item into a supermarket aisle category.
+     */
+    public static String classifyAisleCategory(String itemName) {
+        if (itemName == null || itemName.trim().isEmpty()) return "General";
+        String lower = itemName.toLowerCase(java.util.Locale.ROOT);
+
+        if (lower.contains("milk") || lower.contains("paneer") || lower.contains("curd") || lower.contains("ghee") || lower.contains("butter") || lower.contains("cheese")) {
+            return "Dairy";
+        }
+        if (lower.contains("onion") || lower.contains("tomato") || lower.contains("potato") || lower.contains("chili") || lower.contains("coriander") || lower.contains("garlic") || lower.contains("ginger")) {
+            return "Produce";
+        }
+        if (lower.contains("turmeric") || lower.contains("salt") || lower.contains("hing") || lower.contains("cumin") || lower.contains("masala") || lower.contains("pepper") || lower.contains("cardamom")) {
+            return "Spices";
+        }
+        if (lower.contains("rice") || lower.contains("dal") || lower.contains("flour") || lower.contains("atta") || lower.contains("poha") || lower.contains("sooji")) {
+            return "Grains & Pulses";
+        }
+        return "General";
+    }
+
+    /**
+     * Sorts grocery items according to standard supermarket aisle route order.
+     */
+    public static List<GroceryItemEntity> sortItemsByAisleRoute(List<GroceryItemEntity> items) {
+        List<GroceryItemEntity> sorted = items != null ? new ArrayList<>(items) : new ArrayList<>();
+        sorted.sort((a, b) -> {
+            if (a == null && b == null) return 0;
+            if (a == null) return 1;
+            if (b == null) return -1;
+            int orderA = getAisleOrderPriority(classifyAisleCategory(a.getName()));
+            int orderB = getAisleOrderPriority(classifyAisleCategory(b.getName()));
+            return Integer.compare(orderA, orderB);
+        });
+        return sorted;
+    }
+
+    private static int getAisleOrderPriority(String category) {
+        switch (category) {
+            case "Produce": return 1;
+            case "Dairy": return 2;
+            case "Spices": return 3;
+            case "Grains & Pulses": return 4;
+            default: return 5;
+        }
+    }
+
+    /**
+     * Sorts grocery items dynamically according to custom store aisle walk order.
+     */
+    public static List<GroceryItemEntity> sortItemsByCustomAisleOrder(
+            List<GroceryItemEntity> items, List<String> customAisleSequence) {
+        if (items == null || items.isEmpty()) return new ArrayList<>();
+        if (customAisleSequence == null || customAisleSequence.isEmpty()) return sortItemsByAisleRoute(items);
+
+        List<GroceryItemEntity> sorted = new ArrayList<>(items);
+        sorted.sort((a, b) -> {
+            if (a == null && b == null) return 0;
+            if (a == null) return 1;
+            if (b == null) return -1;
+            String catA = classifyAisleCategory(a.getName());
+            String catB = classifyAisleCategory(b.getName());
+            int idxA = customAisleSequence.contains(catA) ? customAisleSequence.indexOf(catA) : 99;
+            int idxB = customAisleSequence.contains(catB) ? customAisleSequence.indexOf(catB) : 99;
+            return Integer.compare(idxA, idxB);
+        });
+        return sorted;
+    }
+
+    /**
+     * Formats unpurchased grocery list items into a clean text checklist for sharing.
+     */
+    public static String formatBatchGroceryShareText(List<GroceryItemEntity> items) {
+        StringBuilder sb = new StringBuilder("*Shopping List*\n\n");
+        if (items != null) {
+            for (GroceryItemEntity item : items) {
+                if (item != null && !item.isPurchased() && item.getName() != null) {
+                    sb.append("[ ] ").append(item.getName().trim()).append("\n");
+                }
+            }
+        }
+        return sb.toString().trim();
     }
 }

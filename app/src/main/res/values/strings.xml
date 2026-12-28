@@ -285,6 +285,8 @@
     <string name="toast_pantry_already_exists">Item is already in your pantry</string>
     <string name="toast_no_unpurchased_grocery">No unpurchased items to share</string>
     <string name="share_grocery_chooser">Share Grocery List via</string>
+    <string name="dialog_share_grocery_title">Share Grocery List</string>
+    <string name="option_share_json">Share as JSON</string>
     <string name="desc_sort_grocery">Sort grocery list</string>
     <string name="sort_grocery_default">Default Order</string>
 
@@ -535,6 +537,7 @@
     <string name="desc_grocery_progress">Shopping progress: %1$s</string>
     <string name="desc_add_grocery_item">Add grocery item</string>
     <string name="desc_remove_pantry_item">Remove %1$s from pantry</string>
+    <string name="pantry_item_removed">Removed %1$s from pantry</string>
     <string name="announce_cooking_mode_closed">Cooking mode closed</string>
     <string name="desc_cooking_step">%1$s. %2$s</string>
     <string name="desc_share_recipe">Share %1$s</string>
@@ -585,6 +588,7 @@
     <string name="language_marathi">मराठी (Marathi)</string>
     <string name="language_gujarati">ગુજરાતી (Gujarati)</string>
     <string name="language_tamil">தமிழ் (Tamil)</string>
+    <string name="language_bengali">বাংলা (Bengali)</string>
     <string name="toast_tts_hindi_voice_missing">Hindi voice is not available on this device. Please install Hindi text to speech data in your device settings.</string>
     <string name="toast_tts_marathi_voice_missing">Marathi voice is not available on this device. Please install Marathi text to speech data in your device settings.</string>
 
@@ -613,4 +617,8 @@
     <string name="settings_theme_preview">Active Palette Preview</string>
 
     <string name="desc_recipe_thumbnail">Recipe preview image</string>
+    <string name="share_qr_dialog_title">Scan QR Code to Download</string>
+    <string name="share_qr_dialog_message">Scan this QR code with any phone camera to download Annapurna directly.</string>
+    <string name="btn_close">Close</string>
+    <string name="btn_export_apk">Export &amp; Share Installed APK</string>
 </resources>

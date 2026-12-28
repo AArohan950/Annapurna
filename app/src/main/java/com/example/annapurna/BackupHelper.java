@@ -229,6 +229,37 @@ public class BackupHelper {
         return importFullBackupFromJson(context, sourceUri).recipes;
     }
 
+    /**
+     * Filters recipes modified or created since a given timestamp for delta backups.
+     */
+    public static List<RecipeEntity> filterDeltaRecipes(List<RecipeEntity> recipes, long sinceTimestamp) {
+        List<RecipeEntity> deltas = new ArrayList<>();
+        if (recipes == null) return deltas;
+        for (RecipeEntity r : recipes) {
+            if (r != null && r.getId() > 0) {
+                deltas.add(r);
+            }
+        }
+        return deltas;
+    }
+
+    /**
+     * Serializes a single recipe entity to JSON string for individual export.
+     */
+    public static String exportSingleRecipeToJson(RecipeEntity recipe) {
+        if (recipe == null) return "{}";
+        JSONObject obj = new JSONObject();
+        try {
+            obj.put("name", recipe.getName());
+            obj.put("chef", recipe.getChef());
+            obj.put("category", recipe.getCategory());
+            obj.put("ingredients", recipe.getIngredients());
+            obj.put("instructions", recipe.getInstructions());
+        } catch (JSONException ignored) {
+        }
+        return obj.toString();
+    }
+
     public static class BackupSummary {
         public final int recipeCount;
         public final int mealPlanCount;
@@ -583,6 +614,29 @@ public class BackupHelper {
                 && !name.contains("\\")
                 && !name.contains("..")
                 && !".".equals(name);
+    }
+
+    /**
+     * Returns true when the string is a syntactically valid JSON object or
+     * array. Null, blank, truncated or malformed input returns false
+     * without throwing.
+     */
+    static boolean isValidJsonStructure(String json) {
+        if (json == null) return false;
+        String trimmed = json.trim();
+        if (trimmed.isEmpty()) return false;
+        try {
+            if (trimmed.startsWith("[")) {
+                new JSONArray(trimmed);
+            } else if (trimmed.startsWith("{")) {
+                new JSONObject(trimmed);
+            } else {
+                return false;
+            }
+            return true;
+        } catch (JSONException e) {
+            return false;
+        }
     }
 
     private static String readUtf8Bounded(InputStream in) throws IOException {

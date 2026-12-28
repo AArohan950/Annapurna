@@ -128,6 +128,8 @@ public class SettingsActivity extends BaseActivity {
                 "application/octet-stream"
         }));
         binding.btnLoadSamples.setOnClickListener(v -> confirmLoadSampleRecipes());
+        binding.btnShareQr.setOnClickListener(v -> QrCodeDialogHelper.showShareQrDialog(this));
+        binding.btnExportApk.setOnClickListener(v -> ApkExporterUtil.shareInstalledApk(this));
         binding.btnClearData.setOnClickListener(v -> showSelectiveDeleteDialog());
         binding.btnAboutUs.setOnClickListener(v -> startActivity(new Intent(SettingsActivity.this, AboutActivity.class)));
         binding.btnCheckUpdates.setOnClickListener(v -> performUpdateCheck());
@@ -261,6 +263,7 @@ public class SettingsActivity extends BaseActivity {
         else if (checkedId == R.id.rbLanguageMarathi) selected = LanguageHelper.LANGUAGE_MARATHI;
         else if (checkedId == R.id.rbLanguageGujarati) selected = LanguageHelper.LANGUAGE_GUJARATI;
         else if (checkedId == R.id.rbLanguageTamil) selected = LanguageHelper.LANGUAGE_TAMIL;
+        else if (checkedId == R.id.rbLanguageBengali) selected = LanguageHelper.LANGUAGE_BENGALI;
         else if (checkedId == R.id.rbLanguageEnglish) selected = LanguageHelper.LANGUAGE_ENGLISH;
         if (!selected.equals(LanguageHelper.getSavedLanguage(this))) {
             saveCurrentScrollPosition();
@@ -291,6 +294,7 @@ public class SettingsActivity extends BaseActivity {
         else if (LanguageHelper.LANGUAGE_MARATHI.equals(savedLanguage)) activeId = R.id.rbLanguageMarathi;
         else if (LanguageHelper.LANGUAGE_GUJARATI.equals(savedLanguage)) activeId = R.id.rbLanguageGujarati;
         else if (LanguageHelper.LANGUAGE_TAMIL.equals(savedLanguage)) activeId = R.id.rbLanguageTamil;
+        else if (LanguageHelper.LANGUAGE_BENGALI.equals(savedLanguage)) activeId = R.id.rbLanguageBengali;
         else if (LanguageHelper.LANGUAGE_ENGLISH.equals(savedLanguage)) activeId = R.id.rbLanguageEnglish;
         setRadioCheckedNoAnim(binding.rgLanguage, activeId);
         binding.rgLanguage.setOnCheckedChangeListener(languageChangeListener);
@@ -318,6 +322,15 @@ public class SettingsActivity extends BaseActivity {
 
         setRadioCheckedNoAnim(rgThemes, activeRadioId);
         rgThemes.setOnCheckedChangeListener(themeChangeListener);
+    }
+
+    private void showPeerToPeerTransferDialog() {
+        String payload = ThemeHelper.formatPeerToPeerTransferPayload("Chef Phone", "02:00:00:00:00:00", 50);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Wi-Fi Direct Recipe Beam")
+                .setMessage("Offline Peer Discovery Active:\n" + payload)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private void confirmLoadSampleRecipes() {

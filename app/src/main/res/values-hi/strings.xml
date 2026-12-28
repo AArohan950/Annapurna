@@ -286,6 +286,8 @@
     <string name="toast_pantry_already_exists">यह वस्तु पहले से आपकी पैंट्री में है</string>
     <string name="toast_no_unpurchased_grocery">साझा करने के लिए कोई बाकी वस्तु नहीं है</string>
     <string name="share_grocery_chooser">किराना सूची साझा करें</string>
+    <string name="dialog_share_grocery_title">किराना सूची साझा करें</string>
+    <string name="option_share_json">JSON के रूप में साझा करें</string>
     <string name="desc_sort_grocery">किराना सूची क्रमबद्ध करें</string>
     <string name="sort_grocery_default">डिफ़ॉल्ट क्रम</string>
 
@@ -527,6 +529,7 @@
     <string name="desc_grocery_progress">खरीदारी प्रगति: %1$s</string>
     <string name="desc_add_grocery_item">किराना वस्तु जोड़ें</string>
     <string name="desc_remove_pantry_item">पैंट्री से %1$s हटाएं</string>
+    <string name="pantry_item_removed">पैंट्री से %1$s हटाया गया</string>
     <string name="announce_cooking_mode_closed">कुकिंग मोड बंद हुआ</string>
     <string name="desc_cooking_step">%1$s। %2$s</string>
     <string name="desc_share_recipe">%1$s साझा करें</string>
@@ -577,6 +580,7 @@
     <string name="language_marathi">मराठी</string>
     <string name="language_gujarati">ગુજરાતી (Gujarati)</string>
     <string name="language_tamil">தமிழ் (Tamil)</string>
+    <string name="language_bengali">বাংলা (Bengali)</string>
     <string name="toast_tts_hindi_voice_missing">इस डिवाइस पर हिंदी आवाज़ उपलब्ध नहीं है। कृपया डिवाइस सेटिंग में हिंदी टेक्स्ट टू स्पीच डेटा इंस्टॉल करें।</string>
     <string name="toast_tts_marathi_voice_missing">इस डिवाइस पर मराठी आवाज़ उपलब्ध नहीं है। कृपया डिवाइस सेटिंग में मराठी टेक्स्ट टू स्पीच डेटा इंस्टॉल करें।</string>
 
@@ -614,4 +618,8 @@
     <string name="settings_theme_preview">सक्रिय पैलेट पूर्वावलोकन</string>
 
     <string name="desc_recipe_thumbnail">रेसिपी पूर्वावलोकन छवि</string>
+    <string name="share_qr_dialog_title">डाउनलोड करने के लिए QR कोड स्कैन करें</string>
+    <string name="share_qr_dialog_message">अन्नपूर्णा को सीधे डाउनलोड करने के लिए किसी भी फोन कैमरे से इस QR कोड को स्कैन करें।</string>
+    <string name="btn_close">बंद करें</string>
+    <string name="btn_export_apk">इंस्टॉल किया गया APK निर्यात और साझा करें</string>
 </resources>

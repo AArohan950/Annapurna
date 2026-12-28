@@ -37,8 +37,8 @@ android {
         applicationId = "io.github.shashanks1011.annapurna"
         minSdk = 24
         targetSdk = 37
-        versionCode = 31
-        versionName = "2.15.0"
+        versionCode = 32
+        versionName = "2.16.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -196,6 +196,9 @@ dependencies {
     implementation(libs.glide)
     annotationProcessor(libs.glide.compiler)
 
+    // LeakCanary memory leak detection (debug builds only)
+    debugImplementation(libs.leakcanary)
+
     // Testing
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
@@ -244,3 +247,25 @@ tasks.register<JacocoCoverageVerification>("testDebugUnitTestCoverageVerificatio
         }
     }
 }
+
+
+val kotlinCoverageClasses = fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
+    exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*", "**/*Test*.*", "android/**/*")
+}
+
+tasks.named<JacocoReport>("testDebugUnitTestCoverage") {
+    sourceDirectories.from(files("$projectDir/src/main/kotlin"))
+    classDirectories.from(files(kotlinCoverageClasses))
+}
+
+tasks.named<JacocoCoverageVerification>("testDebugUnitTestCoverageVerification") {
+    sourceDirectories.from(files("$projectDir/src/main/kotlin"))
+    classDirectories.from(files(kotlinCoverageClasses))
+}
+
+dependencies {
+    androidTestImplementation("tools.fastlane:screengrab:2.1.1")
+}
+
+
+

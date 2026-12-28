@@ -286,6 +286,8 @@
     <string name="toast_pantry_already_exists">यह वस्तु पहले से आपकी पैंट्री में है</string>
     <string name="toast_no_unpurchased_grocery">साझा करने के लिए कोई बाकी वस्तु नहीं है</string>
     <string name="share_grocery_chooser">किराना सूची साझा करें</string>
+    <string name="dialog_share_grocery_title">மளிகைப் பட்டியலைப் பகிரவும்</string>
+    <string name="option_share_json">JSON ஆகப் பகிரவும்</string>
     <string name="desc_sort_grocery">किराना सूची क्रमबद्ध करें</string>
     <string name="sort_grocery_default">डिफ़ॉल्ट क्रम</string>
 
@@ -527,6 +529,7 @@
     <string name="desc_grocery_progress">खरीदारी प्रगति: %1$s</string>
     <string name="desc_add_grocery_item">किराना वस्तु जोड़ें</string>
     <string name="desc_remove_pantry_item">पैंट्री से %1$s हटाएं</string>
+    <string name="pantry_item_removed">पैंट्री से %1$s हटाया गया</string>
     <string name="announce_cooking_mode_closed">कुकिंग मोड बंद हुआ</string>
     <string name="desc_cooking_step">%1$s। %2$s</string>
     <string name="desc_share_recipe">%1$s साझा करें</string>
@@ -577,6 +580,7 @@
     <string name="language_marathi">மராத்தி</string>
     <string name="language_gujarati">குஜராத்தி</string>
     <string name="language_tamil">தமிழ்</string>
+    <string name="language_bengali">பெங்காலி (বাংলা)</string>
     <string name="toast_tts_hindi_voice_missing">इस डिवाइस पर हिंदी आवाज़ उपलब्ध नहीं है। कृपया डिवाइस सेटिंग में हिंदी टेक्स्ट टू स्पीच डेटा इंस्टॉल करें।</string>
     <string name="toast_tts_marathi_voice_missing">इस डिवाइस पर मराठी आवाज़ उपलब्ध नहीं है। कृपया डिवाइस सेटिंग में मराठी टेक्स्ट टू स्पीच डेटा इंस्टॉल करें।</string>
 
@@ -613,5 +617,9 @@
 
     <string name="settings_theme_preview">सक्रिय पैलेट पूर्वावलोकन</string>
 
-    <string name="desc_recipe_thumbnail">रेसिपी पूर्वावलोकन छवि</string>
+    <string name="desc_recipe_thumbnail">சமையல் முன்னோட்ட படம்</string>
+    <string name="share_qr_dialog_title">பதிவிறக்க QR குறியீட்டை ஸ்கேன் செய்யவும்</string>
+    <string name="share_qr_dialog_message">அன்னபூர்ணாவை நேரடியாகப் பதிவிறக்க எந்தவொரு போன் கேமராவிலும் இந்த QR குறியீட்டை ஸ்கேன் செய்யவும்.</string>
+    <string name="btn_close">மூடு</string>
+    <string name="btn_export_apk">நிறுவப்பட்ட APK ஐப் பகிரவும்</string>
 </resources>
