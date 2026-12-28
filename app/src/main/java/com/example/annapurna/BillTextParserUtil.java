@@ -39,7 +39,7 @@ public final class BillTextParserUtil {
     private static final Pattern MULTIPLIER_PREFIX_PATTERN = Pattern.compile(
             "^\\s*(\\d+)\\s*[xX×]\\s+(.+)$");
     private static final Pattern TRAILING_PRICE_PATTERN = Pattern.compile(
-            "(?:\\s*[-–|:]?\\s*(?:₹|rs\\.?|inr|\\$)?\\s*\\d+(?:\\.\\d{1,2})?\\s*)+$",
+            "(?:\\s{0,10}[-–|:]?\\s{0,10}(?:₹|rs\\.?|inr|\\$)?\\s{0,10}\\d{1,9}(?:\\.\\d{1,2})?\\s{0,10}){1,3}$",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern LEADING_INDEX_PATTERN = Pattern.compile("^\\s*\\d+[.)]\\s+");
 
@@ -74,7 +74,7 @@ public final class BillTextParserUtil {
             if (isNoiseLine(line)) continue;
 
             // Strip list index ("1. ") or bullet markers.
-            line = line.replaceFirst("^[•\\-*]+\\s*", "");
+            line = line.replaceFirst("^[•\\-*]{1,5}\\s{0,10}", "");
             line = LEADING_INDEX_PATTERN.matcher(line).replaceFirst("").trim();
 
             String qtyPrefix = "";
@@ -100,12 +100,12 @@ public final class BillTextParserUtil {
                 withoutPrice = (withoutPrice.substring(0, qm.start()) + " "
                         + withoutPrice.substring(qm.end()))
                         .replaceAll("\\s+", " ")
-                        .replaceAll("^[\\s,\\-–:]+|[\\s,\\-–:]+$", "")
+                        .replaceAll("^[\\s,\\-–:]{1,20}|[\\s,\\-–:]{1,20}$", "")
                         .trim();
             }
 
             // Clean remaining edge punctuation.
-            String cleanName = withoutPrice.replaceAll("^[\\s,\\-–:|/()]+|[\\s,\\-–:|/()]+$", "").trim();
+            String cleanName = withoutPrice.replaceAll("^[\\s,\\-–:|/()]{1,20}|[\\s,\\-–:|/()]{1,20}$", "").trim();
             if (cleanName.length() < 2 || !containsLetter(cleanName)) continue;
             if (isNoiseLine(cleanName)) continue;
 
