@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.net.Uri;
-import android.os.Build;
 import androidx.core.content.FileProvider;
 
 import java.io.File;
@@ -46,16 +45,11 @@ public class ApkExporterUtil {
         File apk = extractInstalledApk(context);
         if (apk == null || !apk.exists()) return;
 
-        Uri apkUri;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            apkUri = FileProvider.getUriForFile(
-                    context,
-                    context.getPackageName() + ".fileprovider",
-                    apk
-            );
-        } else {
-            apkUri = Uri.fromFile(apk);
-        }
+        Uri apkUri = FileProvider.getUriForFile(
+                context,
+                context.getPackageName() + ".fileprovider",
+                apk
+        );
 
         Intent intent = new Intent(Intent.ACTION_SEND);
         intent.setType("application/vnd.android.package-archive");

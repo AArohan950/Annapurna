@@ -93,7 +93,6 @@
     <string name="hint_fats">फैट्स (g)</string>
     <string name="hint_video_url">YouTube, Instagram या रेसिपी पेज लिंक पेस्ट करें</string>
     <string name="action_import_web_recipe">वीडियो / वेब जानकारी आयात करें</string>
-    <string name="action_importing_recipe">आयात हो रहा है…</string>
     <string name="action_clear_media">वीडियो हटाएं</string>
     <string name="media_badge_youtube">YouTube वीडियो</string>
     <string name="media_badge_instagram">Instagram Reel</string>
@@ -137,7 +136,6 @@
     <string name="toast_youtube_imported">YouTube वीडियो का विवरण आयात किया गया!</string>
     <string name="toast_instagram_imported">Instagram Reel का विवरण आयात किया गया!</string>
     <string name="toast_web_import_failed">वेब पेज का विवरण प्राप्त नहीं हो सका</string>
-    <string name="import_placeholder_recipe_name">आयात की गई रेसिपी (नाम बदलें)</string>
     <string name="toast_import_blocked_manual_entry">विवरण नहीं मिल सका — यह निजी हो सकता है या लॉगिन के पीछे हो सकता है। लिंक रखा गया है; कृपया नाम स्वयं लिखें।</string>
     <string name="dialog_discard_title">बदलाव छोड़ें?</string>
     <string name="dialog_discard_message">आपके पास सहेजे न गए बदलाव हैं। क्या आप सहेजे बिना बाहर जाना चाहते हैं?</string>
@@ -386,7 +384,6 @@
     <string name="toast_delete_recipes_failed">व्यंजन हटाने में विफल</string>
     <string name="toast_export_success">बैकअप सफलतापूर्वक निर्यात किया गया!</string>
     <string name="toast_export_failed">निर्यात विफल रहा</string>
-    <string name="toast_import_empty_or_failed">बैकअप फ़ाइल में कोई मान्य डेटा नहीं मिला</string>
     <plurals name="toast_import_summary_plurals">
         <item quantity="one">%1$d व्यंजन आयात हुआ (%2$d डुप्लिकेट छोड़ा गया)</item>
         <item quantity="other">%1$d व्यंजन आयात हुए (%2$d डुप्लिकेट छोड़े गए)</item>
@@ -620,4 +617,10 @@
     <string name="share_qr_dialog_message">அன்னபூர்ணாவை நேரடியாகப் பதிவிறக்க எந்தவொரு போன் கேமராவிலும் இந்த QR குறியீட்டை ஸ்கேன் செய்யவும்.</string>
     <string name="btn_close">மூடு</string>
     <string name="btn_export_apk">நிறுவப்பட்ட APK ஐப் பகிரவும்</string>
+    <string name="dialog_import_failed_title">காப்புப் பிரதியை மீட்டெடுக்க முடியவில்லை</string>
+    <string name="dialog_import_failed_message">தேர்ந்தெடுக்கப்பட்ட கோப்பு காலியாகவோ, சேதமடைந்ததாகவோ அல்லது ஆதரிக்கப்படாத வடிவத்திலோ உள்ளது. செல்லுபடியாகும் அன்னபூர்ணா JSON அல்லது ZIP காப்புப் பிரதியைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="dialog_notification_rationale_title">அறிவிப்புகளை அனுமதிக்கவும்</string>
+    <string name="dialog_notification_rationale_message">அன்னபூர்ணா நீங்கள் இயக்கும் சமையல் டைமர், பேன்ட்ரி காலாவதி எச்சரிக்கை மற்றும் காப்புப் பிரதி நினைவூட்டல்களுக்கு மட்டுமே அறிவிப்புகளைப் பயன்படுத்துகிறது.</string>
+    <string name="action_allow">அனுமதி</string>
+    <string name="action_not_now">இப்போது வேண்டாம்</string>
 </resources>

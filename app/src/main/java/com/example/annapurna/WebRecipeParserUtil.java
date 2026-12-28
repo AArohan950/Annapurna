@@ -38,6 +38,29 @@ public class WebRecipeParserUtil {
         public String protein = "";
         public String carbs = "";
         public String fats = "";
+        public String fiber = "";
+        public String sugar = "";
+        public String sodium = "";
+        public String saturatedFat = "";
+        public String servingWeightGrams = "";
+        public String nutritionSource = "";
+        public String nutritionSnippet = "";
+        public String macroConfidenceSummary = "";
+        public boolean calorieSanityPassed = true;
+        public String yieldText = "";
+        public String difficulty = "";
+        public String cookware = "";
+        public String dietaryTags = "";
+        public String occasionHint = "";
+        public String budgetNote = "";
+        public String whistleNote = "";
+        public String flameNote = "";
+        public String detectedTemp = "";
+        public String linkedBlogUrl = "";
+        public String companionLinks = "";
+        public int introSkipSeconds = 0;
+        public boolean isVerticalVideo = false;
+        public boolean categoryGuessed = false;
         public String thumbnailUrl = "";
         public boolean hasRichDetails = false;
         /** True when the page looked like a login/consent/private/blocked wall. */
@@ -46,15 +69,27 @@ public class WebRecipeParserUtil {
         public boolean needsManualEntry = false;
         /** Original link, preserved so manual entry still saves the source. */
         public String sourceUrl = "";
-        // Set only when imported metadata was translated to English: the detected
-        // source language and the creator's original wording, kept for reference.
+        // Set only when imported metadata was translated to the app language: the
+        // detected source language and the creator's original wording.
         public String sourceLanguage = "";
         public boolean translatedToEnglish = false;
         public String translatedToLanguage = "";
+        public boolean translationTruncated = false;
+        public boolean quantityMismatchWarning = false;
         public String originalName = "";
         public String originalNotes = "";
         public String originalIngredients = "";
         public String originalInstructions = "";
+        /** Ranked YouTube caption tracks extracted from watch HTML for fallback transcript mining. */
+        public java.util.List<VideoSignalExtractor.CaptionTrack> captionTracks = new java.util.ArrayList<>();
+        /** Structured YouTube chapter markers with timestamps. */
+        public java.util.List<VideoSignalExtractor.ChapterMarker> chapterMarkers = new java.util.ArrayList<>();
+        /** HTTP status & parser diagnostics recorded during fetch. */
+        public int httpStatus = 0;
+        public String parserBranch = "";
+        public String detectedCharset = "";
+        public long retryAfterMs = 0L;
+        public long elapsedMs = 0L;
     }
 
     private static final int MAX_HTML_LENGTH = 2_000_000;
@@ -292,11 +327,27 @@ public class WebRecipeParserUtil {
                     cleanHtmlTextPreservingNewlines(description), result);
         }
 
+        // Extract YouTube chapters & intro skip timestamp + caption tracks
+        java.util.List<VideoSignalExtractor.ChapterMarker> chapters =
+                VideoSignalExtractor.extractYouTubeChapters(boundedHtml);
+        if (!chapters.isEmpty()) {
+            result.chapterMarkers = chapters;
+            result.introSkipSeconds = VideoSignalExtractor.detectIntroSkipSeconds(chapters);
+        }
+        result.captionTracks = VideoSignalExtractor.extractYouTubeCaptionTracks(boundedHtml, "en");
+        if (videoId != null && !videoId.isEmpty()) {
+            String bestThumb = "https://img.youtube.com/vi/" + videoId + "/hqdefault.jpg";
+            if (result.thumbnailUrl.isEmpty()) {
+                result.thumbnailUrl = bestThumb;
+            }
+        }
+
         sanitizeNoiseFields(result);
         if (!result.name.isEmpty()) result.importBlocked = false;
         result.needsManualEntry = result.name.isEmpty();
         if (result.category.isEmpty() && (!result.name.isEmpty() || !result.notes.isEmpty())) {
             result.category = mapWebCategoryToAppCategory(result.name + " " + result.notes);
+            result.categoryGuessed = true;
         }
         return result;
     }
@@ -844,7 +895,29 @@ public class WebRecipeParserUtil {
         if (description == null || description.trim().isEmpty() || result == null) {
             return;
         }
-        String normalized = description.replace("\r\n", "\n").replace('\r', '\n');
+        String cleanedDesc = VideoSignalExtractor.stripSponsorAndAffiliateBlocks(description);
+        cleanedDesc = VideoSignalExtractor.deduplicateBilingualDescription(cleanedDesc, "en");
+        if (cleanedDesc.trim().isEmpty()) {
+            cleanedDesc = description;
+        }
+        VideoSignalExtractor.CulinarySignals culinary =
+                VideoSignalExtractor.extractCulinarySignals(description, result.sourceUrl);
+        if (result.yieldText.isEmpty()) result.yieldText = culinary.yieldText;
+        if (result.cookware.isEmpty()) result.cookware = culinary.cookware;
+        if (result.dietaryTags.isEmpty()) result.dietaryTags = culinary.dietaryTags;
+        if (result.occasionHint.isEmpty()) result.occasionHint = culinary.occasionHint;
+        if (result.budgetNote.isEmpty()) result.budgetNote = culinary.budgetNote;
+        if (result.whistleNote.isEmpty()) result.whistleNote = culinary.whistleNote;
+        if (result.flameNote.isEmpty()) result.flameNote = culinary.flameNote;
+        if (result.detectedTemp.isEmpty()) result.detectedTemp = culinary.detectedTemp;
+        if (result.cookTimeMinutes == 0 && culinary.detectedCookMinutes > 0) {
+            result.cookTimeMinutes = culinary.detectedCookMinutes;
+        }
+        if (result.linkedBlogUrl.isEmpty()) result.linkedBlogUrl = culinary.linkedBlogUrl;
+        if (result.companionLinks.isEmpty()) result.companionLinks = culinary.companionLinks;
+        result.isVerticalVideo = result.isVerticalVideo || culinary.isVerticalVideo;
+
+        String normalized = cleanedDesc.replace("\r\n", "\n").replace('\r', '\n');
         normalized = splitInlineSectionHeaders(normalized);
         String[] lines = normalized.split("\n");
 
@@ -947,6 +1020,30 @@ public class WebRecipeParserUtil {
             }
         }
         mergeExtracted(result, ingredientsSb.toString(), instructionsSb.toString(), notesSb);
+
+        // Extract macros (shorthand, ranges, % splits, localized labels, micronutrients)
+        // from the description instead of discarding calorie lines.
+        VideoSignalExtractor.MacroSignals macros = VideoSignalExtractor.extractMacrosFromText(
+                cleanedDesc, result.servings, "creator_description");
+        if (macros.hasAnyMacro()) {
+            if (result.calories.isEmpty()) result.calories = macros.calories;
+            if (result.protein.isEmpty()) result.protein = macros.protein;
+            if (result.carbs.isEmpty()) result.carbs = macros.carbs;
+            if (result.fats.isEmpty()) result.fats = macros.fats;
+            if (result.fiber.isEmpty()) result.fiber = macros.fiber;
+            if (result.sugar.isEmpty()) result.sugar = macros.sugar;
+            if (result.sodium.isEmpty()) result.sodium = macros.sodium;
+            if (result.saturatedFat.isEmpty()) result.saturatedFat = macros.saturatedFat;
+            if (result.servingWeightGrams.isEmpty()) result.servingWeightGrams = macros.servingWeightGrams;
+            if (result.nutritionSource.isEmpty()) result.nutritionSource = macros.nutritionSource;
+            if (result.nutritionSnippet.isEmpty()) result.nutritionSnippet = macros.sourceSnippet;
+            result.calorieSanityPassed = macros.passesCalorieSanity;
+            if (!macros.originalRangeNote.isEmpty() && !result.notes.contains(macros.originalRangeNote)) {
+                result.notes = result.notes.isEmpty()
+                        ? macros.originalRangeNote
+                        : result.notes + "\n" + macros.originalRangeNote;
+            }
+        }
     }
 
     private static void mergeExtracted(ParsedWebRecipe result, String ingredients,
@@ -1201,8 +1298,7 @@ public class WebRecipeParserUtil {
         return lower.startsWith("serves") || lower.startsWith("servings")
                 || lower.startsWith("prep time") || lower.startsWith("cook time")
                 || lower.startsWith("cooking time") || lower.startsWith("total time")
-                || lower.startsWith("prep:") || lower.startsWith("cook:")
-                || lower.startsWith("calories:") || lower.startsWith("calories ");
+                || lower.startsWith("prep:") || lower.startsWith("cook:");
     }
 
     /**
@@ -2791,8 +2887,17 @@ public class WebRecipeParserUtil {
         result.category = extractFirstString(obj.opt("recipeCategory"));
         result.prepTimeMinutes = parseIsoDurationMinutes(obj.optString("prepTime", ""));
         result.cookTimeMinutes = parseIsoDurationMinutes(obj.optString("cookTime", ""));
-        result.servings = parseLeadingPositiveInt(extractFirstString(obj.opt("recipeYield")));
+        String yieldRaw = extractFirstString(obj.opt("recipeYield"));
+        result.servings = parseLeadingPositiveInt(yieldRaw);
+        if (!yieldRaw.isEmpty()) result.yieldText = yieldRaw;
         result.thumbnailUrl = extractImageUrl(obj.opt("image"));
+
+        String suitableForDiet = extractFirstString(obj.opt("suitableForDiet"));
+        if (!suitableForDiet.isEmpty()) {
+            int slash = suitableForDiet.lastIndexOf('/');
+            String cleanedDiet = slash >= 0 ? suitableForDiet.substring(slash + 1) : suitableForDiet;
+            result.dietaryTags = cleanedDiet.replace("Diet", "").trim();
+        }
 
         JSONArray ingArray = obj.optJSONArray("recipeIngredient");
         if (ingArray != null) {
@@ -2815,6 +2920,12 @@ public class WebRecipeParserUtil {
             result.protein = extractNumericString(nutrition.optString("proteinContent", ""));
             result.carbs = extractNumericString(nutrition.optString("carbohydrateContent", ""));
             result.fats = extractNumericString(nutrition.optString("fatContent", ""));
+            result.fiber = extractNumericString(nutrition.optString("fiberContent", ""));
+            result.sugar = extractNumericString(nutrition.optString("sugarContent", ""));
+            result.sodium = extractNumericString(nutrition.optString("sodiumContent", ""));
+            result.saturatedFat = extractNumericString(nutrition.optString("saturatedFatContent", ""));
+            result.servingWeightGrams = extractNumericString(nutrition.optString("servingSize", ""));
+            result.nutritionSource = "json_ld";
         }
 
         result.hasRichDetails = !result.ingredients.isEmpty()

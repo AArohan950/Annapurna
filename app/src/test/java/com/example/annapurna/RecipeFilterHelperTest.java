@@ -126,6 +126,28 @@ public class RecipeFilterHelperTest {
     }
 
     @Test
+    public void filterRecipes_ranksTitleMatchesBeforeIngredientMatches() {
+        RecipeEntity ingredientOnly = recipe(1, "Sabzi", "Main Course");
+        ingredientOnly.setIngredients("1 cup paneer, tomatoes");
+        RecipeEntity titleContains = recipe(2, "Shahi Paneer", "Main Course");
+        RecipeEntity titleStarts = recipe(3, "Paneer Tikka", "Snacks");
+        RecipeEntity exactTitle = recipe(4, "Paneer", "Main Course");
+
+        List<RecipeEntity> ranked = RecipeFilterHelper.filterRecipes(
+                Arrays.asList(ingredientOnly, titleContains, titleStarts, exactTitle),
+                "paneer",
+                RecipeFilterHelper.CATEGORY_ALL,
+                0,
+                Collections.emptyList(),
+                Collections.emptyList(),
+                RecipeFilterHelper.SORT_AZ,
+                Locale.ROOT
+        );
+
+        assertEquals(Arrays.asList("Paneer", "Paneer Tikka", "Shahi Paneer", "Sabzi"), names(ranked));
+    }
+
+    @Test
     public void countAndFind_coverNulls() {
         RecipeEntity dal = recipe(1, "Dal", "Main Course");
         List<RecipeEntity> recipes = Arrays.asList(dal, recipe(2, "Poha", "Breakfast"));
