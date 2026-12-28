@@ -275,6 +275,8 @@
         <item quantity="other">Matched %1$d items from Pantry!</item>
     </plurals>
     <string name="dialog_manage_pantry_title">Manage Pantry Staples</string>
+    <string name="action_import_from_bill">Import from bill</string>
+    <string name="action_what_can_i_cook">What can I cook?</string>
     <string name="hint_pantry_item">Pantry staple (e.g. Turmeric, Salt, Rice)</string>
     <string name="pantry_dialog_hint">Items in your pantry are automatically checked off when you tap Check Pantry.</string>
     <string name="pantry_empty_hint">No pantry items saved yet.</string>

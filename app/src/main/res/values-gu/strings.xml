@@ -275,6 +275,8 @@
         <item quantity="other">पैंट्री से %1$d वस्तुएं मिल गईं!</item>
     </plurals>
     <string name="dialog_manage_pantry_title">पैंट्री सामग्री प्रबंधन</string>
+    <string name="action_import_from_bill">બિલમાંથી આયાત કરો</string>
+    <string name="action_what_can_i_cook">હું શું બનાવી શકું?</string>
     <string name="hint_pantry_item">पैंट्री वस्तु (उदा. हल्दी, नमक, चावल)</string>
     <string name="pantry_dialog_hint">पैंट्री में मौजूद वस्तुएं \'पैंट्री जांचें\' दबाने पर अपने आप टिक हो जाती हैं।</string>
     <string name="pantry_empty_hint">अभी कोई पैंट्री वस्तु सहेजी नहीं गई है।</string>

@@ -180,6 +180,162 @@ public final class SampleRecipeSeeder {
         besanLadoo.setFats("10");
         starters.add(besanLadoo);
 
+        RecipeEntity masalaOmelette = new RecipeEntity(
+                "Classic Masala Omelette",
+                "Mom",
+                "Breakfast",
+                ""
+        );
+        masalaOmelette.setDifficulty("Easy");
+        masalaOmelette.setPrepTimeMinutes(5);
+        masalaOmelette.setCookTimeMinutes(5);
+        masalaOmelette.setServings(1);
+        masalaOmelette.setOccasion("Quick High Protein Breakfast");
+        masalaOmelette.setIngredients(
+                "2 large Eggs\n"
+                        + "1 small Onion, finely chopped\n"
+                        + "1 small Tomato, finely chopped\n"
+                        + "1 Green chili, finely chopped\n"
+                        + "2 tbsp Fresh coriander leaves\n"
+                        + "1/4 tsp Turmeric powder\n"
+                        + "1/4 tsp Red chili powder\n"
+                        + "1 tbsp Oil or butter\n"
+                        + "Salt to taste"
+        );
+        masalaOmelette.setInstructions(
+                "1. Crack eggs into a bowl with salt, turmeric, and red chili powder, then whisk until frothy.\n"
+                        + "2. Fold in chopped onion, tomato, green chili, and coriander.\n"
+                        + "3. Heat 1 tbsp oil or butter in a non-stick pan over medium heat.\n"
+                        + "4. Pour in the egg mixture and swirl gently to spread evenly.\n"
+                        + "5. Cook for 2 minutes until the edges set, flip carefully, and cook 1 more minute.\n"
+                        + "6. Serve hot with toasted bread or paratha."
+        );
+        masalaOmelette.setSecretTip("Add 1 tbsp milk while whisking eggs for an extra soft, fluffy texture.");
+        masalaOmelette.setCookingNotes("Swap green chili for black pepper for a milder breakfast.");
+        masalaOmelette.setCalories("235");
+        masalaOmelette.setProtein("14");
+        masalaOmelette.setCarbs("6");
+        masalaOmelette.setFats("17");
+        masalaOmelette.setFiber("1");
+        masalaOmelette.setSodium("310");
+        starters.add(masalaOmelette);
+
+        RecipeEntity spinachOmelette = new RecipeEntity(
+                "Spinach Cheese Omelette",
+                "Shashank",
+                "Breakfast",
+                ""
+        );
+        spinachOmelette.setDifficulty("Easy");
+        spinachOmelette.setPrepTimeMinutes(5);
+        spinachOmelette.setCookTimeMinutes(6);
+        spinachOmelette.setServings(1);
+        spinachOmelette.setOccasion("Post Workout & Weekday Morning");
+        spinachOmelette.setIngredients(
+                "2 large Eggs\n"
+                        + "1 cup Fresh spinach, chopped\n"
+                        + "2 tbsp Grated cheese\n"
+                        + "1 tbsp Milk\n"
+                        + "1 tsp Butter\n"
+                        + "1/4 tsp Black pepper\n"
+                        + "Salt to taste"
+        );
+        spinachOmelette.setInstructions(
+                "1. Whisk eggs with milk, salt, and black pepper until smooth.\n"
+                        + "2. Melt butter in a pan on medium low heat and wilt spinach for 1 minute.\n"
+                        + "3. Pour the whisked eggs evenly over the spinach.\n"
+                        + "4. When mostly set, sprinkle grated cheese across one half.\n"
+                        + "5. Fold the omelette gently, cook 30 seconds until cheese melts, and serve warm."
+        );
+        spinachOmelette.setSecretTip("Keep the flame low so the eggs stay tender while the cheese melts.");
+        spinachOmelette.setCookingNotes("Add 1/4 tsp garlic powder or chili flakes for extra warmth.");
+        spinachOmelette.setCalories("295");
+        spinachOmelette.setProtein("19");
+        spinachOmelette.setCarbs("4");
+        spinachOmelette.setFats("22");
+        spinachOmelette.setFiber("1");
+        spinachOmelette.setSodium("380");
+        starters.add(spinachOmelette);
+
+        RecipeEntity alooParatha = new RecipeEntity(
+                "Aloo Paratha",
+                "Dadi",
+                "Breakfast",
+                ""
+        );
+        alooParatha.setDifficulty("Medium");
+        alooParatha.setPrepTimeMinutes(20);
+        alooParatha.setCookTimeMinutes(15);
+        alooParatha.setServings(2);
+        alooParatha.setOccasion("Sunday Brunch & Tiffin");
+        alooParatha.setIngredients(
+                "2 cups Whole wheat flour (atta)\n"
+                        + "3 medium Potatoes, boiled and mashed\n"
+                        + "1 small Onion, finely chopped\n"
+                        + "1 Green chili, finely chopped\n"
+                        + "1/2 tsp Cumin powder\n"
+                        + "1/2 tsp Garam masala\n"
+                        + "2 tbsp Fresh coriander leaves\n"
+                        + "2 tbsp Ghee for roasting\n"
+                        + "Salt to taste"
+        );
+        alooParatha.setInstructions(
+                "1. Knead whole wheat flour with a pinch of salt and warm water into a soft dough; rest 15 minutes.\n"
+                        + "2. Mix mashed potatoes with onion, green chili, cumin powder, garam masala, coriander, and salt.\n"
+                        + "3. Divide dough and stuffing into equal portions.\n"
+                        + "4. Flatten a dough ball, place stuffing in the center, seal the edges, and roll gently into a flatbread.\n"
+                        + "5. Roast on a hot tawa until light golden spots appear, brush with ghee, and flip until crisp.\n"
+                        + "6. Serve hot with curd and mango pickle."
+        );
+        alooParatha.setSecretTip("Cool boiled potatoes completely before mashing so the stuffing stays dry and never tears the dough.");
+        alooParatha.setCookingNotes("Pairs well with plain dahi or homemade white butter.");
+        alooParatha.setCalories("310");
+        alooParatha.setProtein("8");
+        alooParatha.setCarbs("48");
+        alooParatha.setFats("10");
+        alooParatha.setFiber("6");
+        alooParatha.setSodium("290");
+        starters.add(alooParatha);
+
+        RecipeEntity paneerParatha = new RecipeEntity(
+                "Palak Paneer Paratha",
+                "Mom",
+                "Main Course",
+                ""
+        );
+        paneerParatha.setDifficulty("Medium");
+        paneerParatha.setPrepTimeMinutes(20);
+        paneerParatha.setCookTimeMinutes(15);
+        paneerParatha.setServings(2);
+        paneerParatha.setOccasion("Lunchbox & Wholesome Dinner");
+        paneerParatha.setIngredients(
+                "2 cups Whole wheat flour (atta)\n"
+                        + "1 cup Fresh spinach puree\n"
+                        + "150g Paneer, grated\n"
+                        + "1/2 tsp Ajwain (carom seeds)\n"
+                        + "1/2 tsp Ginger paste\n"
+                        + "1/2 tsp Chaat masala\n"
+                        + "2 tbsp Fresh coriander leaves\n"
+                        + "2 tsp Ghee for roasting\n"
+                        + "Salt to taste"
+        );
+        paneerParatha.setInstructions(
+                "1. Knead whole wheat flour with spinach puree, ajwain, and salt into a smooth green dough.\n"
+                        + "2. Combine grated paneer with ginger paste, chaat masala, coriander, and salt.\n"
+                        + "3. Roll a small disc of dough, place paneer filling inside, seal carefully, and roll flat.\n"
+                        + "4. Cook on a medium hot tawa with light ghee until golden on both sides.\n"
+                        + "5. Serve warm with mint chutney or curd."
+        );
+        paneerParatha.setSecretTip("Squeeze excess moisture from grated paneer in a clean cloth so rolling is effortless.");
+        paneerParatha.setCookingNotes("Pack wrapped in parchment paper to stay soft in tiffin boxes.");
+        paneerParatha.setCalories("345");
+        paneerParatha.setProtein("16");
+        paneerParatha.setCarbs("42");
+        paneerParatha.setFats("13");
+        paneerParatha.setFiber("7");
+        paneerParatha.setSodium("320");
+        starters.add(paneerParatha);
+
         if (LanguageHelper.LANGUAGE_HINDI.equals(languageCode)) {
             applyHindi(starters);
         } else if (LanguageHelper.LANGUAGE_MARATHI.equals(languageCode)) {
@@ -223,6 +379,41 @@ public final class SampleRecipeSeeder {
         ladoo.setInstructions("1. भारी तले की कड़ाही में धीमी आँच पर घी गर्म करके दरदरा बेसन डालें।\n2. 20 से 25 मिनट लगातार चलाते हुए धीरे भूनें, जब तक सुनहरा और सुगंधित न हो जाए।\n3. पारंपरिक दानेदार बनावट के लिए गर्म मिश्रण पर 1 बड़ा चम्मच पानी छिड़ककर आँच बंद करें।\n4. चौड़े कटोरे में निकालकर हल्का गर्म रहने तक ठंडा करें।\n5. पिसी चीनी, इलायची पाउडर और भुने मेवे अच्छी तरह मिलाएँ।\n6. हल्का गर्म रहते हुए चिकने, कड़े लड्डू बनाएँ।");
         ladoo.setSecretTip("चीनी डालने से पहले भुना बेसन गुनगुना ठंडा करें; गर्म बेसन चीनी पिघलाकर चिपचिपा कर देता है।");
         ladoo.setCookingNotes("हवाबंद स्टील डिब्बे में 3 सप्ताह तक ठीक रहते हैं।");
+
+        RecipeEntity masalaOmelette = starters.get(4);
+        masalaOmelette.setName("क्लासिक मसाला ऑमलेट");
+        masalaOmelette.setChef("माँ");
+        masalaOmelette.setOccasion("झटपट प्रोटीन नाश्ता");
+        masalaOmelette.setIngredients("2 बड़े अंडे\n1 छोटा प्याज़, बारीक कटा हुआ\n1 छोटा टमाटर, बारीक कटा हुआ\n1 हरी मिर्च, बारीक कटी हुई\n2 बड़े चम्मच हरा धनिया\n1/4 छोटा चम्मच हल्दी\n1/4 छोटा चम्मच लाल मिर्च\n1 बड़ा चम्मच तेल या मक्खन\nस्वादानुसार नमक");
+        masalaOmelette.setInstructions("1. अंडों को नमक, हल्दी और लाल मिर्च के साथ झागदार होने तक फेंटें।\n2. प्याज़, टमाटर, हरी मिर्च और धनिया मिलाएँ।\n3. पैन में तेल या मक्खन गर्म कर मिश्रण फैलाएँ।\n4. 2 मिनट पकाएँ, पलटकर 1 मिनट और सेकें और गरम परोसें।");
+        masalaOmelette.setSecretTip("अंडे फेंटते समय 1 बड़ा चम्मच दूध मिलाएँ ताकि ऑमलेट नरम बने।");
+        masalaOmelette.setCookingNotes("कम तीखे नाश्ते के लिए हरी मिर्च की जगह काली मिर्च डालें।");
+
+        RecipeEntity spinachOmelette = starters.get(5);
+        spinachOmelette.setName("पालक चीज़ ऑमलेट");
+        spinachOmelette.setOccasion("वर्कआउट के बाद का नाश्ता");
+        spinachOmelette.setIngredients("2 बड़े अंडे\n1 कप कटा पालक\n2 बड़े चम्मच कद्दूकस चीज़\n1 बड़ा चम्मच दूध\n1 छोटा चम्मच मक्खन\n1/4 छोटा चम्मच काली मिर्च\nस्वादानुसार नमक");
+        spinachOmelette.setInstructions("1. अंडे, दूध, नमक और काली मिर्च को अच्छी तरह फेंटें।\n2. धीमी आँच पर मक्खन पिघलाकर पालक 1 मिनट पकाएँ।\n3. फेंटे अंडे ऊपर फैलाएँ और आधी तरफ चीज़ छिड़कें।\n4. मोड़कर चीज़ पिघलने तक पकाएँ और गरमागरम परोसें।");
+        spinachOmelette.setSecretTip("आँच धीमी रखें ताकि अंडे मुलायम रहें।");
+        spinachOmelette.setCookingNotes("स्वाद बढ़ाने के लिए चुटकी भर चिली फ्लेक्स डालें।");
+
+        RecipeEntity alooParatha = starters.get(6);
+        alooParatha.setName("आलू पराठा");
+        alooParatha.setChef("दादी");
+        alooParatha.setOccasion("रविवार का नाश्ता और टिफिन");
+        alooParatha.setIngredients("2 कप गेहूं का आटा\n3 मध्यम उबले और मसले आलू\n1 छोटा प्याज़, बारीक कटा\n1 हरी मिर्च, बारीक कटी\n1/2 छोटा चम्मच जीरा पाउडर\n1/2 छोटा चम्मच गरम मसाला\n2 बड़े चम्मच हरा धनिया\n2 बड़े चम्मच घी\nस्वादानुसार नमक");
+        alooParatha.setInstructions("1. गेहूं के आटे से नरम आटा गूंथकर 15 मिनट ढकें।\n2. आलू में प्याज़, मिर्च, मसाले, धनिया और नमक मिलाएँ।\n3. आटे की लोई में भरावन रखकर बंद करें और हल्के हाथ से बेलें।\n4. गर्म तवे पर घी लगाकर दोनों तरफ सुनहरा सेकें और दही के साथ परोसें।");
+        alooParatha.setSecretTip("उबले आलू पूरी तरह ठंडे होने पर मसलें ताकि पराठा फटे नहीं।");
+        alooParatha.setCookingNotes("दही या सफेद मक्खन के साथ स्वादिष्ट लगता है।");
+
+        RecipeEntity paneerParatha = starters.get(7);
+        paneerParatha.setName("पालक पनीर पराठा");
+        paneerParatha.setChef("माँ");
+        paneerParatha.setOccasion("टिफिन और रात का खाना");
+        paneerParatha.setIngredients("2 कप गेहूं का आटा\n1 कप पालक प्यूरी\n150 ग्राम कद्दूकस पनीर\n1/2 छोटा चम्मच अजवाइन\n1/2 छोटा चम्मच अदरक पेस्ट\n1/2 छोटा चम्मच चाट मसाला\n2 बड़े चम्मच हरा धनिया\n2 छोटे चम्मच घी\nस्वादानुसार नमक");
+        paneerParatha.setInstructions("1. पालक प्यूरी, अजवाइन और नमक के साथ नरम आटा गूंथें।\n2. पनीर में अदरक पेस्ट, चाट मसाला, धनिया और नमक मिलाएँ।\n3. लोई में भरावन भरकर हल्के से बेलें।\n4. तवे पर हल्के घी से दोनों ओर सुनहरा सेकें और चटनी के साथ परोसें।");
+        paneerParatha.setSecretTip("पनीर का अतिरिक्त पानी कपड़े से निचोड़ लें ताकि बेलना आसान रहे।");
+        paneerParatha.setCookingNotes("टिफिन में नरम रखने के लिए बटर पेपर में लपेटें।");
     }
 
     private static void applyMarathi(List<RecipeEntity> starters) {
@@ -260,5 +451,40 @@ public final class SampleRecipeSeeder {
         ladoo.setInstructions("1. जाड बुडाच्या कढईत मंद आचेवर तूप गरम करून बेसन घाला.\n2. 20 ते 25 मिनिटे सतत ढवळत खमंग आणि सोनेरी होईपर्यंत भाजा.\n3. दाणेदार चवीसाठी गरम मिश्रणावर 1 मोठा चमचा पाण्याचा हबका मारून गॅस बंद करा.\n4. मोठ्या ताटात काढून कोमट होईपर्यंत थंड करा.\n5. पिठीसाखर, वेलची पूड आणि तळलेला सुकामेवा नीट मिसळा.\n6. मिश्रण कोमट असतानाच गोल व घट्ट लाडू वळा.");
         ladoo.setSecretTip("साखर घालण्यापूर्वी भाजलेले बेसन कोमट होऊ द्या; गरम बेसनात साखर विरघळून मिश्रण चिकट होते.");
         ladoo.setCookingNotes("हवाबंद स्टीलच्या डब्यात 3 आठवडे चांगले टिकतात.");
+
+        RecipeEntity masalaOmelette = starters.get(4);
+        masalaOmelette.setName("क्लासिक मसाला ऑम्लेट");
+        masalaOmelette.setChef("आई");
+        masalaOmelette.setOccasion("झटपट प्रोटीन नाश्ता");
+        masalaOmelette.setIngredients("2 मोठी अंडी\n1 छोटा कांदा, बारीक चिरलेला\n1 छोटा टोमॅटो, बारीक चिरलेला\n1 हिरवी मिरची, बारीक चिरलेली\n2 मोठे चमचे कोथिंबीर\n1/4 चमचा हळद\n1/4 चमचा लाल तिखट\n1 मोठा चमचा तेल किंवा बटर\nचवीनुसार मीठ");
+        masalaOmelette.setInstructions("1. अंडी, मीठ, हळद आणि तिखट एकत्र करून फेस येईपर्यंत फेटून घ्या.\n2. कांदा, टोमॅटो, मिरची आणि कोथिंबीर मिसळा.\n3. पॅनमध्ये तेल किंवा बटर गरम करून मिश्रण ओता.\n4. दोन्ही बाजूंनी सोनेरी भाजून गरमागरम सर्व्ह करा.");
+        masalaOmelette.setSecretTip("ऑम्लेट मऊ होण्यासाठी फेटताना 1 मोठा चमचा दूध घाला.");
+        masalaOmelette.setCookingNotes("कमी तिखटासाठी मिरचीऐवजी काळी मिरी वापरा.");
+
+        RecipeEntity spinachOmelette = starters.get(5);
+        spinachOmelette.setName("पालक चीज ऑम्लेट");
+        spinachOmelette.setOccasion("व्यायामानंतरचा नाश्ता");
+        spinachOmelette.setIngredients("2 मोठी अंडी\n1 कप चिरलेला पालक\n2 मोठे चमचे किसलेले चीज\n1 मोठा चमचा दूध\n1 चमचा बटर\n1/4 चमचा काळी मिरी\nचवीनुसार मीठ");
+        spinachOmelette.setInstructions("1. अंडी, दूध, मीठ आणि काळी मिरी एकत्र फेटून घ्या.\n2. मंद आचेवर बटरमध्ये पालक 1 मिनिट परतून घ्या.\n3. वरून फेटलेली अंडी ओतून एका बाजूला चीज घाला.\n4. दुमडून चीज वितळेपर्यंत शिजवा आणि गरम सर्व्ह करा.");
+        spinachOmelette.setSecretTip("आच मंद ठेवल्यास अंडी मऊ राहतात.");
+        spinachOmelette.setCookingNotes("अधिक चवीसाठी चिमूटभर चिली फ्लेक्स घाला.");
+
+        RecipeEntity alooParatha = starters.get(6);
+        alooParatha.setName("बटाटा पराठा");
+        alooParatha.setChef("आजी");
+        alooParatha.setOccasion("रविवारचा नाश्ता आणि डबा");
+        alooParatha.setIngredients("2 कप गव्हाचे पीठ\n3 मध्यम उकडलेले बटाटे\n1 छोटा कांदा, बारीक चिरलेला\n1 हिरवी मिरची\n1/2 चमचा जिरे पूड\n1/2 चमचा गरम मसाला\n2 मोठे चमचे कोथिंबीर\n2 मोठे चमचे तूप\nचवीनुसार मीठ");
+        alooParatha.setInstructions("1. गव्हाच्या पिठाची मऊ कणिक मळून 15 मिनिटे झाकून ठेवा.\n2. बटाट्यांत कांदा, मिरची, मसाले, कोथिंबीर आणि मीठ मिसळा.\n3. कणकेत सारण भरून हलक्या हाताने लाटा.\n4. तव्यावर तूप लावून दोन्ही बाजूंनी खरपूस भाजून दह्यासोबत सर्व्ह करा.");
+        alooParatha.setSecretTip("उकडलेले बटाटे पूर्ण थंड झाल्यावरच कुस्करा म्हणजे पराठा फाटणार नाही.");
+        alooParatha.setCookingNotes("दही किंवा लोण्यासोबत उत्तम लागतो.");
+
+        RecipeEntity paneerParatha = starters.get(7);
+        paneerParatha.setName("पालक पनीर पराठा");
+        paneerParatha.setChef("आई");
+        paneerParatha.setOccasion("डबा आणि रात्रीचे जेवण");
+        paneerParatha.setIngredients("2 कप गव्हाचे पीठ\n1 कप पालक प्युरी\n150 ग्रॅम किसलेले पनीर\n1/2 चमचा ओवा\n1/2 चमचा आले पेस्ट\n1/2 चमचा चाट मसाला\n2 मोठे चमचे कोथिंबीर\n2 चमचे तूप\nचवीनुसार मीठ");
+        paneerParatha.setInstructions("1. पालक प्युरी, ओवा आणि मीठ घालून मऊ कणिक मळा.\n2. पनीरमध्ये आले पेस्ट, चाट मसाला, कोथिंबीर आणि मीठ मिसळा.\n3. कणकेत सारण भरून हलके लाटा.\n4. मध्यम आचेवर तव्यावर तुपाने दोन्ही बाजूंनी भाजून चटणीसोबत सर्व्ह करा.");
+        paneerParatha.setSecretTip("पनीरमधील जास्तीचे पाणी पिळून काढल्यास लाटणे सोपे होते.");
+        paneerParatha.setCookingNotes("डब्यात मऊ राहण्यासाठी बटर पेपरमध्ये गुंडाळा.");
     }
 }
