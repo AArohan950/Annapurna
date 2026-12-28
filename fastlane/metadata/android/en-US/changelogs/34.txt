@@ -1,4 +1,4 @@
-What's new in v2.17.0 (Build 33):
+What's new in v2.17.1 (Build 34):
 
 * Link Import Security and Reliability:
   * Added manual redirect loop validation, HTTPS downgrade blocking, SSRF host guards, gzip/deflate decoding, raw byte caps, Retry-After parsing, scoped User-Agent fallback on 403/429, locale aware Accept-Language headers, and URL shortener expansion.
@@ -13,5 +13,4 @@ What's new in v2.17.0 (Build 33):
   * Protected numeric quantities and fractions during translation, added Hinglish detection, prioritized recipe fields before notes, and added Import Tools dialog (offline macro estimator, Open Food Facts lookup, translate again, batch link paste, queue manager, history search, local import diagnostics, and opt in assisted WebView import).
   * Upgraded Room schema to v11 (MIGRATION_10_11) to persist fiber, sugar, sodium, saturated fat, serving weight, nutrition provenance, original untranslated text, cookware, dietary tags, yield text, and intro skip timestamp.
 * Maintenance and Quality:
-  * Removed 19 unused Java stub files, renamed misleading workflow titles, fixed outdated checkout action comments, improved title first search ranking, added corrupted backup and notification rationale dialogs across all 6 locales, and tightened translation, version, and APK size audit scripts.
-  * Added unit test suites covering networking, offline macros, video signal extraction, store resilience, link/parser upgrades, receivers, and adapter logic.
+  * Removed 19 unused Java stub files, renamed misleading workflow titles, fixed outdated checkout action comments, improved title first search ranking, added corrupted backup and notification rationale dialogs across all 6 locales, cleared all Android Lint warnings and CodeQL alerts, and added unit test suites covering networking, offline macros, video signal extraction, store resilience, link/parser upgrades, receivers, and adapter logic.

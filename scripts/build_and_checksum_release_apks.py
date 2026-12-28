@@ -14,7 +14,7 @@ STAGING_DIR = ROOT / "release-assets"
 def get_version_name():
     gradle_text = (ROOT / "app" / "build.gradle.kts").read_text(encoding="utf-8")
     match = re.search(r'versionName\s*=\s*"([^"]+)"', gradle_text)
-    return match.group(1) if match else "2.17.0"
+    return match.group(1) if match else "2.17.1"
 
 def calculate_sha256(filepath):
     sha256_hash = hashlib.sha256()
