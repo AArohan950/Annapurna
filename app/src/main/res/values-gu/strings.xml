@@ -625,4 +625,21 @@
     <string name="dialog_notification_rationale_message">અન્નપૂર્ણા સૂચનાઓનો ઉપયોગ ફક્ત રસોઈ ટાઈમર, પેન્ટ્રી એક્સપાયરી એલર્ટ અને તમે ચાલુ કરેલા બેકઅપ રિમાઇન્ડર માટે જ કરે છે.</string>
     <string name="action_allow">મંજૂરી આપો</string>
     <string name="action_not_now">હમણાં નહીં</string>
+    <plurals name="queue_pending_banner_plurals">
+        <item quantity="one">ઓફલાઇન કતારમાં %1$d રેસીપી લિંક બાકી છે</item>
+        <item quantity="other">ઓફલાઇન કતારમાં %1$d રેસીપી લિંક્સ બાકી છે</item>
+    </plurals>
+    <string name="queue_action_retry_now">હમણાં પ્રયાસ કરો</string>
+    <string name="queue_retrying_toast">કતારમાંની લિંક્સ ફરી આયાત થઈ રહી છે…</string>
+    <string name="share_sheet_quick_save_title">શેર કરેલી રેસીપી લિંક</string>
+    <string name="share_sheet_import_now">સંપૂર્ણ રેસીપી આયાત કરો</string>
+    <string name="share_sheet_save_to_queue">કતારમાં ઝડપથી સાચવો</string>
+    <string name="share_sheet_open_form">ફોર્મ ખોલો</string>
+    <string name="share_sheet_queued_toast">લિંક ઓફલાઇન આયાત કતારમાં સાચવી</string>
+    <string name="toast_duplicate_resolved_url">નોંધ: આ લિંક સાચવેલી રેસીપી %1$s સાથે મેળ ખાય છે</string>
+    <string name="nut_fiber_format">ફાઇબર: %1$s ગ્રામ</string>
+    <string name="nut_sodium_format">સોડિયમ: %1$s મિગ્રા</string>
+    <string name="nut_source_format">સ્રોત: %1$s</string>
+    <string name="nut_rdi_radar_format">દૈનિક %%: પ્રો %1$d%% | કા %2$d%% | ચ %3$d%% | ફા %4$d%% | સો %5$d%%</string>
+    <string name="dialog_original_text_title">મૂળ લખાણ (%1$s)</string>
 </resources>

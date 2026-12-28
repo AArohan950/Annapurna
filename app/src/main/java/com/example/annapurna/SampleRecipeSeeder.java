@@ -340,6 +340,12 @@ public final class SampleRecipeSeeder {
             applyHindi(starters);
         } else if (LanguageHelper.LANGUAGE_MARATHI.equals(languageCode)) {
             applyMarathi(starters);
+        } else if (LanguageHelper.LANGUAGE_GUJARATI.equals(languageCode)) {
+            applyGujarati(starters);
+        } else if (LanguageHelper.LANGUAGE_TAMIL.equals(languageCode)) {
+            applyTamil(starters);
+        } else if (LanguageHelper.LANGUAGE_BENGALI.equals(languageCode)) {
+            applyBengali(starters);
         }
         return starters;
     }
@@ -486,5 +492,62 @@ public final class SampleRecipeSeeder {
         paneerParatha.setInstructions("1. पालक प्युरी, ओवा आणि मीठ घालून मऊ कणिक मळा.\n2. पनीरमध्ये आले पेस्ट, चाट मसाला, कोथिंबीर आणि मीठ मिसळा.\n3. कणकेत सारण भरून हलके लाटा.\n4. मध्यम आचेवर तव्यावर तुपाने दोन्ही बाजूंनी भाजून चटणीसोबत सर्व्ह करा.");
         paneerParatha.setSecretTip("पनीरमधील जास्तीचे पाणी पिळून काढल्यास लाटणे सोपे होते.");
         paneerParatha.setCookingNotes("डब्यात मऊ राहण्यासाठी बटर पेपरमध्ये गुंडाळा.");
+    }
+
+    private static void applyGujarati(List<RecipeEntity> starters) {
+        String[] names = {
+                "દાદીની દાળ તડકા", "કડક મસાલા ચા", "કાંદા બટાકા પૌઆ", "તહેવારના બેસન લાડુ",
+                "ક્લાસિક મસાલા ઓમલેટ", "પાલક ચીઝ ઓમલેટ", "આલુ પરાઠા", "પાલક પનીર પરાઠા"
+        };
+        String[] occasions = {
+                "રોજિંદું સાદું ભોજન", "સવાર અને વરસાદી સાંજ", "ઝડપી સવારનો નાસ્તો", "દિવાળી અને તહેવારો",
+                "ઝડપી પ્રોટીન નાસ્તો", "વર્કઆઉટ પછીનો નાસ્તો", "રવિવારનો નાસ્તો અને ટિફિન", "ટિફિન અને રાત્રિભોજન"
+        };
+        applyGenericRegionalOverlay(starters, names, occasions,
+                "દાદી", "મમ્મી", "નોંધ: મૂળ વાનગીના પ્રમાણ મુજબ સામગ્રી અને રીત તૈયાર રાખો.");
+    }
+
+    private static void applyTamil(List<RecipeEntity> starters) {
+        String[] names = {
+                "பாட்டி பருப்பு தட்கா", "காரசாரமான மசாலா டீ", "வெங்காய உருளைக்கிழங்கு அவல்", "பண்டிகை கடலை மாவு லட்டு",
+                "மசாலா ஆம்லெட்", "பசலைக்கீரை சீஸ் ஆம்லெட்", "ஆலூ பராத்தா", "பாலக் பனீர் பராத்தா"
+        };
+        String[] occasions = {
+                "தினசரி எளிய உணவு", "காலை மற்றும் மழை மாலை", "விரைவான காலை உணவு", "தீபாவளி மற்றும் பண்டிகைகள்",
+                "விரைவான புரத காலை உணவு", "உடற்பயிற்சிக்குப் பின்", "ஞாயிறு காலை உணவு", "மதிய டிபன் மற்றும் இரவு உணவு"
+        };
+        applyGenericRegionalOverlay(starters, names, occasions,
+                "பாட்டி", "அம்மா", "குறிப்பு: செய்முறையில் உள்ள அளவுகளின்படி சமைக்கவும்.");
+    }
+
+    private static void applyBengali(List<RecipeEntity> starters) {
+        String[] names = {
+                "ঠাকুরমার ডাল তড়কা", "কড়া মশলা চা", "পেঁয়াজ আলুর চিঁড়ে", "উৎসবের বেসনের লাড্ডু",
+                "মশলা অমলেট", "পালং চিজ অমলেট", "আলু পরোটা", "পালং পনির পরোটা"
+        };
+        String[] occasions = {
+                "প্রতিদিনের আরামদায়ক খাবার", "সকাল ও বৃষ্টির বিকেল", "চটজলদি সকালের নাস্তা", "দীপাবলি ও উৎসব",
+                "দ্রুত প্রোটিন নাস্তা", "ব্যায়ামের পরের খাবার", "রবিবারের নাস্তা ও টিফিন", "টিফিন ও রাতের খাবার"
+        };
+        applyGenericRegionalOverlay(starters, names, occasions,
+                "ঠাকুরমা", "মা", "দ্রষ্টব্য: পরিমাণ অনুযায়ী উপকরণ ও ধাপ অনুসরণ করুন।");
+    }
+
+    private static void applyGenericRegionalOverlay(
+            List<RecipeEntity> starters, String[] names, String[] occasions,
+            String grandmaLabel, String momLabel, String noteLabel) {
+        for (int i = 0; i < starters.size() && i < names.length; i++) {
+            RecipeEntity r = starters.get(i);
+            r.setName(names[i]);
+            r.setOccasion(occasions[i]);
+            if ("Dadi".equals(r.getChef()) || "Nani".equals(r.getChef())) {
+                r.setChef(grandmaLabel);
+            } else if ("Mom".equals(r.getChef())) {
+                r.setChef(momLabel);
+            }
+            if (r.getCookingNotes() == null || r.getCookingNotes().trim().isEmpty()) {
+                r.setCookingNotes(noteLabel);
+            }
+        }
     }
 }

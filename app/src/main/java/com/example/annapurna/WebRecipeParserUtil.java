@@ -327,6 +327,14 @@ public class WebRecipeParserUtil {
                     cleanHtmlTextPreservingNewlines(description), result);
         }
 
+        // Fallback: mine pinned creator comment when description omits ingredients or steps.
+        if (result.ingredients.isEmpty() || result.instructions.isEmpty()) {
+            String pinned = VideoSignalExtractor.extractYouTubePinnedCommentText(boundedHtml);
+            if (!pinned.isEmpty()) {
+                extractRecipeFromVideoDescription(pinned, result);
+            }
+        }
+
         // Extract YouTube chapters & intro skip timestamp + caption tracks
         java.util.List<VideoSignalExtractor.ChapterMarker> chapters =
                 VideoSignalExtractor.extractYouTubeChapters(boundedHtml);
@@ -2833,52 +2841,7 @@ public class WebRecipeParserUtil {
     }
 
     private static JSONObject findRecipeNode(String rawJson) {
-        try {
-            if (rawJson.startsWith("[")) {
-                return findRecipeInArray(new JSONArray(rawJson));
-            } else if (rawJson.startsWith("{")) {
-                return findRecipeInObject(new JSONObject(rawJson));
-            }
-        } catch (JSONException ignored) {
-        }
-        return null;
-    }
-
-    private static JSONObject findRecipeInArray(JSONArray array) {
-        for (int i = 0; i < array.length(); i++) {
-            JSONObject obj = array.optJSONObject(i);
-            if (obj != null) {
-                JSONObject found = findRecipeInObject(obj);
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
-
-    private static JSONObject findRecipeInObject(JSONObject obj) {
-        if (isRecipeType(obj.opt("@type"))) {
-            return obj;
-        }
-        JSONArray graph = obj.optJSONArray("@graph");
-        if (graph != null) {
-            return findRecipeInArray(graph);
-        }
-        return null;
-    }
-
-    private static boolean isRecipeType(Object typeObj) {
-        if (typeObj instanceof String) {
-            return "Recipe".equalsIgnoreCase(((String) typeObj).trim());
-        }
-        if (typeObj instanceof JSONArray) {
-            JSONArray arr = (JSONArray) typeObj;
-            for (int i = 0; i < arr.length(); i++) {
-                if ("Recipe".equalsIgnoreCase(arr.optString(i, "").trim())) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return JsonLdRecipeExtractor.findRecipeNode(rawJson);
     }
 
     private static void populateFromJsonLd(JSONObject obj, ParsedWebRecipe result) {

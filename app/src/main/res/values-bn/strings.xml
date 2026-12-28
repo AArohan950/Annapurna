@@ -625,4 +625,21 @@
     <string name="dialog_notification_rationale_message">অন্নপূর্ণা কেবলমাত্র রান্নার টাইমার, প্যান্ট্রি মেয়াদোত্তীর্ণ সতর্কতা এবং আপনার চালু করা ব্যাকআপ রিমাইন্ডারের জন্য বিজ্ঞপ্তি ব্যবহার করে।</string>
     <string name="action_allow">অনুমতি দিন</string>
     <string name="action_not_now">এখন নয়</string>
+    <plurals name="queue_pending_banner_plurals">
+        <item quantity="one">অফলাইন সারিতে %1$d টি রেসিপি লিঙ্ক অপেক্ষা করছে</item>
+        <item quantity="other">অফলাইন সারিতে %1$d টি রেসিপি লিঙ্ক অপেক্ষা করছে</item>
+    </plurals>
+    <string name="queue_action_retry_now">এখনই চেষ্টা করুন</string>
+    <string name="queue_retrying_toast">সারির লিঙ্কগুলো আবার আমদানি হচ্ছে…</string>
+    <string name="share_sheet_quick_save_title">শেয়ার করা রেসিপি লিঙ্ক</string>
+    <string name="share_sheet_import_now">সম্পূর্ণ রেসিপি আমদানি করুন</string>
+    <string name="share_sheet_save_to_queue">সারিতে দ্রুত সংরক্ষণ করুন</string>
+    <string name="share_sheet_open_form">ফর্ম খুলুন</string>
+    <string name="share_sheet_queued_toast">লিঙ্ক অফলাইন আমদানি সারিতে সংরক্ষিত হয়েছে</string>
+    <string name="toast_duplicate_resolved_url">সতর্কতা: এই লিঙ্কটি সংরক্ষিত রেসিপি %1$s এর সাথে মিলে যায়</string>
+    <string name="nut_fiber_format">ফাইবার: %1$s গ্রাম</string>
+    <string name="nut_sodium_format">সোডিয়াম: %1$s মিগ্রা</string>
+    <string name="nut_source_format">উৎস: %1$s</string>
+    <string name="nut_rdi_radar_format">দৈনিক %%: প্রো %1$d%% | কা %2$d%% | চ %3$d%% | ফা %4$d%% | সো %5$d%%</string>
+    <string name="dialog_original_text_title">মূল লেখা (%1$s)</string>
 </resources>
