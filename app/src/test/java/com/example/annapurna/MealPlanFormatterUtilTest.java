@@ -41,6 +41,19 @@ public class MealPlanFormatterUtilTest {
     }
 
     @Test
+    public void formatSingleDayPlan_keepsAllRecipesInSameSlotInOrder() {
+        List<MealPlanEntity> plans = Arrays.asList(
+                new MealPlanEntity("Monday", "Dinner", 1, "Dal"),
+                new MealPlanEntity("Monday", "Dinner", 2, "Rice")
+        );
+
+        String formatted = MealPlanFormatterUtil.formatSingleDayPlan(
+                "Monday's Meal Schedule", plans, "Flexible / Rest", "Planned with Annapurna", null);
+
+        assertTrue(formatted.contains(" • Dinner: Dal, Rice\n"));
+    }
+
+    @Test
     public void formatWeeklyPlan_handlesEmptyAndPartialDays() {
         assertEquals("", MealPlanFormatterUtil.formatWeeklyPlan(
                 "Weekly Meal Planner", new String[]{"Monday", "Tuesday"},
