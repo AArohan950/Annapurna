@@ -246,12 +246,16 @@ public final class VideoSignalExtractor {
         MacroSignals signals = new MacroSignals();
         signals.nutritionSource = sourceTag != null ? sourceTag : "creator_description";
         if (text == null || text.trim().isEmpty()) return signals;
+        text = ExtractionAccuracyUtil.normalizeIndicDigits(text);
 
         String lower = text.toLowerCase(Locale.ROOT);
         signals.perBatch = lower.contains("total macros") || lower.contains("entire recipe")
                 || lower.contains("entire batch") || lower.contains("whole recipe")
                 || lower.contains("for full batch");
-        signals.per100g = lower.contains("per 100g") || lower.contains("per 100 g");
+        signals.per100g = ExtractionAccuracyUtil.isPer100gUnit(lower);
+        if (signals.per100g && !signals.nutritionSource.endsWith("_per_100g")) {
+            signals.nutritionSource = signals.nutritionSource + "_per_100g";
+        }
 
         // 1. Compact social media shorthand first
         Matcher sm = SHORTHAND_MACROS.matcher(text);
@@ -629,6 +633,26 @@ public final class VideoSignalExtractor {
             }
         }
         return "";
+    }
+
+    /** Extracts accessible pinned creator comment text from YouTube watch HTML when present. */
+    public static String extractYouTubePinnedCommentText(String html) {
+        if (html == null || html.isEmpty()) return "";
+        int pinIdx = html.indexOf("\"pinnedCommentBadge\"");
+        if (pinIdx < 0) pinIdx = html.indexOf("\"pinnedCommentBadgeRenderer\"");
+        if (pinIdx < 0) return "";
+        int start = Math.max(0, pinIdx - 1200);
+        int end = Math.min(html.length(), pinIdx + 3000);
+        String window = html.substring(start, end);
+        Matcher content = Pattern.compile("\"contentText\"\\s*:\\s*\\{\\s*\"runs\"\\s*:\\s*\\[(.*?)\\]",
+                Pattern.DOTALL).matcher(window);
+        if (!content.find()) return "";
+        StringBuilder sb = new StringBuilder();
+        Matcher runText = Pattern.compile("\"text\"\\s*:\\s*\"((?:\\\\.|[^\"\\\\]){1,400})\"").matcher(content.group(1));
+        while (runText.find()) {
+            sb.append(runText.group(1).replace("\\n", "\n").replace("\\\"", "\"").replace("\\\\", "\\"));
+        }
+        return sb.toString().trim();
     }
 
     private static boolean isNonSocialRecipeUrl(String url) {

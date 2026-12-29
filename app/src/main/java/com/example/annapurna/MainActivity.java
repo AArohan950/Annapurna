@@ -498,6 +498,21 @@ public class MainActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         updateGreetingHeader();
+        showOfflineQueueBadgeIfPending();
+    }
+
+    private void showOfflineQueueBadgeIfPending() {
+        int pendingCount = ImportQueueStore.pendingCount(this);
+        if (pendingCount <= 0) return;
+        String msg = getResources().getQuantityString(
+                R.plurals.queue_pending_banner_plurals, pendingCount, pendingCount);
+        com.google.android.material.snackbar.Snackbar
+                .make(binding.getRoot(), msg, com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+                .setAction(R.string.queue_action_retry_now, v -> {
+                    ((AnnapurnaApp) getApplication()).drainOfflineQueueIfReady();
+                    Toast.makeText(this, R.string.queue_retrying_toast, Toast.LENGTH_SHORT).show();
+                })
+                .show();
     }
 
     private void updateGreetingHeader() {

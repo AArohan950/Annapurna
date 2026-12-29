@@ -128,6 +128,53 @@ public final class ImportQueueStore {
         return context == null ? 0 : loadItems(context).size();
     }
 
+    public static final int MAX_AUTO_RETRIES = 3;
+
+    /** Count of queued items still eligible for automatic retry. */
+    public static synchronized int pendingCount(Context context) {
+        if (context == null) return 0;
+        int count = 0;
+        for (QueuedItem item : loadItems(context)) {
+            if (item.retryCount < MAX_AUTO_RETRIES) count++;
+        }
+        return count;
+    }
+
+    /** Count of queued items that have exhausted automatic retries. */
+    public static synchronized int failedCount(Context context) {
+        if (context == null) return 0;
+        int count = 0;
+        for (QueuedItem item : loadItems(context)) {
+            if (item.retryCount >= MAX_AUTO_RETRIES) count++;
+        }
+        return count;
+    }
+
+    /** Removes only permanently failed items, returning how many were deleted. */
+    public static synchronized int clearFailed(Context context) {
+        if (context == null) return 0;
+        List<QueuedItem> items = loadItems(context);
+        int before = items.size();
+        items.removeIf(item -> item.retryCount >= MAX_AUTO_RETRIES);
+        saveItems(context, items);
+        return before - items.size();
+    }
+
+    /** Resets retry count and delay so a failed link can be retried immediately. */
+    public static synchronized void resetRetry(Context context, String url) {
+        if (context == null || url == null) return;
+        String target = canonicalizeForDedup(url);
+        List<QueuedItem> items = loadItems(context);
+        for (int i = 0; i < items.size(); i++) {
+            QueuedItem item = items.get(i);
+            if (canonicalizeForDedup(item.url).equalsIgnoreCase(target)) {
+                items.set(i, new QueuedItem(item.url, item.queuedAtMillis, 0, "", 0L));
+                break;
+            }
+        }
+        saveItems(context, items);
+    }
+
     private static String canonicalizeForDedup(String raw) {
         String key = LinkParserUtil.duplicateImportKey(raw);
         return key.isEmpty() ? raw.trim() : key;

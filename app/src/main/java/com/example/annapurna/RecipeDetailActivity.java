@@ -1129,12 +1129,71 @@ public class RecipeDetailActivity extends BaseActivity {
             parts.add(getString(R.string.nut_fats_format, fats));
         }
 
+        if (RecipeDetailHelper.hasText(recipe.getFiber())) {
+            String fiber = RecipeScalerUtil.scaleNutritionValue(recipe.getFiber(), baseServings, servingCount);
+            parts.add(getString(R.string.nut_fiber_format, fiber));
+        }
+        if (RecipeDetailHelper.hasText(recipe.getSodium())) {
+            String sodium = RecipeScalerUtil.scaleNutritionValue(recipe.getSodium(), baseServings, servingCount);
+            parts.add(getString(R.string.nut_sodium_format, sodium));
+        }
+
         if (!parts.isEmpty()) {
             binding.cardNutrition.setVisibility(View.VISIBLE);
-            binding.txtDetailNutrition.setText(RecipeDetailHelper.joinNutritionParts(parts));
+            StringBuilder display = new StringBuilder(RecipeDetailHelper.joinNutritionParts(parts));
+            if (RecipeDetailHelper.hasText(recipe.getNutritionSource())) {
+                String sourceLabel = recipe.getNutritionSource().replace('_', ' ');
+                display.append("\n").append(getString(R.string.nut_source_format, sourceLabel));
+            }
+            float[] radar = MacroNutritionalChartHelper.calculateRadarChartAngles(
+                    parseMacroDouble(recipe.getProtein()),
+                    parseMacroDouble(recipe.getCarbs()),
+                    parseMacroDouble(recipe.getFats()),
+                    parseMacroDouble(recipe.getFiber()),
+                    parseMacroDouble(recipe.getSodium()));
+            if (radar[0] > 0f || radar[1] > 0f || radar[2] > 0f) {
+                display.append("\n").append(getString(
+                        R.string.nut_rdi_radar_format,
+                        Math.round(radar[0] * 100),
+                        Math.round(radar[1] * 100),
+                        Math.round(radar[2] * 100),
+                        Math.round(radar[3] * 100),
+                        Math.round(radar[4] * 100)));
+            }
+            binding.txtDetailNutrition.setText(display.toString());
+            binding.txtDetailNutrition.setOnClickListener(v -> showOriginalTranslationDialogIfAvailable(recipe));
         } else {
             binding.cardNutrition.setVisibility(View.GONE);
         }
+    }
+
+    private double parseMacroDouble(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return 0.0;
+        try {
+            return Double.parseDouble(raw.trim());
+        } catch (NumberFormatException e) {
+            return 0.0;
+        }
+    }
+
+    private void showOriginalTranslationDialogIfAvailable(RecipeEntity recipe) {
+        if (recipe == null || !RecipeDetailHelper.hasText(recipe.getSourceLanguage())) return;
+        StringBuilder body = new StringBuilder();
+        if (RecipeDetailHelper.hasText(recipe.getOriginalName())) {
+            body.append(recipe.getOriginalName()).append("\n\n");
+        }
+        if (RecipeDetailHelper.hasText(recipe.getOriginalIngredients())) {
+            body.append(recipe.getOriginalIngredients()).append("\n\n");
+        }
+        if (RecipeDetailHelper.hasText(recipe.getOriginalInstructions())) {
+            body.append(recipe.getOriginalInstructions());
+        }
+        if (body.length() == 0) return;
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.dialog_original_text_title, recipe.getSourceLanguage()))
+                .setMessage(body.toString().trim())
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private void populateIngredientsChecklist(String rawIngredients) {

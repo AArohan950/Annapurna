@@ -35,7 +35,7 @@ jobs:
           bundler-cache: true
 
       - name: Build Release App Bundle
-        run: ./gradlew bundleRelease
+        run: ./gradlew bundleRelease -PdisableAbiSplits=true
 
       - name: Deploy to Play Store Internal Track
         env:
