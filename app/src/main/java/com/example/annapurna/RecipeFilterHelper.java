@@ -108,7 +108,37 @@ public final class RecipeFilterHelper {
             }
         }
         sortRecipes(filtered, sortMode);
+        if (!lowerQuery.isEmpty()) {
+            filtered.sort(java.util.Comparator.comparingInt(
+                    recipe -> searchMatchRank(recipe, lowerQuery, labelCrossRefs, allLabels, locale)));
+        }
         return filtered;
+    }
+
+    /**
+     * Ranks search hits so exact/prefix/substring title matches appear before
+     * chef/category/occasion/label matches, which appear before ingredient matches.
+     */
+    static int searchMatchRank(
+            RecipeEntity recipe, String lowerQuery,
+            List<RecipeLabelCrossRef> labelCrossRefs,
+            List<RecipeLabelEntity> allLabels, Locale locale) {
+        if (recipe == null || lowerQuery == null || lowerQuery.isEmpty()) {
+            return 0;
+        }
+        String name = recipe.getName() != null ? recipe.getName().trim().toLowerCase(locale) : "";
+        if (!name.isEmpty()) {
+            if (name.equals(lowerQuery)) return 0;
+            if (name.startsWith(lowerQuery)) return 1;
+            if (name.contains(lowerQuery)) return 2;
+        }
+        if (containsIgnoreCase(recipe.getChef(), lowerQuery, locale)
+                || containsIgnoreCase(recipe.getCategory(), lowerQuery, locale)
+                || containsIgnoreCase(recipe.getOccasion(), lowerQuery, locale)
+                || matchesLabelName(recipe.getId(), lowerQuery, labelCrossRefs, allLabels, locale)) {
+            return 3;
+        }
+        return 4;
     }
 
     static boolean matchesLabelName(

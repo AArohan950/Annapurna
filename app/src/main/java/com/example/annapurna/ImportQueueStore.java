@@ -7,15 +7,39 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 
 import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Persists pasted recipe links that could not be imported while offline. */
+/**
+ * Persists pasted/shared recipe links queued for offline or retry import,
+ * tracking timestamps, retry counts, failure reason, and Retry-After delay
+ * with canonical URL deduplication.
+ */
 public final class ImportQueueStore {
     static final int MAX_QUEUED = 50;
     private static final String PREFS = "import_queue";
     private static final String KEY_URLS = "queued_urls";
+    private static final String KEY_ITEMS = "queued_items_v2";
+
+    public static final class QueuedItem {
+        public final String url;
+        public final long queuedAtMillis;
+        public final int retryCount;
+        public final String lastFailureReason;
+        public final long nextRetryAfterMillis;
+
+        public QueuedItem(String url, long queuedAtMillis, int retryCount,
+                          String lastFailureReason, long nextRetryAfterMillis) {
+            this.url = url != null ? url : "";
+            this.queuedAtMillis = queuedAtMillis;
+            this.retryCount = Math.max(0, retryCount);
+            this.lastFailureReason = lastFailureReason != null ? lastFailureReason : "";
+            this.nextRetryAfterMillis = Math.max(0L, nextRetryAfterMillis);
+        }
+    }
 
     private ImportQueueStore() {}
 
@@ -30,54 +54,202 @@ public final class ImportQueueStore {
         return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
-    /** Returns true when the link was newly queued. */
+    /** Returns true when the canonical link was newly queued. */
     public static synchronized boolean enqueue(Context context, String url) {
         if (context == null || url == null || url.trim().isEmpty()) return false;
-        List<String> queue = load(context);
-        String clean = url.trim();
-        if (queue.contains(clean) || queue.size() >= MAX_QUEUED) return false;
-        queue.add(clean);
-        save(context, queue);
+        String clean = canonicalizeForDedup(url);
+        List<QueuedItem> items = loadItems(context);
+        for (QueuedItem existing : items) {
+            if (canonicalizeForDedup(existing.url).equalsIgnoreCase(clean)) {
+                return false;
+            }
+        }
+        if (items.size() >= MAX_QUEUED) return false;
+        items.add(new QueuedItem(url.trim(), System.currentTimeMillis(), 0, "", 0L));
+        saveItems(context, items);
         return true;
     }
 
     public static synchronized List<String> queuedUrls(Context context) {
-        return context == null ? new ArrayList<>() : load(context);
+        List<String> out = new ArrayList<>();
+        if (context == null) return out;
+        for (QueuedItem item : loadItems(context)) {
+            out.add(item.url);
+        }
+        return out;
+    }
+
+    public static synchronized List<QueuedItem> queuedItems(Context context) {
+        return context == null ? new ArrayList<>() : loadItems(context);
     }
 
     /** Removes and returns the oldest queued link, or empty string. */
     public static synchronized String poll(Context context) {
         if (context == null) return "";
-        List<String> queue = load(context);
-        if (queue.isEmpty()) return "";
-        String first = queue.remove(0);
-        save(context, queue);
-        return first;
+        List<QueuedItem> items = loadItems(context);
+        if (items.isEmpty()) return "";
+        QueuedItem first = items.remove(0);
+        saveItems(context, items);
+        return first.url;
+    }
+
+    public static synchronized void remove(Context context, String url) {
+        if (context == null || url == null) return;
+        String target = canonicalizeForDedup(url);
+        List<QueuedItem> items = loadItems(context);
+        items.removeIf(item -> canonicalizeForDedup(item.url).equalsIgnoreCase(target));
+        saveItems(context, items);
+    }
+
+    public static synchronized void recordFailure(Context context, String url,
+                                                 String reason, long retryAfterDelayMs) {
+        if (context == null || url == null) return;
+        String target = canonicalizeForDedup(url);
+        List<QueuedItem> items = loadItems(context);
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < items.size(); i++) {
+            QueuedItem item = items.get(i);
+            if (canonicalizeForDedup(item.url).equalsIgnoreCase(target)) {
+                long nextRetry = retryAfterDelayMs > 0 ? now + retryAfterDelayMs : now;
+                items.set(i, new QueuedItem(item.url, item.queuedAtMillis,
+                        item.retryCount + 1, reason, nextRetry));
+                break;
+            }
+        }
+        saveItems(context, items);
+    }
+
+    public static synchronized void clear(Context context) {
+        if (context == null) return;
+        prefs(context).edit().remove(KEY_ITEMS).remove(KEY_URLS).apply();
     }
 
     public static synchronized int size(Context context) {
-        return context == null ? 0 : load(context).size();
+        return context == null ? 0 : loadItems(context).size();
     }
 
-    private static List<String> load(Context context) {
-        List<String> out = new ArrayList<>();
-        String raw = prefs(context).getString(KEY_URLS, "[]");
+    public static final int MAX_AUTO_RETRIES = 3;
+
+    /** Count of queued items still eligible for automatic retry. */
+    public static synchronized int pendingCount(Context context) {
+        if (context == null) return 0;
+        int count = 0;
+        for (QueuedItem item : loadItems(context)) {
+            if (item.retryCount < MAX_AUTO_RETRIES) count++;
+        }
+        return count;
+    }
+
+    /** Count of queued items that have exhausted automatic retries. */
+    public static synchronized int failedCount(Context context) {
+        if (context == null) return 0;
+        int count = 0;
+        for (QueuedItem item : loadItems(context)) {
+            if (item.retryCount >= MAX_AUTO_RETRIES) count++;
+        }
+        return count;
+    }
+
+    /** Removes only permanently failed items, returning how many were deleted. */
+    public static synchronized int clearFailed(Context context) {
+        if (context == null) return 0;
+        List<QueuedItem> items = loadItems(context);
+        int before = items.size();
+        items.removeIf(item -> item.retryCount >= MAX_AUTO_RETRIES);
+        saveItems(context, items);
+        return before - items.size();
+    }
+
+    /** Resets retry count and delay so a failed link can be retried immediately. */
+    public static synchronized void resetRetry(Context context, String url) {
+        if (context == null || url == null) return;
+        String target = canonicalizeForDedup(url);
+        List<QueuedItem> items = loadItems(context);
+        for (int i = 0; i < items.size(); i++) {
+            QueuedItem item = items.get(i);
+            if (canonicalizeForDedup(item.url).equalsIgnoreCase(target)) {
+                items.set(i, new QueuedItem(item.url, item.queuedAtMillis, 0, "", 0L));
+                break;
+            }
+        }
+        saveItems(context, items);
+    }
+
+    private static String canonicalizeForDedup(String raw) {
+        String key = LinkParserUtil.duplicateImportKey(raw);
+        return key.isEmpty() ? raw.trim() : key;
+    }
+
+    static List<QueuedItem> loadItems(Context context) {
+        List<QueuedItem> out = new ArrayList<>();
+        SharedPreferences p = prefs(context);
+        String rawV2 = p.getString(KEY_ITEMS, null);
+        if (rawV2 != null && !rawV2.trim().isEmpty()) {
+            try {
+                JSONArray arr = new JSONArray(rawV2);
+                for (int i = 0; i < arr.length(); i++) {
+                    JSONObject obj = arr.optJSONObject(i);
+                    if (obj == null) continue;
+                    String url = obj.optString("url", "").trim();
+                    if (url.isEmpty()) continue;
+                    String key = canonicalizeForDedup(url);
+                    boolean dup = false;
+                    for (QueuedItem existing : out) {
+                        if (canonicalizeForDedup(existing.url).equalsIgnoreCase(key)) {
+                            dup = true;
+                            break;
+                        }
+                    }
+                    if (!dup) {
+                        out.add(new QueuedItem(
+                                url,
+                                obj.optLong("queuedAt", 0L),
+                                obj.optInt("retries", 0),
+                                obj.optString("reason", ""),
+                                obj.optLong("nextRetryAt", 0L)
+                        ));
+                    }
+                }
+                return out;
+            } catch (Exception ignored) {
+                return new ArrayList<>();
+            }
+        }
+        // Legacy v1 string array migration
+        String legacy = p.getString(KEY_URLS, "[]");
         try {
-            JSONArray arr = new JSONArray(raw == null ? "[]" : raw);
+            JSONArray arr = new JSONArray(legacy == null ? "[]" : legacy);
             for (int i = 0; i < arr.length(); i++) {
                 String v = arr.optString(i, "").trim();
-                if (!v.isEmpty() && !out.contains(v)) out.add(v);
+                if (!v.isEmpty()) {
+                    out.add(new QueuedItem(v, 0L, 0, "", 0L));
+                }
             }
         } catch (Exception ignored) {
-            // Corrupt queue data should never block importing.
         }
         return out;
     }
 
-    private static void save(Context context, List<String> queue) {
-        JSONArray arr = new JSONArray();
-        for (String url : queue) arr.put(url);
-        prefs(context).edit().putString(KEY_URLS, arr.toString()).apply();
+    private static void saveItems(Context context, List<QueuedItem> items) {
+        JSONArray v2 = new JSONArray();
+        JSONArray legacy = new JSONArray();
+        for (QueuedItem item : items) {
+            try {
+                JSONObject obj = new JSONObject();
+                obj.put("url", item.url);
+                obj.put("queuedAt", item.queuedAtMillis);
+                obj.put("retries", item.retryCount);
+                obj.put("reason", item.lastFailureReason);
+                obj.put("nextRetryAt", item.nextRetryAfterMillis);
+                v2.put(obj);
+                legacy.put(item.url);
+            } catch (JSONException ignored) {
+            }
+        }
+        prefs(context).edit()
+                .putString(KEY_ITEMS, v2.toString())
+                .putString(KEY_URLS, legacy.toString())
+                .apply();
     }
 
     private static SharedPreferences prefs(Context context) {

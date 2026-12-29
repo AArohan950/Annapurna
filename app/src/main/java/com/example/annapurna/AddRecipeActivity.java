@@ -45,6 +45,7 @@ public class AddRecipeActivity extends BaseActivity {
 
     // Data State
     private RecipeViewModel recipeViewModel;
+    private AddRecipeViewModel addRecipeViewModel;
     private RecipeEntity existingRecipe;
     private int recipeId = -1;
     private String selectedVideoPath = "";
@@ -60,6 +61,22 @@ public class AddRecipeActivity extends BaseActivity {
     private volatile boolean isCopyingLocalPhoto = false;
     private int localVideoCopyGeneration = 0;
     private int localPhotoCopyGeneration = 0;
+    private boolean isCurrentlyImporting = false;
+    // Schema v11 metadata carried through rotation and saved cleanly on saveRecipe()
+    private String metaFiber = "";
+    private String metaSugar = "";
+    private String metaSodium = "";
+    private String metaSaturatedFat = "";
+    private String metaServingWeightGrams = "";
+    private String metaNutritionSource = "";
+    private String metaSourceLanguage = "";
+    private String metaOriginalName = "";
+    private String metaOriginalIngredients = "";
+    private String metaOriginalInstructions = "";
+    private String metaCookware = "";
+    private String metaDietaryTags = "";
+    private String metaYieldText = "";
+    private int metaIntroSkipSeconds = 0;
 
     private final ActivityResultLauncher<Intent> photoPickerLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -142,6 +159,8 @@ public class AddRecipeActivity extends BaseActivity {
         setupMediaInputListeners();
 
         recipeViewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
+        addRecipeViewModel = new ViewModelProvider(this).get(AddRecipeViewModel.class);
+        observeImportViewModel();
         setupChefSuggestions();
 
         if (getIntent() != null) {
@@ -330,6 +349,11 @@ public class AddRecipeActivity extends BaseActivity {
 
     private void setupImportButton() {
         binding.btnImportWebUrl.setOnClickListener(v -> {
+            if (isCurrentlyImporting) {
+                if (addRecipeViewModel != null) addRecipeViewModel.cancelActiveImport();
+                setImportingUi(false);
+                return;
+            }
             if (pendingAutoImportRunnable != null) {
                 autoImportHandler.removeCallbacks(pendingAutoImportRunnable);
                 pendingAutoImportRunnable = null;
@@ -337,7 +361,155 @@ public class AddRecipeActivity extends BaseActivity {
             String urlText = binding.editVideoUrl.getText() != null
                     ? binding.editVideoUrl.getText().toString()
                     : "";
+            List<String> urls = LinkParserUtil.extractAllUrls(urlText);
+            if (urls.size() > 1) {
+                showMultiUrlPicker(urls, false);
+                return;
+            }
             importRecipeFromWebUrl(urlText, false);
+        });
+        binding.btnImportWebUrl.setOnLongClickListener(v -> {
+            showImportToolsDialog();
+            return true;
+        });
+    }
+
+    private void showMultiUrlPicker(List<String> urls, boolean isShareFlow) {
+        String[] choices = urls.toArray(new String[0]);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.share_multi_url_title)
+                .setItems(choices, (d, idx) -> {
+                    String selected = choices[idx];
+                    if (isShareFlow) {
+                        showShareQuickSaveSheet(selected);
+                    } else {
+                        binding.editVideoUrl.setText(selected);
+                        importRecipeFromWebUrl(selected, false);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showImportToolsDialog() {
+        ImportToolsDialogHelper.showToolsMenu(this, new ImportToolsDialogHelper.ImportCallbacks() {
+            @Override public String getIngredientsText() { return safeText(binding.editIngredients); }
+            @Override public String getInstructionsText() { return safeText(binding.editInstructions); }
+            @Override public int getServings() {
+                int s = parseNonNegativeInt(binding.editServings);
+                return s > 0 ? s : RecipeScalerUtil.DEFAULT_BASE_SERVINGS;
+            }
+            @Override public String getCurrentUrl() {
+                String raw = safeText(binding.editVideoUrl);
+                return LinkParserUtil.normalizeWebUrl(raw);
+            }
+            @Override public void onApplyEstimatedMacros(String kcal, String protein, String carbs,
+                                                         String fats, String fiber, String sodium,
+                                                         String provenance) {
+                if (!kcal.isEmpty()) binding.nutritionSection.editCalories.setText(kcal);
+                if (!protein.isEmpty()) binding.nutritionSection.editProtein.setText(protein);
+                if (!carbs.isEmpty()) binding.nutritionSection.editCarbs.setText(carbs);
+                if (!fats.isEmpty()) binding.nutritionSection.editFats.setText(fats);
+                metaFiber = fiber;
+                metaSodium = sodium;
+                metaNutritionSource = provenance;
+            }
+            @Override public void onImportUrlRequested(String url) {
+                binding.editVideoUrl.setText(url);
+                importRecipeFromWebUrl(url, false);
+            }
+            @Override public void onTranslateAgainRequested() {
+                triggerManualRetranslate();
+            }
+            @Override public void onAssistedHtmlExtracted(String html, String url) {
+                WebRecipeParserUtil.ParsedWebRecipe parsed = WebRecipeParserUtil.parseHtml(html);
+                parsed.sourceUrl = url;
+                applyImportedRecipe(parsed, LinkParserUtil.detectSource(url), false, "");
+            }
+            @Override public void onOpenRecipeRequested(int recipeId) {
+                ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+                    RecipeEntity existing = AppDatabase.getInstance(AddRecipeActivity.this)
+                            .recipeDao().getRecipeByIdDirect(recipeId);
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (existing == null) {
+                            Toast.makeText(AddRecipeActivity.this,
+                                    R.string.import_tools_history_missing_recipe,
+                                    Toast.LENGTH_SHORT).show();
+                        } else {
+                            Intent detail = new Intent(AddRecipeActivity.this, RecipeDetailActivity.class);
+                            detail.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipeId);
+                            startActivity(detail);
+                        }
+                    });
+                });
+            }
+            @Override public void onUndoImportRequested(int recipeId, String title) {
+                ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+                    AppDatabase.getInstance(AddRecipeActivity.this)
+                            .recipeDao().deleteRecipesByIds(java.util.Collections.singletonList(recipeId));
+                    ImportHistoryStore.remove(AddRecipeActivity.this, recipeId);
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        Toast.makeText(AddRecipeActivity.this,
+                                getString(R.string.import_tools_history_undone, title),
+                                Toast.LENGTH_SHORT).show();
+                    });
+                });
+            }
+        });
+    }
+
+    private void triggerManualRetranslate() {
+        WebRecipeParserUtil.ParsedWebRecipe draft = new WebRecipeParserUtil.ParsedWebRecipe();
+        draft.name = safeText(binding.editRecipeName);
+        draft.ingredients = safeText(binding.editIngredients);
+        draft.instructions = safeText(binding.editInstructions);
+        draft.notes = safeText(binding.editNotes);
+        if (draft.name.isEmpty() && draft.ingredients.isEmpty() && draft.instructions.isEmpty()) {
+            return;
+        }
+        setImportingUi(true);
+        String targetLang = LanguageHelper.effectiveAppLanguageCode(this);
+        String header = getString(R.string.import_original_text_header);
+        ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+            try (MlKitMetadataTranslator translator = new MlKitMetadataTranslator()) {
+                ImportTranslationUtil.translateIfNeeded(draft, true, translator, header, targetLang);
+            } catch (Exception ignored) {
+            }
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                setImportingUi(false);
+                if (!draft.name.isEmpty()) binding.editRecipeName.setText(draft.name);
+                if (!draft.ingredients.isEmpty()) binding.editIngredients.setText(draft.ingredients);
+                if (!draft.instructions.isEmpty()) binding.editInstructions.setText(draft.instructions);
+                if (!draft.notes.isEmpty()) binding.editNotes.setText(draft.notes);
+                if (!draft.sourceLanguage.isEmpty()) {
+                    metaSourceLanguage = draft.sourceLanguage;
+                    if (!draft.originalName.isEmpty()) metaOriginalName = draft.originalName;
+                    if (!draft.originalIngredients.isEmpty()) metaOriginalIngredients = draft.originalIngredients;
+                    if (!draft.originalInstructions.isEmpty()) metaOriginalInstructions = draft.originalInstructions;
+                }
+                Toast.makeText(this, draft.translationTruncated
+                        ? "Translation completed (truncated by budget)."
+                        : "Translation updated.", Toast.LENGTH_SHORT).show();
+            });
+        });
+    }
+
+    private void observeImportViewModel() {
+        addRecipeViewModel.getImportingState().observe(this, importing ->
+                setImportingUi(Boolean.TRUE.equals(importing)));
+        addRecipeViewModel.getImportOutcome().observe(this, outcome -> {
+            if (outcome == null) return;
+            addRecipeViewModel.clearImportOutcome();
+            if (outcome.failed || outcome.parsed == null) {
+                if (!outcome.isAutoTrigger) {
+                    Toast.makeText(this, R.string.toast_web_import_failed, Toast.LENGTH_SHORT).show();
+                }
+                return;
+            }
+            applyImportedRecipe(outcome.parsed, outcome.source, outcome.isAutoTrigger, outcome.localThumbnailUri);
         });
     }
 
@@ -400,6 +572,20 @@ public class AddRecipeActivity extends BaseActivity {
                 binding.nutritionSection.editProtein.setText(recipe.getProtein());
                 binding.nutritionSection.editCarbs.setText(recipe.getCarbs());
                 binding.nutritionSection.editFats.setText(recipe.getFats());
+                metaFiber = recipe.getFiber() != null ? recipe.getFiber() : "";
+                metaSugar = recipe.getSugar() != null ? recipe.getSugar() : "";
+                metaSodium = recipe.getSodium() != null ? recipe.getSodium() : "";
+                metaSaturatedFat = recipe.getSaturatedFat() != null ? recipe.getSaturatedFat() : "";
+                metaServingWeightGrams = recipe.getServingWeightGrams() != null ? recipe.getServingWeightGrams() : "";
+                metaNutritionSource = recipe.getNutritionSource() != null ? recipe.getNutritionSource() : "";
+                metaSourceLanguage = recipe.getSourceLanguage() != null ? recipe.getSourceLanguage() : "";
+                metaOriginalName = recipe.getOriginalName() != null ? recipe.getOriginalName() : "";
+                metaOriginalIngredients = recipe.getOriginalIngredients() != null ? recipe.getOriginalIngredients() : "";
+                metaOriginalInstructions = recipe.getOriginalInstructions() != null ? recipe.getOriginalInstructions() : "";
+                metaCookware = recipe.getCookware() != null ? recipe.getCookware() : "";
+                metaDietaryTags = recipe.getDietaryTags() != null ? recipe.getDietaryTags() : "";
+                metaYieldText = recipe.getYieldText() != null ? recipe.getYieldText() : "";
+                metaIntroSkipSeconds = recipe.getIntroSkipSeconds();
 
                 selectCategorySpinnerByKey(normalizeCategoryForSpinner(recipe.getCategory()));
                 selectDifficultySpinnerByKey(recipe.getDifficulty());
@@ -501,24 +687,79 @@ public class AddRecipeActivity extends BaseActivity {
     }
 
     private void handleIncomingSharedText(Intent intent) {
-        if (intent != null && Intent.ACTION_SEND.equals(intent.getAction()) && "text/plain".equals(intent.getType())) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
+        String type = intent.getType() != null ? intent.getType() : "";
+
+        // Handle shared offline files (.html, .txt, .url) via EXTRA_STREAM.
+        Uri streamUri = androidx.core.content.IntentCompat.getParcelableExtra(
+                intent, Intent.EXTRA_STREAM, Uri.class);
+        if (streamUri != null && (type.contains("html") || type.contains("octet-stream")
+                || intent.getStringExtra(Intent.EXTRA_TEXT) == null)) {
+            ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+                SharedFileImportHelper.SharedFileResult fileRes =
+                        SharedFileImportHelper.parseSharedFile(this, streamUri, type);
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (!fileRes.extractedUrl.isEmpty()) {
+                        showShareQuickSaveSheet(fileRes.extractedUrl);
+                    } else if (fileRes.parsedRecipe != null) {
+                        applyImportedRecipe(fileRes.parsedRecipe,
+                                LinkParserUtil.SOURCE_LOCAL, false, "");
+                    }
+                });
+            });
+            return;
+        }
+
+        if ("text/plain".equals(type)) {
             String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
             if (sharedText != null && !sharedText.isEmpty()) {
                 if (LinkParserUtil.isUnsupportedSocialUrl(sharedText)) {
-                    // Show the shared link so processEnteredUrl can explain why it is rejected
                     binding.editVideoUrl.setText(LinkParserUtil.extractUrl(sharedText));
                     return;
                 }
-                String extractedUrl = LinkParserUtil.normalizeWebUrl(sharedText);
-                if (extractedUrl.startsWith("https://") || extractedUrl.startsWith("http://")) {
-                    lastAutoImportedUrl = extractedUrl;
-                    binding.editVideoUrl.setText(extractedUrl);
-                    importRecipeFromWebUrl(extractedUrl, true);
+                java.util.List<String> allUrls = LinkParserUtil.extractAllUrls(sharedText);
+                if (allUrls.size() >= 2) {
+                    showMultiUrlPicker(allUrls, true);
                 } else {
-                    binding.editVideoUrl.setText(extractedUrl);
+                    String extractedUrl = LinkParserUtil.normalizeWebUrl(sharedText);
+                    if (extractedUrl.startsWith("https://") || extractedUrl.startsWith("http://")) {
+                        showShareQuickSaveSheet(extractedUrl);
+                    } else {
+                        // Treat plain multi-line OCR/recipe text directly via OcrImportHelper.
+                        WebRecipeParserUtil.ParsedWebRecipe ocrParsed =
+                                OcrImportHelper.toParsedRecipe(sharedText);
+                        if (ocrParsed.hasRichDetails) {
+                            applyImportedRecipe(ocrParsed, LinkParserUtil.SOURCE_LOCAL, false, "");
+                        } else {
+                            binding.editVideoUrl.setText(extractedUrl);
+                        }
+                    }
                 }
             }
         }
+    }
+
+    /** Compact share quick-save dialog allowing 1-tap queue save without waiting for network. */
+    private void showShareQuickSaveSheet(String extractedUrl) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.share_sheet_quick_save_title)
+                .setMessage(extractedUrl)
+                .setPositiveButton(R.string.share_sheet_import_now, (d, w) -> {
+                    lastAutoImportedUrl = extractedUrl;
+                    binding.editVideoUrl.setText(extractedUrl);
+                    importRecipeFromWebUrl(extractedUrl, true);
+                })
+                .setNeutralButton(R.string.share_sheet_save_to_queue, (d, w) -> {
+                    ImportQueueStore.enqueue(this, extractedUrl);
+                    Toast.makeText(this, R.string.share_sheet_queued_toast, Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .setNegativeButton(R.string.share_sheet_open_form, (d, w) -> {
+                    lastAutoImportedUrl = extractedUrl;
+                    binding.editVideoUrl.setText(extractedUrl);
+                })
+                .show();
     }
 
     private void processEnteredUrl(String rawText) {
@@ -741,6 +982,20 @@ public class AddRecipeActivity extends BaseActivity {
         recipe.setProtein(safeText(binding.nutritionSection.editProtein));
         recipe.setCarbs(safeText(binding.nutritionSection.editCarbs));
         recipe.setFats(safeText(binding.nutritionSection.editFats));
+        recipe.setFiber(metaFiber);
+        recipe.setSugar(metaSugar);
+        recipe.setSodium(metaSodium);
+        recipe.setSaturatedFat(metaSaturatedFat);
+        recipe.setServingWeightGrams(metaServingWeightGrams);
+        recipe.setNutritionSource(metaNutritionSource);
+        recipe.setSourceLanguage(metaSourceLanguage);
+        recipe.setOriginalName(metaOriginalName);
+        recipe.setOriginalIngredients(metaOriginalIngredients);
+        recipe.setOriginalInstructions(metaOriginalInstructions);
+        recipe.setCookware(metaCookware);
+        recipe.setDietaryTags(metaDietaryTags);
+        recipe.setYieldText(metaYieldText);
+        recipe.setIntroSkipSeconds(metaIntroSkipSeconds);
 
         recipe.setVideoPath(selectedVideoPath);
         recipe.setVideoSource(currentVideoSource);
@@ -759,9 +1014,12 @@ public class AddRecipeActivity extends BaseActivity {
     }
 
     private void setImportingUi(boolean importing) {
+        isCurrentlyImporting = importing;
         binding.progressImport.setVisibility(importing ? View.VISIBLE : View.GONE);
-        binding.btnImportWebUrl.setEnabled(!importing);
-        binding.btnImportWebUrl.setText(importing ? R.string.action_importing_recipe : R.string.action_import_web_recipe);
+        binding.btnImportWebUrl.setEnabled(true);
+        binding.btnImportWebUrl.setText(importing
+                ? getString(android.R.string.cancel)
+                : getString(R.string.action_import_web_recipe));
     }
 
     private void importRecipeFromWebUrl(String urlString, boolean isAutoTrigger) {
@@ -776,133 +1034,241 @@ public class AddRecipeActivity extends BaseActivity {
             }
             return;
         }
+        if (!ImportQueueStore.isOnline(this)) {
+            ImportQueueStore.enqueue(this, cleanUrl);
+            if (!isAutoTrigger) {
+                Toast.makeText(this, "Offline. Link saved to import queue.", Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
 
         lastAutoImportedUrl = cleanUrl;
-        setImportingUi(true);
         final String source = LinkParserUtil.detectSource(cleanUrl);
+        addRecipeViewModel.startWebImport(
+                cleanUrl,
+                source,
+                ThemeHelper.isTranslateImportsEnabled(this),
+                getString(R.string.import_original_text_header),
+                LanguageHelper.effectiveAppLanguageCode(this),
+                isAutoTrigger
+        );
+    }
 
-        ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
-            try {
-                final WebRecipeParserUtil.ParsedWebRecipe finalParsed =
-                        AddRecipeImportHelper.fetchAndParseRecipe(
-                                cleanUrl,
-                                source,
-                                ThemeHelper.isTranslateImportsEnabled(this),
-                                getString(R.string.import_original_text_header),
-                                LanguageHelper.effectiveAppLanguageCode(this));
-                runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) return;
-                    setImportingUi(false);
-
-                    if (!finalParsed.needsManualEntry
-                            && finalParsed.name.isEmpty() && finalParsed.chef.isEmpty()
-                            && !finalParsed.hasRichDetails && finalParsed.notes.isEmpty()
-                            && finalParsed.thumbnailUrl.isEmpty()) {
-                        if (!isAutoTrigger) {
-                            Toast.makeText(this, R.string.toast_web_import_failed, Toast.LENGTH_SHORT).show();
-                        }
-                        return;
-                    }
-
-                    if (!finalParsed.name.isEmpty()
-                            && (!isAutoTrigger || safeText(binding.editRecipeName).isEmpty())) {
-                        binding.editRecipeName.setText(finalParsed.name);
-                    }
-                    if (!finalParsed.chef.isEmpty()
-                            && (!isAutoTrigger || safeText(binding.editChefName).isEmpty())) {
-                        binding.editChefName.setText(finalParsed.chef);
-                    }
-                    if (!finalParsed.category.isEmpty()) {
-                        selectCategorySpinnerByKey(WebRecipeParserUtil.mapWebCategoryToAppCategory(finalParsed.category));
-                    }
-                    if (finalParsed.prepTimeMinutes > 0
-                            && (!isAutoTrigger || safeText(binding.editPrepTime).isEmpty())) {
-                        binding.editPrepTime.setText(String.valueOf(finalParsed.prepTimeMinutes));
-                    }
-                    if (finalParsed.cookTimeMinutes > 0
-                            && (!isAutoTrigger || safeText(binding.editCookTime).isEmpty())) {
-                        binding.editCookTime.setText(String.valueOf(finalParsed.cookTimeMinutes));
-                    }
-                    if (finalParsed.servings > 0
-                            && (!isAutoTrigger || safeText(binding.editServings).isEmpty()
-                            || safeText(binding.editServings).equals(String.valueOf(RecipeScalerUtil.DEFAULT_BASE_SERVINGS)))) {
-                        binding.editServings.setText(String.valueOf(finalParsed.servings));
-                    }
-                    if (!finalParsed.ingredients.isEmpty()
-                            && (!isAutoTrigger || safeText(binding.editIngredients).isEmpty())) {
-                        binding.editIngredients.setText(finalParsed.ingredients);
-                    }
-                    if (!finalParsed.instructions.isEmpty()
-                            && (!isAutoTrigger || safeText(binding.editInstructions).isEmpty())) {
-                        binding.editInstructions.setText(finalParsed.instructions);
-                    }
-                    if (!finalParsed.notes.isEmpty()
-                            && (!isAutoTrigger || safeText(binding.editNotes).isEmpty())) {
-                        binding.editNotes.setText(finalParsed.notes);
-                    }
-                    if (!finalParsed.calories.isEmpty()) binding.nutritionSection.editCalories.setText(finalParsed.calories);
-                    if (!finalParsed.protein.isEmpty()) binding.nutritionSection.editProtein.setText(finalParsed.protein);
-                    if (!finalParsed.carbs.isEmpty()) binding.nutritionSection.editCarbs.setText(finalParsed.carbs);
-                    if (!finalParsed.fats.isEmpty()) binding.nutritionSection.editFats.setText(finalParsed.fats);
-                    if (!finalParsed.thumbnailUrl.isEmpty() && !hasCustomLocalPhoto()) {
-                        generatedThumbnailUrl = finalParsed.thumbnailUrl;
-                        binding.imgPreviewPlayIcon.setVisibility(View.VISIBLE);
-                        binding.cardPreviewContainer.setVisibility(View.VISIBLE);
-                        Glide.with(this).load(generatedThumbnailUrl).into(binding.imgVideoPreview);
-                    }
-
-                    if (finalParsed.needsManualEntry) {
-                        // Blocked/private/login-wall import: keep the link and any
-                        // thumbnail, use an editable placeholder instead of an
-                        // empty (or login-noise) name, and explain what happened.
-                        if (safeText(binding.editRecipeName).isEmpty()) {
-                            binding.editRecipeName.setText(R.string.import_placeholder_recipe_name);
-                        }
-                        if (safeText(binding.editVideoUrl).isEmpty()
-                                && !finalParsed.sourceUrl.isEmpty()) {
-                            binding.editVideoUrl.setText(finalParsed.sourceUrl);
-                        }
-                        Toast.makeText(this, R.string.toast_import_blocked_manual_entry,
-                                Toast.LENGTH_LONG).show();
-                        return;
-                    }
-
-                    int toastRes;
-                    if (LinkParserUtil.SOURCE_YOUTUBE.equals(source)) {
-                        toastRes = R.string.toast_youtube_imported;
-                    } else if (LinkParserUtil.SOURCE_INSTAGRAM.equals(source)) {
-                        toastRes = R.string.toast_instagram_imported;
-                    } else if (LinkParserUtil.SOURCE_TIKTOK.equals(source)) {
-                        toastRes = R.string.toast_tiktok_imported;
-                    } else if (LinkParserUtil.SOURCE_FACEBOOK.equals(source)) {
-                        toastRes = R.string.toast_facebook_imported;
-                    } else if (LinkParserUtil.SOURCE_X.equals(source)) {
-                        toastRes = R.string.toast_x_imported;
-                    } else if (LinkParserUtil.SOURCE_PINTEREST.equals(source)) {
-                        toastRes = R.string.toast_pinterest_imported;
-                    } else {
-                        toastRes = finalParsed.hasRichDetails
-                                ? R.string.toast_web_recipe_imported
-                                : R.string.toast_web_title_imported;
-                    }
-                    Toast.makeText(this, toastRes, Toast.LENGTH_SHORT).show();
-                });
-            } catch (Exception e) {
-                runOnUiThread(() -> {
-                    if (!isFinishing() && !isDestroyed()) {
-                        setImportingUi(false);
-                        if (!isAutoTrigger) {
-                            Toast.makeText(this, R.string.toast_web_import_failed, Toast.LENGTH_SHORT).show();
-                        }
-                    }
-                });
+    private void applyImportedRecipe(WebRecipeParserUtil.ParsedWebRecipe finalParsed,
+                                     String source, boolean isAutoTrigger,
+                                     String localThumbUri) {
+        if (!finalParsed.needsManualEntry
+                && finalParsed.name.isEmpty() && finalParsed.chef.isEmpty()
+                && !finalParsed.hasRichDetails && finalParsed.notes.isEmpty()
+                && finalParsed.thumbnailUrl.isEmpty()) {
+            if (!isAutoTrigger) {
+                Toast.makeText(this, R.string.toast_web_import_failed, Toast.LENGTH_SHORT).show();
             }
-        });
+            return;
+        }
+
+        // On manual re-import over an already-filled recipe, show a selective diff dialog.
+        boolean formHasContent = !safeText(binding.editRecipeName).isEmpty()
+                || !safeText(binding.editIngredients).isEmpty()
+                || !safeText(binding.editInstructions).isEmpty();
+        if (!isAutoTrigger && formHasContent && !finalParsed.needsManualEntry) {
+            showSelectiveImportDiffDialog(finalParsed, source, localThumbUri);
+            return;
+        }
+        commitImportedFields(finalParsed, source, isAutoTrigger, localThumbUri,
+                true, true, true, true, true);
+    }
+
+    private void showSelectiveImportDiffDialog(WebRecipeParserUtil.ParsedWebRecipe parsed,
+                                               String source, String localThumbUri) {
+        String[] labels = {
+                "Title & chef",
+                "Ingredients",
+                "Instructions",
+                "Notes & metadata",
+                "Nutrition & macros"
+        };
+        boolean[] checked = {
+                !parsed.name.isEmpty(),
+                !parsed.ingredients.isEmpty(),
+                !parsed.instructions.isEmpty(),
+                !parsed.notes.isEmpty(),
+                !parsed.calories.isEmpty() || !parsed.protein.isEmpty()
+        };
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Replace selected fields?")
+                .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> checked[which] = isChecked)
+                .setPositiveButton("Apply", (d, w) -> commitImportedFields(
+                        parsed, source, false, localThumbUri,
+                        checked[0], checked[1], checked[2], checked[3], checked[4]))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void commitImportedFields(WebRecipeParserUtil.ParsedWebRecipe finalParsed,
+                                      String source, boolean isAutoTrigger,
+                                      String localThumbUri,
+                                      boolean applyTitleChef, boolean applyIngredients,
+                                      boolean applyInstructions, boolean applyNotes,
+                                      boolean applyNutrition) {
+        if (applyTitleChef) {
+            if (!finalParsed.name.isEmpty()
+                    && (!isAutoTrigger || safeText(binding.editRecipeName).isEmpty())) {
+                binding.editRecipeName.setText(finalParsed.name);
+            }
+            if (!finalParsed.chef.isEmpty()
+                    && (!isAutoTrigger || safeText(binding.editChefName).isEmpty())) {
+                binding.editChefName.setText(finalParsed.chef);
+            }
+        }
+        // Live bug fix: respect isAutoTrigger on category as well as title/ingredients/instructions.
+        if (!finalParsed.category.isEmpty()
+                && (!isAutoTrigger || binding.spinnerCategory.getSelectedItemPosition() == 0)) {
+            selectCategorySpinnerByKey(WebRecipeParserUtil.mapWebCategoryToAppCategory(finalParsed.category));
+        }
+        if (finalParsed.prepTimeMinutes > 0
+                && (!isAutoTrigger || safeText(binding.editPrepTime).isEmpty())) {
+            binding.editPrepTime.setText(String.valueOf(finalParsed.prepTimeMinutes));
+        }
+        if (finalParsed.cookTimeMinutes > 0
+                && (!isAutoTrigger || safeText(binding.editCookTime).isEmpty())) {
+            binding.editCookTime.setText(String.valueOf(finalParsed.cookTimeMinutes));
+        }
+        if (finalParsed.servings > 0
+                && (!isAutoTrigger || safeText(binding.editServings).isEmpty()
+                || safeText(binding.editServings).equals(String.valueOf(RecipeScalerUtil.DEFAULT_BASE_SERVINGS)))) {
+            binding.editServings.setText(String.valueOf(finalParsed.servings));
+        }
+        if (applyIngredients && !finalParsed.ingredients.isEmpty()
+                && (!isAutoTrigger || safeText(binding.editIngredients).isEmpty())) {
+            binding.editIngredients.setText(finalParsed.ingredients);
+        }
+        if (applyInstructions && !finalParsed.instructions.isEmpty()
+                && (!isAutoTrigger || safeText(binding.editInstructions).isEmpty())) {
+            binding.editInstructions.setText(finalParsed.instructions);
+        }
+        if (applyNotes && !finalParsed.notes.isEmpty()
+                && (!isAutoTrigger || safeText(binding.editNotes).isEmpty())) {
+            binding.editNotes.setText(finalParsed.notes);
+        }
+        if (!finalParsed.occasionHint.isEmpty() && safeText(binding.editOccasion).isEmpty()) {
+            binding.editOccasion.setText(finalParsed.occasionHint);
+        }
+        // Live bug fix: respect isAutoTrigger on nutrition fields instead of overwriting silently.
+        if (applyNutrition) {
+            if (!finalParsed.calories.isEmpty()
+                    && (!isAutoTrigger || safeText(binding.nutritionSection.editCalories).isEmpty())) {
+                binding.nutritionSection.editCalories.setText(finalParsed.calories);
+            }
+            if (!finalParsed.protein.isEmpty()
+                    && (!isAutoTrigger || safeText(binding.nutritionSection.editProtein).isEmpty())) {
+                binding.nutritionSection.editProtein.setText(finalParsed.protein);
+            }
+            if (!finalParsed.carbs.isEmpty()
+                    && (!isAutoTrigger || safeText(binding.nutritionSection.editCarbs).isEmpty())) {
+                binding.nutritionSection.editCarbs.setText(finalParsed.carbs);
+            }
+            if (!finalParsed.fats.isEmpty()
+                    && (!isAutoTrigger || safeText(binding.nutritionSection.editFats).isEmpty())) {
+                binding.nutritionSection.editFats.setText(finalParsed.fats);
+            }
+            if (!finalParsed.fiber.isEmpty()) metaFiber = finalParsed.fiber;
+            if (!finalParsed.sugar.isEmpty()) metaSugar = finalParsed.sugar;
+            if (!finalParsed.sodium.isEmpty()) metaSodium = finalParsed.sodium;
+            if (!finalParsed.saturatedFat.isEmpty()) metaSaturatedFat = finalParsed.saturatedFat;
+            if (!finalParsed.servingWeightGrams.isEmpty()) metaServingWeightGrams = finalParsed.servingWeightGrams;
+            if (!finalParsed.nutritionSource.isEmpty()) metaNutritionSource = finalParsed.nutritionSource;
+        }
+        if (!finalParsed.sourceLanguage.isEmpty()) metaSourceLanguage = finalParsed.sourceLanguage;
+        if (!finalParsed.originalName.isEmpty()) metaOriginalName = finalParsed.originalName;
+        if (!finalParsed.originalIngredients.isEmpty()) metaOriginalIngredients = finalParsed.originalIngredients;
+        if (!finalParsed.originalInstructions.isEmpty()) metaOriginalInstructions = finalParsed.originalInstructions;
+        if (!finalParsed.cookware.isEmpty()) metaCookware = finalParsed.cookware;
+        if (!finalParsed.dietaryTags.isEmpty()) metaDietaryTags = finalParsed.dietaryTags;
+        if (!finalParsed.yieldText.isEmpty()) metaYieldText = finalParsed.yieldText;
+        if (finalParsed.introSkipSeconds > 0) metaIntroSkipSeconds = finalParsed.introSkipSeconds;
+
+        String thumbToUse = !localThumbUri.isEmpty() ? localThumbUri : finalParsed.thumbnailUrl;
+        if (!thumbToUse.isEmpty() && !hasCustomLocalPhoto()) {
+            generatedThumbnailUrl = thumbToUse;
+            binding.imgPreviewPlayIcon.setVisibility(View.VISIBLE);
+            binding.cardPreviewContainer.setVisibility(View.VISIBLE);
+            Glide.with(this).load(generatedThumbnailUrl).into(binding.imgVideoPreview);
+        }
+
+        if (finalParsed.needsManualEntry) {
+            // Live bug fix: never inject placeholder text into editRecipeName where a user
+            // could accidentally save it as the real recipe title.
+            if (safeText(binding.editVideoUrl).isEmpty() && !finalParsed.sourceUrl.isEmpty()) {
+                binding.editVideoUrl.setText(finalParsed.sourceUrl);
+            }
+            if (finalParsed.httpStatus == 429) {
+                ImportQueueStore.enqueue(this, finalParsed.sourceUrl);
+                ImportQueueStore.recordFailure(this, finalParsed.sourceUrl,
+                        "rate_limited_429", finalParsed.retryAfterMs);
+                Toast.makeText(this, "Rate limited (429). Queued for retry.", Toast.LENGTH_LONG).show();
+            } else if (finalParsed.httpStatus == 401 || finalParsed.httpStatus == 403) {
+                Toast.makeText(this, R.string.toast_import_blocked_manual_entry, Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(this, R.string.toast_import_blocked_manual_entry, Toast.LENGTH_LONG).show();
+            }
+            return;
+        }
+
+        if (!finalParsed.sourceUrl.isEmpty() && addRecipeViewModel != null) {
+            int excludeId = existingRecipe != null ? existingRecipe.getId() : -1;
+            addRecipeViewModel.checkDuplicateByImportUrl(finalParsed.sourceUrl, excludeId, duplicate -> {
+                if (duplicate != null && !isFinishing() && !isDestroyed()) {
+                    runOnUiThread(() -> Toast.makeText(this,
+                            getString(R.string.toast_duplicate_resolved_url, duplicate.getName()),
+                            Toast.LENGTH_LONG).show());
+                }
+            });
+        }
+
+        if (finalParsed.isRoundupPage) {
+            Toast.makeText(this, R.string.import_warn_roundup_page, Toast.LENGTH_LONG).show();
+        } else if (finalParsed.quantityMismatchWarning) {
+            Toast.makeText(this, R.string.import_warn_quantity_drift, Toast.LENGTH_LONG).show();
+        } else if (!finalParsed.calorieSanityPassed) {
+            Toast.makeText(this, R.string.import_warn_macro_sanity, Toast.LENGTH_LONG).show();
+        } else if (finalParsed.isPer100gNutrition) {
+            Toast.makeText(this, R.string.import_note_per_100g, Toast.LENGTH_LONG).show();
+        } else if (finalParsed.hasPinnedCommentCue && finalParsed.ingredients.isEmpty()) {
+            Toast.makeText(this, R.string.import_note_pinned_comment_cue, Toast.LENGTH_LONG).show();
+        } else if (finalParsed.translationTruncated) {
+            Toast.makeText(this, R.string.import_warn_translation_truncated, Toast.LENGTH_LONG).show();
+        } else if (!finalParsed.macroConfidenceSummary.isEmpty()) {
+            Toast.makeText(this, finalParsed.macroConfidenceSummary, Toast.LENGTH_LONG).show();
+        }
+
+        int toastRes;
+        if (LinkParserUtil.SOURCE_YOUTUBE.equals(source)) {
+            toastRes = R.string.toast_youtube_imported;
+        } else if (LinkParserUtil.SOURCE_INSTAGRAM.equals(source)) {
+            toastRes = R.string.toast_instagram_imported;
+        } else if (LinkParserUtil.SOURCE_TIKTOK.equals(source)) {
+            toastRes = R.string.toast_tiktok_imported;
+        } else if (LinkParserUtil.SOURCE_FACEBOOK.equals(source)) {
+            toastRes = R.string.toast_facebook_imported;
+        } else if (LinkParserUtil.SOURCE_X.equals(source)) {
+            toastRes = R.string.toast_x_imported;
+        } else if (LinkParserUtil.SOURCE_PINTEREST.equals(source)) {
+            toastRes = R.string.toast_pinterest_imported;
+        } else {
+            toastRes = finalParsed.hasRichDetails
+                    ? R.string.toast_web_recipe_imported
+                    : R.string.toast_web_title_imported;
+        }
+        Toast.makeText(this, toastRes, Toast.LENGTH_SHORT).show();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
         autoImportHandler.removeCallbacksAndMessages(null);
+        if (isFinishing() && addRecipeViewModel != null) {
+            addRecipeViewModel.cancelActiveImport();
+        }
     }
 }

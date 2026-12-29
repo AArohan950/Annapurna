@@ -108,7 +108,7 @@ public class SettingsActivity extends BaseActivity {
                         && ContextCompat.checkSelfPermission(
                                 this, Manifest.permission.POST_NOTIFICATIONS)
                         != PackageManager.PERMISSION_GRANTED) {
-                    pantryExpiryPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+                    requestNotificationPermissionWithRationale(pantryExpiryPermissionLauncher);
                 } else {
                     diskExecutor.execute(
                             () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
@@ -495,7 +495,22 @@ public class SettingsActivity extends BaseActivity {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            requestNotificationPermissionWithRationale(notificationPermissionLauncher);
+        }
+    }
+
+    private void requestNotificationPermissionWithRationale(ActivityResultLauncher<String> launcher) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
+        if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.dialog_notification_rationale_title)
+                    .setMessage(R.string.dialog_notification_rationale_message)
+                    .setPositiveButton(R.string.action_allow,
+                            (dialog, which) -> launcher.launch(Manifest.permission.POST_NOTIFICATIONS))
+                    .setNegativeButton(R.string.action_not_now, null)
+                    .show();
+        } else {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS);
         }
     }
 
@@ -569,7 +584,11 @@ public class SettingsActivity extends BaseActivity {
                 MediaStorageCleanupUtil.cleanupOrphanedLocalMedia(getApplicationContext());
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
-                        Toast.makeText(this, R.string.toast_import_empty_or_failed, Toast.LENGTH_SHORT).show();
+                        new MaterialAlertDialogBuilder(this)
+                                .setTitle(R.string.dialog_import_failed_title)
+                                .setMessage(R.string.dialog_import_failed_message)
+                                .setPositiveButton(R.string.btn_close, null)
+                                .show();
                     }
                 });
                 return;
