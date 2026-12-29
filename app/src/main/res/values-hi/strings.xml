@@ -290,6 +290,13 @@
     <string name="option_share_json">JSON के रूप में साझा करें</string>
     <string name="desc_sort_grocery">किराना सूची क्रमबद्ध करें</string>
     <string name="sort_grocery_default">डिफ़ॉल्ट क्रम</string>
+    <string name="sort_grocery_category">श्रेणी के अनुसार</string>
+    <string name="grocery_category_produce">फल और सब्ज़ियाँ</string>
+    <string name="grocery_category_dairy">दूध और दुग्ध उत्पाद</string>
+    <string name="grocery_category_spices">मसाले</string>
+    <string name="grocery_category_grains">अनाज और दालें</string>
+    <string name="grocery_category_general">सामान्य</string>
+    <string name="grocery_category_purchased">खरीदे गए · %1$s</string>
 
     <!-- Meal Planner & Widget -->
     <string name="meal_planner_header">साप्ताहिक भोजन योजनाकार</string>
@@ -894,5 +901,16 @@
     <string name="kitchen_tools_temp_oils_header">तेल स्मोक पॉइंट:</string>
     <string name="kitchen_tools_temp_sugar_header">चाशनी के चरण:</string>
     <string name="kitchen_tools_garnish_none">गर्म परोसें और अंतिम नमक या नींबू जांच लें।</string>
+    <string name="greeting_season_makarsankranti">मकर संक्रांति और पोंगल की शुभकामनाएं</string>
+    <string name="greeting_season_holi">होली की शुभकामनाएं</string>
+    <string name="greeting_season_monsoon">मानसून के गरमागरम पकवान का मौसम</string>
+    <string name="greeting_season_onam">ओणम की शुभकामनाएं</string>
+    <string name="greeting_season_diwali">दीपावली की शुभकामनाएं</string>
+    <string name="add_recipe_draft_title">असहेजा ड्राफ्ट जारी रखें?</string>
+    <string name="add_recipe_draft_message">आपके पास पहले का एक असहेजा रेसिपी ड्राफ्ट है।</string>
+    <string name="add_recipe_draft_resume">जारी रखें</string>
+    <string name="add_recipe_draft_discard">हटाएं</string>
+    <string name="settings_storage_breakdown_title">स्थानीय स्टोरेज विवरण</string>
+    <string name="kitchen_tools_opt_math_guides">रसोई गणित और पेय अनुपात</string>
 </resources>
 

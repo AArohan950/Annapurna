@@ -77,7 +77,8 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_step_note),
                 activity.getString(R.string.kitchen_tools_opt_flavor_rescue),
                 activity.getString(R.string.kitchen_tools_opt_temp_chart),
-                activity.getString(R.string.kitchen_tools_opt_garnish)
+                activity.getString(R.string.kitchen_tools_opt_garnish),
+                activity.getString(R.string.kitchen_tools_opt_math_guides)
         };
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.kitchen_tools_group_cooking)
@@ -115,6 +116,9 @@ public final class KitchenToolsDialogHelper {
                             break;
                         case 10:
                             showGarnishChecklistDialog(activity, recipe);
+                            break;
+                        case 11:
+                            showKitchenMathGuidesDialog(activity);
                             break;
                         default:
                             break;
@@ -791,6 +795,27 @@ public final class KitchenToolsDialogHelper {
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.kitchen_tools_opt_garnish)
                 .setMessage(msg)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    private static void showKitchenMathGuidesDialog(Context context) {
+        KitchenMathAndGuidesUtil.DoughHydrationResult dough =
+                KitchenMathAndGuidesUtil.calculateDoughHydration(500, 325, 10, 100);
+        KitchenMathAndGuidesUtil.OvenAirFryerResult af =
+                KitchenMathAndGuidesUtil.convertOvenToAirFryer(200, 20);
+        KitchenMathAndGuidesUtil.BrewRatioResult chai =
+                KitchenMathAndGuidesUtil.calculateChaiRatio(2);
+        String body = dough.summaryText() + " (500g flour sample)\n\n"
+                + String.format(Locale.ROOT, "200 C / 20m oven -> %d C / %dm air fryer\n", af.tempC, af.minutes)
+                + KitchenMathAndGuidesUtil.adaptWhistlesToElectricAndPot(3) + "\n\n"
+                + String.format(Locale.ROOT, "2 cups chai: %d ml water, %d ml milk, %.0f tsp tea, %.0f tsp sugar\n\n",
+                        chai.waterMl, chai.milkMl, chai.teaOrCoffeeTsp, chai.sugarTsp)
+                + "Egg presets:\n* " + TextUtils.join("\n* ", KitchenMathAndGuidesUtil.EGG_TIMING_PRESETS) + "\n\n"
+                + "Rice and grain ratios:\n* " + TextUtils.join("\n* ", KitchenMathAndGuidesUtil.GRAIN_WATER_RATIOS);
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.kitchen_tools_opt_math_guides)
+                .setMessage(body)
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }

@@ -290,6 +290,13 @@
     <string name="option_share_json">JSON হিসেবে শেয়ার করুন</string>
     <string name="desc_sort_grocery">किराना सूची क्रमबद्ध करें</string>
     <string name="sort_grocery_default">डिफ़ॉल्ट क्रम</string>
+    <string name="sort_grocery_category">বিভাগ অনুযায়ী</string>
+    <string name="grocery_category_produce">ফল ও সবজি</string>
+    <string name="grocery_category_dairy">দুধ ও দুগ্ধজাত পণ্য</string>
+    <string name="grocery_category_spices">মশলা</string>
+    <string name="grocery_category_grains">শস্য ও ডাল</string>
+    <string name="grocery_category_general">অন্যান্য</string>
+    <string name="grocery_category_purchased">কেনা হয়েছে · %1$s</string>
 
     <!-- Meal Planner & Widget -->
     <string name="meal_planner_header">साप्ताहिक भोजन योजनाकार</string>
@@ -894,5 +901,16 @@
     <string name="kitchen_tools_temp_oils_header">তেলের স্মোক পয়েন্ট:</string>
     <string name="kitchen_tools_temp_sugar_header">চিনির শিরার ধাপ:</string>
     <string name="kitchen_tools_garnish_none">গরম পরিবেশন করুন ও নুন বা লেবু দেখে নিন।</string>
+    <string name="greeting_season_makarsankranti">মকর সংক্রান্তি ও পোঙ্গলের শুভেচ্ছা</string>
+    <string name="greeting_season_holi">হোলির শুভেচ্ছা</string>
+    <string name="greeting_season_monsoon">বর্ষার গরম খাবারের মরসুম</string>
+    <string name="greeting_season_onam">ওনামের শুভেচ্ছা</string>
+    <string name="greeting_season_diwali">দীপাবলির শুভেচ্ছা</string>
+    <string name="add_recipe_draft_title">অসংরক্ষিত খসড়া চালিয়ে যাবেন?</string>
+    <string name="add_recipe_draft_message">আগের একটি অসংরক্ষিত রেসিপি খসড়া রয়েছে।</string>
+    <string name="add_recipe_draft_resume">চালিয়ে যান</string>
+    <string name="add_recipe_draft_discard">বাদ দিন</string>
+    <string name="settings_storage_breakdown_title">স্থানীয় স্টোরেজ বিবরণ</string>
+    <string name="kitchen_tools_opt_math_guides">রান্নার হিসাব ও পানীয়ের অনুপাত</string>
 </resources>
 

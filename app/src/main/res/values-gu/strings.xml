@@ -289,6 +289,13 @@
     <string name="option_share_json">JSON તરીકે શેર કરો</string>
     <string name="desc_sort_grocery">किराना सूची क्रमबद्ध करें</string>
     <string name="sort_grocery_default">डिफ़ॉल्ट क्रम</string>
+    <string name="sort_grocery_category">શ્રેણી પ્રમાણે</string>
+    <string name="grocery_category_produce">ફળો અને શાકભાજી</string>
+    <string name="grocery_category_dairy">દૂધ અને દૂધની બનાવટો</string>
+    <string name="grocery_category_spices">મસાલા</string>
+    <string name="grocery_category_grains">અનાજ અને કઠોળ</string>
+    <string name="grocery_category_general">અન્ય</string>
+    <string name="grocery_category_purchased">ખરીદેલ · %1$s</string>
 
     <!-- Meal Planner & Widget -->
     <string name="meal_planner_header">साप्ताहिक भोजन योजनाकार</string>
@@ -893,5 +900,16 @@
     <string name="kitchen_tools_temp_oils_header">તેલ સ્મોક પોઇન્ટ:</string>
     <string name="kitchen_tools_temp_sugar_header">ચાસણીના તબક્કા:</string>
     <string name="kitchen_tools_garnish_none">ગરમ પીરસો અને મીઠું કે લીંબુ તપાસો.</string>
+    <string name="greeting_season_makarsankranti">મકરસંક્રાંતિ અને પોંગલની શુભેચ્છા</string>
+    <string name="greeting_season_holi">હોળીની શુભેચ્છા</string>
+    <string name="greeting_season_monsoon">ચોમાસાની ગરમાગરમ વાનગીઓની મોસમ</string>
+    <string name="greeting_season_onam">ઓણમની શુભેચ્છા</string>
+    <string name="greeting_season_diwali">દિવાળીની શુભેચ્છા</string>
+    <string name="add_recipe_draft_title">સાચવ્યા વગરનો ડ્રાફ્ટ ચાલુ રાખવો?</string>
+    <string name="add_recipe_draft_message">તમારી પાસે અગાઉનો સાચવ્યા વગરનો રેસીપી ડ્રાફ્ટ છે.</string>
+    <string name="add_recipe_draft_resume">ચાલુ રાખો</string>
+    <string name="add_recipe_draft_discard">દૂર કરો</string>
+    <string name="settings_storage_breakdown_title">સ્થાનિક સ્ટોરેજ વિગત</string>
+    <string name="kitchen_tools_opt_math_guides">રસોડાનું ગણિત અને પીણાંનું માપ</string>
 </resources>
 
