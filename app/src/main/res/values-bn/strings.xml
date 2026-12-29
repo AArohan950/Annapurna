@@ -914,5 +914,35 @@
     <string name="add_recipe_draft_discard">বাদ দিন</string>
     <string name="settings_storage_breakdown_title">স্থানীয় স্টোরেজ বিবরণ</string>
     <string name="kitchen_tools_opt_math_guides">রান্নার হিসাব ও পানীয়ের অনুপাত</string>
+    <string name="home_active_filter_single">1 টি ফিল্টার সক্রিয়</string>
+    <string name="home_active_filters_count">%d টি ফিল্টার সক্রিয়</string>
+    <string name="home_density_toggle_desc">সংক্ষিপ্ত তালিকা বদলান</string>
+    <string name="home_detail_pane_empty_title">একটি রেসিপি নির্বাচন করুন</string>
+    <string name="home_detail_pane_empty_subtitle">উপকরণ দেখতে ও রান্না শুরু করতে বাম পাশের পদে ট্যাপ করুন।</string>
+    <string name="detail_ingredients_progress">%2$d এর মধ্যে %1$d প্রস্তুত</string>
+    <string name="detail_nutrition_expand_hint">সম্পূর্ণ বিবরণ দেখতে ট্যাপ করুন</string>
+    <string name="detail_nutrition_breakdown_format">ক্যালোরি: %1$d kcal\nপ্রোটিন: %2$s g\nকার্বস: %3$s g\nচর্বি: %4$s g\nফাইবার: %5$s g\nসোডিয়াম: %6$s mg</string>
+    <string name="detail_sticky_cook_now">এখনই রান্না করুন</string>
+    <string name="cooking_next_step_prefix">পরবর্তী: %s</string>
+    <string name="cooking_timer_live_pill">টাইমার চলছে: %s</string>
+    <string name="add_recipe_optional_filled">আরও বিবরণ (%d টি পূরণ করা)</string>
+    <string name="add_recipe_paste_url_desc">ক্লিপবোর্ড থেকে লিংক পেস্ট করুন</string>
+    <string name="add_recipe_ingredients_count">%d টি উপকরণ</string>
+    <string name="add_recipe_steps_count">%d টি ধাপ</string>
+    <string name="import_stage_fetching">পেজ আনা হচ্ছে…</string>
+    <string name="import_stage_parsing">উপকরণ পড়া হচ্ছে…</string>
+    <string name="import_stage_macros">পুষ্টির হিসাব হচ্ছে…</string>
+    <string name="grocery_all_done_banner">কেনাকাটা সম্পন্ন হয়েছে</string>
+    <string name="grocery_staple_milk">দুধ</string>
+    <string name="grocery_staple_onions">পেঁয়াজ</string>
+    <string name="grocery_staple_coriander">ধনেপাতা</string>
+    <string name="grocery_staple_curd">দই</string>
+    <string name="grocery_staple_eggs">ডিম</string>
+    <string name="grocery_more_options">আরও বিকল্প</string>
+    <string name="meal_plan_empty_prompt">খাবার যোগ করতে + ট্যাপ করুন</string>
+    <string name="meal_plan_kcal_badge">%d kcal</string>
+    <string name="settings_choose_language">ভাষা নির্বাচন করুন</string>
+    <string name="settings_group_personalization">ব্যক্তিগতকরণ</string>
+    <string name="settings_group_kitchen">রান্নাঘর ও সতর্কতা</string>
 </resources>
 

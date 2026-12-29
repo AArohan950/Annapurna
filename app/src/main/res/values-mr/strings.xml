@@ -912,5 +912,35 @@
     <string name="add_recipe_draft_discard">काढून टाका</string>
     <string name="settings_storage_breakdown_title">स्थानिक स्टोरेज तपशील</string>
     <string name="kitchen_tools_opt_math_guides">स्वयंपाक गणित आणि पेय प्रमाण</string>
+    <string name="home_active_filter_single">1 फिल्टर सक्रिय</string>
+    <string name="home_active_filters_count">%d फिल्टर सक्रिय</string>
+    <string name="home_density_toggle_desc">संक्षिप्त यादी बदला</string>
+    <string name="home_detail_pane_empty_title">रेसिपी निवडा</string>
+    <string name="home_detail_pane_empty_subtitle">साहित्य पाहण्यासाठी आणि स्वयंपाक सुरू करण्यासाठी डावीकडील पदार्थ निवडा.</string>
+    <string name="detail_ingredients_progress">%2$d पैकी %1$d तयार</string>
+    <string name="detail_nutrition_expand_hint">संपूर्ण तपशील पाहण्यासाठी टॅप करा</string>
+    <string name="detail_nutrition_breakdown_format">कॅलरीज: %1$d kcal\nप्रथिने: %2$s g\nकार्ब्स: %3$s g\nचरबी: %4$s g\nफायबर: %5$s g\nसोडियम: %6$s mg</string>
+    <string name="detail_sticky_cook_now">आत्ता बनवा</string>
+    <string name="cooking_next_step_prefix">पुढील: %s</string>
+    <string name="cooking_timer_live_pill">टायमर सुरू: %s</string>
+    <string name="add_recipe_optional_filled">अधिक तपशील (%d भरले)</string>
+    <string name="add_recipe_paste_url_desc">क्लिपबोर्डमधून लिंक पेस्ट करा</string>
+    <string name="add_recipe_ingredients_count">%d साहित्य</string>
+    <string name="add_recipe_steps_count">%d पायऱ्या</string>
+    <string name="import_stage_fetching">पृष्ठ आणत आहे…</string>
+    <string name="import_stage_parsing">साहित्य वाचत आहे…</string>
+    <string name="import_stage_macros">पोषण अंदाज घेत आहे…</string>
+    <string name="grocery_all_done_banner">खरेदी पूर्ण झाली</string>
+    <string name="grocery_staple_milk">दूध</string>
+    <string name="grocery_staple_onions">कांदा</string>
+    <string name="grocery_staple_coriander">कोथिंबीर</string>
+    <string name="grocery_staple_curd">दही</string>
+    <string name="grocery_staple_eggs">अंडी</string>
+    <string name="grocery_more_options">अधिक पर्याय</string>
+    <string name="meal_plan_empty_prompt">जेवण ठरवण्यासाठी + टॅप करा</string>
+    <string name="meal_plan_kcal_badge">%d kcal</string>
+    <string name="settings_choose_language">भाषा निवडा</string>
+    <string name="settings_group_personalization">वैयक्तिकरण</string>
+    <string name="settings_group_kitchen">स्वयंपाकघर आणि सूचना</string>
 </resources>
 
