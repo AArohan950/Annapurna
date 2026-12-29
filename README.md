@@ -149,7 +149,9 @@ graph TD
 ### 6. Themes, Portable ZIP Backup, Network Security & 6 Localized Languages
 * **5 Spice Themes + Appearance Modes:** Choose between Kesar (Saffron Orange), Tulsi (Botanical Green), Mitti (Terracotta Brown), Masala (Spiced Crimson), and Haldi (Turmeric Yellow), paired with Light, Dark, or System Default modes in Settings.
 * **Portable ZIP & Single Recipe JSON Export:** Export and import full backups as portable `.zip` archives or lightweight single recipe `.json` files (`BackupHelper.exportSingleRecipeToJson`), plus SQLite WAL maintenance (`AppDatabase.performDatabaseMaintenance`) and `network_security_config.xml` cleartext HTTPS protection.
-* **Localized Starter Recipes & 6 Localized Languages:** Load curated family starter recipes with duplicate protection directly from Settings in your active app language, with full **English**, **Hindi** (`values-hi`), **Marathi** (`values-mr`), **Gujarati** (`values-gu`), **Tamil** (`values-ta`), and **Bengali** (`values-bn`) UI & TTS support (`LanguageHelper`, `TtsLanguageHelper`), LeakCanary memory leak detection (`debugImplementation`), 323 JVM unit tests, 50 pre-commit master audit scripts, Android 12+ SplashScreen API, Edge-to-Edge insets, and 24dp Material vector icons throughout.
+* **Grouped Kitchen Tools, Hands Free Cooking & Smart Helpers:** Access grouped `Cooking and prep`, `Nutrition and wellness`, and `Share and export` tools (`KitchenToolsDialogHelper`) by long pressing the cooking mode button, including substitute lookup, pressure cooker whistle counter, tadka order guide, unit converter, balanced plate and dietary audit, portion intake calculator, hydration tracker, step appliance notes, shareable PNG recipe cards, Markdown YAML export, and mini cookbook PDF printing. Cooking Mode also supports hardware volume button step navigation and proximity wave advance.
+* **Quick Entry, Smart Shopping & Weekly Planning:** `AddRecipeActivity` includes a quick unit chips bar (`cup`, `tbsp`, `tsp`, `katori`, `g`, `ml`, `pinch`) and near duplicate warnings before saving. `GroceryListActivity` supports multi shop splitting and bulk buy price comparison (`GroceryToolsDialogHelper`), `MealPlannerActivity` supports `.ics` calendar export, weekly nutrition summaries, one day shifting, and Undo after clearing the week (`MealPlannerToolsDialogHelper`), and `MainActivity` registers dynamic `Tonight Dinner` launcher shortcuts.
+* **Localized Starter Recipes & 6 Localized Languages:** Load curated family starter recipes with duplicate protection directly from Settings in your active app language, with full **English**, **Hindi** (`values-hi`), **Marathi** (`values-mr`), **Gujarati** (`values-gu`), **Tamil** (`values-ta`), and **Bengali** (`values-bn`) UI & TTS support (`LanguageHelper`, `TtsLanguageHelper`), 433 JVM unit tests, 50 pre-commit master audit scripts, Android 12+ SplashScreen API, Edge-to-Edge insets, and 24dp Material vector icons throughout.
 
 ---
 
@@ -249,7 +251,7 @@ Annapurna/
 git clone https://github.com/ShashankS1011/Annapurna.git
 cd Annapurna
 
-# Run local JVM unit tests (323 tests)
+# Run local JVM unit tests (433 tests)
 ./gradlew testDebugUnitTest
 
 # Run Android Lint checks

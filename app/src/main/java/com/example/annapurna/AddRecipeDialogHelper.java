@@ -85,4 +85,58 @@ public final class AddRecipeDialogHelper {
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
+
+    public static void attachQuickUnitChipsBar(
+            Context context, android.widget.EditText targetEditText) {
+        if (context == null || targetEditText == null) return;
+        android.view.ViewParent parent = targetEditText.getParent();
+        if (!(parent instanceof android.view.ViewGroup)) return;
+        android.view.ViewParent outer = ((android.view.ViewGroup) parent).getParent();
+        if (!(outer instanceof android.view.ViewGroup)) return;
+        android.view.ViewGroup layout = (android.view.ViewGroup) outer;
+        android.view.ViewParent cardParent = layout.getParent();
+        if (!(cardParent instanceof android.widget.LinearLayout)) return;
+        android.widget.LinearLayout container = (android.widget.LinearLayout) cardParent;
+        int insertIndex = container.indexOfChild(layout);
+        if (insertIndex < 0) return;
+
+        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(context);
+        scroll.setHorizontalScrollBarEnabled(false);
+        com.google.android.material.chip.ChipGroup chips =
+                new com.google.android.material.chip.ChipGroup(context);
+        chips.setSingleLine(true);
+        for (String unit : RecipeCraftMediaAndDiffUtil.QUICK_UNIT_CHIPS) {
+            com.google.android.material.chip.Chip chip =
+                    new com.google.android.material.chip.Chip(context);
+            chip.setText(unit);
+            chip.setOnClickListener(v -> {
+                android.text.Editable editable = targetEditText.getText();
+                if (editable == null) return;
+                int start = Math.max(0, targetEditText.getSelectionStart());
+                int end = Math.max(0, targetEditText.getSelectionEnd());
+                editable.replace(Math.min(start, end), Math.max(start, end), unit + " ");
+            });
+            chips.addView(chip);
+        }
+        scroll.addView(chips);
+        container.addView(scroll, insertIndex);
+    }
+
+    public static void showNearDuplicateConfirmDialog(
+            Context context,
+            List<RecipeCraftMediaAndDiffUtil.DuplicateCandidate> dupes,
+            Runnable onSaveAnyway) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(context.getString(R.string.add_recipe_duplicate_message)).append("\n\n");
+        for (RecipeCraftMediaAndDiffUtil.DuplicateCandidate c : dupes) {
+            sb.append(String.format(java.util.Locale.ROOT, "* %s (%.0f%%)\n",
+                    c.existing.getName(), c.similarity * 100.0));
+        }
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.add_recipe_duplicate_title)
+                .setMessage(sb.toString().trim())
+                .setPositiveButton(R.string.add_recipe_save_anyway, (d, w) -> onSaveAnyway.run())
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
 }

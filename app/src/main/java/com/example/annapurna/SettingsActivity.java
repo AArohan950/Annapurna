@@ -87,6 +87,7 @@ public class SettingsActivity extends BaseActivity {
         setSelectedLanguageRadio();
         setSelectedAppearanceRadio();
         setSelectedThemeRadio();
+        binding.btnChooseLanguageDialog.setOnClickListener(v -> showLanguagePickerDialog());
 
         binding.switchCookingMode.setChecked(ThemeHelper.isCookingModeEnabled(this));
         binding.switchCookingMode.setOnCheckedChangeListener((btn, isChecked) ->
@@ -129,11 +130,24 @@ public class SettingsActivity extends BaseActivity {
         }));
         binding.btnLoadSamples.setOnClickListener(v -> confirmLoadSampleRecipes());
         binding.btnShareQr.setOnClickListener(v -> QrCodeDialogHelper.showShareQrDialog(this));
-        binding.btnExportApk.setOnClickListener(v -> ApkExporterUtil.shareInstalledApk(this));
         binding.btnClearData.setOnClickListener(v -> showSelectiveDeleteDialog());
         binding.btnAboutUs.setOnClickListener(v -> startActivity(new Intent(SettingsActivity.this, AboutActivity.class)));
         binding.btnCheckUpdates.setOnClickListener(v -> performUpdateCheck());
         binding.txtAppVersion.setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
+        binding.txtAppVersion.setOnLongClickListener(v -> {
+            showStorageBreakdownDialog();
+            return true;
+        });
+    }
+
+    private void showStorageBreakdownDialog() {
+        ReliabilityAndStorageUtil.StorageBreakdown info =
+                ReliabilityAndStorageUtil.computeStorageBreakdown(this);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_storage_breakdown_title)
+                .setMessage(info.summaryText())
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private void performUpdateCheck() {
@@ -296,6 +310,43 @@ public class SettingsActivity extends BaseActivity {
         else if (LanguageHelper.LANGUAGE_ENGLISH.equals(savedLanguage)) activeId = R.id.rbLanguageEnglish;
         setRadioCheckedNoAnim(binding.rgLanguage, activeId);
         binding.rgLanguage.setOnCheckedChangeListener(languageChangeListener);
+    }
+
+    private void showLanguagePickerDialog() {
+        String[] labels = new String[]{
+                getString(R.string.language_system),
+                getString(R.string.language_english),
+                getString(R.string.language_hindi),
+                getString(R.string.language_marathi),
+                getString(R.string.language_gujarati),
+                getString(R.string.language_tamil),
+                getString(R.string.language_bengali)
+        };
+        int[] radioIds = new int[]{
+                R.id.rbLanguageSystem,
+                R.id.rbLanguageEnglish,
+                R.id.rbLanguageHindi,
+                R.id.rbLanguageMarathi,
+                R.id.rbLanguageGujarati,
+                R.id.rbLanguageTamil,
+                R.id.rbLanguageBengali
+        };
+        int checkedId = binding.rgLanguage.getCheckedRadioButtonId();
+        int checkedIdx = 0;
+        for (int i = 0; i < radioIds.length; i++) {
+            if (radioIds[i] == checkedId) {
+                checkedIdx = i;
+                break;
+            }
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_choose_language)
+                .setSingleChoiceItems(labels, checkedIdx, (dialog, which) -> {
+                    dialog.dismiss();
+                    binding.rgLanguage.check(radioIds[which]);
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
 
     private void setSelectedAppearanceRadio() {
@@ -687,7 +738,7 @@ public class SettingsActivity extends BaseActivity {
                 if (!isFinishing() && !isDestroyed()) {
                     String msg = getResources().getQuantityString(
                             R.plurals.toast_import_summary_plurals, importedCount, importedCount, skippedDuplicates);
-                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
                 }
             });
         });

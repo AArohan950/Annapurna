@@ -86,6 +86,18 @@
             app:switchPadding="8dp" />
     </LinearLayout>
 
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/pbCookingProgress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:max="100"
+        android:progress="0"
+        app:indicatorColor="?attr/kitchenPrimary"
+        app:trackColor="?attr/kitchenPrimaryContainer"
+        app:trackCornerRadius="4dp"
+        app:trackThickness="6dp" />
+
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -167,19 +179,39 @@
             android:layout_height="match_parent"
             android:fillViewport="true">
 
-            <TextView
-                android:accessibilityLiveRegion="polite"
-                android:focusable="true"
-                android:id="@+id/txtCookingStepBody"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
                 android:gravity="center_vertical"
-                android:lineSpacingExtra="8dp"
-                android:padding="24dp"
-                android:textColor="?attr/kitchenTextMain"
-                android:textSize="22sp"
-                tools:text="Heat ghee in a pan over medium flame and add cumin seeds." />
+                android:orientation="vertical"
+                android:padding="24dp">
+
+                <TextView
+                    android:id="@+id/txtCookingStepBody"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:focusable="true"
+                    android:fontFamily="sans-serif-medium"
+                    android:lineSpacingExtra="8dp"
+                    android:textColor="?attr/kitchenTextMain"
+                    android:textSize="22sp"
+                    tools:text="Heat ghee in a pan over medium flame and add cumin seeds." />
+
+                <TextView
+                    android:id="@+id/txtCookingNextStepPreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif"
+                    android:maxLines="2"
+                    android:textColor="?attr/kitchenTextSecondary"
+                    android:textSize="13sp"
+                    android:visibility="gone"
+                    tools:text="Next: Add chopped onions and saute until golden."
+                    tools:visibility="visible" />
+            </LinearLayout>
         </ScrollView>
     </com.google.android.material.card.MaterialCardView>
 
@@ -195,11 +227,12 @@
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="8dp"
             android:layout_weight="1"
+            android:minHeight="60dp"
             android:text="@string/action_prev_step"
             android:textColor="?attr/kitchenAccent"
-            app:cornerRadius="12dp"
+            app:cornerRadius="14dp"
             app:strokeColor="?attr/kitchenOutline" />
 
         <com.google.android.material.button.MaterialButton
@@ -207,12 +240,13 @@
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="8dp"
             android:layout_weight="1.2"
+            android:minHeight="60dp"
             android:text="@string/action_read_step"
             android:textColor="?attr/kitchenOnPrimaryContainer"
             app:backgroundTint="?attr/kitchenPrimaryContainer"
-            app:cornerRadius="12dp" />
+            app:cornerRadius="14dp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCookingNext"
@@ -220,9 +254,10 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:minHeight="60dp"
             android:text="@string/action_next_step"
             android:textColor="@color/white"
             app:backgroundTint="?attr/kitchenPrimary"
-            app:cornerRadius="12dp" />
+            app:cornerRadius="14dp" />
     </LinearLayout>
 </LinearLayout>

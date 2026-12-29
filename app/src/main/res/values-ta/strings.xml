@@ -31,6 +31,8 @@
 
     <!-- Home Screen -->
     <string name="search_recipes">व्यंजन खोजें&#8230;</string>
+
+<string name="search_recipes_shortcut">சமையல் குறிப்புகளைத் தேடுங்கள்&#8230; (Ctrl+K)</string>
     <string name="cat_all">அனைத்தும்</string>
     <string name="cat_favorites">பிடித்தவை</string>
     <string name="cat_quick">त्वरित (&lt;30मि)</string>
@@ -166,8 +168,8 @@
     <string name="dialog_custom_timer_title">काउंटडाउन टाइमर सेट करें</string>
     <string name="hint_minutes">मिनट (उदा. 20)</string>
     <string name="action_set">सेट करें</string>
-    <string name="timer_finished_title">टाइमर पूरा हुआ!</string>
-    <string name="timer_finished_toast">%1$s का कुकिंग टाइमर पूरा हो गया!</string>
+    <string name="timer_finished_title">டைமர் முடிந்தது!</string>
+    <string name="timer_finished_toast">%1$s-க்கான சமையல் டைமர் முடிந்தது!</string>
     <string name="action_start">शुरू करें</string>
     <string name="action_pause">रोकें</string>
     <string name="action_reset">रीसेट</string>
@@ -217,16 +219,16 @@
         <item quantity="one">%1$d सामग्री जोड़ी गई, %2$d पहले से सूची में</item>
         <item quantity="other">%1$d सामग्रियां जोड़ी गईं, %2$d पहले से सूची में</item>
     </plurals>
-    <string name="dialog_select_day_title">सप्ताह का दिन चुनें</string>
-    <string name="dialog_select_meal_type_title">%1$s के लिए भोजन का समय चुनें</string>
+    <string name="dialog_select_day_title">வாரத்தின் நாளைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="dialog_select_meal_type_title">%1$s-க்கான உணவு வகையைத் தேர்ந்தெடுக்கவும்</string>
     <string name="action_next">आगे</string>
     <string name="action_save">सहेजें</string>
     <string name="action_cancel">रद्द करें</string>
     <string name="action_ok">ठीक है</string>
     <string name="action_close">बंद करें</string>
     <string name="toast_meal_planned">%2$s (%3$s) के लिए %1$s प्लान किया गया</string>
-    <string name="dialog_delete_recipe_title">व्यंजन हटाएं</string>
-    <string name="dialog_delete_recipe_message">क्या आप वाकई इस व्यंजन को हटाना चाहते हैं?</string>
+    <string name="dialog_delete_recipe_title">செய்முறையை நீக்கவும்</string>
+    <string name="dialog_delete_recipe_message">இந்தச் செய்முறையை நிச்சயமாக நீக்க விரும்புகிறீர்களா?</string>
     <string name="toast_recipe_deleted">व्यंजन हटा दिया गया</string>
     <string name="toast_local_video_access_error">लोकल वीडियो फ़ाइल तक पहुँच नहीं हो सकी।</string>
     <string name="toast_local_video_load_error">लोकल वीडियो फ़ाइल लोड नहीं हो सकी</string>
@@ -237,7 +239,7 @@
     <string name="action_copy_ingredients">सामग्री कॉपी करें</string>
     <string name="toast_ingredients_copied">सामग्री क्लिपबोर्ड पर कॉपी की गई</string>
     <string name="toast_ingredients_copy_failed">सामग्री कॉपी करने में विफल</string>
-    <string name="dialog_share_export_title">व्यंजन साझा या निर्यात करें</string>
+    <string name="dialog_share_export_title">செய்முறையைப் பகிரவும் அல்லது ஏற்றுமதி செய்யவும்</string>
     <string name="option_share_plain_text">साधारण टेक्स्ट साझा करें</string>
     <string name="option_share_markdown">Markdown साझा करें</string>
     <string name="option_export_markdown">Markdown फ़ाइल (.md) सहेजें</string>
@@ -288,6 +290,13 @@
     <string name="option_share_json">JSON ஆகப் பகிரவும்</string>
     <string name="desc_sort_grocery">किराना सूची क्रमबद्ध करें</string>
     <string name="sort_grocery_default">डिफ़ॉल्ट क्रम</string>
+    <string name="sort_grocery_category">வகை வாரியாக</string>
+    <string name="grocery_category_produce">பழங்கள் மற்றும் காய்கறிகள்</string>
+    <string name="grocery_category_dairy">பால் பொருட்கள்</string>
+    <string name="grocery_category_spices">மசாலாப் பொருட்கள்</string>
+    <string name="grocery_category_grains">தானியங்கள் மற்றும் பருப்பு வகைகள்</string>
+    <string name="grocery_category_general">மற்றவை</string>
+    <string name="grocery_category_purchased">வாங்கியவை · %1$s</string>
 
     <!-- Meal Planner & Widget -->
     <string name="meal_planner_header">साप्ताहिक भोजन योजनाकार</string>
@@ -450,7 +459,7 @@
     <string name="timer_notification_title">टाइमर पूरा हुआ!</string>
     <string name="timer_notification_body">%1$s कुकिंग टाइमर पूरा हो गया है।</string>
     <string name="action_start_step_timer">%1$d मिनट टाइमर शुरू करें</string>
-    <string name="dialog_select_grocery_ingredients_title">जोड़ने के लिए सामग्री चुनें</string>
+    <string name="dialog_select_grocery_ingredients_title">சேர்க்க வேண்டிய பொருட்களைத் தேர்ந்தெடுக்கவும்</string>
     <string name="action_add_selected">चयनित जोड़ें</string>
     <string name="label_ingredient_in_pantry_format">%1$s (पैंट्री में उपलब्ध)</string>
     <string name="label_ingredient_on_grocery_format">%1$s (सूची में पहले से)</string>
@@ -523,7 +532,7 @@
     <string name="desc_delete_grocery_item">%1$s हटाएं</string>
     <string name="announce_grocery_purchased">%1$s खरीदा गया चिह्नित हुआ</string>
     <string name="announce_grocery_not_purchased">%1$s नहीं खरीदा गया चिह्नित हुआ</string>
-    <string name="desc_grocery_progress">खरीदारी प्रगति: %1$s</string>
+    <string name="desc_grocery_progress">खरेदी प्रगती: %1$s</string>
     <string name="desc_add_grocery_item">किराना वस्तु जोड़ें</string>
     <string name="desc_remove_pantry_item">पैंट्री से %1$s हटाएं</string>
     <string name="pantry_item_removed">पैंट्री से %1$s हटाया गया</string>
@@ -546,7 +555,7 @@
         <item quantity="one">%1$d पैंट्री वस्तु जल्द एक्सपायर होगी</item>
         <item quantity="other">%1$d पैंट्री वस्तुएं जल्द एक्सपायर होंगी</item>
     </plurals>
-    <string name="pantry_expiry_notification_body">%1$s — अपनी पैंट्री जांचें</string>
+    <string name="pantry_expiry_notification_body">%1$s — तुमची पँट्री जांचें</string>
     <string name="pantry_expiry_dialog_hint">वैकल्पिक: एक्सपायरी तारीख सेट करें और वस्तु के एक्सपायर होने से पहले आपको याद दिलाया जाएगा।</string>
     <string name="pantry_expiry_date_optional">एक्सपायरी तारीख (वैकल्पिक)</string>
     <string name="pantry_expiry_set_date">एक्सपायरी तारीख सेट करें</string>
@@ -606,7 +615,7 @@
     <string name="update_available_dialog_title">नया अपडेट उपलब्ध है</string>
     <string name="update_available_dialog_msg">अन्नपूर्णा का नया संस्करण (%1$s) GitHub पर उपलब्ध है।</string>
     <string name="action_download_update">डाउनलोड करें</string>
-    <string name="update_available_format">नया अपडेट उपलब्ध है (%1$s)</string>
+    <string name="update_available_format">नवीन अपडेट उपलब्ध है (%1$s)</string>
 
     <string name="nav_recipes">रेसिपी</string>
 
@@ -618,7 +627,6 @@
     <string name="share_qr_dialog_title">பதிவிறக்க QR குறியீட்டை ஸ்கேன் செய்யவும்</string>
     <string name="share_qr_dialog_message">அன்னபூர்ணாவை நேரடியாகப் பதிவிறக்க எந்தவொரு போன் கேமராவிலும் இந்த QR குறியீட்டை ஸ்கேன் செய்யவும்.</string>
     <string name="btn_close">மூடு</string>
-    <string name="btn_export_apk">நிறுவப்பட்ட APK ஐப் பகிரவும்</string>
     <string name="dialog_import_failed_title">காப்புப் பிரதியை மீட்டெடுக்க முடியவில்லை</string>
     <string name="dialog_import_failed_message">தேர்ந்தெடுக்கப்பட்ட கோப்பு காலியாகவோ, சேதமடைந்ததாகவோ அல்லது ஆதரிக்கப்படாத வடிவத்திலோ உள்ளது. செல்லுபடியாகும் அன்னபூர்ணா JSON அல்லது ZIP காப்புப் பிரதியைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும்.</string>
     <string name="dialog_notification_rationale_title">அறிவிப்புகளை அனுமதிக்கவும்</string>
@@ -714,6 +722,19 @@
     <string name="import_note_per_100g">குறிப்பு: ஊட்டச்சத்து மதிப்புகள் 100 கிராம் அல்லது 100 மிலிக்குரியவை.</string>
     <string name="import_note_pinned_comment_cue">அளவுகள் பின் செய்யப்பட்ட கருத்தில் அல்லது பயோ இணைப்பில் உள்ளன.</string>
     <string name="import_warn_translation_truncated">நீண்ட குறிப்புகள் மொழிபெயர்க்கப்படவில்லை.</string>
+
+
+    <plurals name="recipe_ingredient_count">
+        <item quantity="one">%d பொருள்</item>
+        <item quantity="other">%d பொருட்கள்</item>
+    </plurals>
+
+    <plurals name="recipe_step_count">
+        <item quantity="one">%d படி</item>
+        <item quantity="other">%d படிகள்</item>
+    </plurals>
+
+
     <string name="toast_offline_queued">ஆஃப்லைன். இணைப்பு வரிசையில் சேமிக்கப்பட்டது.</string>
     <string name="dialog_replace_fields_title">தேர்ந்தெடுத்த புலங்களை மாற்றவா?</string>
     <string name="action_apply">பொருத்து</string>
@@ -811,4 +832,115 @@
     <string name="kitchen_tools_leftover_idli">இட்லி</string>
     <string name="kitchen_tools_leftover_paneer">பனீர்</string>
     <string name="kitchen_tools_leftover_bread">ரொட்டி</string>
+    <string name="kitchen_tools_opt_dietary_plate">சமநிலை தட்டு மற்றும் உணவு ஆய்வு</string>
+    <string name="kitchen_tools_opt_portion_calc">பங்கு கலோரி கணிப்பான்</string>
+    <string name="kitchen_tools_opt_time_breakdown">தயாரிப்பு, சமையல், ஓய்வு நேரம்</string>
+    <string name="kitchen_tools_opt_markdown_copy">Markdown நகலெடு (YAML)</string>
+    <string name="kitchen_tools_opt_hydration">தண்ணீர் குடி கணக்கி</string>
+    <string name="kitchen_tools_opt_export_ics">வாராந்திர உணவு திட்டம் ICS நகலெடு</string>
+    <string name="kitchen_tools_opt_duplicate_check">ஒத்த சமையல் குறிப்புகளை சரிபார்</string>
+    <string name="kitchen_tools_dietary_pass">சரி</string>
+    <string name="kitchen_tools_dietary_fail">சரிபார்</string>
+    <string name="kitchen_tools_portion_title">பங்கு அளவை தேர்வு செய்</string>
+    <string name="kitchen_tools_portion_result_format">கலோரிகள்: %1$.0f kcal\nபுரதம்: %2$.1f g\nகார்ப்ஸ்: %3$.1f g\nகொழுப்பு: %4$.1f g\nநார்ச்சத்து: %5$.1f g</string>
+    <string name="kitchen_tools_time_format">தயாரிப்பு நிமிடங்கள்: %1$d\nசமையல் நிமிடங்கள்: %2$d\nஊறவைப்பு அல்லது ஓய்வு நிமிடங்கள்: %3$d\nமொத்த நிமிடங்கள்: %4$d</string>
+    <string name="kitchen_tools_markdown_copied">Markdown சமையல் நகலெடுக்கப்பட்டது.</string>
+    <string name="kitchen_tools_hydration_format">பதிவான தண்ணீர் குவளைகள்: %1$d</string>
+    <string name="kitchen_tools_hydration_plus_one">+1 குவளை</string>
+    <string name="kitchen_tools_ics_copied">வாராந்திர உணவு திட்டம் ICS நகலெடுக்கப்பட்டது.</string>
+    <string name="kitchen_tools_ics_empty">முதலில் உணவு திட்டத்தில் சேர்க்கவும்.</string>
+    <string name="kitchen_tools_duplicates_none">ஒத்த சமையல் குறிப்புகள் கிடைக்கவில்லை.</string>
+    <string name="kitchen_tools_duplicates_header">ஒத்த சேமிக்கப்பட்ட சமையல்கள்:</string>
+    <string name="kitchen_tools_group_cooking">சமையல் மற்றும் தயாரிப்பு</string>
+    <string name="kitchen_tools_group_nutrition">ஊட்டச்சத்து மற்றும் நலம்</string>
+    <string name="kitchen_tools_group_sharing">பகிர்வு மற்றும் ஏற்றுமதி</string>
+    <string name="kitchen_tools_opt_step_note">படி கருவி குறிப்பு</string>
+    <string name="kitchen_tools_opt_share_card_png">சமையல் அட்டை படம் பகிர் (PNG)</string>
+    <string name="kitchen_tools_card_share_failed">சமையல் அட்டை படத்தை உருவாக்க முடியவில்லை.</string>
+    <string name="kitchen_tools_step_note_hint">உதா. இண்டக்ஷன் நிலை 4</string>
+    <string name="kitchen_tools_step_note_title_format">படி %1$d குறிப்பு</string>
+    <string name="kitchen_tools_step_note_saved">படி குறிப்பு சேமிக்கப்பட்டது.</string>
+    <string name="add_recipe_duplicate_title">ஒத்த சமையல் கண்டறியப்பட்டது</string>
+    <string name="add_recipe_duplicate_message">இதே போன்ற சமையல் ஏற்கனவே உள்ளது. சேமிக்கவா?</string>
+    <string name="add_recipe_save_anyway">இருந்தாலும் சேமி</string>
+    <string name="grocery_tools_title">மளிகை கருவிகள்</string>
+    <string name="grocery_tools_opt_split_shop">கடை வாரியாக பிரி</string>
+    <string name="grocery_tools_opt_bulk_calc">மொத்த விலை ஒப்பீடு</string>
+    <string name="grocery_tools_no_unchecked">மீதமுள்ள மளிகை பொருட்கள் இல்லை.</string>
+    <string name="grocery_tools_share_btn">பகிர்</string>
+    <string name="grocery_bulk_weight_a_hint">பேக் A எடை (கிராம்)</string>
+    <string name="grocery_bulk_price_a_hint">பேக் A விலை</string>
+    <string name="grocery_bulk_weight_b_hint">பேக் B எடை (கிராம்)</string>
+    <string name="grocery_bulk_price_b_hint">பேக் B விலை</string>
+    <string name="grocery_bulk_compare_btn">ஒப்பிடு</string>
+    <string name="grocery_bulk_invalid_input">இரண்டு பேக்குக்கும் சரியான மதிப்புகளை உள்ளிடவும்.</string>
+    <string name="grocery_bulk_pack_a">பேக் A</string>
+    <string name="grocery_bulk_pack_b">பேக் B</string>
+    <string name="grocery_bulk_result_format">சிறந்த தேர்வு: %1$s (சேமிப்பு %2$.1f%%)\nபேக் A 100g: %3$.2f\nபேக் B 100g: %4$.2f</string>
+    <string name="planner_tools_title">உணவு திட்ட கருவிகள்</string>
+    <string name="planner_tools_opt_ics_share">காலண்டர் ஏற்றுமதி (.ics)</string>
+    <string name="planner_tools_opt_macros">வாராந்திர ஊட்டச்சத்து சுருக்கம்</string>
+    <string name="planner_tools_opt_shift_day">திட்டத்தை ஒரு நாள் நகர்த்து</string>
+    <string name="planner_tools_ics_failed">காலண்டர் கோப்பை உருவாக்க முடியவில்லை.</string>
+    <string name="planner_tools_shifted_toast">திட்டம் ஒரு நாள் முன்னே நகர்த்தப்பட்டது.</string>
+    <string name="shortcut_tonights_dinner">இன்றைய இரவு உணவு</string>
+    <string name="bill_import_scan_photo">புகைப்படம் ஸ்கேன் செய்</string>
+    <string name="bill_import_take_photo">புகைப்படம் எடு</string>
+    <string name="bill_import_scanning_toast">ரசீது உரை ஆஃப்லைனில் படிக்கப்படுகிறது&#8230;</string>
+    <string name="bill_import_ocr_failed">இந்த படத்திலிருந்து உரையை படிக்க முடியவில்லை.</string>
+    <string name="grocery_tools_opt_export_csv">மளிகை பட்டியல் CSV ஏற்றுமதி</string>
+    <string name="kitchen_tools_opt_flavor_rescue">சுவை சரிசெய்தல் (உப்பு அல்லது காரம்)</string>
+    <string name="kitchen_tools_opt_temp_chart">எண்ணெய் புகை புள்ளி மற்றும் பாகு நிலை</string>
+    <string name="kitchen_tools_opt_garnish">இறுதி அலங்கார பட்டியல்</string>
+    <string name="kitchen_tools_print_mono">இந்த சமையல் (கருப்பு வெள்ளை PDF)</string>
+    <string name="kitchen_tools_rescue_salty">உப்பு அதிகம்</string>
+    <string name="kitchen_tools_rescue_spicy">காரம் அதிகம்</string>
+    <string name="kitchen_tools_rescue_sour">புளிப்பு அதிகம்</string>
+    <string name="kitchen_tools_rescue_thin">குழம்பு மிகவும் நீர்க்கிறது</string>
+    <string name="kitchen_tools_rescue_burnt">அடி லேசாக பிடித்தது</string>
+    <string name="kitchen_tools_temp_oils_header">எண்ணெய் புகை புள்ளி:</string>
+    <string name="kitchen_tools_temp_sugar_header">சர்க்கரை பாகு நிலைகள்:</string>
+    <string name="kitchen_tools_garnish_none">சூடாக பரிமாறி உப்பு அல்லது எலுமிச்சை சரிபார்க்கவும்.</string>
+    <string name="greeting_season_makarsankranti">பொங்கல் மற்றும் மகர சங்கராந்தி வாழ்த்துகள்</string>
+    <string name="greeting_season_holi">ஹோலி வாழ்த்துகள்</string>
+    <string name="greeting_season_monsoon">மழைக்கால சூடான சமையல் நேரம்</string>
+    <string name="greeting_season_onam">ஓணம் வாழ்த்துகள்</string>
+    <string name="greeting_season_diwali">தீபாவளி வாழ்த்துகள்</string>
+    <string name="add_recipe_draft_title">சேமிக்காத வரைவை தொடரவா?</string>
+    <string name="add_recipe_draft_message">முந்தைய சேமிக்காத சமையல் வரைவு உள்ளது.</string>
+    <string name="add_recipe_draft_resume">தொடரவும்</string>
+    <string name="add_recipe_draft_discard">நீக்கு</string>
+    <string name="settings_storage_breakdown_title">உள்ளூர் சேமிப்பக விவரம்</string>
+    <string name="kitchen_tools_opt_math_guides">சமையல் கணிதம் மற்றும் பான விகிதம்</string>
+    <string name="home_active_filter_single">1 வடிகட்டி செயல்பாட்டில்</string>
+    <string name="home_active_filters_count">%d வடிகட்டிகள் செயல்பாட்டில்</string>
+    <string name="home_density_toggle_desc">சுருக்கமான பட்டியல் மாற்று</string>
+    <string name="home_detail_pane_empty_title">ஒரு சமையலை தேர்ந்தெடு</string>
+    <string name="home_detail_pane_empty_subtitle">பொருட்களை காணவும் சமைக்க தொடங்கவும் இடதுபுறம் தட்டவும்.</string>
+    <string name="detail_ingredients_progress">%2$d இல் %1$d தயார்</string>
+    <string name="detail_nutrition_expand_hint">முழு விவரத்திற்கு தட்டவும்</string>
+    <string name="detail_nutrition_breakdown_format">கலோரிகள்: %1$d kcal\nபுரதம்: %2$s g\nகார்ப்ஸ்: %3$s g\nகொழுப்பு: %4$s g\nநார்ச்சத்து: %5$s g\nசோடியம்: %6$s mg</string>
+    <string name="detail_sticky_cook_now">இப்போது சமைக்க</string>
+    <string name="cooking_next_step_prefix">அடுத்து: %s</string>
+    <string name="cooking_timer_live_pill">நேரக்கணக்கி ஓடுகிறது: %s</string>
+    <string name="add_recipe_optional_filled">மேலும் விவரங்கள் (%d நிரப்பப்பட்டது)</string>
+    <string name="add_recipe_paste_url_desc">இணைப்பை ஒட்டவும்</string>
+    <string name="add_recipe_ingredients_count">%d பொருட்கள்</string>
+    <string name="add_recipe_steps_count">%d படிகள்</string>
+    <string name="import_stage_fetching">பக்கம் பெறப்படுகிறது…</string>
+    <string name="import_stage_parsing">பொருட்கள் படிக்கப்படுகின்றன…</string>
+    <string name="import_stage_macros">ஊட்டச்சத்து கணக்கிடப்படுகிறது…</string>
+    <string name="grocery_all_done_banner">ஷாப்பிங் முடிந்தது</string>
+    <string name="grocery_staple_milk">பால்</string>
+    <string name="grocery_staple_onions">வெங்காயம்</string>
+    <string name="grocery_staple_coriander">கொத்தமல்லி</string>
+    <string name="grocery_staple_curd">தயிர்</string>
+    <string name="grocery_staple_eggs">முட்டை</string>
+    <string name="grocery_more_options">மேலும் விருப்பங்கள்</string>
+    <string name="meal_plan_empty_prompt">உணவு திட்டமிட + தட்டவும்</string>
+    <string name="meal_plan_kcal_badge">%d kcal</string>
+    <string name="settings_choose_language">மொழியை தேர்ந்தெடு</string>
+    <string name="settings_group_personalization">தனிப்பயனாக்கம்</string>
+    <string name="settings_group_kitchen">சமையலறை மற்றும் எச்சரிக்கைகள்</string>
 </resources>
+

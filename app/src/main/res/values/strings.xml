@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- App Information -->
     <string name="app_name">Annapurna</string>
@@ -31,6 +31,7 @@
 
     <!-- Home Screen -->
     <string name="search_recipes">Search recipes&#8230;</string>
+    <string name="search_recipes_shortcut">Search recipes&#8230; (Ctrl+K)</string>
     <string name="cat_all">All</string>
     <string name="cat_favorites">Favorites</string>
     <string name="cat_quick">Quick (&lt;30m)</string>
@@ -288,6 +289,13 @@
     <string name="option_share_json">Share as JSON</string>
     <string name="desc_sort_grocery">Sort grocery list</string>
     <string name="sort_grocery_default">Default Order</string>
+    <string name="sort_grocery_category">By category</string>
+    <string name="grocery_category_produce">Produce</string>
+    <string name="grocery_category_dairy">Dairy</string>
+    <string name="grocery_category_spices">Spices</string>
+    <string name="grocery_category_grains">Grains and pulses</string>
+    <string name="grocery_category_general">General</string>
+    <string name="grocery_category_purchased">Purchased · %1$s</string>
 
     <!-- Meal Planner & Widget -->
     <string name="meal_planner_header">Weekly Meal Planner</string>
@@ -618,7 +626,6 @@
     <string name="share_qr_dialog_title">Scan QR Code to Download</string>
     <string name="share_qr_dialog_message">Scan this QR code with any phone camera to download Annapurna directly.</string>
     <string name="btn_close">Close</string>
-    <string name="btn_export_apk">Export &amp; Share Installed APK</string>
     <string name="dialog_import_failed_title">Could Not Restore Backup</string>
     <string name="dialog_import_failed_message">The selected file appears empty, corrupted, or in an unsupported format. Please pick a valid Annapurna JSON or ZIP backup and try again.</string>
     <string name="dialog_notification_rationale_title">Allow Notifications</string>
@@ -714,6 +721,18 @@
     <string name="import_note_per_100g">Note: source nutrition values are reported per 100g or 100ml.</string>
     <string name="import_note_pinned_comment_cue">Creator mentioned measurements are in a pinned comment or bio link.</string>
     <string name="import_warn_translation_truncated">Long notes skipped the translation budget.</string>
+
+
+    <plurals name="recipe_ingredient_count">
+        <item quantity="one">%d ingredient</item>
+        <item quantity="other">%d ingredients</item>
+    </plurals>
+
+    <plurals name="recipe_step_count">
+        <item quantity="one">%d step</item>
+        <item quantity="other">%d steps</item>
+    </plurals>
+
     <string name="toast_offline_queued">Offline. Link saved to import queue.</string>
     <string name="dialog_replace_fields_title">Replace selected fields?</string>
     <string name="action_apply">Apply</string>
@@ -811,4 +830,115 @@
     <string name="kitchen_tools_leftover_idli">Idli</string>
     <string name="kitchen_tools_leftover_paneer">Paneer</string>
     <string name="kitchen_tools_leftover_bread">Bread</string>
+    <string name="kitchen_tools_opt_dietary_plate">Balanced plate and dietary audit</string>
+    <string name="kitchen_tools_opt_portion_calc">Portion intake calculator</string>
+    <string name="kitchen_tools_opt_time_breakdown">Prep, active, and passive time</string>
+    <string name="kitchen_tools_opt_markdown_copy">Copy Markdown (YAML frontmatter)</string>
+    <string name="kitchen_tools_opt_hydration">Hydration water tracker</string>
+    <string name="kitchen_tools_opt_export_ics">Copy weekly meal plan ICS</string>
+    <string name="kitchen_tools_opt_duplicate_check">Check near duplicate recipes</string>
+    <string name="kitchen_tools_dietary_pass">PASS</string>
+    <string name="kitchen_tools_dietary_fail">CHECK</string>
+    <string name="kitchen_tools_portion_title">Pick portion size</string>
+    <string name="kitchen_tools_portion_result_format">Calories: %1$.0f kcal\nProtein: %2$.1f g\nCarbs: %3$.1f g\nFats: %4$.1f g\nFiber: %5$.1f g</string>
+    <string name="kitchen_tools_time_format">Prep minutes: %1$d\nActive cooking minutes: %2$d\nPassive soak or rest minutes: %3$d\nTotal minutes: %4$d</string>
+    <string name="kitchen_tools_markdown_copied">Markdown recipe copied.</string>
+    <string name="kitchen_tools_hydration_format">Water glasses logged: %1$d</string>
+    <string name="kitchen_tools_hydration_plus_one">+1 glass</string>
+    <string name="kitchen_tools_ics_copied">Weekly meal plan ICS copied.</string>
+    <string name="kitchen_tools_ics_empty">Add meals in the planner first.</string>
+    <string name="kitchen_tools_duplicates_none">No near duplicate recipes found in your vault.</string>
+    <string name="kitchen_tools_duplicates_header">Similar saved recipes:</string>
+    <string name="kitchen_tools_group_cooking">Cooking and prep</string>
+    <string name="kitchen_tools_group_nutrition">Nutrition and wellness</string>
+    <string name="kitchen_tools_group_sharing">Share and export</string>
+    <string name="kitchen_tools_opt_step_note">Step appliance note</string>
+    <string name="kitchen_tools_opt_share_card_png">Share recipe card image (PNG)</string>
+    <string name="kitchen_tools_card_share_failed">Could not create recipe card image.</string>
+    <string name="kitchen_tools_step_note_hint">e.g. Induction level 4 or middle rack</string>
+    <string name="kitchen_tools_step_note_title_format">Appliance note for step %1$d</string>
+    <string name="kitchen_tools_step_note_saved">Step note saved locally.</string>
+    <string name="add_recipe_duplicate_title">Similar recipe found</string>
+    <string name="add_recipe_duplicate_message">A very similar recipe is already in your vault. Save anyway?</string>
+    <string name="add_recipe_save_anyway">Save anyway</string>
+    <string name="grocery_tools_title">Grocery tools</string>
+    <string name="grocery_tools_opt_split_shop">Split list by shop</string>
+    <string name="grocery_tools_opt_bulk_calc">Bulk buy unit price calculator</string>
+    <string name="grocery_tools_no_unchecked">No unchecked grocery items.</string>
+    <string name="grocery_tools_share_btn">Share</string>
+    <string name="grocery_bulk_weight_a_hint">Pack A weight in grams</string>
+    <string name="grocery_bulk_price_a_hint">Pack A price</string>
+    <string name="grocery_bulk_weight_b_hint">Pack B weight in grams</string>
+    <string name="grocery_bulk_price_b_hint">Pack B price</string>
+    <string name="grocery_bulk_compare_btn">Compare</string>
+    <string name="grocery_bulk_invalid_input">Enter positive weights and prices for both packs.</string>
+    <string name="grocery_bulk_pack_a">Pack A</string>
+    <string name="grocery_bulk_pack_b">Pack B</string>
+    <string name="grocery_bulk_result_format">Better deal: %1$s (save %2$.1f%%)\nPack A per 100g: %3$.2f\nPack B per 100g: %4$.2f</string>
+    <string name="planner_tools_title">Meal planner tools</string>
+    <string name="planner_tools_opt_ics_share">Export calendar (.ics)</string>
+    <string name="planner_tools_opt_macros">Weekly nutrition and adherence</string>
+    <string name="planner_tools_opt_shift_day">Shift plan forward one day</string>
+    <string name="planner_tools_ics_failed">Could not create calendar file.</string>
+    <string name="planner_tools_shifted_toast">Shifted meal plan forward one day.</string>
+    <string name="shortcut_tonights_dinner">Tonight Dinner</string>
+    <string name="bill_import_scan_photo">Scan photo</string>
+    <string name="bill_import_take_photo">Take photo</string>
+    <string name="bill_import_scanning_toast">Reading receipt text offline&#8230;</string>
+    <string name="bill_import_ocr_failed">Could not read text from that image.</string>
+    <string name="grocery_tools_opt_export_csv">Export grocery list CSV</string>
+    <string name="kitchen_tools_opt_flavor_rescue">Flavor rescue (too salty or spicy)</string>
+    <string name="kitchen_tools_opt_temp_chart">Oil smoke points and sugar stages</string>
+    <string name="kitchen_tools_opt_garnish">Finishing garnish checklist</string>
+    <string name="kitchen_tools_print_mono">This recipe (low ink monochrome PDF)</string>
+    <string name="kitchen_tools_rescue_salty">Too salty</string>
+    <string name="kitchen_tools_rescue_spicy">Too spicy</string>
+    <string name="kitchen_tools_rescue_sour">Too sour</string>
+    <string name="kitchen_tools_rescue_thin">Gravy too thin</string>
+    <string name="kitchen_tools_rescue_burnt">Slight burnt bottom</string>
+    <string name="kitchen_tools_temp_oils_header">Oil smoke points:</string>
+    <string name="kitchen_tools_temp_sugar_header">Sugar syrup stages:</string>
+    <string name="kitchen_tools_garnish_none">Serve warm and taste for final salt or lime.</string>
+    <string name="greeting_season_makarsankranti">Happy Makarsankranti and Pongal</string>
+    <string name="greeting_season_holi">Happy Holi</string>
+    <string name="greeting_season_monsoon">Cozy monsoon cooking weather</string>
+    <string name="greeting_season_onam">Happy Onam</string>
+    <string name="greeting_season_diwali">Happy Diwali</string>
+    <string name="add_recipe_draft_title">Resume unsaved draft?</string>
+    <string name="add_recipe_draft_message">You have an unsaved recipe draft from earlier.</string>
+    <string name="add_recipe_draft_resume">Resume</string>
+    <string name="add_recipe_draft_discard">Discard</string>
+    <string name="settings_storage_breakdown_title">Local storage breakdown</string>
+    <string name="kitchen_tools_opt_math_guides">Kitchen math and brew guides</string>
+    <string name="home_active_filter_single">1 filter active</string>
+    <string name="home_active_filters_count" tools:ignore="PluralsCandidate">%d filters active</string>
+    <string name="home_density_toggle_desc">Toggle compact list</string>
+    <string name="home_detail_pane_empty_title">Select a recipe</string>
+    <string name="home_detail_pane_empty_subtitle">Tap any dish on the left to preview ingredients and start cooking.</string>
+    <string name="detail_ingredients_progress" tools:ignore="PluralsCandidate">%1$d of %2$d gathered</string>
+    <string name="detail_nutrition_expand_hint">Tap for full breakdown</string>
+    <string name="detail_nutrition_breakdown_format" tools:ignore="PluralsCandidate">Calories: %1$d kcal\nProtein: %2$s g\nCarbs: %3$s g\nFats: %4$s g\nFiber: %5$s g\nSodium: %6$s mg</string>
+    <string name="detail_sticky_cook_now">Cook now</string>
+    <string name="cooking_next_step_prefix">Next: %s</string>
+    <string name="cooking_timer_live_pill">Timer running: %s</string>
+    <string name="add_recipe_optional_filled" tools:ignore="PluralsCandidate">More details (%d filled)</string>
+    <string name="add_recipe_paste_url_desc">Paste link from clipboard</string>
+    <string name="add_recipe_ingredients_count" tools:ignore="PluralsCandidate">%d ingredients</string>
+    <string name="add_recipe_steps_count" tools:ignore="PluralsCandidate">%d steps</string>
+    <string name="import_stage_fetching">Fetching page…</string>
+    <string name="import_stage_parsing">Parsing ingredients…</string>
+    <string name="import_stage_macros">Estimating macros…</string>
+    <string name="grocery_all_done_banner">All done shopping</string>
+    <string name="grocery_staple_milk">Milk</string>
+    <string name="grocery_staple_onions">Onions</string>
+    <string name="grocery_staple_coriander">Coriander</string>
+    <string name="grocery_staple_curd">Curd</string>
+    <string name="grocery_staple_eggs">Eggs</string>
+    <string name="grocery_more_options">More options</string>
+    <string name="meal_plan_empty_prompt">Tap + to plan meal</string>
+    <string name="meal_plan_kcal_badge" tools:ignore="PluralsCandidate">%d kcal</string>
+    <string name="settings_choose_language">Choose language</string>
+    <string name="settings_group_personalization">Personalization</string>
+    <string name="settings_group_kitchen">Kitchen and alerts</string>
 </resources>
+
