@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 @Database(
         entities = {RecipeEntity.class, GroceryItemEntity.class, MealPlanEntity.class, PantryItemEntity.class,
                 RecipeLabelEntity.class, RecipeLabelCrossRef.class},
-        version = 12,
+        version = 13,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -90,6 +90,14 @@ public abstract class AppDatabase extends RoomDatabase {
     public static final Migration MIGRATION_11_12 = new Migration(11, 12) {
         @Override
         public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE recipes ADD COLUMN cookCount INTEGER NOT NULL DEFAULT 0");
+            database.execSQL("ALTER TABLE recipes ADD COLUMN lastCookedAtMillis INTEGER NOT NULL DEFAULT 0");
+        }
+    };
+
+    public static final Migration MIGRATION_12_13 = new Migration(12, 13) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
             database.execSQL("ALTER TABLE meal_plans ADD COLUMN weekStartDate TEXT NOT NULL DEFAULT '1970-01-05'");
             database.execSQL("UPDATE meal_plans SET weekStartDate = date('now', 'localtime', '-' || "
                     + "((CAST(strftime('%w', 'now', 'localtime') AS INTEGER) + 6) % 7) || ' days')");
@@ -112,7 +120,7 @@ public abstract class AppDatabase extends RoomDatabase {
                                     "annapurna_database"
                             )
                             .addMigrations(MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
-                                    MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
+                                    MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
                             // Allow destructive upgrade only from legacy dev schemas 1..4; future versions must supply explicit Migrations
                             .fallbackToDestructiveMigrationFrom(true, 1, 2, 3, 4)
                             .build();
@@ -128,7 +136,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public void performDatabaseMaintenance() {
         try {
             getOpenHelper().getWritableDatabase().execSQL("PRAGMA wal_checkpoint(FULL);");
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            AppLog.warn("AppDatabase", "WAL checkpoint skipped", e);
         }
     }
 }

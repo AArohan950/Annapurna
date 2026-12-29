@@ -27,5 +27,9 @@ public class DatabaseMigrationVerificationTest {
         assertNotNull(AppDatabase.MIGRATION_11_12);
         assertEquals(11, AppDatabase.MIGRATION_11_12.startVersion);
         assertEquals(12, AppDatabase.MIGRATION_11_12.endVersion);
+
+        assertNotNull(AppDatabase.MIGRATION_12_13);
+        assertEquals(12, AppDatabase.MIGRATION_12_13.startVersion);
+        assertEquals(13, AppDatabase.MIGRATION_12_13.endVersion);
     }
 }

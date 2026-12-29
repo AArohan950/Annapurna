@@ -211,7 +211,9 @@ public final class ImportQueueStore {
                     }
                 }
                 return out;
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                AppLog.warn("ImportQueueStore", "Corrupt v2 queue JSON; backing up and resetting", e);
+                p.edit().putString("queued_items_corrupt_backup", rawV2).apply();
                 return new ArrayList<>();
             }
         }
@@ -225,7 +227,9 @@ public final class ImportQueueStore {
                     out.add(new QueuedItem(v, 0L, 0, "", 0L));
                 }
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            AppLog.warn("ImportQueueStore", "Corrupt legacy queue JSON; backing up", e);
+            p.edit().putString("queued_urls_corrupt_backup", legacy).apply();
         }
         return out;
     }

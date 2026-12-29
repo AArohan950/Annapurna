@@ -16,6 +16,7 @@ import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.CheckBox;
@@ -96,6 +97,32 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private CookingTimerController timerController;
     private RecipeMediaController mediaController;
+    private android.hardware.SensorManager sensorManager;
+    private android.hardware.Sensor proximitySensor;
+    private final KitchenSensorsAndMotionUtil.ProximityWaveDetector proximityDetector =
+            new KitchenSensorsAndMotionUtil.ProximityWaveDetector(3.0f, 900L);
+    private final android.hardware.SensorEventListener proximityListener =
+            new android.hardware.SensorEventListener() {
+                @Override
+                public void onSensorChanged(android.hardware.SensorEvent event) {
+                    boolean cookingOpen = binding != null
+                            && binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE;
+                    if (!cookingOpen || event == null || event.values == null || event.values.length == 0) {
+                        return;
+                    }
+                    if (proximityDetector.onDistanceReading(event.values[0], System.currentTimeMillis())) {
+                        if (currentStepIndex + 1 < instructionSteps.size()) {
+                            currentStepIndex++;
+                            updateStepIndicator();
+                            renderCookingOverlayStep();
+                        }
+                    }
+                }
+
+                @Override
+                public void onAccuracyChanged(android.hardware.Sensor sensor, int accuracy) {
+                }
+            };
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
@@ -313,6 +340,7 @@ public class RecipeDetailActivity extends BaseActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        unregisterProximitySensor();
         if (mediaController != null) {
             mediaController.onPause();
         }
@@ -387,6 +415,7 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.txtServingCount.setText(getResources().getQuantityString(
                 R.plurals.servings_count_plurals, servingCount, servingCount));
         if (currentRecipe != null) {
+            KitchenFeatureHelpers.savePreferredServings(this, currentRecipe.getId(), servingCount);
             populateNutrition(currentRecipe);
             populateIngredientsChecklist(currentRecipe.getIngredients());
         }
@@ -445,6 +474,13 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.btnDetailShare.setOnClickListener(v -> {
             if (currentRecipe != null) shareRecipe(currentRecipe);
         });
+        binding.btnDetailShare.setOnLongClickListener(v -> {
+            if (currentRecipe != null) {
+                RecipePrintHelper.printRecipe(this, currentRecipe, servingCount);
+                return true;
+            }
+            return false;
+        });
 
         binding.btnStartTimer.setOnClickListener(v -> timerController.toggleTimerRunning());
         binding.cookingMode.btnCookingTimerToggle.setOnClickListener(v -> timerController.toggleTimerRunning());
@@ -492,6 +528,13 @@ public class RecipeDetailActivity extends BaseActivity {
 
         // Step-by-Step Cooking Mode Overlay
         binding.btnCookingMode.setOnClickListener(v -> openCookingMode());
+        binding.btnCookingMode.setOnLongClickListener(v -> {
+            if (currentRecipe != null) {
+                KitchenToolsDialogHelper.showMenu(this, currentRecipe, servingCount, currentStepIndex);
+                return true;
+            }
+            return false;
+        });
         binding.cookingMode.btnCookingIngredients.setOnClickListener(v -> showCookingIngredientsSheet());
         binding.cookingMode.btnCookingStepTimer.setOnClickListener(v -> {
             if (detectedStepTimerMinutes > 0 && timerController != null) {
@@ -562,12 +605,14 @@ public class RecipeDetailActivity extends BaseActivity {
         // Set the switch before showing the overlay so its listener stays a no-op here.
         binding.cookingMode.switchCookingKeepScreenOn.setChecked(keepScreenOn);
         binding.cookingMode.layoutCookingOverlay.setVisibility(View.VISIBLE);
+        registerProximitySensor();
         updateCookingMode(keepScreenOn);
         timerController.renderTimerText();
         AccessibilityUtils.requestAccessibilityFocus(binding.cookingMode.txtCookingStepBody);
     }
 
     private void closeCookingMode() {
+        unregisterProximitySensor();
         binding.cookingMode.layoutCookingOverlay.setVisibility(View.GONE);
         binding.topBar.setVisibility(View.VISIBLE);
         binding.scrollDetailContent.setVisibility(View.VISIBLE);
@@ -575,6 +620,25 @@ public class RecipeDetailActivity extends BaseActivity {
         AccessibilityUtils.requestAccessibilityFocus(binding.btnCookingMode);
         AccessibilityUtils.announce(
                 binding.getRoot(), getString(R.string.announce_cooking_mode_closed));
+    }
+
+    private void registerProximitySensor() {
+        if (sensorManager == null) {
+            sensorManager = (android.hardware.SensorManager) getSystemService(Context.SENSOR_SERVICE);
+        }
+        if (sensorManager != null && proximitySensor == null) {
+            proximitySensor = sensorManager.getDefaultSensor(android.hardware.Sensor.TYPE_PROXIMITY);
+        }
+        if (sensorManager != null && proximitySensor != null) {
+            sensorManager.registerListener(
+                    proximityListener, proximitySensor, android.hardware.SensorManager.SENSOR_DELAY_NORMAL);
+        }
+    }
+
+    private void unregisterProximitySensor() {
+        if (sensorManager != null) {
+            sensorManager.unregisterListener(proximityListener);
+        }
     }
 
     private void showCookingIngredientsSheet() {
@@ -1026,7 +1090,8 @@ public class RecipeDetailActivity extends BaseActivity {
                 currentRecipe = recipe;
                 if (recipe.getServings() != lastBaseServings) {
                     lastBaseServings = recipe.getServings();
-                    servingCount = recipe.getServings();
+                    servingCount = KitchenFeatureHelpers.getPreferredServings(
+                            this, recipe.getId(), recipe.getServings());
                 }
                 populateRecipeDetails(recipe);
             }
@@ -1161,11 +1226,84 @@ public class RecipeDetailActivity extends BaseActivity {
                         Math.round(radar[3] * 100),
                         Math.round(radar[4] * 100)));
             }
+            List<String> allergens = KitchenFeatureHelpers.detectAllergens(recipe.getIngredients());
+            if (!allergens.isEmpty()) {
+                display.append("\nAllergens: ").append(android.text.TextUtils.join(", ", allergens));
+            }
+            binding.macroRadarChart.setRatios(radar);
             binding.txtDetailNutrition.setText(display.toString());
-            binding.txtDetailNutrition.setOnClickListener(v -> showOriginalTranslationDialogIfAvailable(recipe));
+            binding.txtDetailNutrition.setOnClickListener(v ->
+                    RecipeDetailDialogHelper.showOriginalTranslationDialogIfAvailable(this, recipe));
+            updateCookLogUi(recipe);
         } else {
+            binding.macroRadarChart.setVisibility(View.GONE);
             binding.cardNutrition.setVisibility(View.GONE);
         }
+    }
+
+    private void updateCookLogUi(RecipeEntity recipe) {
+        int count = recipe.getCookCount();
+        if (count > 0) {
+            binding.txtCookLogBadge.setVisibility(View.VISIBLE);
+            binding.txtCookLogBadge.setText(getResources().getQuantityString(
+                    R.plurals.cook_log_badge_plurals, count, count));
+        } else {
+            binding.txtCookLogBadge.setVisibility(View.GONE);
+        }
+        binding.btnMarkCooked.setOnClickListener(v -> markRecipeCookedAndOfferPantryUpdate(recipe));
+    }
+
+    private void markRecipeCookedAndOfferPantryUpdate(RecipeEntity recipe) {
+        if (recipe == null) return;
+        int nextCount = recipe.getCookCount() + 1;
+        long now = System.currentTimeMillis();
+        recipe.setCookCount(nextCount);
+        recipe.setLastCookedAtMillis(now);
+        updateCookLogUi(recipe);
+
+        ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+            AppDatabase db = AppDatabase.getInstance(getApplicationContext());
+            db.recipeDao().updateRecipe(recipe);
+            List<PantryItemEntity> available = db.pantryDao().getAvailablePantryItemsList();
+            List<PantryItemEntity> matched = new ArrayList<>();
+            String rawIng = recipe.getIngredients() != null
+                    ? recipe.getIngredients().toLowerCase(java.util.Locale.ROOT) : "";
+            for (PantryItemEntity item : available) {
+                String name = item.getName() != null
+                        ? item.getName().trim().toLowerCase(java.util.Locale.ROOT) : "";
+                if (!name.isEmpty() && rawIng.contains(name)) {
+                    matched.add(item);
+                }
+            }
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                Toast.makeText(this,
+                        getResources().getQuantityString(
+                                R.plurals.cook_log_updated_toast_plurals, nextCount, nextCount),
+                        Toast.LENGTH_SHORT).show();
+                if (!matched.isEmpty()) {
+                    RecipeDetailDialogHelper.showPantryDeductionDialog(this, matched, selected -> {
+                        if (selected.isEmpty()) return;
+                        ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+                            for (PantryItemEntity used : selected) {
+                                used.setAvailable(false);
+                                db.pantryDao().updatePantryItem(used);
+                            }
+                            int usedCount = selected.size();
+                            runOnUiThread(() -> {
+                                if (!isFinishing() && !isDestroyed()) {
+                                    Toast.makeText(this,
+                                            getResources().getQuantityString(
+                                                    R.plurals.cook_log_deducted_toast_plurals,
+                                                    usedCount, usedCount),
+                                            Toast.LENGTH_SHORT).show();
+                                }
+                            });
+                        });
+                    });
+                }
+            });
+        });
     }
 
     private double parseMacroDouble(String raw) {
@@ -1175,26 +1313,6 @@ public class RecipeDetailActivity extends BaseActivity {
         } catch (NumberFormatException e) {
             return 0.0;
         }
-    }
-
-    private void showOriginalTranslationDialogIfAvailable(RecipeEntity recipe) {
-        if (recipe == null || !RecipeDetailHelper.hasText(recipe.getSourceLanguage())) return;
-        StringBuilder body = new StringBuilder();
-        if (RecipeDetailHelper.hasText(recipe.getOriginalName())) {
-            body.append(recipe.getOriginalName()).append("\n\n");
-        }
-        if (RecipeDetailHelper.hasText(recipe.getOriginalIngredients())) {
-            body.append(recipe.getOriginalIngredients()).append("\n\n");
-        }
-        if (RecipeDetailHelper.hasText(recipe.getOriginalInstructions())) {
-            body.append(recipe.getOriginalInstructions());
-        }
-        if (body.length() == 0) return;
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(getString(R.string.dialog_original_text_title, recipe.getSourceLanguage()))
-                .setMessage(body.toString().trim())
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
     }
 
     private void populateIngredientsChecklist(String rawIngredients) {
@@ -1212,8 +1330,12 @@ public class RecipeDetailActivity extends BaseActivity {
         }
 
         int baseServings = getBaseServings();
+        int recipeId = currentRecipe != null ? currentRecipe.getId() : -1;
+        java.util.Set<Integer> savedChecks = KitchenFeatureHelpers.loadCheckedIngredients(this, recipeId);
         List<String> items = RecipeScalerUtil.parseIngredientLines(rawIngredients);
-        for (String trimmed : items) {
+        for (int i = 0; i < items.size(); i++) {
+            String trimmed = items.get(i);
+            final int index = i;
             String scaledText = RecipeScalerUtil.scaleAndConvertIngredientLine(
                     trimmed, baseServings, servingCount, useMetricUnits);
 
@@ -1224,12 +1346,21 @@ public class RecipeDetailActivity extends BaseActivity {
             checkBox.setMinHeight(
                     (int) (48 * getResources().getDisplayMetrics().density));
 
+            boolean initiallyChecked = savedChecks.contains(index);
+            checkBox.setChecked(initiallyChecked);
+            if (initiallyChecked) {
+                checkBox.setPaintFlags(checkBox.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            }
+
             checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 if (isChecked) {
                     checkBox.setPaintFlags(checkBox.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+                    savedChecks.add(index);
                 } else {
                     checkBox.setPaintFlags(checkBox.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
+                    savedChecks.remove(index);
                 }
+                KitchenFeatureHelpers.saveCheckedIngredients(this, recipeId, savedChecks);
             });
 
             binding.layoutIngredientsContainer.addView(checkBox);
@@ -1335,6 +1466,30 @@ public class RecipeDetailActivity extends BaseActivity {
                 }
             });
         });
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        boolean cookingOpen = binding != null
+                && binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE;
+        KitchenSensorsAndMotionUtil.VolumeStepAction action =
+                KitchenSensorsAndMotionUtil.resolveVolumeStepAction(keyCode, cookingOpen);
+        if (action == KitchenSensorsAndMotionUtil.VolumeStepAction.NEXT_STEP) {
+            if (currentStepIndex + 1 < instructionSteps.size()) {
+                currentStepIndex++;
+                updateStepIndicator();
+                renderCookingOverlayStep();
+            }
+            return true;
+        } else if (action == KitchenSensorsAndMotionUtil.VolumeStepAction.PREV_STEP) {
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                updateStepIndicator();
+                renderCookingOverlayStep();
+            }
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     @Override

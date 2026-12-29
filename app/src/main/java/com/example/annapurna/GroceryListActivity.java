@@ -52,12 +52,14 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 
 public class GroceryListActivity extends BaseActivity {
 
     static final int SORT_DEFAULT = GroceryGroupingHelper.SORT_DEFAULT;
     static final int SORT_AZ = GroceryGroupingHelper.SORT_AZ;
+    static final int SORT_CATEGORY = GroceryGroupingHelper.SORT_CATEGORY;
     private static final String MIME_TEXT_PLAIN = "text/plain";
     private static final String STATE_SORT_MODE = "state_sort_mode";
 
@@ -69,6 +71,9 @@ public class GroceryListActivity extends BaseActivity {
     private ExecutorService diskExecutor;
     private boolean askedNotificationPermissionThisSession = false;
 
+    private Runnable pendingBillAddedCallback;
+    private android.net.Uri pendingReceiptCameraUri;
+
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
                 if (Boolean.TRUE.equals(isGranted) && diskExecutor != null) {
@@ -77,11 +82,29 @@ public class GroceryListActivity extends BaseActivity {
                 }
             });
 
+    private final ActivityResultLauncher<androidx.activity.result.PickVisualMediaRequest>
+            receiptPhotoPickerLauncher = registerForActivityResult(
+            new ActivityResultContracts.PickVisualMedia(), uri -> {
+                if (uri != null) {
+                    runReceiptOcrOnUri(uri, pendingBillAddedCallback);
+                }
+            });
+
+    private final ActivityResultLauncher<android.net.Uri> receiptCameraLauncher =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), success -> {
+                if (Boolean.TRUE.equals(success) && pendingReceiptCameraUri != null) {
+                    runReceiptOcrOnUri(pendingReceiptCameraUri, pendingBillAddedCallback);
+                }
+            });
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (savedInstanceState != null) {
-            currentSortMode = savedInstanceState.getInt(STATE_SORT_MODE, SORT_DEFAULT);
+        int savedSort = getPreferences(MODE_PRIVATE).getInt(STATE_SORT_MODE, SORT_DEFAULT);
+        currentSortMode = savedInstanceState == null ? savedSort
+                : savedInstanceState.getInt(STATE_SORT_MODE, savedSort);
+        if (currentSortMode != SORT_AZ && currentSortMode != SORT_CATEGORY) {
+            currentSortMode = SORT_DEFAULT;
         }
         binding = ActivityGroceryListBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
@@ -129,9 +152,9 @@ public class GroceryListActivity extends BaseActivity {
             public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
                 int pos = viewHolder.getBindingAdapterPosition();
                 if (pos != RecyclerView.NO_POSITION) {
-                    List<GroceryItemEntity> items = groceryAdapter.getCurrentList();
+                    List<GroceryGroupingHelper.Row> items = groceryAdapter.getCurrentList();
                     if (pos < items.size()) {
-                        deleteGroceryItemWithUndo(items.get(pos));
+                        deleteGroceryItemWithUndo(items.get(pos).item);
                     }
                 }
             }
@@ -149,6 +172,10 @@ public class GroceryListActivity extends BaseActivity {
         binding.btnClearPurchased.setOnClickListener(v -> clearPurchasedItems());
         binding.btnCopyGrocery.setOnClickListener(v -> copyGroceryList());
         binding.btnShareGrocery.setOnClickListener(v -> shareGroceryList());
+        binding.btnShareGrocery.setOnLongClickListener(v -> {
+            GroceryToolsDialogHelper.showMenu(this, currentGroceryItems);
+            return true;
+        });
         binding.btnClearAll.setOnClickListener(v -> clearAllItems());
         binding.btnCheckPantry.setOnClickListener(v -> checkPantryItems());
         binding.btnManagePantry.setOnClickListener(v -> showManagePantryDialog());
@@ -205,6 +232,7 @@ public class GroceryListActivity extends BaseActivity {
         Menu menu = popup.getMenu();
         menu.add(0, SORT_DEFAULT, 0, R.string.sort_grocery_default);
         menu.add(0, SORT_AZ, 1, R.string.sort_az);
+        menu.add(0, SORT_CATEGORY, 2, R.string.sort_grocery_category);
         menu.setGroupCheckable(0, true, true);
         MenuItem selectedItem = menu.findItem(currentSortMode);
         if (selectedItem == null) {
@@ -215,6 +243,7 @@ public class GroceryListActivity extends BaseActivity {
         }
         popup.setOnMenuItemClickListener(item -> {
             currentSortMode = item.getItemId();
+            getPreferences(MODE_PRIVATE).edit().putInt(STATE_SORT_MODE, currentSortMode).apply();
             item.setChecked(true);
             updateSortDescription();
             applySortAndSubmitList();
@@ -226,6 +255,7 @@ public class GroceryListActivity extends BaseActivity {
     }
 
     private int sortLabelRes(int sortMode) {
+        if (sortMode == SORT_CATEGORY) return R.string.sort_grocery_category;
         return sortMode == SORT_AZ ? R.string.sort_az : R.string.sort_grocery_default;
     }
 
@@ -235,7 +265,7 @@ public class GroceryListActivity extends BaseActivity {
     }
 
     private void applySortAndSubmitList() {
-        groceryAdapter.submitList(sortGroceryItems(currentGroceryItems, currentSortMode));
+        groceryAdapter.submitList(GroceryGroupingHelper.displayRows(currentGroceryItems, currentSortMode));
     }
 
     static List<GroceryItemEntity> sortGroceryItems(List<GroceryItemEntity> items, int sortMode) {
@@ -726,59 +756,147 @@ public class GroceryListActivity extends BaseActivity {
                 .show();
     }
 
-    /** Issue #391: Parses pasted grocery bill/receipt text and adds selected items to pantry. */
+    /** Issue #391: Parses pasted or photo scanned grocery bill text and adds selected items to pantry. */
     private void showImportBillToPantryDialog(Runnable onAdded) {
+        pendingBillAddedCallback = onAdded;
+        float density = getResources().getDisplayMetrics().density;
+        int pad = (int) (16 * density);
+
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(pad, pad / 2, pad, 0);
+
+        LinearLayout scanRow = new LinearLayout(this);
+        scanRow.setOrientation(LinearLayout.HORIZONTAL);
+        MaterialButton btnPickPhoto = new MaterialButton(
+                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        btnPickPhoto.setText(R.string.bill_import_scan_photo);
+        btnPickPhoto.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        MaterialButton btnTakePhoto = new MaterialButton(
+                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        btnTakePhoto.setText(R.string.bill_import_take_photo);
+        btnTakePhoto.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        scanRow.addView(btnPickPhoto);
+        scanRow.addView(btnTakePhoto);
+        container.addView(scanRow);
+
         EditText billInput = new EditText(this);
-        billInput.setHint("Paste grocery bill or receipt items (one per line)");
+        billInput.setHint(R.string.bill_import_hint);
         billInput.setMinLines(4);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("Import bill items to pantry")
-                .setView(billInput)
-                .setPositiveButton("Parse items", (d, w) -> {
+        container.addView(billInput);
+
+        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.bill_import_dialog_title)
+                .setView(container)
+                .setPositiveButton(R.string.bill_import_parse_btn, (d, w) -> {
                     String raw = billInput.getText() != null ? billInput.getText().toString() : "";
-                    List<BillTextParserUtil.ParsedBillItem> parsed = BillTextParserUtil.parseBillText(raw);
-                    if (parsed.isEmpty()) {
-                        Toast.makeText(this, "No grocery items found in the bill text.", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    String[] labels = new String[parsed.size()];
-                    boolean[] checked = new boolean[parsed.size()];
-                    for (int i = 0; i < parsed.size(); i++) {
-                        BillTextParserUtil.ParsedBillItem item = parsed.get(i);
-                        labels[i] = item.name + " (" + item.quantity + ")";
-                        checked[i] = true;
-                    }
-                    new MaterialAlertDialogBuilder(this)
-                            .setTitle("Add selected items to pantry")
-                            .setMultiChoiceItems(labels, checked, (dlg, idx, isChecked) -> checked[idx] = isChecked)
-                            .setPositiveButton("Add to pantry", (dlg, which) ->
-                                    diskExecutor.execute(() -> {
-                                        List<PantryItemEntity> existing = db.pantryDao().getAllPantryItemsList();
-                                        int added = 0;
-                                        for (int i = 0; i < parsed.size(); i++) {
-                                            if (!checked[i]) continue;
-                                            BillTextParserUtil.ParsedBillItem item = parsed.get(i);
-                                            if (!GroceryGroupingHelper.hasPantryDuplicate(existing, item.name)) {
-                                                PantryItemEntity entity = new PantryItemEntity(item.name, item.quantity);
-                                                entity.setAvailable(true);
-                                                db.pantryDao().insertPantryItem(entity);
-                                                existing.add(entity);
-                                                added++;
-                                            }
-                                        }
-                                        int finalAdded = added;
-                                        runOnUiThread(() -> {
-                                            if (!isFinishing() && !isDestroyed()) {
-                                                Toast.makeText(this,
-                                                        "Added " + finalAdded + " items to pantry.",
-                                                        Toast.LENGTH_SHORT).show();
-                                                if (onAdded != null) onAdded.run();
-                                            }
-                                        });
-                                    }))
-                            .setNegativeButton(R.string.action_cancel, null)
-                            .show();
+                    showParsedBillItemsPicker(BillTextParserUtil.parseBillText(raw), onAdded);
                 })
+                .setNegativeButton(R.string.action_cancel, null)
+                .create();
+
+        btnPickPhoto.setOnClickListener(v -> {
+            dialog.dismiss();
+            receiptPhotoPickerLauncher.launch(
+                    new androidx.activity.result.PickVisualMediaRequest.Builder()
+                            .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                            .build());
+        });
+        btnTakePhoto.setOnClickListener(v -> {
+            dialog.dismiss();
+            launchReceiptCamera();
+        });
+        dialog.show();
+    }
+
+    private void launchReceiptCamera() {
+        try {
+            java.io.File dir = new java.io.File(getCacheDir(), "shared_bundles");
+            if (!dir.exists() && !dir.mkdirs()) {
+                Toast.makeText(this, R.string.bill_import_ocr_failed, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            java.io.File photoFile = new java.io.File(dir, "receipt_scan.jpg");
+            pendingReceiptCameraUri = androidx.core.content.FileProvider.getUriForFile(
+                    this, getPackageName() + ".fileprovider", photoFile);
+            receiptCameraLauncher.launch(pendingReceiptCameraUri);
+        } catch (Exception e) {
+            AppLog.warn("ReceiptOcr", "Failed launching receipt camera capture", e);
+            Toast.makeText(this, R.string.bill_import_ocr_failed, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void runReceiptOcrOnUri(android.net.Uri uri, Runnable onAdded) {
+        Toast.makeText(this, R.string.bill_import_scanning_toast, Toast.LENGTH_SHORT).show();
+        ReceiptPhotoOcrHelper.recognizeTextFromUri(
+                this, uri, diskExecutor, new ReceiptPhotoOcrHelper.Callback() {
+                    @Override
+                    public void onTextRecognized(String rawText) {
+                        runOnUiThread(() -> {
+                            if (isFinishing() || isDestroyed()) return;
+                            List<BillTextParserUtil.ParsedBillItem> parsed =
+                                    OcrImportHelper.toBillItems(rawText);
+                            showParsedBillItemsPicker(parsed, onAdded);
+                        });
+                    }
+
+                    @Override
+                    public void onError(Exception error) {
+                        runOnUiThread(() -> {
+                            if (!isFinishing() && !isDestroyed()) {
+                                Toast.makeText(GroceryListActivity.this,
+                                        R.string.bill_import_ocr_failed, Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    }
+                });
+    }
+
+    private void showParsedBillItemsPicker(
+            List<BillTextParserUtil.ParsedBillItem> parsed, Runnable onAdded) {
+        if (parsed == null || parsed.isEmpty()) {
+            Toast.makeText(this, R.string.bill_import_none_found, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        String[] labels = new String[parsed.size()];
+        boolean[] checked = new boolean[parsed.size()];
+        for (int i = 0; i < parsed.size(); i++) {
+            BillTextParserUtil.ParsedBillItem item = parsed.get(i);
+            labels[i] = item.name + " (" + item.quantity + ")";
+            checked[i] = true;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.bill_import_select_title)
+                .setMultiChoiceItems(labels, checked, (dlg, idx, isChecked) -> checked[idx] = isChecked)
+                .setPositiveButton(R.string.bill_import_add_btn, (dlg, which) ->
+                        diskExecutor.execute(() -> {
+                            List<PantryItemEntity> existing = db.pantryDao().getAllPantryItemsList();
+                            int added = 0;
+                            for (int i = 0; i < parsed.size(); i++) {
+                                if (!checked[i]) continue;
+                                BillTextParserUtil.ParsedBillItem item = parsed.get(i);
+                                if (!GroceryGroupingHelper.hasPantryDuplicate(existing, item.name)) {
+                                    PantryItemEntity entity = new PantryItemEntity(item.name, item.quantity);
+                                    entity.setAvailable(true);
+                                    db.pantryDao().insertPantryItem(entity);
+                                    existing.add(entity);
+                                    added++;
+                                }
+                            }
+                            int finalAdded = added;
+                            runOnUiThread(() -> {
+                                if (!isFinishing() && !isDestroyed()) {
+                                    Toast.makeText(this,
+                                            getResources().getQuantityString(
+                                                    R.plurals.bill_import_added_plurals,
+                                                    finalAdded, finalAdded),
+                                            Toast.LENGTH_SHORT).show();
+                                    if (onAdded != null) onAdded.run();
+                                }
+                            });
+                        }))
                 .setNegativeButton(R.string.action_cancel, null)
                 .show();
     }
@@ -797,7 +915,7 @@ public class GroceryListActivity extends BaseActivity {
                     return;
                 }
                 if (matches.isEmpty()) {
-                    Toast.makeText(this, "No matching recipes found for your pantry items yet.",
+                    Toast.makeText(this, R.string.pantry_match_none_found,
                             Toast.LENGTH_SHORT).show();
                     return;
                 }
@@ -806,13 +924,13 @@ public class GroceryListActivity extends BaseActivity {
                 for (int i = 0; i < limit; i++) {
                     PantryRecipeMatcherUtil.RecipeMatch m = matches.get(i);
                     String status = m.isReadyToCook()
-                            ? "Ready (100%)"
+                            ? getString(R.string.pantry_match_ready_label)
                             : m.matchedIngredients.size() + "/" + m.totalCountableIngredients
                                     + " (" + m.matchPercentage + "%)";
-                    labels[i] = m.recipe.getName() + " - " + status;
+                    labels[i] = m.recipe.getName() + " \u2022 " + status;
                 }
                 new MaterialAlertDialogBuilder(this)
-                        .setTitle("Recipes from your pantry")
+                        .setTitle(R.string.pantry_match_dialog_title)
                         .setItems(labels, (d, idx) -> {
                             PantryRecipeMatcherUtil.RecipeMatch selected = matches.get(idx);
                             if (selected.isReadyToCook()) {
@@ -829,17 +947,16 @@ public class GroceryListActivity extends BaseActivity {
 
     private void showMissingIngredientsDialog(PantryRecipeMatcherUtil.RecipeMatch match) {
         StringBuilder msg = new StringBuilder();
-        msg.append("Matched ").append(match.matchedIngredients.size())
-                .append(" of ").append(match.totalCountableIngredients)
-                .append(" ingredients.\n\nMissing:\n");
+        msg.append(getString(R.string.pantry_match_missing_header_format,
+                match.matchedIngredients.size(), match.totalCountableIngredients));
         for (String miss : match.missingIngredients) {
             msg.append("* ").append(miss).append('\n');
         }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(match.recipe.getName())
                 .setMessage(msg.toString().trim())
-                .setPositiveButton("Open recipe", (d, w) -> openRecipeDetail(match.recipe.getId()))
-                .setNeutralButton("Add missing to list", (d, w) ->
+                .setPositiveButton(R.string.pantry_match_open_recipe, (d, w) -> openRecipeDetail(match.recipe.getId()))
+                .setNeutralButton(R.string.pantry_match_add_missing, (d, w) ->
                         diskExecutor.execute(() -> {
                             for (String miss : match.missingIngredients) {
                                 db.groceryDao().insertGroceryItem(
@@ -847,7 +964,7 @@ public class GroceryListActivity extends BaseActivity {
                             }
                             runOnUiThread(() -> {
                                 if (!isFinishing() && !isDestroyed()) {
-                                    Toast.makeText(this, "Added missing ingredients to grocery list.",
+                                    Toast.makeText(this, R.string.pantry_match_added_missing,
                                             Toast.LENGTH_SHORT).show();
                                 }
                             });
@@ -904,23 +1021,26 @@ public class GroceryListActivity extends BaseActivity {
         }
     }
 
-    private static class GroceryAdapter extends ListAdapter<GroceryItemEntity, GroceryAdapter.ViewHolder> {
+    private static class GroceryAdapter extends ListAdapter<GroceryGroupingHelper.Row, GroceryAdapter.ViewHolder> {
 
         interface OnGroceryItemClickListener {
             void onItemCheckChanged(GroceryItemEntity item, boolean isChecked);
             void onItemDeleted(GroceryItemEntity item);
         }
 
-        private static final DiffUtil.ItemCallback<GroceryItemEntity> DIFF_CALLBACK =
-                new DiffUtil.ItemCallback<GroceryItemEntity>() {
+        private static final DiffUtil.ItemCallback<GroceryGroupingHelper.Row> DIFF_CALLBACK =
+                new DiffUtil.ItemCallback<GroceryGroupingHelper.Row>() {
                     @Override
-                    public boolean areItemsTheSame(@NonNull GroceryItemEntity oldItem, @NonNull GroceryItemEntity newItem) {
-                        return oldItem.getId() == newItem.getId();
+                    public boolean areItemsTheSame(@NonNull GroceryGroupingHelper.Row oldItem,
+                                                    @NonNull GroceryGroupingHelper.Row newItem) {
+                        return oldItem.item.getId() == newItem.item.getId();
                     }
 
                     @Override
-                    public boolean areContentsTheSame(@NonNull GroceryItemEntity oldItem, @NonNull GroceryItemEntity newItem) {
-                        return GroceryGroupingHelper.sameItemContents(oldItem, newItem);
+                    public boolean areContentsTheSame(@NonNull GroceryGroupingHelper.Row oldItem,
+                                                    @NonNull GroceryGroupingHelper.Row newItem) {
+                        return Objects.equals(oldItem.heading, newItem.heading)
+                                && GroceryGroupingHelper.sameItemContents(oldItem.item, newItem.item);
                     }
                 };
 
@@ -938,9 +1058,27 @@ public class GroceryListActivity extends BaseActivity {
             return new ViewHolder(view);
         }
 
+        private static int categoryLabel(String category) {
+            switch (category) {
+                case "Produce": return R.string.grocery_category_produce;
+                case "Dairy": return R.string.grocery_category_dairy;
+                case "Spices": return R.string.grocery_category_spices;
+                case "Grains & Pulses": return R.string.grocery_category_grains;
+                default: return R.string.grocery_category_general;
+            }
+        }
+
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-            GroceryItemEntity item = getItem(position);
+            GroceryGroupingHelper.Row row = getItem(position);
+            GroceryItemEntity item = row.item;
+            holder.heading.setVisibility(row.heading == null ? View.GONE : View.VISIBLE);
+            if (row.heading != null) {
+                Context context = holder.itemView.getContext();
+                String label = context.getString(categoryLabel(row.heading));
+                holder.heading.setText(item.isPurchased()
+                        ? context.getString(R.string.grocery_category_purchased, label) : label);
+            }
 
             holder.tvGroceryName.setText(item.getName());
             if (item.getSource() != null && !item.getSource().isEmpty()) {
@@ -970,7 +1108,7 @@ public class GroceryListActivity extends BaseActivity {
             holder.itemView.setAlpha(item.isPurchased() ? 0.6f : 1.0f);
 
             holder.cbItem.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                item.setPurchased(isChecked);
+                // Keep the submitted row unchanged until Room emits the updated list.
                 AccessibilityUtils.setStateDescription(holder.cbItem, ctx.getString(
                         isChecked ? R.string.a11y_purchased : R.string.a11y_not_purchased));
                 applyStrikeThrough(holder.tvGroceryName, isChecked);
@@ -997,12 +1135,15 @@ public class GroceryListActivity extends BaseActivity {
 
         static class ViewHolder extends RecyclerView.ViewHolder {
             CheckBox cbItem;
+            TextView heading;
             TextView tvGroceryName;
             TextView tvGrocerySource;
             ImageButton btnDeleteGrocery;
 
             ViewHolder(View itemView) {
                 super(itemView);
+                heading = itemView.findViewById(R.id.tvGroceryHeading);
+                AccessibilityUtils.setHeading(heading);
                 cbItem = itemView.findViewById(R.id.cbGroceryItem);
                 tvGroceryName = itemView.findViewById(R.id.tvGroceryName);
                 tvGrocerySource = itemView.findViewById(R.id.tvGrocerySource);
