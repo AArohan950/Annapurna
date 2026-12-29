@@ -256,46 +256,46 @@ public class MealPlannerActivity extends BaseActivity {
         return true;
     }
 
-        private void confirmClearWeek() {
-          diskExecutor.execute(() -> {
-              List<MealPlanEntity> all = db.mealPlanDao().getAllMealPlansList();
-              runOnUiThread(() -> {
-                  if (isFinishing() || isDestroyed()) return;
-                  if (all.isEmpty()) {
-                      Toast.makeText(this, R.string.toast_no_meals_planned_week, Toast.LENGTH_SHORT).show();
-                      return;
-                  }
-                  new MaterialAlertDialogBuilder(this)
-                          .setTitle(R.string.dialog_clear_week_title)
-                          .setMessage(R.string.dialog_clear_week_message)
-                          .setPositiveButton(R.string.action_clear_week, (d, w) -> {
-                              final List<MealPlanEntity> backup = new ArrayList<>(all);
-                              diskExecutor.execute(() -> {
-                                  db.mealPlanDao().clearAllMealPlans();
-                                  TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
-                                  runOnUiThread(() -> {
-                                      if (!isFinishing() && !isDestroyed()) {
-                                          loadMealPlansForDay(currentDay);
-                                          com.google.android.material.snackbar.Snackbar.make(
-                                                  binding.getRoot(),
-                                                  R.string.toast_week_cleared,
-                                                  com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
-                                                  .setAction(R.string.action_undo, v -> diskExecutor.execute(() -> {
-                                                      db.mealPlanDao().insertMealPlans(backup);
-                                                      TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
-                                                      runOnUiThread(() -> {
-                                                          if (!isFinishing() && !isDestroyed()) {
-                                                              loadMealPlansForDay(currentDay);
-                                                          }
-                                                      });
-                                                  }))
-                                                  .show();
-                                      }
-                                  });
+    private void confirmClearWeek() {
+      diskExecutor.execute(() -> {
+          List<MealPlanEntity> all = db.mealPlanDao().getAllMealPlansList();
+          runOnUiThread(() -> {
+              if (isFinishing() || isDestroyed()) return;
+              if (all.isEmpty()) {
+                  Toast.makeText(this, R.string.toast_no_meals_planned_week, Toast.LENGTH_SHORT).show();
+                  return;
+              }
+              new MaterialAlertDialogBuilder(this)
+                      .setTitle(R.string.dialog_clear_week_title)
+                      .setMessage(R.string.dialog_clear_week_message)
+                      .setPositiveButton(R.string.action_clear_week, (d, w) -> {
+                          final List<MealPlanEntity> backup = new ArrayList<>(all);
+                          diskExecutor.execute(() -> {
+                              db.mealPlanDao().clearAllMealPlans();
+                              TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+                              runOnUiThread(() -> {
+                                  if (!isFinishing() && !isDestroyed()) {
+                                      loadMealPlansForDay(currentDay);
+                                      com.google.android.material.snackbar.Snackbar.make(
+                                              binding.getRoot(),
+                                              R.string.toast_week_cleared,
+                                              com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+                                              .setAction(R.string.action_undo, v -> diskExecutor.execute(() -> {
+                                                  db.mealPlanDao().insertMealPlans(backup);
+                                                  TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+                                                  runOnUiThread(() -> {
+                                                      if (!isFinishing() && !isDestroyed()) {
+                                                          loadMealPlansForDay(currentDay);
+                                                      }
+                                                  });
+                                              }))
+                                              .show();
+                                  }
                               });
-                          })
-                          .setNegativeButton(R.string.action_cancel, null)
-                          .show();
+                          });
+                      })
+                      .setNegativeButton(R.string.action_cancel, null)
+                      .show();
               });
           });
     }   
