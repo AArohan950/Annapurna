@@ -149,6 +149,10 @@ public class GroceryListActivity extends BaseActivity {
         binding.btnClearPurchased.setOnClickListener(v -> clearPurchasedItems());
         binding.btnCopyGrocery.setOnClickListener(v -> copyGroceryList());
         binding.btnShareGrocery.setOnClickListener(v -> shareGroceryList());
+        binding.btnShareGrocery.setOnLongClickListener(v -> {
+            GroceryToolsDialogHelper.showMenu(this, currentGroceryItems);
+            return true;
+        });
         binding.btnClearAll.setOnClickListener(v -> clearAllItems());
         binding.btnCheckPantry.setOnClickListener(v -> checkPantryItems());
         binding.btnManagePantry.setOnClickListener(v -> showManagePantryDialog());

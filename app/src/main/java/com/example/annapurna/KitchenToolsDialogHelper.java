@@ -7,12 +7,19 @@ import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.net.Uri;
 import android.text.TextUtils;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.core.content.FileProvider;
+
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -22,8 +29,8 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * Interactive localized dialog menu wiring the offline kitchen companion
- * engines into {@link RecipeDetailActivity} without extra layout bloat.
+ * Grouped localized dialog menu wiring offline kitchen companion engines into
+ * {@link RecipeDetailActivity} across three clear categories.
  */
 public final class KitchenToolsDialogHelper {
 
@@ -31,7 +38,34 @@ public final class KitchenToolsDialogHelper {
     }
 
     public static void showMenu(Activity activity, RecipeEntity recipe, int currentServings) {
+        showMenu(activity, recipe, currentServings, 0);
+    }
+
+    public static void showMenu(
+            Activity activity, RecipeEntity recipe, int currentServings, int currentStepIndex) {
         if (activity == null || recipe == null) return;
+        CharSequence[] groups = new CharSequence[] {
+                activity.getString(R.string.kitchen_tools_group_cooking),
+                activity.getString(R.string.kitchen_tools_group_nutrition),
+                activity.getString(R.string.kitchen_tools_group_sharing)
+        };
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.kitchen_tools_title)
+                .setItems(groups, (dialog, which) -> {
+                    if (which == 0) {
+                        showCookingPrepMenu(activity, recipe, currentStepIndex);
+                    } else if (which == 1) {
+                        showNutritionWellnessMenu(activity, recipe);
+                    } else {
+                        showSharingExportMenu(activity, recipe, currentServings);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static void showCookingPrepMenu(
+            Activity activity, RecipeEntity recipe, int currentStepIndex) {
         CharSequence[] options = new CharSequence[] {
                 activity.getString(R.string.kitchen_tools_opt_substitutes),
                 activity.getString(R.string.kitchen_tools_opt_whistle),
@@ -39,21 +73,11 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_converter),
                 activity.getString(R.string.kitchen_tools_opt_leftovers),
                 activity.getString(R.string.kitchen_tools_opt_vrat_mild),
-                activity.getString(R.string.kitchen_tools_opt_story),
-                activity.getString(R.string.kitchen_tools_opt_versions),
-                activity.getString(R.string.kitchen_tools_opt_qr_copy),
-                activity.getString(R.string.kitchen_tools_opt_print_pdf),
-                activity.getString(R.string.kitchen_tools_opt_seasons),
-                activity.getString(R.string.kitchen_tools_opt_dietary_plate),
-                activity.getString(R.string.kitchen_tools_opt_portion_calc),
                 activity.getString(R.string.kitchen_tools_opt_time_breakdown),
-                activity.getString(R.string.kitchen_tools_opt_markdown_copy),
-                activity.getString(R.string.kitchen_tools_opt_hydration),
-                activity.getString(R.string.kitchen_tools_opt_export_ics),
-                activity.getString(R.string.kitchen_tools_opt_duplicate_check)
+                activity.getString(R.string.kitchen_tools_opt_step_note)
         };
         new MaterialAlertDialogBuilder(activity)
-                .setTitle(R.string.kitchen_tools_title)
+                .setTitle(R.string.kitchen_tools_group_cooking)
                 .setItems(options, (dialog, which) -> {
                     switch (which) {
                         case 0:
@@ -75,44 +99,152 @@ public final class KitchenToolsDialogHelper {
                             showVratAndMildDialog(activity, recipe);
                             break;
                         case 6:
-                            showFamilyStoryDialog(activity, recipe);
-                            break;
-                        case 7:
-                            showVersionHistoryDialog(activity, recipe);
-                            break;
-                        case 8:
-                            copyCompactQrPayload(activity, recipe);
-                            break;
-                        case 9:
-                            showPrintOptionsDialog(activity, recipe, currentServings);
-                            break;
-                        case 10:
-                            showSeasonsAndMilestonesDialog(activity);
-                            break;
-                        case 11:
-                            showDietaryAndPlateDialog(activity, recipe);
-                            break;
-                        case 12:
-                            showPortionCalculatorDialog(activity, recipe);
-                            break;
-                        case 13:
                             showTimeBreakdownDialog(activity, recipe);
                             break;
-                        case 14:
-                            copyMarkdownRecipe(activity, recipe);
+                        case 7:
+                            showStepApplianceNoteDialog(activity, recipe, currentStepIndex);
                             break;
-                        case 15:
+                        default:
+                            break;
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static void showNutritionWellnessMenu(Activity activity, RecipeEntity recipe) {
+        CharSequence[] options = new CharSequence[] {
+                activity.getString(R.string.kitchen_tools_opt_dietary_plate),
+                activity.getString(R.string.kitchen_tools_opt_portion_calc),
+                activity.getString(R.string.kitchen_tools_opt_hydration),
+                activity.getString(R.string.kitchen_tools_opt_seasons)
+        };
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.kitchen_tools_group_nutrition)
+                .setItems(options, (dialog, which) -> {
+                    switch (which) {
+                        case 0:
+                            showDietaryAndPlateDialog(activity, recipe);
+                            break;
+                        case 1:
+                            showPortionCalculatorDialog(activity, recipe);
+                            break;
+                        case 2:
                             showHydrationDialog(activity);
                             break;
-                        case 16:
+                        case 3:
+                            showSeasonsAndMilestonesDialog(activity);
+                            break;
+                        default:
+                            break;
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static void showSharingExportMenu(
+            Activity activity, RecipeEntity recipe, int currentServings) {
+        CharSequence[] options = new CharSequence[] {
+                activity.getString(R.string.kitchen_tools_opt_share_card_png),
+                activity.getString(R.string.kitchen_tools_opt_print_pdf),
+                activity.getString(R.string.kitchen_tools_opt_markdown_copy),
+                activity.getString(R.string.kitchen_tools_opt_qr_copy),
+                activity.getString(R.string.kitchen_tools_opt_export_ics),
+                activity.getString(R.string.kitchen_tools_opt_story),
+                activity.getString(R.string.kitchen_tools_opt_versions),
+                activity.getString(R.string.kitchen_tools_opt_duplicate_check)
+        };
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.kitchen_tools_group_sharing)
+                .setItems(options, (dialog, which) -> {
+                    switch (which) {
+                        case 0:
+                            shareRecipeCardPng(activity, recipe);
+                            break;
+                        case 1:
+                            showPrintOptionsDialog(activity, recipe, currentServings);
+                            break;
+                        case 2:
+                            copyMarkdownRecipe(activity, recipe);
+                            break;
+                        case 3:
+                            copyCompactQrPayload(activity, recipe);
+                            break;
+                        case 4:
                             copyWeeklyMealPlanIcs(activity);
                             break;
-                        case 17:
+                        case 5:
+                            showFamilyStoryDialog(activity, recipe);
+                            break;
+                        case 6:
+                            showVersionHistoryDialog(activity, recipe);
+                            break;
+                        case 7:
                             showNearDuplicatesDialog(activity, recipe);
                             break;
                         default:
                             break;
                     }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    public static void shareRecipeCardPng(Activity activity, RecipeEntity recipe) {
+        if (activity == null || recipe == null) return;
+        if (!(activity.getApplication() instanceof AnnapurnaApp)) {
+            Toast.makeText(activity, R.string.kitchen_tools_card_share_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ((AnnapurnaApp) activity.getApplication()).getDiskIOExecutor().execute(() -> {
+            File out = null;
+            try {
+                Bitmap card = SharingPrivacyBackupAndExportUtil.renderRecipeCardBitmap(recipe, 1080, 620);
+                File dir = new File(activity.getCacheDir(), "shared_bundles");
+                if (dir.exists() || dir.mkdirs()) {
+                    File candidate = new File(dir, "annapurna_recipe_card.png");
+                    try (FileOutputStream fos = new FileOutputStream(candidate)) {
+                        card.compress(Bitmap.CompressFormat.PNG, 95, fos);
+                    }
+                    out = candidate;
+                }
+                card.recycle();
+            } catch (Exception e) {
+                AppLog.warn("RecipeCardShare", "Failed rendering shareable recipe card PNG", e);
+            }
+            final File savedFile = out;
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                if (savedFile == null) {
+                    Toast.makeText(activity, R.string.kitchen_tools_card_share_failed, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                Uri uri = FileProvider.getUriForFile(
+                        activity, activity.getPackageName() + ".fileprovider", savedFile);
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType("image/png");
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                activity.startActivity(Intent.createChooser(
+                        send, activity.getString(R.string.kitchen_tools_opt_share_card_png)));
+            });
+        });
+    }
+
+    public static void showStepApplianceNoteDialog(
+            Context context, RecipeEntity recipe, int stepIndex) {
+        int safeStep = Math.max(0, stepIndex);
+        EditText input = new EditText(context);
+        input.setHint(R.string.kitchen_tools_step_note_hint);
+        input.setText(RecipeCraftMediaAndDiffUtil.getStepNote(context, recipe.getId(), safeStep));
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(context.getString(R.string.kitchen_tools_step_note_title_format, safeStep + 1))
+                .setView(input)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    RecipeCraftMediaAndDiffUtil.saveStepNote(
+                            context, recipe.getId(), safeStep, input.getText().toString());
+                    Toast.makeText(context, R.string.kitchen_tools_step_note_saved, Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -144,8 +276,9 @@ public final class KitchenToolsDialogHelper {
     private static void showWhistleTargetPicker(Context context) {
         final int[] targets = new int[] { 2, 3, 4, 5, 6 };
         CharSequence[] labels = new CharSequence[targets.length];
-        for (int i = 0; i < targets.length; i++) {
-            labels[i] = String.valueOf(targets[i]);
+        int i = 0;
+        for (int target : targets) {
+            labels[i++] = String.valueOf(target);
         }
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.kitchen_tools_whistle_target_title)

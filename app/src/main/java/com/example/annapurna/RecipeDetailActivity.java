@@ -97,6 +97,32 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private CookingTimerController timerController;
     private RecipeMediaController mediaController;
+    private android.hardware.SensorManager sensorManager;
+    private android.hardware.Sensor proximitySensor;
+    private final KitchenSensorsAndMotionUtil.ProximityWaveDetector proximityDetector =
+            new KitchenSensorsAndMotionUtil.ProximityWaveDetector(3.0f, 900L);
+    private final android.hardware.SensorEventListener proximityListener =
+            new android.hardware.SensorEventListener() {
+                @Override
+                public void onSensorChanged(android.hardware.SensorEvent event) {
+                    boolean cookingOpen = binding != null
+                            && binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE;
+                    if (!cookingOpen || event == null || event.values == null || event.values.length == 0) {
+                        return;
+                    }
+                    if (proximityDetector.onDistanceReading(event.values[0], System.currentTimeMillis())) {
+                        if (currentStepIndex + 1 < instructionSteps.size()) {
+                            currentStepIndex++;
+                            updateStepIndicator();
+                            renderCookingOverlayStep();
+                        }
+                    }
+                }
+
+                @Override
+                public void onAccuracyChanged(android.hardware.Sensor sensor, int accuracy) {
+                }
+            };
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
@@ -314,6 +340,7 @@ public class RecipeDetailActivity extends BaseActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        unregisterProximitySensor();
         if (mediaController != null) {
             mediaController.onPause();
         }
@@ -503,7 +530,7 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.btnCookingMode.setOnClickListener(v -> openCookingMode());
         binding.btnCookingMode.setOnLongClickListener(v -> {
             if (currentRecipe != null) {
-                KitchenToolsDialogHelper.showMenu(this, currentRecipe, servingCount);
+                KitchenToolsDialogHelper.showMenu(this, currentRecipe, servingCount, currentStepIndex);
                 return true;
             }
             return false;
@@ -578,12 +605,14 @@ public class RecipeDetailActivity extends BaseActivity {
         // Set the switch before showing the overlay so its listener stays a no-op here.
         binding.cookingMode.switchCookingKeepScreenOn.setChecked(keepScreenOn);
         binding.cookingMode.layoutCookingOverlay.setVisibility(View.VISIBLE);
+        registerProximitySensor();
         updateCookingMode(keepScreenOn);
         timerController.renderTimerText();
         AccessibilityUtils.requestAccessibilityFocus(binding.cookingMode.txtCookingStepBody);
     }
 
     private void closeCookingMode() {
+        unregisterProximitySensor();
         binding.cookingMode.layoutCookingOverlay.setVisibility(View.GONE);
         binding.topBar.setVisibility(View.VISIBLE);
         binding.scrollDetailContent.setVisibility(View.VISIBLE);
@@ -591,6 +620,25 @@ public class RecipeDetailActivity extends BaseActivity {
         AccessibilityUtils.requestAccessibilityFocus(binding.btnCookingMode);
         AccessibilityUtils.announce(
                 binding.getRoot(), getString(R.string.announce_cooking_mode_closed));
+    }
+
+    private void registerProximitySensor() {
+        if (sensorManager == null) {
+            sensorManager = (android.hardware.SensorManager) getSystemService(Context.SENSOR_SERVICE);
+        }
+        if (sensorManager != null && proximitySensor == null) {
+            proximitySensor = sensorManager.getDefaultSensor(android.hardware.Sensor.TYPE_PROXIMITY);
+        }
+        if (sensorManager != null && proximitySensor != null) {
+            sensorManager.registerListener(
+                    proximityListener, proximitySensor, android.hardware.SensorManager.SENSOR_DELAY_NORMAL);
+        }
+    }
+
+    private void unregisterProximitySensor() {
+        if (sensorManager != null) {
+            sensorManager.unregisterListener(proximityListener);
+        }
     }
 
     private void showCookingIngredientsSheet() {

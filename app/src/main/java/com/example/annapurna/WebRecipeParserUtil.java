@@ -1382,31 +1382,15 @@ public class WebRecipeParserUtil {
     }
 
     private static boolean isStopSectionHeader(String line) {
-        String key = normalizeHeaderKey(line);
-        return key.startsWith("disclaimer") || key.startsWith("business inquir")
-                || key.startsWith("music") || key.startsWith("camera")
-                || key.startsWith("gear") || key.startsWith("credits")
-                || key.startsWith("copyright") || key.startsWith("contact")
-                || key.startsWith("social media");
+        return RecipeDescriptionExtractor.isStopSectionHeader(normalizeHeaderKey(line));
     }
 
     private static boolean isSocialPromoLine(String line) {
-        String lower = line.toLowerCase(Locale.ROOT);
-        return lower.startsWith("http://") || lower.startsWith("https://")
-                || lower.startsWith("www.") || lower.startsWith("#")
-                || lower.contains("subscribe") || lower.contains("follow us")
-                || lower.contains("follow me") || lower.contains("link in bio")
-                || lower.startsWith("like and share") || lower.startsWith("like, share")
-                || lower.contains("turn on notifications") || lower.contains("hit the bell");
+        return RecipeDescriptionExtractor.isSocialPromoLine(line);
     }
 
     private static boolean isMetadataOnlyLine(String line) {
-        String lower = line.toLowerCase(Locale.ROOT);
-        if (wordCount(line) > 7 || !containsDigit(line)) return false;
-        return lower.startsWith("serves") || lower.startsWith("servings")
-                || lower.startsWith("prep time") || lower.startsWith("cook time")
-                || lower.startsWith("cooking time") || lower.startsWith("total time")
-                || lower.startsWith("prep:") || lower.startsWith("cook:");
+        return RecipeDescriptionExtractor.isMetadataOnlyLine(line, wordCount(line), containsDigit(line));
     }
 
     /**
@@ -1414,43 +1398,8 @@ public class WebRecipeParserUtil {
      * captions: "... Ingredients: flour, salt Method: mix well".
      */
     private static String splitInlineSectionHeaders(String text) {
-        String[] phrases = {
-                "aavashyak samagri", "banane ki vidhi", "banane ka tarika",
-                "kaise banayein", "ingredients", "ingredient list", "instructions",
-                "method", "steps", "samagri", "timestamps", "chapters",
-                "आवश्यक सामग्री", "बनाने की विधि", "सामग्री", "विधि"
-        };
-        String result = text;
-        for (String phrase : phrases) {
-            int searchFrom = 0;
-            while (true) {
-                String lower = result.toLowerCase(Locale.ROOT);
-                int idx = lower.indexOf(phrase, searchFrom);
-                if (idx < 0) break;
-                searchFrom = idx + phrase.length();
-                if (idx == 0 || result.charAt(idx - 1) != ' ') continue;
-                int after = idx + phrase.length();
-                if (after >= result.length()
-                        || (result.charAt(after) != ':' && result.charAt(after) != '-')) {
-                    continue;
-                }
-                String before = lower.substring(Math.max(0, idx - 12), idx).trim();
-                if (before.endsWith("wet") || before.endsWith("dry")
-                        || before.endsWith("for the") || before.endsWith("for")) {
-                    continue;
-                }
-                int lineStart = lower.lastIndexOf('\n', idx - 1) + 1;
-                String linePrefix = lower.substring(lineStart, idx).trim();
-                if (!linePrefix.isEmpty()
-                        && headerModeForKey(normalizeHeaderKey(
-                                linePrefix + " " + phrase)) >= 0) {
-                    continue;
-                }
-                result = result.substring(0, idx) + "\n" + result.substring(idx);
-                searchFrom = idx + 1 + phrase.length();
-            }
-        }
-        return result;
+        return RecipeDescriptionExtractor.splitInlineSectionHeaders(
+                text, candidate -> headerModeForKey(normalizeHeaderKey(candidate)));
     }
 
     // ------------------------------------------------------------------
@@ -1511,17 +1460,7 @@ public class WebRecipeParserUtil {
     }
 
     private static boolean isAllCapsTitle(String text) {
-        boolean hasUpperCase = false;
-        for (int i = 0; i < text.length(); i++) {
-            char c = text.charAt(i);
-            if (Character.isUpperCase(c)) {
-                hasUpperCase = true;
-            } else if (Character.isLowerCase(c)) {
-                return false;
-            }
-        }
-        // Scripts without case (e.g. Devanagari) never count as all-caps.
-        return hasUpperCase && wordCount(text) <= 6;
+        return RecipeDescriptionExtractor.isAllCapsTitle(text, wordCount(text));
     }
 
     private static boolean isIngredientWithQuantityAfterColon(String line) {
@@ -1622,10 +1561,7 @@ public class WebRecipeParserUtil {
     }
 
     private static boolean isBulletLine(String line) {
-        String trimmed = line.trim();
-        return trimmed.startsWith("-") || trimmed.startsWith("*")
-                || trimmed.startsWith("•") || trimmed.startsWith("▪")
-                || trimmed.startsWith("✓") || trimmed.startsWith("✔");
+        return RecipeDescriptionExtractor.isBulletLine(line);
     }
 
     private static boolean isBulletIngredient(String line) {
