@@ -734,6 +734,8 @@ public class BackupHelper {
                 obj.put("dietaryTags", nonNull(recipe.getDietaryTags()));
                 obj.put("yieldText", nonNull(recipe.getYieldText()));
                 obj.put("introSkipSeconds", recipe.getIntroSkipSeconds());
+            obj.put("cookCount", recipe.getCookCount());
+            obj.put("lastCookedAtMillis", recipe.getLastCookedAtMillis());
                 obj.put("prepTimeMinutes", recipe.getPrepTimeMinutes());
                 obj.put("cookTimeMinutes", recipe.getCookTimeMinutes());
                 obj.put("difficulty", nonNull(recipe.getDifficulty()));
@@ -883,6 +885,8 @@ public class BackupHelper {
                 recipe.setDietaryTags(obj.optString("dietaryTags", ""));
                 recipe.setYieldText(obj.optString("yieldText", ""));
                 recipe.setIntroSkipSeconds(obj.optInt("introSkipSeconds", 0));
+        recipe.setCookCount(obj.optInt("cookCount", 0));
+        recipe.setLastCookedAtMillis(obj.optLong("lastCookedAtMillis", 0L));
                 recipe.setPrepTimeMinutes(obj.optInt("prepTimeMinutes", 0));
                 recipe.setCookTimeMinutes(obj.optInt("cookTimeMinutes", 0));
                 recipe.setDifficulty(obj.optString("difficulty", ""));

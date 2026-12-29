@@ -140,7 +140,8 @@ public final class ImportHistoryStore {
                 entries.add(new Entry(recipeId, obj.optString("title", ""), url,
                         obj.optString("source", ""), obj.optLong("importedAtMillis", 0L)));
             }
-        } catch (JSONException ignored) {
+        } catch (JSONException e) {
+            AppLog.warn("ImportHistoryStore", "Corrupt history JSON", e);
             return new ArrayList<>();
         }
         return entries;

@@ -375,20 +375,14 @@ public class AddRecipeActivity extends BaseActivity {
     }
 
     private void showMultiUrlPicker(List<String> urls, boolean isShareFlow) {
-        String[] choices = urls.toArray(new String[0]);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.share_multi_url_title)
-                .setItems(choices, (d, idx) -> {
-                    String selected = choices[idx];
-                    if (isShareFlow) {
-                        showShareQuickSaveSheet(selected);
-                    } else {
-                        binding.editVideoUrl.setText(selected);
-                        importRecipeFromWebUrl(selected, false);
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        AddRecipeDialogHelper.showMultiUrlPicker(this, urls, selected -> {
+            if (isShareFlow) {
+                showShareQuickSaveSheet(selected);
+            } else {
+                binding.editVideoUrl.setText(selected);
+                importRecipeFromWebUrl(selected, false);
+            }
+        });
     }
 
     private void showImportToolsDialog() {
@@ -740,26 +734,22 @@ public class AddRecipeActivity extends BaseActivity {
         }
     }
 
-    /** Compact share quick-save dialog allowing 1-tap queue save without waiting for network. */
     private void showShareQuickSaveSheet(String extractedUrl) {
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.share_sheet_quick_save_title)
-                .setMessage(extractedUrl)
-                .setPositiveButton(R.string.share_sheet_import_now, (d, w) -> {
-                    lastAutoImportedUrl = extractedUrl;
-                    binding.editVideoUrl.setText(extractedUrl);
-                    importRecipeFromWebUrl(extractedUrl, true);
-                })
-                .setNeutralButton(R.string.share_sheet_save_to_queue, (d, w) -> {
-                    ImportQueueStore.enqueue(this, extractedUrl);
-                    Toast.makeText(this, R.string.share_sheet_queued_toast, Toast.LENGTH_SHORT).show();
-                    finish();
-                })
-                .setNegativeButton(R.string.share_sheet_open_form, (d, w) -> {
-                    lastAutoImportedUrl = extractedUrl;
-                    binding.editVideoUrl.setText(extractedUrl);
-                })
-                .show();
+        AddRecipeDialogHelper.showShareQuickSaveSheet(this, extractedUrl,
+                new AddRecipeDialogHelper.ShareActionCallback() {
+                    @Override public void onImportNow(String url) {
+                        lastAutoImportedUrl = url;
+                        binding.editVideoUrl.setText(url);
+                        importRecipeFromWebUrl(url, true);
+                    }
+                    @Override public void onQueueSaved(String url) {
+                        finish();
+                    }
+                    @Override public void onOpenForm(String url) {
+                        lastAutoImportedUrl = url;
+                        binding.editVideoUrl.setText(url);
+                    }
+                });
     }
 
     private void processEnteredUrl(String rawText) {
@@ -1037,7 +1027,7 @@ public class AddRecipeActivity extends BaseActivity {
         if (!ImportQueueStore.isOnline(this)) {
             ImportQueueStore.enqueue(this, cleanUrl);
             if (!isAutoTrigger) {
-                Toast.makeText(this, "Offline. Link saved to import queue.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.toast_offline_queued, Toast.LENGTH_LONG).show();
             }
             return;
         }
@@ -1081,28 +1071,10 @@ public class AddRecipeActivity extends BaseActivity {
 
     private void showSelectiveImportDiffDialog(WebRecipeParserUtil.ParsedWebRecipe parsed,
                                                String source, String localThumbUri) {
-        String[] labels = {
-                "Title & chef",
-                "Ingredients",
-                "Instructions",
-                "Notes & metadata",
-                "Nutrition & macros"
-        };
-        boolean[] checked = {
-                !parsed.name.isEmpty(),
-                !parsed.ingredients.isEmpty(),
-                !parsed.instructions.isEmpty(),
-                !parsed.notes.isEmpty(),
-                !parsed.calories.isEmpty() || !parsed.protein.isEmpty()
-        };
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("Replace selected fields?")
-                .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> checked[which] = isChecked)
-                .setPositiveButton("Apply", (d, w) -> commitImportedFields(
-                        parsed, source, false, localThumbUri,
-                        checked[0], checked[1], checked[2], checked[3], checked[4]))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        AddRecipeDialogHelper.showSelectiveImportDiffDialog(this, parsed,
+                (applyTitle, applyIng, applyInst, applyNotes, applyNut) ->
+                        commitImportedFields(parsed, source, false, localThumbUri,
+                                applyTitle, applyIng, applyInst, applyNotes, applyNut));
     }
 
     private void commitImportedFields(WebRecipeParserUtil.ParsedWebRecipe finalParsed,
@@ -1206,7 +1178,7 @@ public class AddRecipeActivity extends BaseActivity {
                 ImportQueueStore.enqueue(this, finalParsed.sourceUrl);
                 ImportQueueStore.recordFailure(this, finalParsed.sourceUrl,
                         "rate_limited_429", finalParsed.retryAfterMs);
-                Toast.makeText(this, "Rate limited (429). Queued for retry.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.toast_rate_limited_queued, Toast.LENGTH_LONG).show();
             } else if (finalParsed.httpStatus == 401 || finalParsed.httpStatus == 403) {
                 Toast.makeText(this, R.string.toast_import_blocked_manual_entry, Toast.LENGTH_LONG).show();
             } else {
