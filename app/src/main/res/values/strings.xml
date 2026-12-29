@@ -715,6 +715,18 @@
     <string name="import_note_per_100g">Note: source nutrition values are reported per 100g or 100ml.</string>
     <string name="import_note_pinned_comment_cue">Creator mentioned measurements are in a pinned comment or bio link.</string>
     <string name="import_warn_translation_truncated">Long notes skipped the translation budget.</string>
+
+
+    <plurals name="recipe_ingredient_count">
+        <item quantity="one">%d ingredient</item>
+        <item quantity="other">%d ingredients</item>
+    </plurals>
+
+    <plurals name="recipe_step_count">
+        <item quantity="one">%d step</item>
+        <item quantity="other">%d steps</item>
+    </plurals>
+
     <string name="toast_offline_queued">Offline. Link saved to import queue.</string>
     <string name="dialog_replace_fields_title">Replace selected fields?</string>
     <string name="action_apply">Apply</string>
@@ -865,3 +877,4 @@
     <string name="planner_tools_shifted_toast">Shifted meal plan forward one day.</string>
     <string name="shortcut_tonights_dinner">Tonight Dinner</string>
 </resources>
+

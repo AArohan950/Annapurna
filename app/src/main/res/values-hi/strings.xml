@@ -715,6 +715,19 @@
     <string name="import_note_per_100g">सूचना: पोषण मान प्रति 100 ग्राम या 100 मिली के हैं।</string>
     <string name="import_note_pinned_comment_cue">निर्माता के अनुसार मात्रा पिन की गई टिप्पणी या बायो लिंक में है।</string>
     <string name="import_warn_translation_truncated">लंबी टिप्पणियों का अनुवाद नहीं किया गया।</string>
+
+
+    <plurals name="recipe_ingredient_count">
+        <item quantity="one">%d सामग्री</item>
+        <item quantity="other">%d सामग्री</item>
+    </plurals>
+
+    <plurals name="recipe_step_count">
+        <item quantity="one">%d चरण</item>
+        <item quantity="other">%d चरण</item>
+    </plurals>
+
+
     <string name="toast_offline_queued">ऑफ़लाइन। लिंक आयात कतार में सहेजा गया।</string>
     <string name="dialog_replace_fields_title">चुने गए फ़ील्ड बदलें?</string>
     <string name="action_apply">लागू करें</string>
@@ -865,3 +878,4 @@
     <string name="planner_tools_shifted_toast">भोजन योजना एक दिन आगे बढ़ाई गई।</string>
     <string name="shortcut_tonights_dinner">आज का रात खाना</string>
 </resources>
+

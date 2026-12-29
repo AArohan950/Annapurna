@@ -715,6 +715,19 @@
     <string name="import_note_per_100g">নোট: পুষ্টিগুণ প্রতি 100 গ্রাম বা 100 মিলি হিসেবে দেওয়া আছে।</string>
     <string name="import_note_pinned_comment_cue">পরিমাপ পিন করা মন্তব্য বা বায়ো লিঙ্কে দেওয়া আছে।</string>
     <string name="import_warn_translation_truncated">দীর্ঘ নোট অনুবাদ করা হয়নি।</string>
+
+
+    <plurals name="recipe_ingredient_count">
+        <item quantity="one">%d উপকরণ</item>
+        <item quantity="other">%d উপকরণ</item>
+    </plurals>
+
+    <plurals name="recipe_step_count">
+        <item quantity="one">%d ধাপ</item>
+        <item quantity="other">%d ধাপ</item>
+    </plurals>
+
+
     <string name="toast_offline_queued">অফলাইন। লিঙ্ক আমদানি সারিতে সংরক্ষিত হয়েছে।</string>
     <string name="dialog_replace_fields_title">নির্বাচিত ক্ষেত্রগুলো পরিবর্তন করবেন?</string>
     <string name="action_apply">প্রয়োগ করুন</string>
@@ -865,3 +878,4 @@
     <string name="planner_tools_shifted_toast">খাদ্য পরিকল্পনা একদিন এগিয়ে গেছে।</string>
     <string name="shortcut_tonights_dinner">আজকের রাতের খাবার</string>
 </resources>
+
