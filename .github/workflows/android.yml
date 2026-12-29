@@ -120,3 +120,8 @@ jobs:
             app/build/outputs/androidTest-results/**
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Print Instrumented Test Failures
+        if: failure()
+        run: |
+          grep -R -h -A 20 -E '<failure|<error' app/build/outputs/androidTest-results app/build/reports/androidTests 2>/dev/null | head -n 300 || true
