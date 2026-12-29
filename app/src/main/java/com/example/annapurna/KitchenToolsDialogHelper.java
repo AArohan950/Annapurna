@@ -122,12 +122,15 @@ public final class KitchenToolsDialogHelper {
                             showKitchenMathGuidesDialog(activity);
                             break;
                         case 12:
-                        showPairingsDialog(activity, recipe);
-                        break;
-                    case 13:
+                showPairingsDialog(activity, recipe);
+                break;
+            case 13:
                             SmartIntelligenceDialogHelper.showHub(activity, recipe, currentStepIndex);
                             break;
-                        default:
+                        case 14:
+                        showKitchenSuiteHubDialog(activity, recipe);
+                        break;
+                    default:
                             break;
                     }
                 })
@@ -827,6 +830,45 @@ public final class KitchenToolsDialogHelper {
                 .show();
     }
 
+    private static void showKitchenSuiteHubDialog(Activity activity, RecipeEntity recipe) {
+        HostingPrepAndJournalUtil.GuestMenuQuantities guests =
+                HostingPrepAndJournalUtil.calculateGuestPartyQuantities(10, 0);
+        int month = Calendar.getInstance().get(Calendar.MONTH) + 1;
+        String seasonal = TextUtils.join(", ", ZeroWasteAndSeasonalUtil.getSeasonalProduceForMonth(month));
+        String spices = KitchenProblemSolversUtil.formatSpiceBlend("Garam Masala", 100.0);
+        String journalList = TextUtils.join("\n* ", HostingPrepAndJournalUtil.loadJournalEntries(activity, recipe.getId()));
+        String summary = activity.getString(R.string.kitchen_suite_oil_and_rescue) + "\n"
+                + KitchenProblemSolversUtil.OIL_SMOKE_POINTS_GUIDE + "\n\n"
+                + "Garam Masala (100g):\n" + spices + "\n\n"
+                + "Hosting 10 adults: " + guests.rotis + " rotis, " + guests.riceCups + " cups rice, "
+                + guests.paneerGrams + "g paneer, " + guests.dalGrams + "g dal\n\n"
+                + "Peak seasonal produce: " + seasonal
+                + (journalList.isEmpty() ? "" : "\n\nJournal notes:\n* " + journalList);
+
+        android.widget.EditText noteInput = new android.widget.EditText(activity);
+        noteInput.setHint(R.string.kitchen_suite_journal_hint);
+        int pad = Math.round(UiPolishHelper.dpToPx(activity, 16));
+        android.widget.LinearLayout container = new android.widget.LinearLayout(activity);
+        container.setOrientation(android.widget.LinearLayout.VERTICAL);
+        container.setPadding(pad, 0, pad, 0);
+        container.addView(noteInput);
+
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.kitchen_tools_opt_suite_hub)
+                .setMessage(summary)
+                .setView(container)
+                .setPositiveButton(R.string.action_save, (d, w) -> {
+                    String note = noteInput.getText() != null ? noteInput.getText().toString().trim() : "";
+                    if (!note.isEmpty()) {
+                        HostingPrepAndJournalUtil.addJournalEntry(
+                                activity, recipe.getId(), note, System.currentTimeMillis());
+                        Toast.makeText(activity, R.string.kitchen_suite_journal_saved, Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNegativeButton(android.R.string.ok, null)
+                .show();
+    }
+
     public static void showPairingsDialog(Activity activity, RecipeEntity recipe) {
         if (!(activity.getApplication() instanceof AnnapurnaApp)) {
             renderPairingsList(activity, SmartPairingAndSwapUtil.suggestPairings(recipe, null));
@@ -844,6 +886,7 @@ public final class KitchenToolsDialogHelper {
             });
         });
     }
+
     private static void renderPairingsList(
             Activity activity, List<SmartPairingAndSwapUtil.PairingSuggestion> suggestions) {
         if (suggestions.isEmpty()) {
@@ -875,6 +918,7 @@ public final class KitchenToolsDialogHelper {
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }
+
     public static void showGrainSwapsDialog(Context context, RecipeEntity recipe) {
         List<SmartPairingAndSwapUtil.GrainSwap> matched =
                 SmartPairingAndSwapUtil.findMatchingGrainSwaps(recipe != null ? recipe.getIngredients() : "");
@@ -910,6 +954,7 @@ public final class KitchenToolsDialogHelper {
         }
         builder.show();
     }
+
     public static void showRestaurantComparisonDialog(
             Activity activity, RecipeEntity recipe, @Nullable Runnable onSaved) {
         int times = Math.max(1, recipe.getCookCount());

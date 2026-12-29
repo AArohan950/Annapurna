@@ -162,9 +162,9 @@ public final class AddRecipeImportHelper {
             parsed.needsManualEntry = true;
             return parsed;
         }
-        notifyStage(ImportStageListener.STAGE_RESOLVING);
+            notifyStage(ImportStageListener.STAGE_RESOLVING);
         String unwrappedUrl = LinkImportEnhancerUtil.stripTrackingParams(
-                LinkImportEnhancerUtil.unwrapAmpUrl(cleanUrl));
+                LinkImportEnhancerUtil.unwrapAmpUrl(LinkWrapperAndSanitizerUtil.unwrapRedirectWrapper(cleanUrl)));
         String effectiveUrl = ImportNetworkUtil.isShortenerUrl(unwrappedUrl)
                 ? ImportNetworkUtil.resolveShortUrl(unwrappedUrl, cancelled)
                 : unwrappedUrl;
@@ -363,6 +363,25 @@ public final class AddRecipeImportHelper {
                 mergeParsedRecipe(parsed,
                         WebRecipeParserUtil.parseHtml(page.body, effectiveUrl, targetLanguage));
                 if (parsed.ingredients.isEmpty() && parsed.instructions.isEmpty()) {
+                                      UnstructuredRecipeSignalsUtil.FallbackSchemaResult fallback =
+                            UnstructuredRecipeSignalsUtil.extractFromHowToOrVideoObject(page.body);
+                    if (fallback.hasContent()) {
+                        if (parsed.name.isEmpty()) parsed.name = fallback.title;
+                        if (parsed.instructions.isEmpty()) parsed.instructions = fallback.steps;
+                        if (parsed.thumbnailUrl.isEmpty()
+                                && LinkWrapperAndSanitizerUtil.isValidThumbnailUrlOrDataUri(fallback.thumbnailUrl)) {
+                            parsed.thumbnailUrl = fallback.thumbnailUrl;
+                        }
+                        branch = branch + "+howto_video";
+                    } else {
+                        java.util.List<String> heuristic =
+                                UnstructuredRecipeSignalsUtil.extractKitchenSignalBlocks(page.body);
+                        if (!heuristic.isEmpty()) {
+                            parsed.instructions = android.text.TextUtils.join("\n", heuristic);
+                            branch = branch + "+kitchen_heuristic";
+                        }
+                    }
+                }
                     notifyStage(ImportStageListener.STAGE_PARSING_DOM);
                     RecipeCardDomExtractor.ExtractedCard domCard =
                             RecipeCardDomExtractor.extractFromWpOrTastyCard(page.body);
@@ -385,7 +404,6 @@ public final class AddRecipeImportHelper {
                         }
                     }
                 }
-            }
             if (context != null && page.status == 429) {
                 ImportCacheAndRateLimitStore.recordHostBackoff(
                         context, effectiveUrl, page.retryAfterMs, System.currentTimeMillis());
@@ -461,6 +479,8 @@ public final class AddRecipeImportHelper {
                     !lastErrorReason.isEmpty() ? lastErrorReason
                             : (parsed.importBlocked ? "blocked_or_wall" : "ok")
             ));
+            ImportPrivacyAndReliabilityUtil.recordDomainOutcome(
+                    context, effectiveUrl, !parsed.needsManualEntry);
         }
 
         if (translateEnabled && (cancelled == null || !cancelled.get())) {
