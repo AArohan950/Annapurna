@@ -621,7 +621,7 @@
     <string name="dialog_import_failed_title">બેકઅપ પુનઃસ્થાપિત થઈ શક્યો નથી</string>
     <string name="dialog_import_failed_message">પસંદ કરેલી ફાઇલ ખાલી, ક્ષતિગ્રસ્ત અથવા અસમર્થિત ફોર્મેટમાં જણાય છે. કૃપા કરીને માન્ય અન્નપૂર્ણા JSON અથવા ZIP બેકઅપ પસંદ કરી ફરી પ્રયાસ કરો.</string>
     <string name="dialog_notification_rationale_title">સૂચનાઓની મંજૂરી આપો</string>
-    <string name="dialog_notification_rationale_message">અન્નપૂર્ણા સૂચનાઓનો ઉપયોગ ફક્ત રસોઈ ટાઈમર, પેન્ટ્રી એક્સપાયરી એલર્ટ અને તમે ચાલુ કરેલા બેકઅપ રિમાઇન્ડર માટે જ કરે છે.</string>
+    <string name="dialog_notification_rationale_message">અન્નપૂર્ણા સૂચનાઓનો ઉપયોગ ફક્ત રસોઈ ટાઈમર, પેન્ટ્રીની મુદત અને ઓછા જથ્થાની સૂચનાઓ અને તમે ચાલુ કરેલા બેકઅપ રિમાઇન્ડર માટે જ કરે છે.</string>
     <string name="action_allow">મંજૂરી આપો</string>
     <string name="action_not_now">હમણાં નહીં</string>
     <plurals name="queue_pending_banner_plurals">
@@ -862,4 +862,11 @@
     <string name="planner_tools_ics_failed">કેલેન્ડર ફાઈલ બનાવી શકાઈ નથી.</string>
     <string name="planner_tools_shifted_toast">યોજના એક દિવસ આગળ ખસેડાઈ.</string>
     <string name="shortcut_tonights_dinner">આજનું રાત્રી ભોજન</string>
+    <string name="pantry_stock_low">જથ્થો ઓછો છે</string>
+    <string name="pantry_stock_summary">%1$s — %2$s</string>
+    <string name="pantry_stock_edit">જથ્થો બદલો</string>
+    <string name="pantry_stock_values">જથ્થો: %1$s · મર્યાદા બદલો: %2$s</string>
+    <string name="pantry_stock_quantity">જથ્થો (દા.ત. 0.5 કિલો)</string>
+    <string name="pantry_stock_threshold">ઓછા જથ્થાની મર્યાદા (દા.ત. 1)</string>
+    <string name="pantry_stock_help">જથ્થાના જ એકમમાં મર્યાદા માત્ર આંકડામાં લખો. સૂચનાઓ બંધ કરવા માટે ખાલી રાખો.</string>
 </resources>

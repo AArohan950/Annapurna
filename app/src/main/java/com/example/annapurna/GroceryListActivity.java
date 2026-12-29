@@ -32,6 +32,7 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ItemTouchHelper;
@@ -41,8 +42,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.annapurna.databinding.ActivityGroceryListBinding;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -66,14 +70,18 @@ public class GroceryListActivity extends BaseActivity {
     private List<GroceryItemEntity> currentGroceryItems = new ArrayList<>();
     private int currentSortMode = SORT_DEFAULT;
     private AppDatabase db;
+    private PantryStockAlerts stockAlerts;
     private ExecutorService diskExecutor;
     private boolean askedNotificationPermissionThisSession = false;
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
                 if (Boolean.TRUE.equals(isGranted) && diskExecutor != null) {
-                    diskExecutor.execute(
-                            () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
+                    diskExecutor.execute(() -> {
+                        PantryExpiryNotifier.checkAndNotify(getApplicationContext());
+                        List<PantryItemEntity> items = db.pantryDao().getAvailablePantryItemsList();
+                        runOnUiThread(() -> items.forEach(stockAlerts::check));
+                    });
                 }
             });
 
@@ -86,6 +94,7 @@ public class GroceryListActivity extends BaseActivity {
         binding = ActivityGroceryListBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        stockAlerts = new PantryStockAlerts(this);
         db = AppDatabase.getInstance(getApplicationContext());
         diskExecutor = ((AnnapurnaApp) getApplication()).getDiskIOExecutor();
 
@@ -452,6 +461,66 @@ public class GroceryListActivity extends BaseActivity {
         startActivity(Intent.createChooser(shareIntent, getString(R.string.share_grocery_chooser)));
     }
 
+    private EditText stockField(LinearLayout form, int label, String value) {
+        TextInputLayout field = new TextInputLayout(this);
+        field.setHint(getString(label));
+        TextInputEditText input = new TextInputEditText(field.getContext());
+        input.setSingleLine(true);
+        input.setText(value);
+        field.addView(input);
+        form.addView(field);
+        return input;
+    }
+
+    private void editPantryStock(PantryItemEntity item, Runnable refresh) {
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        form.setPadding(pad, pad, pad, 0);
+        String original = item.getQuantity();
+        EditText quantity = stockField(form, R.string.pantry_stock_quantity,
+                GroceryGroupingHelper.PANTRY_IN_STOCK.equals(original) ? "" : original);
+        EditText threshold = stockField(form, R.string.pantry_stock_threshold,
+                stockAlerts.threshold(item.getId()));
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(form);
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(item.getName())
+                .setMessage(R.string.pantry_stock_help)
+                .setView(scroll)
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_save, null)
+                .show();
+        View save = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        save.setOnClickListener(v -> {
+            String amount = quantity.getText().toString().trim();
+            String limit = threshold.getText().toString().trim();
+            if (PantryStock.parseQuantity(amount) == null) {
+                quantity.setError(getString(R.string.pantry_stock_quantity));
+                return;
+            }
+            if (!limit.isEmpty() && PantryStock.parseLimit(limit) == null) {
+                threshold.setError(getString(R.string.pantry_stock_threshold));
+                return;
+            }
+            save.setEnabled(false);
+            diskExecutor.execute(() -> {
+                int updated = db.pantryDao().updateQuantity(item.getId(), amount);
+                runOnUiThread(() -> {
+                    if (updated != 0) {
+                        item.setQuantity(amount);
+                        stockAlerts.setThreshold(item.getId(), limit);
+                        stockAlerts.check(item);
+                    }
+                    if (isFinishing() || isDestroyed()) return;
+                    dialog.dismiss();
+                    refresh.run();
+                    if (updated != 0 && !limit.isEmpty()) requestNotificationPermissionIfNeeded();
+                });
+            });
+        });
+    }
+
     private void showManagePantryDialog() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -597,7 +666,12 @@ public class GroceryListActivity extends BaseActivity {
                             PantryItemEntity removed = GroceryGroupingHelper.copyPantryItem(item);
                             db.pantryDao().deletePantryItem(item);
                             runOnUiThread(() -> {
-                                if (isFinishing() || isDestroyed()) return;
+                                if (isFinishing() || isDestroyed() || !root.isAttachedToWindow()) {
+                                    stockAlerts.forget(removed.getId());
+                                    return;
+                                }
+                                if (lastRemoved[0] != null) stockAlerts.forget(lastRemoved[0].getId());
+                                stockAlerts.cancel(removed.getId());
                                 lastRemoved[0] = removed;
                                 txtUndo.setText(getString(R.string.pantry_item_removed, removed.getName()));
                                 undoRow.setVisibility(View.VISIBLE);
@@ -607,6 +681,22 @@ public class GroceryListActivity extends BaseActivity {
                         nameRow.addView(name);
                         nameRow.addView(btnRemove);
                         row.addView(nameRow);
+
+                        stockAlerts.check(item);
+                        String limit = stockAlerts.threshold(item.getId());
+                        if (PantryStock.isLow(item.getQuantity(), limit)) {
+                            Chip badge = new Chip(this);
+                            badge.setText(R.string.pantry_stock_low);
+                            badge.setClickable(false);
+                            badge.setCheckable(false);
+                            row.addView(badge);
+                        }
+                        MaterialButton stock = new MaterialButton(this, null,
+                                com.google.android.material.R.attr.materialButtonOutlinedStyle);
+                        stock.setText(limit.isEmpty() ? getString(R.string.pantry_stock_edit)
+                                : getString(R.string.pantry_stock_values, item.getQuantity(), limit));
+                        stock.setOnClickListener(v -> editPantryStock(item, refreshRef[0]));
+                        row.addView(stock);
 
                         LinearLayout expiryItemRow = new LinearLayout(this);
                         expiryItemRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -724,6 +814,9 @@ public class GroceryListActivity extends BaseActivity {
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.dialog_manage_pantry_title)
+                .setOnDismissListener(d -> {
+                    if (lastRemoved[0] != null) stockAlerts.forget(lastRemoved[0].getId());
+                })
                 .setView(root)
                 .setPositiveButton(R.string.action_check_pantry, (d, w) -> checkPantryItems())
                 .setNegativeButton(R.string.action_close, null)

@@ -621,7 +621,7 @@
     <string name="dialog_import_failed_title">ব্যাকআপ পুনরুদ্ধার করা যায়নি</string>
     <string name="dialog_import_failed_message">নির্বাচিত ফাইলটি খালি, ক্ষতিগ্রস্ত বা অসমর্থিত ফরম্যাটে আছে বলে মনে হচ্ছে। অনুগ্রহ করে একটি বৈধ অন্নপূর্ণা JSON বা ZIP ব্যাকআপ বেছে নিয়ে আবার চেষ্টা করুন।</string>
     <string name="dialog_notification_rationale_title">বিজ্ঞপ্তির অনুমতি দিন</string>
-    <string name="dialog_notification_rationale_message">অন্নপূর্ণা কেবলমাত্র রান্নার টাইমার, প্যান্ট্রি মেয়াদোত্তীর্ণ সতর্কতা এবং আপনার চালু করা ব্যাকআপ রিমাইন্ডারের জন্য বিজ্ঞপ্তি ব্যবহার করে।</string>
+    <string name="dialog_notification_rationale_message">অন্নপূর্ণা কেবলমাত্র রান্নার টাইমার, প্যান্ট্রির মেয়াদ ও কম মজুতের সতর্কতা এবং আপনার চালু করা ব্যাকআপ রিমাইন্ডারের জন্য বিজ্ঞপ্তি ব্যবহার করে।</string>
     <string name="action_allow">অনুমতি দিন</string>
     <string name="action_not_now">এখন নয়</string>
     <plurals name="queue_pending_banner_plurals">
@@ -862,4 +862,11 @@
     <string name="planner_tools_ics_failed">ক্যালেন্ডার ফাইল তৈরি করা যায়নি।</string>
     <string name="planner_tools_shifted_toast">খাদ্য পরিকল্পনা একদিন এগিয়ে গেছে।</string>
     <string name="shortcut_tonights_dinner">আজকের রাতের খাবার</string>
+    <string name="pantry_stock_low">মজুত কম</string>
+    <string name="pantry_stock_summary">%1$s — %2$s</string>
+    <string name="pantry_stock_edit">মজুত বদলান</string>
+    <string name="pantry_stock_values">মজুত: %1$s · সীমা বদলান: %2$s</string>
+    <string name="pantry_stock_quantity">পরিমাণ (যেমন 0.5 কেজি)</string>
+    <string name="pantry_stock_threshold">কম মজুতের সীমা (যেমন 1)</string>
+    <string name="pantry_stock_help">পরিমাণের একই এককে শুধু সংখ্যা দিয়ে সীমা লিখুন। সতর্কতা বন্ধ করতে ঘরটি ফাঁকা রাখুন।</string>
 </resources>

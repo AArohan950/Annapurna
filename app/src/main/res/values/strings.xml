@@ -621,7 +621,7 @@
     <string name="dialog_import_failed_title">Could Not Restore Backup</string>
     <string name="dialog_import_failed_message">The selected file appears empty, corrupted, or in an unsupported format. Please pick a valid Annapurna JSON or ZIP backup and try again.</string>
     <string name="dialog_notification_rationale_title">Allow Notifications</string>
-    <string name="dialog_notification_rationale_message">Annapurna uses notifications only for cooking timers, pantry expiry alerts, and backup reminders you choose to turn on.</string>
+    <string name="dialog_notification_rationale_message">Annapurna uses notifications only for cooking timers, pantry expiry and low stock alerts, and backup reminders you choose to turn on.</string>
     <string name="action_allow">Allow</string>
     <string name="action_not_now">Not now</string>
     <plurals name="queue_pending_banner_plurals">
@@ -862,4 +862,11 @@
     <string name="planner_tools_ics_failed">Could not create calendar file.</string>
     <string name="planner_tools_shifted_toast">Shifted meal plan forward one day.</string>
     <string name="shortcut_tonights_dinner">Tonight Dinner</string>
+    <string name="pantry_stock_low">Low stock</string>
+    <string name="pantry_stock_summary">%1$s — %2$s</string>
+    <string name="pantry_stock_edit">Edit stock</string>
+    <string name="pantry_stock_values">Stock: %1$s · Edit limit: %2$s</string>
+    <string name="pantry_stock_quantity">Quantity (e.g. 0.5 kg)</string>
+    <string name="pantry_stock_threshold">Low stock threshold (e.g. 1)</string>
+    <string name="pantry_stock_help">Enter the limit in the same unit as the quantity, using numbers only. Leave it blank to turn off alerts.</string>
 </resources>
