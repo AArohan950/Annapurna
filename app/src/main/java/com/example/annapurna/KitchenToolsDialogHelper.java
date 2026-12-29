@@ -1042,4 +1042,11 @@ public final class KitchenToolsDialogHelper {
         }
         builder.show();
     }
+
+    private static int parseSafeInt(String s, int fallback) {
+        try { return Integer.parseInt(s.trim()); } catch (Exception e) { return fallback; }
+    }
+    private static double parseSafeDouble(String s, double fallback) {
+        try { return Double.parseDouble(s.trim()); } catch (Exception e) { return fallback; }
+    }
 }
