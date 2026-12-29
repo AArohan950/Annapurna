@@ -457,6 +457,17 @@
     <string name="toast_no_ingredients_selected">कोई सामग्री नहीं चुनी गई।</string>
     <string name="action_copy_day">दिन कॉपी करें</string>
     <string name="dialog_copy_day_title">%1$s की योजना यहाँ कॉपी करें…</string>
+    <string name="action_copy_previous_week">पिछले सप्ताह की योजना कॉपी करें</string>
+    <string name="dialog_copy_week_title">पिछले सप्ताह की योजना कॉपी करें</string>
+    <string name="dialog_copy_week_summary">पिछले सप्ताह में %1$d भोजन नियोजित हैं। इनमें से %2$d स्लॉट में इस सप्ताह पहले से भोजन हैं और %3$d खाली हैं। ओवरराइट चुनने तक मौजूदा भोजन वैसे ही रहेंगे।</string>
+    <string name="dialog_copy_week_entry">%1$s, %2$s: %3$s</string>
+    <string name="dialog_copy_week_conflict">%1$s, %2$s: %3$s रखें या इसकी जगह %4$s रखें</string>
+    <string name="action_copy_week">सप्ताह कॉपी करें</string>
+    <string name="action_copy_to_empty_slots">खाली स्लॉट में कॉपी करें</string>
+    <string name="action_overwrite_meals">सूचीबद्ध भोजन बदलें</string>
+    <string name="toast_week_copy_complete">पिछले सप्ताह से %1$d भोजन कॉपी किए गए।</string>
+    <string name="toast_week_copy_unchanged">कोई भोजन कॉपी नहीं हुआ; हर नियोजित स्लॉट में पहले से भोजन है।</string>
+    <string name="toast_copy_week_preview_stale">भोजन योजना बदल गई है। कॉपी करने से पहले अपडेट किया गया पूर्वावलोकन देखें।</string>
     <string name="toast_no_meals_to_copy">कॉपी करने से पहले कम से कम एक भोजन जोड़ें।</string>
     <string name="toast_day_plan_copied">%1$s की योजना %2$s में कॉपी की गई</string>
     <string name="hint_filter_recipes">नाम या श्रेणी से व्यंजन खोजें…</string>

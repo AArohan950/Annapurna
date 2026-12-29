@@ -977,7 +977,8 @@ public class RecipeDetailActivity extends BaseActivity {
         final String rName = currentRecipe.getName();
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             AppDatabase database = AppDatabase.getInstance(getApplicationContext());
-            MealPlanEntity plan = new MealPlanEntity(day, mealType, rId, rName);
+            MealPlanEntity plan = new MealPlanEntity(
+                    MealPlanWeekUtil.getCurrentWeekStartDate(), day, mealType, rId, rName);
             database.mealPlanDao().insertOrUpdateMealPlan(plan);
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {

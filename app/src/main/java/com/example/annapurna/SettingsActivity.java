@@ -641,7 +641,8 @@ public class SettingsActivity extends BaseActivity {
 
             // Restore meal plans (remapping recipeId by name when present)
             for (MealPlanEntity plan : bundle.mealPlans) {
-                MealPlanEntity existingSlot = db.mealPlanDao().getMealPlan(plan.getDayOfWeek(), plan.getMealType());
+                MealPlanEntity existingSlot = db.mealPlanDao().getMealPlan(
+                        plan.getWeekStartDate(), plan.getDayOfWeek(), plan.getMealType());
                 if (existingSlot == null) {
                     String nameKey = plan.getRecipeName() != null ? plan.getRecipeName().trim().toLowerCase(Locale.ROOT) : "";
                     Integer mappedId = recipeIdsByName.get(nameKey);

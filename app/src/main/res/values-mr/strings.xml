@@ -457,6 +457,17 @@
     <string name="toast_no_ingredients_selected">कोणतेही साहित्य निवडले नाही.</string>
     <string name="action_copy_day">दिवस कॉपी करा</string>
     <string name="dialog_copy_day_title">%1$s चे वेळापत्रक येथे कॉपी करा…</string>
+    <string name="action_copy_previous_week">मागील आठवड्याचे नियोजन कॉपी करा</string>
+    <string name="dialog_copy_week_title">मागील आठवड्याचे नियोजन कॉपी करा</string>
+    <string name="dialog_copy_week_summary">मागील आठवड्यात %1$d जेवणे नियोजित आहेत. त्यापैकी %2$d वेळांमध्ये या आठवड्यात आधीच जेवण आहे आणि %3$d वेळा रिकाम्या आहेत. बदलण्याचा पर्याय निवडेपर्यंत सध्याची जेवणे तशीच राहतील.</string>
+    <string name="dialog_copy_week_entry">%1$s, %2$s: %3$s</string>
+    <string name="dialog_copy_week_conflict">%1$s, %2$s: %3$s ठेवा किंवा त्याऐवजी %4$s ठेवा</string>
+    <string name="action_copy_week">आठवडा कॉपी करा</string>
+    <string name="action_copy_to_empty_slots">रिकाम्या वेळांमध्ये कॉपी करा</string>
+    <string name="action_overwrite_meals">यादीतील जेवणे बदला</string>
+    <string name="toast_week_copy_complete">मागील आठवड्यातून %1$d जेवणे कॉपी केली.</string>
+    <string name="toast_week_copy_unchanged">कोणतेही जेवण कॉपी झाले नाही; प्रत्येक नियोजित वेळेत आधीच जेवण आहे.</string>
+    <string name="toast_copy_week_preview_stale">जेवणाचे नियोजन बदलले आहे. कॉपी करण्यापूर्वी अद्ययावत पूर्वावलोकन तपासा.</string>
     <string name="toast_no_meals_to_copy">कॉपी करण्यापूर्वी किमान एक जेवण नियोजित करा.</string>
     <string name="toast_day_plan_copied">%1$s चे वेळापत्रक %2$s साठी कॉपी केले</string>
     <string name="hint_filter_recipes">नाव किंवा श्रेणीनुसार पाककृती शोधा…</string>

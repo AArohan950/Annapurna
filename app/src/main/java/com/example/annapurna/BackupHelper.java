@@ -764,6 +764,7 @@ public class BackupHelper {
                 JSONObject obj = new JSONObject();
                 obj.put("dayOfWeek", nonNull(plan.getDayOfWeek()));
                 obj.put("mealType", nonNull(plan.getMealType()));
+                obj.put("weekStartDate", nonNull(plan.getWeekStartDate()));
                 obj.put("recipeId", plan.getRecipeId());
                 obj.put("recipeName", nonNull(plan.getRecipeName()));
                 mealPlansArray.put(obj);
@@ -904,10 +905,14 @@ public class BackupHelper {
                     JSONObject obj = mealPlansArray.getJSONObject(i);
                     String day = obj.optString("dayOfWeek", "").trim();
                     String mealType = obj.optString("mealType", "").trim();
+                    String weekStartDate = obj.optString(
+                            "weekStartDate", MealPlanWeekUtil.getCurrentWeekStartDate()).trim();
                     String recipeName = obj.optString("recipeName", "").trim();
                     int recipeId = obj.optInt("recipeId", 0);
-                    if (!day.isEmpty() && !mealType.isEmpty() && !recipeName.isEmpty()) {
-                        bundle.mealPlans.add(new MealPlanEntity(day, mealType, recipeId, recipeName));
+                    if (!day.isEmpty() && !mealType.isEmpty() && !recipeName.isEmpty()
+                            && !weekStartDate.isEmpty()) {
+                        bundle.mealPlans.add(new MealPlanEntity(
+                                weekStartDate, day, mealType, recipeId, recipeName));
                     }
                 }
             }

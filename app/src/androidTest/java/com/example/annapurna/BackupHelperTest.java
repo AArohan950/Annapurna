@@ -50,7 +50,8 @@ public class BackupHelperTest {
 
         BackupHelper.BackupBundle bundle = new BackupHelper.BackupBundle();
         bundle.recipes.add(recipe);
-        bundle.mealPlans.add(new MealPlanEntity("Monday", "Dinner", 1, "Dal Tadka"));
+        bundle.mealPlans.add(new MealPlanEntity(
+                "2026-12-21", "Monday", "Dinner", 1, "Dal Tadka"));
         bundle.groceryItems.add(new GroceryItemEntity("1 cup Toor Dal", "Dal Tadka"));
         bundle.pantryItems.add(new PantryItemEntity("Turmeric", "100g"));
 
@@ -72,6 +73,8 @@ public class BackupHelperTest {
 
         assertEquals(1, restored.mealPlans.size());
         assertEquals("Monday", restored.mealPlans.get(0).getDayOfWeek());
+        assertEquals("2026-12-21", restored.mealPlans.get(0).getWeekStartDate());
+        assertEquals(1, restored.mealPlans.get(0).getRecipeId());
         assertEquals("Dal Tadka", restored.mealPlans.get(0).getRecipeName());
 
         assertEquals(1, restored.groceryItems.size());
@@ -104,6 +107,18 @@ public class BackupHelperTest {
         assertEquals("Poha", restored.get(0).getName());
         assertEquals("Mom", restored.get(0).getChef());
         assertEquals(2, restored.get(0).getServings());
+    }
+
+    @Test
+    public void testLegacyMealPlanBackupDefaultsToCurrentWeek() throws Exception {
+        String legacyJson = "{\"version\":3,\"mealPlans\":[{\"dayOfWeek\":\"Monday\","
+                + "\"mealType\":\"Dinner\",\"recipeId\":1,\"recipeName\":\"Dal Tadka\"}]}";
+
+        BackupHelper.BackupBundle restored = BackupHelper.parseBackupBundleFromJsonString(legacyJson);
+
+        assertEquals(1, restored.mealPlans.size());
+        assertEquals(MealPlanWeekUtil.getCurrentWeekStartDate(),
+                restored.mealPlans.get(0).getWeekStartDate());
     }
 
     @Test
