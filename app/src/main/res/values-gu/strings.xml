@@ -31,7 +31,7 @@
 
     <!-- Home Screen -->
     <string name="search_recipes">व्यंजन खोजें&#8230;</string>
-<string name="search_recipes_shortcut">Search recipes&#8230; (Ctrl+K)</string>
+<string name="search_recipes_shortcut">રેસીપી શોધો&#8230; (Ctrl+K)</string>
     <string name="cat_all">બધા</string>
     <string name="cat_favorites">પસંદગીના</string>
     <string name="cat_quick">त्वरित (&lt;30मि)</string>
