@@ -79,7 +79,7 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_temp_chart),
                 activity.getString(R.string.kitchen_tools_opt_garnish),
                 activity.getString(R.string.kitchen_tools_opt_math_guides),
-                activity.getString(R.string.kitchen_tools_opt_suite_hub)
+                activity.getString(R.string.kitchen_tools_opt_suite_hub),
                 activity.getString(R.string.smart_hub_title)
         };
         new MaterialAlertDialogBuilder(activity)
@@ -850,7 +850,7 @@ public final class KitchenToolsDialogHelper {
         container.addView(noteInput);
 
         new MaterialAlertDialogBuilder(activity)
-                .setTitle(R.string.kitchen_tools_opt_suite_hub)
+                .setTitle(R.string.kitchen_tools_opt_suite_hub),
                 .setMessage(summary)
                 .setView(container)
                 .setPositiveButton(R.string.action_save, (d, w) -> {
