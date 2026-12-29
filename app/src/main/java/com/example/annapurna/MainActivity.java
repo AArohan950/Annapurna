@@ -48,6 +48,7 @@ public class MainActivity extends BaseActivity {
     private static final int SORT_AZ = RecipeFilterHelper.SORT_AZ;
     private static final int SORT_QUICKEST = RecipeFilterHelper.SORT_QUICKEST;
     private static final int SORT_FAVORITES = RecipeFilterHelper.SORT_FAVORITES;
+    private static final int SORT_MOST_COOKED = RecipeFilterHelper.SORT_MOST_COOKED;
     // Shortcut ids declared in AnnapurnaApp; reportShortcutUsed needs the same values.
     private static final String SHORTCUT_ADD_RECIPE = "add_recipe";
     private static final String SHORTCUT_GROCERY_LIST = "grocery_list";
@@ -66,6 +67,7 @@ public class MainActivity extends BaseActivity {
     private int selectedLabelId = 0;
     private List<RecipeLabelEntity> allLabels = new ArrayList<>();
     private List<RecipeLabelCrossRef> labelCrossRefs = new ArrayList<>();
+    private final java.util.Set<Integer> readyFromPantryIds = new java.util.HashSet<>();
     private int currentSortMode = SORT_NEWEST;
     private int selectedRecipeId = -1;
     private boolean twoPane;
@@ -91,6 +93,7 @@ public class MainActivity extends BaseActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         handleShortcutIntent(getIntent());
+        registerDynamicTonightDinnerShortcut();
         if (savedInstanceState == null) {
             checkBackupReminderOnLaunch();
         }
@@ -246,6 +249,12 @@ public class MainActivity extends BaseActivity {
                 selectedCategory = RecipeFilterHelper.CATEGORY_BEVERAGES;
             } else if (checkedId == R.id.chipSideDish) {
                 selectedCategory = RecipeFilterHelper.CATEGORY_SIDE_DISH;
+            } else if (checkedId == R.id.chipHighProtein) {
+                selectedCategory = RecipeFilterHelper.CATEGORY_HIGH_PROTEIN;
+            } else if (checkedId == R.id.chipUnder400) {
+                selectedCategory = RecipeFilterHelper.CATEGORY_UNDER_400;
+            } else if (checkedId == R.id.chipReadyPantry) {
+                selectedCategory = RecipeFilterHelper.CATEGORY_READY_PANTRY;
             } else {
                 selectedCategory = RecipeFilterHelper.CATEGORY_ALL;
             }
@@ -365,6 +374,12 @@ public class MainActivity extends BaseActivity {
             chipId = R.id.chipBeverages;
         } else if (RecipeFilterHelper.CATEGORY_SIDE_DISH.equals(category)) {
             chipId = R.id.chipSideDish;
+        } else if (RecipeFilterHelper.CATEGORY_HIGH_PROTEIN.equals(category)) {
+            chipId = R.id.chipHighProtein;
+        } else if (RecipeFilterHelper.CATEGORY_UNDER_400.equals(category)) {
+            chipId = R.id.chipUnder400;
+        } else if (RecipeFilterHelper.CATEGORY_READY_PANTRY.equals(category)) {
+            chipId = R.id.chipReadyPantry;
         } else {
             chipId = R.id.chipAll;
         }
@@ -466,6 +481,7 @@ public class MainActivity extends BaseActivity {
         menu.add(0, SORT_AZ, 1, R.string.sort_az);
         menu.add(0, SORT_QUICKEST, 2, R.string.sort_quickest);
         menu.add(0, SORT_FAVORITES, 3, R.string.sort_favorites);
+        menu.add(0, SORT_MOST_COOKED, 4, R.string.sort_most_cooked);
         menu.setGroupCheckable(0, true, true);
         MenuItem selectedItem = menu.findItem(currentSortMode);
         if (selectedItem == null) {
@@ -492,6 +508,7 @@ public class MainActivity extends BaseActivity {
         super.onResume();
         updateGreetingHeader();
         showOfflineQueueBadgeIfPending();
+        refreshReadyFromPantryIds();
     }
 
     private void showOfflineQueueBadgeIfPending() {
@@ -533,6 +550,8 @@ public class MainActivity extends BaseActivity {
                 return R.string.sort_quickest;
             case SORT_FAVORITES:
                 return R.string.sort_favorites;
+            case SORT_MOST_COOKED:
+                return R.string.sort_most_cooked;
             case SORT_NEWEST:
             default:
                 return R.string.sort_newest;
@@ -579,9 +598,23 @@ public class MainActivity extends BaseActivity {
     }
 
     private void filterRecipes(String query, boolean announceResults) {
-        List<RecipeEntity> filtered = RecipeFilterHelper.filterRecipes(
-                fullRecipeList, query, selectedCategory, selectedLabelId,
-                labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
+        List<RecipeEntity> filtered;
+        if (RecipeFilterHelper.CATEGORY_READY_PANTRY.equals(selectedCategory)) {
+            List<RecipeEntity> readyPool = new ArrayList<>();
+            for (RecipeEntity recipe : fullRecipeList) {
+                if (RecipeFilterHelper.matchesCategoryWithPantry(
+                        recipe, selectedCategory, readyFromPantryIds)) {
+                    readyPool.add(recipe);
+                }
+            }
+            filtered = RecipeFilterHelper.filterRecipes(
+                    readyPool, query, RecipeFilterHelper.CATEGORY_ALL, selectedLabelId,
+                    labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
+        } else {
+            filtered = RecipeFilterHelper.filterRecipes(
+                    fullRecipeList, query, selectedCategory, selectedLabelId,
+                    labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
+        }
         filteredRecipeList.clear();
         filteredRecipeList.addAll(filtered);
         recipeAdapter.submitList(filtered);
@@ -723,6 +756,35 @@ public class MainActivity extends BaseActivity {
         updateCategoryChipLabel(binding.chipSnacks, RecipeFilterHelper.CATEGORY_SNACKS, R.string.cat_snacks);
         updateCategoryChipLabel(binding.chipBeverages, RecipeFilterHelper.CATEGORY_BEVERAGES, R.string.cat_beverages);
         updateCategoryChipLabel(binding.chipSideDish, RecipeFilterHelper.CATEGORY_SIDE_DISH, R.string.cat_side_dish);
+        updateCategoryChipLabel(binding.chipHighProtein, RecipeFilterHelper.CATEGORY_HIGH_PROTEIN, R.string.cat_high_protein);
+        updateCategoryChipLabel(binding.chipUnder400, RecipeFilterHelper.CATEGORY_UNDER_400, R.string.cat_under_400);
+        binding.chipReadyPantry.setText(getString(R.string.cat_with_count,
+                getString(R.string.cat_ready_pantry), readyFromPantryIds.size()));
+    }
+
+    private void refreshReadyFromPantryIds() {
+        if (!(getApplication() instanceof AnnapurnaApp)) return;
+        ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+            List<PantryItemEntity> pantry = AppDatabase.getInstance(getApplicationContext())
+                    .pantryDao().getAvailablePantryItemsList();
+            List<PantryRecipeMatcherUtil.RecipeMatch> matches =
+                    PantryRecipeMatcherUtil.matchRecipes(fullRecipeList, pantry);
+            java.util.Set<Integer> ready = new java.util.HashSet<>();
+            for (PantryRecipeMatcherUtil.RecipeMatch m : matches) {
+                if (m.isReadyToCook()) {
+                    ready.add(m.recipe.getId());
+                }
+            }
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed() || binding == null) return;
+                readyFromPantryIds.clear();
+                readyFromPantryIds.addAll(ready);
+                updateCategoryChipCounts();
+                if (RecipeFilterHelper.CATEGORY_READY_PANTRY.equals(selectedCategory)) {
+                    filterRecipes(currentSearchQuery());
+                }
+            });
+        });
     }
 
     private void updateCategoryChipLabel(Chip chip, String categoryKey, @StringRes int labelRes) {
@@ -788,6 +850,23 @@ public class MainActivity extends BaseActivity {
         } else {
             binding.rvRecipes.setVisibility(View.VISIBLE);
             binding.layoutEmptyState.setVisibility(View.GONE);
+        }
+    }
+
+    private void registerDynamicTonightDinnerShortcut() {
+        try {
+            Intent plannerIntent = new Intent(this, MealPlannerActivity.class);
+            plannerIntent.setAction(Intent.ACTION_VIEW);
+            androidx.core.content.pm.ShortcutInfoCompat shortcut =
+                    new androidx.core.content.pm.ShortcutInfoCompat.Builder(this, "tonights_dinner")
+                            .setShortLabel(getString(R.string.shortcut_tonights_dinner))
+                            .setIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(
+                                    this, R.drawable.ic_calendar_today))
+                            .setIntent(plannerIntent)
+                            .build();
+            ShortcutManagerCompat.pushDynamicShortcut(this, shortcut);
+        } catch (Exception e) {
+            AppLog.warn("Shortcuts", "Failed registering Tonight Dinner dynamic shortcut", e);
         }
     }
 }
