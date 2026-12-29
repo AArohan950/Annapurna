@@ -953,5 +953,17 @@
     <string name="import_tools_privacy_strict">कडक गोपनीयता मोड</string>
     <string name="import_tools_privacy_wifi_only">फक्त Wi Fi वर रांग चालवा</string>
     <string name="import_tools_privacy_clipboard_pill">होमवर कॉपी लिंक सुचवा</string>
+    <string name="import_tools_opt_domain_rules">डोमेन स्वच्छता नियम</string>
+    <string name="import_tools_opt_rss_feed">RSS किंवा Atom फीड आयात करा</string>
+    <string name="import_tools_opt_queue_domains">रांगेतील डोमेन सारांश</string>
+    <string name="import_tools_domain_rules_title">डोमेननुसार स्वच्छता वाक्य</string>
+    <string name="import_tools_domain_rules_hint">तळटीप काढण्याचे वाक्य (रिकामे ठेवल्यास हटेल)</string>
+    <string name="import_tools_domain_rules_saved">स्वच्छता नियम जतन केला</string>
+    <string name="import_tools_rss_title">RSS किंवा Atom फीड XML पेस्ट करा</string>
+    <string name="import_tools_rss_empty">फीडमध्ये कोणतीही रेसिपी लिंक सापडली नाही.</string>
+    <string name="import_tools_rss_queued">फीडमधून %1$d लिंक रांगेत जोडल्या.</string>
+    <string name="import_tools_queue_domains_title">डोमेननुसार रांगेतील लिंक</string>
+    <string name="import_stage_resolving">लिंक तपासत आहे…</string>
+    <string name="import_stage_parsing_dom">रेसिपी कार्ड वाचत आहे…</string>
 </resources>
 
