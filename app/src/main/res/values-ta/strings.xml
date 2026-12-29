@@ -523,7 +523,7 @@
     <string name="desc_delete_grocery_item">%1$s हटाएं</string>
     <string name="announce_grocery_purchased">%1$s खरीदा गया चिह्नित हुआ</string>
     <string name="announce_grocery_not_purchased">%1$s नहीं खरीदा गया चिह्नित हुआ</string>
-    <string name="desc_grocery_progress">खरीदारी प्रगति: %1$s</string>
+    <string name="desc_grocery_progress">खरेदी प्रगती: %1$s</string>
     <string name="desc_add_grocery_item">किराना वस्तु जोड़ें</string>
     <string name="desc_remove_pantry_item">पैंट्री से %1$s हटाएं</string>
     <string name="pantry_item_removed">पैंट्री से %1$s हटाया गया</string>
@@ -546,7 +546,7 @@
         <item quantity="one">%1$d पैंट्री वस्तु जल्द एक्सपायर होगी</item>
         <item quantity="other">%1$d पैंट्री वस्तुएं जल्द एक्सपायर होंगी</item>
     </plurals>
-    <string name="pantry_expiry_notification_body">%1$s — अपनी पैंट्री जांचें</string>
+    <string name="pantry_expiry_notification_body">%1$s — तुमची पँट्री जांचें</string>
     <string name="pantry_expiry_dialog_hint">वैकल्पिक: एक्सपायरी तारीख सेट करें और वस्तु के एक्सपायर होने से पहले आपको याद दिलाया जाएगा।</string>
     <string name="pantry_expiry_date_optional">एक्सपायरी तारीख (वैकल्पिक)</string>
     <string name="pantry_expiry_set_date">एक्सपायरी तारीख सेट करें</string>
@@ -606,7 +606,7 @@
     <string name="update_available_dialog_title">नया अपडेट उपलब्ध है</string>
     <string name="update_available_dialog_msg">अन्नपूर्णा का नया संस्करण (%1$s) GitHub पर उपलब्ध है।</string>
     <string name="action_download_update">डाउनलोड करें</string>
-    <string name="update_available_format">नया अपडेट उपलब्ध है (%1$s)</string>
+    <string name="update_available_format">नवीन अपडेट उपलब्ध है (%1$s)</string>
 
     <string name="nav_recipes">रेसिपी</string>
 
@@ -713,6 +713,19 @@
     <string name="import_note_per_100g">குறிப்பு: ஊட்டச்சத்து மதிப்புகள் 100 கிராம் அல்லது 100 மிலிக்குரியவை.</string>
     <string name="import_note_pinned_comment_cue">அளவுகள் பின் செய்யப்பட்ட கருத்தில் அல்லது பயோ இணைப்பில் உள்ளன.</string>
     <string name="import_warn_translation_truncated">நீண்ட குறிப்புகள் மொழிபெயர்க்கப்படவில்லை.</string>
+
+
+    <plurals name="recipe_ingredient_count">
+        <item quantity="one">%d பொருள்</item>
+        <item quantity="other">%d பொருட்கள்</item>
+    </plurals>
+
+    <plurals name="recipe_step_count">
+        <item quantity="one">%d படி</item>
+        <item quantity="other">%d படிகள்</item>
+    </plurals>
+
+
     <string name="toast_offline_queued">ஆஃப்லைன். இணைப்பு வரிசையில் சேமிக்கப்பட்டது.</string>
     <string name="dialog_replace_fields_title">தேர்ந்தெடுத்த புலங்களை மாற்றவா?</string>
     <string name="action_apply">பொருத்து</string>
@@ -863,3 +876,4 @@
     <string name="planner_tools_shifted_toast">திட்டம் ஒரு நாள் முன்னே நகர்த்தப்பட்டது.</string>
     <string name="shortcut_tonights_dinner">இன்றைய இரவு உணவு</string>
 </resources>
+
