@@ -415,6 +415,13 @@ public final class ImportToolsDialogHelper {
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setAllowFileAccess(false);
         webView.getSettings().setAllowContentAccess(false);
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) {
+            webView.getSettings().setAllowFileAccessFromFileURLs(false);
+            webView.getSettings().setAllowUniversalAccessFromFileURLs(false);
+        }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            webView.getSettings().setSafeBrowsingEnabled(true);
+        }
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -439,6 +446,7 @@ public final class ImportToolsDialogHelper {
                             }
                         }))
                 .setNegativeButton(android.R.string.cancel, (d, w) -> webView.destroy())
+                .setOnCancelListener(d -> webView.destroy())
                 .show();
     }
 

@@ -1,0 +1,7 @@
+Annapurna v2.17.2
+* Added visual 5-axis daily value nutrition bar chart inside recipe details
+* Added Mark cooked button with cook count tracking and one tap pantry staple updates
+* Added High Protein, Under 400 kcal, and Ready from Pantry filter chips plus Most cooked sorting
+* Added omelette and paratha starter recipes, bill text to pantry import, and pantry recipe matcher
+* Hardened recipe link extraction accuracy across blogs, YouTube, Instagram, and Indic locales
+* Completed full six locale translations across all remaining import, bill, pantry, and settings dialogs
