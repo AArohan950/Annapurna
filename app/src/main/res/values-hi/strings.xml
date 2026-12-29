@@ -288,6 +288,13 @@
     <string name="option_share_json">JSON के रूप में साझा करें</string>
     <string name="desc_sort_grocery">किराना सूची क्रमबद्ध करें</string>
     <string name="sort_grocery_default">डिफ़ॉल्ट क्रम</string>
+    <string name="sort_grocery_category">श्रेणी के अनुसार</string>
+    <string name="grocery_category_produce">फल और सब्ज़ियाँ</string>
+    <string name="grocery_category_dairy">दूध और दुग्ध उत्पाद</string>
+    <string name="grocery_category_spices">मसाले</string>
+    <string name="grocery_category_grains">अनाज और दालें</string>
+    <string name="grocery_category_general">सामान्य</string>
+    <string name="grocery_category_purchased">खरीदे गए · %1$s</string>
 
     <!-- Meal Planner & Widget -->
     <string name="meal_planner_header">साप्ताहिक भोजन योजनाकार</string>
@@ -713,6 +720,19 @@
     <string name="import_note_per_100g">सूचना: पोषण मान प्रति 100 ग्राम या 100 मिली के हैं।</string>
     <string name="import_note_pinned_comment_cue">निर्माता के अनुसार मात्रा पिन की गई टिप्पणी या बायो लिंक में है।</string>
     <string name="import_warn_translation_truncated">लंबी टिप्पणियों का अनुवाद नहीं किया गया।</string>
+
+
+    <plurals name="recipe_ingredient_count">
+        <item quantity="one">%d सामग्री</item>
+        <item quantity="other">%d सामग्री</item>
+    </plurals>
+
+    <plurals name="recipe_step_count">
+        <item quantity="one">%d चरण</item>
+        <item quantity="other">%d चरण</item>
+    </plurals>
+
+
     <string name="toast_offline_queued">ऑफ़लाइन। लिंक आयात कतार में सहेजा गया।</string>
     <string name="dialog_replace_fields_title">चुने गए फ़ील्ड बदलें?</string>
     <string name="action_apply">लागू करें</string>
@@ -862,4 +882,33 @@
     <string name="planner_tools_ics_failed">कैलेंडर फ़ाइल नहीं बन सकी।</string>
     <string name="planner_tools_shifted_toast">भोजन योजना एक दिन आगे बढ़ाई गई।</string>
     <string name="shortcut_tonights_dinner">आज का रात खाना</string>
+    <string name="bill_import_scan_photo">फ़ोटो स्कैन करें</string>
+    <string name="bill_import_take_photo">फ़ोटो लें</string>
+    <string name="bill_import_scanning_toast">रसीद का टेक्स्ट ऑफ़लाइन पढ़ा जा रहा है&#8230;</string>
+    <string name="bill_import_ocr_failed">इस छवि से टेक्स्ट नहीं पढ़ा जा सका।</string>
+    <string name="grocery_tools_opt_export_csv">किराना सूची CSV निर्यात करें</string>
+    <string name="kitchen_tools_opt_flavor_rescue">स्वाद सुधार (ज्यादा नमक या तीखा)</string>
+    <string name="kitchen_tools_opt_temp_chart">तेल स्मोक पॉइंट और चाशनी चरण</string>
+    <string name="kitchen_tools_opt_garnish">अंतिम गार्निश सूची</string>
+    <string name="kitchen_tools_print_mono">यह रेसिपी (ब्लैक एंड व्हाइट PDF)</string>
+    <string name="kitchen_tools_rescue_salty">ज्यादा नमक</string>
+    <string name="kitchen_tools_rescue_spicy">ज्यादा तीखा</string>
+    <string name="kitchen_tools_rescue_sour">ज्यादा खट्टा</string>
+    <string name="kitchen_tools_rescue_thin">ग्रेवी पतली है</string>
+    <string name="kitchen_tools_rescue_burnt">हल्का नीचे से जला</string>
+    <string name="kitchen_tools_temp_oils_header">तेल स्मोक पॉइंट:</string>
+    <string name="kitchen_tools_temp_sugar_header">चाशनी के चरण:</string>
+    <string name="kitchen_tools_garnish_none">गर्म परोसें और अंतिम नमक या नींबू जांच लें।</string>
+    <string name="greeting_season_makarsankranti">मकर संक्रांति और पोंगल की शुभकामनाएं</string>
+    <string name="greeting_season_holi">होली की शुभकामनाएं</string>
+    <string name="greeting_season_monsoon">मानसून के गरमागरम पकवान का मौसम</string>
+    <string name="greeting_season_onam">ओणम की शुभकामनाएं</string>
+    <string name="greeting_season_diwali">दीपावली की शुभकामनाएं</string>
+    <string name="add_recipe_draft_title">असहेजा ड्राफ्ट जारी रखें?</string>
+    <string name="add_recipe_draft_message">आपके पास पहले का एक असहेजा रेसिपी ड्राफ्ट है।</string>
+    <string name="add_recipe_draft_resume">जारी रखें</string>
+    <string name="add_recipe_draft_discard">हटाएं</string>
+    <string name="settings_storage_breakdown_title">स्थानीय स्टोरेज विवरण</string>
+    <string name="kitchen_tools_opt_math_guides">रसोई गणित और पेय अनुपात</string>
 </resources>
+
