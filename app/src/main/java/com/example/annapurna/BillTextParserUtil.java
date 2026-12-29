@@ -37,11 +37,11 @@ public final class BillTextParserUtil {
             "\\b(\\d+(?:\\.\\d+)?\\s*(?:kg|kgs|g|gm|gms|grams?|ml|l|litre|liter|pcs?|pack|packs|packet|packets|dozen|dz|bunch|bottle|bottles|box|jar|can))\\b",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern MULTIPLIER_PREFIX_PATTERN = Pattern.compile(
-            "^\\s*(\\d+)\\s*[xX×]\\s+(.+)$");
+            "^\\s{0,10}(\\d{1,9})\\s{0,10}[xX×]\\s{1,10}(.+)$");
     private static final Pattern TRAILING_PRICE_PATTERN = Pattern.compile(
             "(?:\\s{0,10}[-–|:]?\\s{0,10}(?:₹|rs\\.?|inr|\\$)?\\s{0,10}\\d{1,9}(?:\\.\\d{1,2})?\\s{0,10}){1,3}$",
             Pattern.CASE_INSENSITIVE);
-    private static final Pattern LEADING_INDEX_PATTERN = Pattern.compile("^\\s*\\d+[.)]\\s+");
+    private static final Pattern LEADING_INDEX_PATTERN = Pattern.compile("^\\s{0,10}\\d{1,9}[.)]\\s{1,10}");
 
     private static final String[] NOISE_CONTAINS = {
             "subtotal", "sub total", "grand total", "net total", "bill total", "total amount",
