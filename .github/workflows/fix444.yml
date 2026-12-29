@@ -1,0 +1,34 @@
+name: Fix444
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feat/link-import-wave-2
+          fetch-depth: 0
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git fetch origin master
+          P=app/src/main/java/com/example/annapurna/ImportToolsDialogHelper.java
+          git show origin/master:$P > $P
+          git show 8fd1e22:$P > /tmp/old.java
+          python3 - <<'PY'
+          import pathlib, re
+          p=pathlib.Path('app/src/main/java/com/example/annapurna/ImportToolsDialogHelper.java')
+          s=p.read_text(); old=pathlib.Path('/tmp/old.java').read_text()
+          start=old.index('    private static void showBookmarksImportDialog')
+          end=old.index('    private static String decodeJsString')
+          methods=old[start:end]
+          s=s.replace('    private static String decodeJsString', methods+'    private static String decodeJsString',1)
+          s=s.replace('context.getString(R.string.import_tools_opt_queue_domains)', 'context.getString(R.string.import_tools_opt_queue_domains),\n                context.getString(R.string.import_tools_opt_bookmarks),\n                context.getString(R.string.import_tools_opt_scorecard),\n                context.getString(R.string.import_tools_opt_privacy_wifi)',1)
+          s=s.replace('                default:', '                case 11:\n                    showBookmarksImportDialog(context);\n                    break;\n                case 12:\n                    showDomainScorecardDialog(context);\n                    break;\n                case 13:\n                    showPrivacyAndWifiDialog(context);\n                    break;\n                default:',1)
+          p.write_text(s)
+          PY
+          git add $P
+          git commit -m 'fix: restore merged import tools dialogs' || true
+          git push
