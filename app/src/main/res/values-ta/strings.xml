@@ -956,5 +956,27 @@
     <string name="import_tools_queue_domains_title">டொமைன் வாரியான வரிசை</string>
     <string name="import_stage_resolving">இணைப்பு திறக்கப்படுகிறது…</string>
     <string name="import_stage_parsing_dom">சமையல் அட்டை படிக்கப்படுகிறது…</string>
+    <string name="smart_hub_title">ஸ்மார்ட் அறிவார்ந்த மையம்</string>
+    <string name="smart_opt_cook_tonight">இன்று இரவு 3 பரிந்துரைகள்</string>
+    <string name="smart_opt_bottlenecks_and_split">முன்தயாரிப்பு மற்றும் படி பிரிப்பு</string>
+    <string name="smart_opt_speed_and_spice">சமையல் வேகம் மற்றும் காரம்</string>
+    <string name="smart_opt_voice_qa">குரல் சமையல் கேள்வி</string>
+    <string name="smart_opt_nl_command">இயல்பு மொழி கட்டளை</string>
+    <string name="smart_opt_dictation_parse">பேசிய சமையல் குறிப்பு</string>
+    <string name="smart_opt_plan_intelligence">தொகுப்பு தயாரிப்பு மற்றும் கையிருப்பு</string>
+    <string name="smart_opt_atwater_and_gaps">கலோரி சரிபார்ப்பு மற்றும் குறை நிரப்பி</string>
+    <string name="smart_opt_unit_calibrator">வீட்டு அளவு அமைப்பு</string>
+    <string name="smart_opt_insights_and_families">மாதாந்திர தகவல் மற்றும் சமையல் குழு</string>
+    <string name="smart_opt_depletion_check">பேன்ட்ரி கழிவு முன்னோட்டம்</string>
+    <string name="smart_empty_vault">பரிந்துரைகளுக்கு சில சமையல்களை சேர்க்கவும்.</string>
+    <string name="smart_spice_milder">குறைந்த காரம்</string>
+    <string name="smart_spice_bolder">அதிக காரம்</string>
+    <string name="smart_saved_toast">விருப்பம் சேமிக்கப்பட்டது</string>
+    <string name="smart_voice_qa_hint">கேளுங்கள்: next step, time left</string>
+    <string name="smart_nl_command_hint">எ.கா: bought 2 kg onions, low on haldi</string>
+    <string name="smart_dictation_hint">எ.கா: Dal ingredients are… first step…</string>
+    <string name="smart_no_match">பொருள் அடையாளம் காணப்படவில்லை.</string>
+    <string name="smart_unit_katori_hint">உங்கள் கிண்ண அளவு (ml அல்லது g)</string>
+    <string name="smart_unit_cup_hint">தேநீர் கோப்பை அளவு (ml)</string>
 </resources>
 
