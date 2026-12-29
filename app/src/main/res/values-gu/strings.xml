@@ -811,4 +811,23 @@
     <string name="kitchen_tools_leftover_idli">ઈડલી</string>
     <string name="kitchen_tools_leftover_paneer">પનીર</string>
     <string name="kitchen_tools_leftover_bread">બ્રેડ</string>
+    <string name="kitchen_tools_opt_dietary_plate">સંતુલિત થાળી અને આહાર તપાસ</string>
+    <string name="kitchen_tools_opt_portion_calc">પીરસવા પ્રમાણે કેલરી ગણતરી</string>
+    <string name="kitchen_tools_opt_time_breakdown">તૈયારી, સક્રિય અને વિરામ સમય</string>
+    <string name="kitchen_tools_opt_markdown_copy">Markdown કોપી કરો (YAML)</string>
+    <string name="kitchen_tools_opt_hydration">પાણી ગ્લાસ ટ્રેકર</string>
+    <string name="kitchen_tools_opt_export_ics">સાપ્તાહિક ભોજન યોજના ICS કોપી કરો</string>
+    <string name="kitchen_tools_opt_duplicate_check">મળતી રેસીપી તપાસો</string>
+    <string name="kitchen_tools_dietary_pass">યોગ્ય</string>
+    <string name="kitchen_tools_dietary_fail">તપાસો</string>
+    <string name="kitchen_tools_portion_title">ભાગનું માપ પસંદ કરો</string>
+    <string name="kitchen_tools_portion_result_format">કેલરી: %1$.0f kcal\nપ્રોટીન: %2$.1f g\nકાર્બ્સ: %3$.1f g\nચરબી: %4$.1f g\nફાઇબર: %5$.1f g</string>
+    <string name="kitchen_tools_time_format">તૈયારી મિનિટ: %1$d\nસક્રિય રસોઈ મિનિટ: %2$d\nપલાળવા અથવા વિરામ મિનિટ: %3$d\nકુલ મિનિટ: %4$d</string>
+    <string name="kitchen_tools_markdown_copied">Markdown રેસીપી કોપી થઈ.</string>
+    <string name="kitchen_tools_hydration_format">નોંધેલા પાણીના ગ્લાસ: %1$d</string>
+    <string name="kitchen_tools_hydration_plus_one">+1 ગ્લાસ</string>
+    <string name="kitchen_tools_ics_copied">સાપ્તાહિક યોજના ICS કોપી થઈ.</string>
+    <string name="kitchen_tools_ics_empty">પહેલા ભોજન પ્લાનરમાં ભોજન ઉમેરો.</string>
+    <string name="kitchen_tools_duplicates_none">સંગ્રહમાં મળતી રેસીપી મળી નથી.</string>
+    <string name="kitchen_tools_duplicates_header">મળતી આવતી સાચવેલી રેસીપી:</string>
 </resources>

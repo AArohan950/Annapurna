@@ -811,4 +811,23 @@
     <string name="kitchen_tools_leftover_idli">Idli</string>
     <string name="kitchen_tools_leftover_paneer">Paneer</string>
     <string name="kitchen_tools_leftover_bread">Bread</string>
+    <string name="kitchen_tools_opt_dietary_plate">Balanced plate and dietary audit</string>
+    <string name="kitchen_tools_opt_portion_calc">Portion intake calculator</string>
+    <string name="kitchen_tools_opt_time_breakdown">Prep, active, and passive time</string>
+    <string name="kitchen_tools_opt_markdown_copy">Copy Markdown (YAML frontmatter)</string>
+    <string name="kitchen_tools_opt_hydration">Hydration water tracker</string>
+    <string name="kitchen_tools_opt_export_ics">Copy weekly meal plan ICS</string>
+    <string name="kitchen_tools_opt_duplicate_check">Check near duplicate recipes</string>
+    <string name="kitchen_tools_dietary_pass">PASS</string>
+    <string name="kitchen_tools_dietary_fail">CHECK</string>
+    <string name="kitchen_tools_portion_title">Pick portion size</string>
+    <string name="kitchen_tools_portion_result_format">Calories: %1$.0f kcal\nProtein: %2$.1f g\nCarbs: %3$.1f g\nFats: %4$.1f g\nFiber: %5$.1f g</string>
+    <string name="kitchen_tools_time_format">Prep minutes: %1$d\nActive cooking minutes: %2$d\nPassive soak or rest minutes: %3$d\nTotal minutes: %4$d</string>
+    <string name="kitchen_tools_markdown_copied">Markdown recipe copied.</string>
+    <string name="kitchen_tools_hydration_format">Water glasses logged: %1$d</string>
+    <string name="kitchen_tools_hydration_plus_one">+1 glass</string>
+    <string name="kitchen_tools_ics_copied">Weekly meal plan ICS copied.</string>
+    <string name="kitchen_tools_ics_empty">Add meals in the planner first.</string>
+    <string name="kitchen_tools_duplicates_none">No near duplicate recipes found in your vault.</string>
+    <string name="kitchen_tools_duplicates_header">Similar saved recipes:</string>
 </resources>

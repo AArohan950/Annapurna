@@ -811,4 +811,23 @@
     <string name="kitchen_tools_leftover_idli">इडली</string>
     <string name="kitchen_tools_leftover_paneer">पनीर</string>
     <string name="kitchen_tools_leftover_bread">ब्रेड</string>
+    <string name="kitchen_tools_opt_dietary_plate">संतुलित ताट आणि आहार तपासणी</string>
+    <string name="kitchen_tools_opt_portion_calc">वाढप कॅलरी कॅल्क्युलेटर</string>
+    <string name="kitchen_tools_opt_time_breakdown">तयारी, सक्रिय आणि विश्रांती वेळ</string>
+    <string name="kitchen_tools_opt_markdown_copy">Markdown कॉपी करा (YAML)</string>
+    <string name="kitchen_tools_opt_hydration">पाणी ग्लास ट्रॅकर</string>
+    <string name="kitchen_tools_opt_export_ics">साप्ताहिक जेवण योजना ICS कॉपी करा</string>
+    <string name="kitchen_tools_opt_duplicate_check">सारख्या पाककृती तपासा</string>
+    <string name="kitchen_tools_dietary_pass">योग्य</string>
+    <string name="kitchen_tools_dietary_fail">तपासा</string>
+    <string name="kitchen_tools_portion_title">वाढपाचा आकार निवडा</string>
+    <string name="kitchen_tools_portion_result_format">कॅलरी: %1$.0f kcal\nप्रोटीन: %2$.1f g\nकार्ब्स: %3$.1f g\nफॅट्स: %4$.1f g\nफायबर: %5$.1f g</string>
+    <string name="kitchen_tools_time_format">तयारी मिनिटे: %1$d\nसक्रिय स्वयंपाक मिनिटे: %2$d\nभिजवणे किंवा विश्रांती मिनिटे: %3$d\nएकूण मिनिटे: %4$d</string>
+    <string name="kitchen_tools_markdown_copied">Markdown पाककृती कॉपी झाली.</string>
+    <string name="kitchen_tools_hydration_format">नोंदवलेले पाण्याचे ग्लास: %1$d</string>
+    <string name="kitchen_tools_hydration_plus_one">+1 ग्लास</string>
+    <string name="kitchen_tools_ics_copied">साप्ताहिक योजना ICS कॉपी झाली.</string>
+    <string name="kitchen_tools_ics_empty">आधी जेवण नियोजकात जेवण जोडा.</string>
+    <string name="kitchen_tools_duplicates_none">संग्रहात सारख्या पाककृती सापडल्या नाहीत.</string>
+    <string name="kitchen_tools_duplicates_header">सारख्या जतन केलेल्या पाककृती:</string>
 </resources>

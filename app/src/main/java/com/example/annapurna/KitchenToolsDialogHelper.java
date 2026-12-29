@@ -43,7 +43,14 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_versions),
                 activity.getString(R.string.kitchen_tools_opt_qr_copy),
                 activity.getString(R.string.kitchen_tools_opt_print_pdf),
-                activity.getString(R.string.kitchen_tools_opt_seasons)
+                activity.getString(R.string.kitchen_tools_opt_seasons),
+                activity.getString(R.string.kitchen_tools_opt_dietary_plate),
+                activity.getString(R.string.kitchen_tools_opt_portion_calc),
+                activity.getString(R.string.kitchen_tools_opt_time_breakdown),
+                activity.getString(R.string.kitchen_tools_opt_markdown_copy),
+                activity.getString(R.string.kitchen_tools_opt_hydration),
+                activity.getString(R.string.kitchen_tools_opt_export_ics),
+                activity.getString(R.string.kitchen_tools_opt_duplicate_check)
         };
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.kitchen_tools_title)
@@ -81,6 +88,27 @@ public final class KitchenToolsDialogHelper {
                             break;
                         case 10:
                             showSeasonsAndMilestonesDialog(activity);
+                            break;
+                        case 11:
+                            showDietaryAndPlateDialog(activity, recipe);
+                            break;
+                        case 12:
+                            showPortionCalculatorDialog(activity, recipe);
+                            break;
+                        case 13:
+                            showTimeBreakdownDialog(activity, recipe);
+                            break;
+                        case 14:
+                            copyMarkdownRecipe(activity, recipe);
+                            break;
+                        case 15:
+                            showHydrationDialog(activity);
+                            break;
+                        case 16:
+                            copyWeeklyMealPlanIcs(activity);
+                            break;
+                        case 17:
+                            showNearDuplicatesDialog(activity, recipe);
                             break;
                         default:
                             break;
@@ -407,5 +435,163 @@ public final class KitchenToolsDialogHelper {
             }
         }
         return sb.toString().trim();
+    }
+
+    private static void showDietaryAndPlateDialog(Context context, RecipeEntity recipe) {
+        String[] tags = new String[] {
+                WellnessNutritionAndGroceryUtil.TAG_JAIN,
+                WellnessNutritionAndGroceryUtil.TAG_SATTVIC,
+                WellnessNutritionAndGroceryUtil.TAG_VEGAN,
+                WellnessNutritionAndGroceryUtil.TAG_NUT_FREE,
+                WellnessNutritionAndGroceryUtil.TAG_GLUTEN_FREE,
+                WellnessNutritionAndGroceryUtil.TAG_DAIRY_FREE,
+                WellnessNutritionAndGroceryUtil.TAG_KETO,
+                WellnessNutritionAndGroceryUtil.TAG_DIABETIC
+        };
+        StringBuilder sb = new StringBuilder();
+        sb.append(WellnessNutritionAndGroceryUtil.suggestPlateBalance(recipe)).append("\n\n");
+        for (String tag : tags) {
+            WellnessNutritionAndGroceryUtil.DietaryAudit audit =
+                    WellnessNutritionAndGroceryUtil.auditDietaryTag(recipe, tag);
+            String badge = context.getString(
+                    audit.passed ? R.string.kitchen_tools_dietary_pass : R.string.kitchen_tools_dietary_fail);
+            sb.append("[").append(badge).append("] ").append(audit.tag)
+                    .append(": ").append(audit.reason).append("\n");
+        }
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.kitchen_tools_opt_dietary_plate)
+                .setMessage(sb.toString().trim())
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    private static void showPortionCalculatorDialog(Context context, RecipeEntity recipe) {
+        final double[] multipliers = new double[] { 0.5, 1.0, 1.25, 1.5, 2.0 };
+        CharSequence[] labels = new CharSequence[] { "0.5x", "1x", "1.25x", "1.5x", "2x" };
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.kitchen_tools_portion_title)
+                .setItems(labels, (d, which) -> {
+                    WellnessNutritionAndGroceryUtil.PortionMacros pm =
+                            WellnessNutritionAndGroceryUtil.scaleMacrosForPortion(recipe, multipliers[which]);
+                    String msg = context.getString(R.string.kitchen_tools_portion_result_format,
+                            pm.calories, pm.protein, pm.carbs, pm.fats, pm.fiber);
+                    new MaterialAlertDialogBuilder(context)
+                            .setTitle(labels[which])
+                            .setMessage(msg)
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static void showTimeBreakdownDialog(Context context, RecipeEntity recipe) {
+        RecipeCraftMediaAndDiffUtil.TimeBreakdown tb =
+                RecipeCraftMediaAndDiffUtil.computeTimeBreakdown(recipe);
+        String msg = context.getString(R.string.kitchen_tools_time_format,
+                tb.prepMinutes, tb.activeCookMinutes, tb.passiveRestMinutes, tb.totalMinutes());
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.kitchen_tools_opt_time_breakdown)
+                .setMessage(msg)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    private static void copyMarkdownRecipe(Context context, RecipeEntity recipe) {
+        String md = SharingPrivacyBackupAndExportUtil.toMarkdownWithFrontmatter(recipe);
+        ClipboardManager cm = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null) {
+            cm.setPrimaryClip(ClipData.newPlainText(recipe.getName(), md));
+        }
+        Toast.makeText(context, R.string.kitchen_tools_markdown_copied, Toast.LENGTH_SHORT).show();
+    }
+
+    private static void showHydrationDialog(Context context) {
+        int count = WellnessNutritionAndGroceryUtil.getWaterGlasses(context);
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.kitchen_tools_opt_hydration)
+                .setMessage(context.getString(R.string.kitchen_tools_hydration_format, count))
+                .setPositiveButton(R.string.kitchen_tools_hydration_plus_one, (d, w) -> {
+                    WellnessNutritionAndGroceryUtil.incrementWaterGlasses(context);
+                    showHydrationDialog(context);
+                })
+                .setNeutralButton(R.string.kitchen_tools_whistle_reset, (d, w) -> {
+                    WellnessNutritionAndGroceryUtil.resetWaterGlasses(context);
+                    showHydrationDialog(context);
+                })
+                .setNegativeButton(android.R.string.ok, null)
+                .show();
+    }
+
+    private static void copyWeeklyMealPlanIcs(Activity activity) {
+        if (!(activity.getApplication() instanceof AnnapurnaApp)) {
+            Toast.makeText(activity, R.string.kitchen_tools_ics_empty, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Calendar today = Calendar.getInstance();
+        int year = today.get(Calendar.YEAR);
+        int month = today.get(Calendar.MONTH) + 1;
+        int day = today.get(Calendar.DAY_OF_MONTH);
+        String calName = activity.getString(R.string.app_name);
+        ((AnnapurnaApp) activity.getApplication()).getDiskIOExecutor().execute(() -> {
+            List<MealPlanEntity> plans = AppDatabase.getInstance(activity.getApplicationContext())
+                    .mealPlanDao().getAllMealPlansList();
+            if (plans == null || plans.isEmpty()) {
+                activity.runOnUiThread(() -> {
+                    if (!activity.isFinishing() && !activity.isDestroyed()) {
+                        Toast.makeText(activity, R.string.kitchen_tools_ics_empty, Toast.LENGTH_SHORT).show();
+                    }
+                });
+                return;
+            }
+            String ics = HouseholdPlannerAndAutomationUtil.buildMealPlanIcs(plans, calName, year, month, day);
+            activity.runOnUiThread(() -> {
+                if (!activity.isFinishing() && !activity.isDestroyed()) {
+                    ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(ClipData.newPlainText(calName, ics));
+                    }
+                    Toast.makeText(activity, R.string.kitchen_tools_ics_copied, Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
+    }
+
+    private static void showNearDuplicatesDialog(Activity activity, RecipeEntity recipe) {
+        if (!(activity.getApplication() instanceof AnnapurnaApp)) {
+            new MaterialAlertDialogBuilder(activity)
+                    .setTitle(R.string.kitchen_tools_opt_duplicate_check)
+                    .setMessage(R.string.kitchen_tools_duplicates_none)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+            return;
+        }
+        ((AnnapurnaApp) activity.getApplication()).getDiskIOExecutor().execute(() -> {
+            List<RecipeEntity> all = AppDatabase.getInstance(activity.getApplicationContext())
+                    .recipeDao().getAllRecipesList();
+            List<RecipeCraftMediaAndDiffUtil.DuplicateCandidate> dupes =
+                    RecipeCraftMediaAndDiffUtil.findNearDuplicates(recipe, all, 0.45);
+            String message;
+            if (dupes.isEmpty()) {
+                message = activity.getString(R.string.kitchen_tools_duplicates_none);
+            } else {
+                StringBuilder sb = new StringBuilder();
+                sb.append(activity.getString(R.string.kitchen_tools_duplicates_header)).append("\n");
+                for (RecipeCraftMediaAndDiffUtil.DuplicateCandidate c : dupes) {
+                    sb.append(String.format(Locale.ROOT, "* %s (%.0f%%)\n",
+                            c.existing.getName(), c.similarity * 100.0));
+                }
+                message = sb.toString().trim();
+            }
+            activity.runOnUiThread(() -> {
+                if (!activity.isFinishing() && !activity.isDestroyed()) {
+                    new MaterialAlertDialogBuilder(activity)
+                            .setTitle(R.string.kitchen_tools_opt_duplicate_check)
+                            .setMessage(message)
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show();
+                }
+            });
+        });
     }
 }
