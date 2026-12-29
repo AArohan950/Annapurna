@@ -714,4 +714,56 @@
     <string name="import_note_per_100g">નોંધ: પોષણ મૂલ્યો પ્રતિ 100 ગ્રામ અથવા 100 મિલી માટે છે.</string>
     <string name="import_note_pinned_comment_cue">માપ પિન કરેલી કમેન્ટ અથવા બાયો લિંકમાં છે.</string>
     <string name="import_warn_translation_truncated">લાંબી નોંધોનું ભાષાંતર બાકી રખાયું છે.</string>
+    <string name="toast_offline_queued">ઓફલાઇન. લિંક આયાત કતારમાં સાચવી.</string>
+    <string name="dialog_replace_fields_title">પસંદ કરેલા ફીલ્ડ બદલવા?</string>
+    <string name="action_apply">લાગુ કરો</string>
+    <string name="diff_field_title_chef">નામ અને શેફ</string>
+    <string name="diff_field_ingredients">સામગ્રી</string>
+    <string name="diff_field_instructions">રીત</string>
+    <string name="diff_field_notes">નોંધ અને વિગત</string>
+    <string name="diff_field_nutrition">પોષણ અને મેક્રો</string>
+    <string name="toast_rate_limited_queued">મર્યાદા (429). ફરી પ્રયાસ માટે કતારમાં મૂક્યું.</string>
+    <string name="bill_import_dialog_title">બિલમાંથી પેન્ટ્રીમાં ઉમેરો</string>
+    <string name="bill_import_hint">કરિયાણા બિલ અથવા રસીદ પેસ્ટ કરો</string>
+    <string name="bill_import_parse_btn">આઇટમ વાંચો</string>
+    <string name="bill_import_none_found">બિલમાં કોઈ કરિયાણા આઇટમ મળી નથી.</string>
+    <string name="bill_import_select_title">પસંદ કરેલા આઇટમ પેન્ટ્રીમાં ઉમેરો</string>
+    <string name="bill_import_add_btn">પેન્ટ્રીમાં ઉમેરો</string>
+    <plurals name="bill_import_added_plurals">
+        <item quantity="one">પેન્ટ્રીમાં %1$d આઇટમ ઉમેરાયો.</item>
+        <item quantity="other">પેન્ટ્રીમાં %1$d આઇટમ ઉમેરાયા.</item>
+    </plurals>
+    <string name="pantry_match_none_found">તમારી પેન્ટ્રી સામગ્રી સાથે મેળ ખાતી રેસીપી મળી નથી.</string>
+    <string name="pantry_match_ready_label">તૈયાર (100%%)</string>
+    <string name="pantry_match_dialog_title">તમારી પેન્ટ્રીમાંથી રેસીપી</string>
+    <string name="pantry_match_missing_header_format">મળેલી સામગ્રી: %1$d / %2$d\n\nખૂટતી સામગ્રી:\n</string>
+    <string name="pantry_match_open_recipe">રેસીપી ખોલો</string>
+    <string name="pantry_match_add_missing">ખૂટતી યાદીમાં ઉમેરો</string>
+    <string name="pantry_match_added_missing">ખૂટતી સામગ્રી ખરીદી યાદીમાં ઉમેરી.</string>
+    <string name="p2p_beam_dialog_title">વાય ફાય ડાયરેક્ટ શેર</string>
+    <string name="p2p_beam_dialog_message_format">ઓફલાઇન શોધ સક્રિય:\n%1$s</string>
+    <string name="btn_mark_cooked">બનાવેલું નોંધો</string>
+    <plurals name="cook_log_updated_toast_plurals">
+        <item quantity="one">%1$d વખત બનાવી.</item>
+        <item quantity="other">%1$d વખત બનાવી.</item>
+    </plurals>
+    <string name="cook_log_deduct_pantry_title">વપરાયેલી પેન્ટ્રી સામગ્રી અપડેટ કરવી?</string>
+    <string name="cook_log_deduct_pantry_apply">વપરાઈ ગયું</string>
+    <plurals name="cook_log_deducted_toast_plurals">
+        <item quantity="one">%1$d પેન્ટ્રી આઇટમ અપડેટ થયો.</item>
+        <item quantity="other">%1$d પેન્ટ્રી આઇટમ અપડેટ થયા.</item>
+    </plurals>
+    <plurals name="cook_log_badge_plurals">
+        <item quantity="one">%1$d વખત બનાવી</item>
+        <item quantity="other">%1$d વખત બનાવી</item>
+    </plurals>
+    <string name="cat_high_protein">વધુ પ્રોટીન</string>
+    <string name="cat_under_400">400 કેલરીથી ઓછું</string>
+    <string name="cat_ready_pantry">પેન્ટ્રીથી તૈયાર</string>
+    <string name="sort_most_cooked">સૌથી વધુ બનાવેલી</string>
+    <string name="macro_axis_protein">પ્રોટીન</string>
+    <string name="macro_axis_carbs">કાર્બ્સ</string>
+    <string name="macro_axis_fats">ચરબી</string>
+    <string name="macro_axis_fiber">ફાઇબર</string>
+    <string name="macro_axis_sodium">સોડિયમ</string>
 </resources>

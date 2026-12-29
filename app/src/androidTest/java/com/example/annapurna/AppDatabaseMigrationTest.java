@@ -205,6 +205,25 @@ public class AppDatabaseMigrationTest {
         }
     }
 
+    @Test
+    public void migrate11To12AddsCookLogColumns() throws IOException {
+        String dbName = TEST_DB + "-11-12";
+        try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 11)) {
+            db.execSQL("INSERT INTO recipes (name, chef, category, videoPath, prepTimeMinutes, cookTimeMinutes, videoPlaybackPosition, isFavorite, servings, introSkipSeconds) "
+                    + "VALUES ('Khichdi', 'Mom', 'Main Course', '', 10, 20, 0, 1, 2, 0)");
+        }
+        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(
+                dbName, 12, true, AppDatabase.MIGRATION_11_12)) {
+            try (android.database.Cursor cursor = db.query(
+                    "SELECT name, cookCount, lastCookedAtMillis FROM recipes WHERE name = 'Khichdi'")) {
+                assertTrue(cursor.moveToFirst());
+                assertEquals("Khichdi", cursor.getString(0));
+                assertEquals(0, cursor.getInt(1));
+                assertEquals(0L, cursor.getLong(2));
+            }
+        }
+    }
+
     private static int countRows(SupportSQLiteDatabase db, String table) {
         try (android.database.Cursor cursor = db.query("SELECT COUNT(*) FROM " + table)) {
             assertTrue(cursor.moveToFirst());

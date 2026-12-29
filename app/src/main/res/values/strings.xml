@@ -714,4 +714,56 @@
     <string name="import_note_per_100g">Note: source nutrition values are reported per 100g or 100ml.</string>
     <string name="import_note_pinned_comment_cue">Creator mentioned measurements are in a pinned comment or bio link.</string>
     <string name="import_warn_translation_truncated">Long notes skipped the translation budget.</string>
+    <string name="toast_offline_queued">Offline. Link saved to import queue.</string>
+    <string name="dialog_replace_fields_title">Replace selected fields?</string>
+    <string name="action_apply">Apply</string>
+    <string name="diff_field_title_chef">Title and chef</string>
+    <string name="diff_field_ingredients">Ingredients</string>
+    <string name="diff_field_instructions">Instructions</string>
+    <string name="diff_field_notes">Notes and metadata</string>
+    <string name="diff_field_nutrition">Nutrition and macros</string>
+    <string name="toast_rate_limited_queued">Rate limited (429). Queued for retry.</string>
+    <string name="bill_import_dialog_title">Import bill items to pantry</string>
+    <string name="bill_import_hint">Paste grocery bill or receipt items (one per line)</string>
+    <string name="bill_import_parse_btn">Parse items</string>
+    <string name="bill_import_none_found">No grocery items found in the bill text.</string>
+    <string name="bill_import_select_title">Add selected items to pantry</string>
+    <string name="bill_import_add_btn">Add to pantry</string>
+    <plurals name="bill_import_added_plurals">
+        <item quantity="one">Added %1$d item to pantry.</item>
+        <item quantity="other">Added %1$d items to pantry.</item>
+    </plurals>
+    <string name="pantry_match_none_found">No matching recipes found for your pantry items yet.</string>
+    <string name="pantry_match_ready_label">Ready (100%%)</string>
+    <string name="pantry_match_dialog_title">Recipes from your pantry</string>
+    <string name="pantry_match_missing_header_format">Ingredients matched: %1$d / %2$d\n\nMissing:\n</string>
+    <string name="pantry_match_open_recipe">Open recipe</string>
+    <string name="pantry_match_add_missing">Add missing to list</string>
+    <string name="pantry_match_added_missing">Added missing ingredients to grocery list.</string>
+    <string name="p2p_beam_dialog_title">Wi-Fi Direct Recipe Beam</string>
+    <string name="p2p_beam_dialog_message_format">Offline Peer Discovery Active:\n%1$s</string>
+    <string name="btn_mark_cooked">Mark cooked</string>
+    <plurals name="cook_log_updated_toast_plurals">
+        <item quantity="one">Cooked %1$d time.</item>
+        <item quantity="other">Cooked %1$d times.</item>
+    </plurals>
+    <string name="cook_log_deduct_pantry_title">Update pantry staples used?</string>
+    <string name="cook_log_deduct_pantry_apply">Mark used</string>
+    <plurals name="cook_log_deducted_toast_plurals">
+        <item quantity="one">Marked %1$d pantry staple used.</item>
+        <item quantity="other">Marked %1$d pantry staples used.</item>
+    </plurals>
+    <plurals name="cook_log_badge_plurals">
+        <item quantity="one">Cooked %1$d time</item>
+        <item quantity="other">Cooked %1$d times</item>
+    </plurals>
+    <string name="cat_high_protein">High Protein</string>
+    <string name="cat_under_400">Under 400 kcal</string>
+    <string name="cat_ready_pantry">Ready from Pantry</string>
+    <string name="sort_most_cooked">Most cooked</string>
+    <string name="macro_axis_protein">Protein</string>
+    <string name="macro_axis_carbs">Carbs</string>
+    <string name="macro_axis_fats">Fats</string>
+    <string name="macro_axis_fiber">Fiber</string>
+    <string name="macro_axis_sodium">Sodium</string>
 </resources>

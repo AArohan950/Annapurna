@@ -714,4 +714,56 @@
     <string name="import_note_per_100g">குறிப்பு: ஊட்டச்சத்து மதிப்புகள் 100 கிராம் அல்லது 100 மிலிக்குரியவை.</string>
     <string name="import_note_pinned_comment_cue">அளவுகள் பின் செய்யப்பட்ட கருத்தில் அல்லது பயோ இணைப்பில் உள்ளன.</string>
     <string name="import_warn_translation_truncated">நீண்ட குறிப்புகள் மொழிபெயர்க்கப்படவில்லை.</string>
+    <string name="toast_offline_queued">ஆஃப்லைன். இணைப்பு வரிசையில் சேமிக்கப்பட்டது.</string>
+    <string name="dialog_replace_fields_title">தேர்ந்தெடுத்த புலங்களை மாற்றவா?</string>
+    <string name="action_apply">பொருத்து</string>
+    <string name="diff_field_title_chef">பெயர் மற்றும் சமையல்காரர்</string>
+    <string name="diff_field_ingredients">பொருட்கள்</string>
+    <string name="diff_field_instructions">செய்முறை</string>
+    <string name="diff_field_notes">குறிப்புகள் மற்றும் விவரம்</string>
+    <string name="diff_field_nutrition">ஊட்டச்சத்து மற்றும் மேக்ரோ</string>
+    <string name="toast_rate_limited_queued">வரம்பு (429). மீண்டும் முயற்சிக்க வரிசையில் சேர்க்கப்பட்டது.</string>
+    <string name="bill_import_dialog_title">பில்லில் இருந்து பேன்ட்ரிக்கு சேர்</string>
+    <string name="bill_import_hint">மளிகை பில் அல்லது ரசீதை ஒட்டவும்</string>
+    <string name="bill_import_parse_btn">பொருட்களை படி</string>
+    <string name="bill_import_none_found">பில்லில் மளிகை பொருட்கள் கிடைக்கவில்லை.</string>
+    <string name="bill_import_select_title">தேர்ந்தெடுத்தவற்றை பேன்ட்ரியில் சேர்</string>
+    <string name="bill_import_add_btn">பேன்ட்ரியில் சேர்</string>
+    <plurals name="bill_import_added_plurals">
+        <item quantity="one">பேன்ட்ரியில் %1$d பொருள் சேர்க்கப்பட்டது.</item>
+        <item quantity="other">பேன்ட்ரியில் %1$d பொருட்கள் சேர்க்கப்பட்டன.</item>
+    </plurals>
+    <string name="pantry_match_none_found">பேன்ட்ரி பொருட்களுடன் பொருந்தும் சமையல் இன்னும் இல்லை.</string>
+    <string name="pantry_match_ready_label">தயார் (100%%)</string>
+    <string name="pantry_match_dialog_title">பேன்ட்ரியில் இருந்து சமையல்கள்</string>
+    <string name="pantry_match_missing_header_format">உள்ள பொருட்கள்: %1$d / %2$d\n\nகுறைபடும் பொருட்கள்:\n</string>
+    <string name="pantry_match_open_recipe">சமையலை திற</string>
+    <string name="pantry_match_add_missing">குறைந்ததை பட்டியலில் சேர்</string>
+    <string name="pantry_match_added_missing">குறைபடும் பொருட்கள் பட்டியலில் சேர்க்கப்பட்டன.</string>
+    <string name="p2p_beam_dialog_title">வைஃபை நேரடி பகிர்வு</string>
+    <string name="p2p_beam_dialog_message_format">ஆஃப்லைன் தேடல் செயலில்:\n%1$s</string>
+    <string name="btn_mark_cooked">சமைத்ததாக குறி</string>
+    <plurals name="cook_log_updated_toast_plurals">
+        <item quantity="one">%1$d முறை சமைக்கப்பட்டது.</item>
+        <item quantity="other">%1$d முறை சமைக்கப்பட்டது.</item>
+    </plurals>
+    <string name="cook_log_deduct_pantry_title">பயன்படுத்திய பேன்ட்ரி பொருட்களை புதுப்பிக்கவா?</string>
+    <string name="cook_log_deduct_pantry_apply">பயன்படுத்தப்பட்டது</string>
+    <plurals name="cook_log_deducted_toast_plurals">
+        <item quantity="one">%1$d பேன்ட்ரி பொருள் புதுப்பிக்கப்பட்டது.</item>
+        <item quantity="other">%1$d பேன்ட்ரி பொருட்கள் புதுப்பிக்கப்பட்டன.</item>
+    </plurals>
+    <plurals name="cook_log_badge_plurals">
+        <item quantity="one">%1$d முறை சமைக்கப்பட்டது</item>
+        <item quantity="other">%1$d முறை சமைக்கப்பட்டது</item>
+    </plurals>
+    <string name="cat_high_protein">அதிக புரதம்</string>
+    <string name="cat_under_400">400 கலோரிக்கு கீழ்</string>
+    <string name="cat_ready_pantry">பேன்ட்ரியில் தயார்</string>
+    <string name="sort_most_cooked">அதிகம் சமைத்தது</string>
+    <string name="macro_axis_protein">புரதம்</string>
+    <string name="macro_axis_carbs">கார்ப்ஸ்</string>
+    <string name="macro_axis_fats">கொழுப்பு</string>
+    <string name="macro_axis_fiber">நார்ச்சத்து</string>
+    <string name="macro_axis_sodium">சோடியம்</string>
 </resources>

@@ -16,6 +16,9 @@ public final class RecipeFilterHelper {
     public static final String CATEGORY_ALL = "ALL";
     public static final String CATEGORY_FAVORITES = "FAVORITES";
     public static final String CATEGORY_QUICK = "QUICK";
+    public static final String CATEGORY_HIGH_PROTEIN = "HIGH_PROTEIN";
+    public static final String CATEGORY_UNDER_400 = "UNDER_400";
+    public static final String CATEGORY_READY_PANTRY = "READY_PANTRY";
     public static final String CATEGORY_BREAKFAST = "Breakfast";
     public static final String CATEGORY_MAIN_COURSE = "Main Course";
     public static final String CATEGORY_SWEETS = "Sweets";
@@ -29,11 +32,14 @@ public final class RecipeFilterHelper {
 
     /** A recipe counts as quick at or under this many total minutes. */
     public static final int QUICK_MAX_MINUTES = 30;
+    public static final double HIGH_PROTEIN_MIN_GRAMS = 20.0;
+    public static final double UNDER_CALORIES_MAX = 400.0;
 
     public static final int SORT_NEWEST = 0;
     public static final int SORT_AZ = 1;
     public static final int SORT_QUICKEST = 2;
     public static final int SORT_FAVORITES = 3;
+    public static final int SORT_MOST_COOKED = 4;
 
     private RecipeFilterHelper() {
     }
@@ -52,6 +58,16 @@ public final class RecipeFilterHelper {
             int totalTime = recipe.getPrepTimeMinutes() + recipe.getCookTimeMinutes();
             return totalTime > 0 && totalTime <= QUICK_MAX_MINUTES;
         }
+        if (CATEGORY_HIGH_PROTEIN.equals(category)) {
+            return parseLeadingDouble(recipe.getProtein()) >= HIGH_PROTEIN_MIN_GRAMS;
+        }
+        if (CATEGORY_UNDER_400.equals(category)) {
+            double kcal = parseLeadingDouble(recipe.getCalories());
+            return kcal > 0.0 && kcal <= UNDER_CALORIES_MAX;
+        }
+        if (CATEGORY_READY_PANTRY.equals(category)) {
+            return false; // Evaluated with live pantry list via matchesCategoryWithPantry
+        }
         String stored = recipe.getCategory();
         if (stored == null) {
             return false;
@@ -64,6 +80,23 @@ public final class RecipeFilterHelper {
             return true;
         }
         return stored.equalsIgnoreCase(category);
+    }
+
+    public static boolean matchesCategoryWithPantry(
+            RecipeEntity recipe, String category, java.util.Set<Integer> readyRecipeIds) {
+        if (CATEGORY_READY_PANTRY.equals(category)) {
+            return recipe != null && readyRecipeIds != null && readyRecipeIds.contains(recipe.getId());
+        }
+        return matchesCategory(recipe, category);
+    }
+
+    private static double parseLeadingDouble(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return 0.0;
+        try {
+            return Double.parseDouble(raw.trim());
+        } catch (NumberFormatException e) {
+            return 0.0;
+        }
     }
 
     public static int countForCategory(List<RecipeEntity> recipes, String category) {
@@ -185,6 +218,13 @@ public final class RecipeFilterHelper {
             list.sort((a, b) -> {
                 int favoriteCmp = Boolean.compare(b.isFavorite(), a.isFavorite());
                 return favoriteCmp != 0 ? favoriteCmp : Integer.compare(b.getId(), a.getId());
+            });
+        } else if (sortMode == SORT_MOST_COOKED) {
+            list.sort((a, b) -> {
+                int countCmp = Integer.compare(b.getCookCount(), a.getCookCount());
+                if (countCmp != 0) return countCmp;
+                int lastCmp = Long.compare(b.getLastCookedAtMillis(), a.getLastCookedAtMillis());
+                return lastCmp != 0 ? lastCmp : Integer.compare(b.getId(), a.getId());
             });
         } else {
             list.sort((a, b) -> Integer.compare(b.getId(), a.getId()));
