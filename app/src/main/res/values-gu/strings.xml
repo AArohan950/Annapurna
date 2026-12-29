@@ -31,6 +31,7 @@
 
     <!-- Home Screen -->
     <string name="search_recipes">व्यंजन खोजें&#8230;</string>
+<string name="search_recipes_shortcut">રેસીપી શોધો&#8230; (Ctrl+K)</string>
     <string name="cat_all">બધા</string>
     <string name="cat_favorites">પસંદગીના</string>
     <string name="cat_quick">त्वरित (&lt;30मि)</string>
@@ -288,6 +289,13 @@
     <string name="option_share_json">JSON તરીકે શેર કરો</string>
     <string name="desc_sort_grocery">किराना सूची क्रमबद्ध करें</string>
     <string name="sort_grocery_default">डिफ़ॉल्ट क्रम</string>
+    <string name="sort_grocery_category">શ્રેણી પ્રમાણે</string>
+    <string name="grocery_category_produce">ફળો અને શાકભાજી</string>
+    <string name="grocery_category_dairy">દૂધ અને દૂધની બનાવટો</string>
+    <string name="grocery_category_spices">મસાલા</string>
+    <string name="grocery_category_grains">અનાજ અને કઠોળ</string>
+    <string name="grocery_category_general">અન્ય</string>
+    <string name="grocery_category_purchased">ખરીદેલ · %1$s</string>
 
     <!-- Meal Planner & Widget -->
     <string name="meal_planner_header">साप्ताहिक भोजन योजनाकार</string>
@@ -713,6 +721,19 @@
     <string name="import_note_per_100g">નોંધ: પોષણ મૂલ્યો પ્રતિ 100 ગ્રામ અથવા 100 મિલી માટે છે.</string>
     <string name="import_note_pinned_comment_cue">માપ પિન કરેલી કમેન્ટ અથવા બાયો લિંકમાં છે.</string>
     <string name="import_warn_translation_truncated">લાંબી નોંધોનું ભાષાંતર બાકી રખાયું છે.</string>
+
+
+    <plurals name="recipe_ingredient_count">
+        <item quantity="one">%d સામગ્રી</item>
+        <item quantity="other">%d સામગ્રી</item>
+    </plurals>
+
+    <plurals name="recipe_step_count">
+        <item quantity="one">%d પગલું</item>
+        <item quantity="other">%d પગલાં</item>
+    </plurals>
+
+
     <string name="toast_offline_queued">ઓફલાઇન. લિંક આયાત કતારમાં સાચવી.</string>
     <string name="dialog_replace_fields_title">પસંદ કરેલા ફીલ્ડ બદલવા?</string>
     <string name="action_apply">લાગુ કરો</string>
@@ -862,4 +883,33 @@
     <string name="planner_tools_ics_failed">કેલેન્ડર ફાઈલ બનાવી શકાઈ નથી.</string>
     <string name="planner_tools_shifted_toast">યોજના એક દિવસ આગળ ખસેડાઈ.</string>
     <string name="shortcut_tonights_dinner">આજનું રાત્રી ભોજન</string>
+    <string name="bill_import_scan_photo">ફોટો સ્કેન કરો</string>
+    <string name="bill_import_take_photo">ફોટો લો</string>
+    <string name="bill_import_scanning_toast">બિલનો ટેક્સ્ટ ઓફલાઇન વંચાઈ રહ્યો છે&#8230;</string>
+    <string name="bill_import_ocr_failed">આ છબીમાંથી ટેક્સ્ટ વાંચી શકાયો નથી.</string>
+    <string name="grocery_tools_opt_export_csv">કરિયાણા યાદી CSV નિકાસ કરો</string>
+    <string name="kitchen_tools_opt_flavor_rescue">સ્વાદ સુધારણા (વધુ મીઠું કે તીખું)</string>
+    <string name="kitchen_tools_opt_temp_chart">તેલ સ્મોક પોઇન્ટ અને ચાસણી</string>
+    <string name="kitchen_tools_opt_garnish">અંતિમ ગાર્નિશ યાદી</string>
+    <string name="kitchen_tools_print_mono">આ રેસીપી (બ્લેક એન્ડ વ્હાઇટ PDF)</string>
+    <string name="kitchen_tools_rescue_salty">વધુ ખારું</string>
+    <string name="kitchen_tools_rescue_spicy">વધુ તીખું</string>
+    <string name="kitchen_tools_rescue_sour">વધુ ખાટું</string>
+    <string name="kitchen_tools_rescue_thin">ગ્રેવી પાતળી છે</string>
+    <string name="kitchen_tools_rescue_burnt">હલકું તળિયે ચોંટ્યું</string>
+    <string name="kitchen_tools_temp_oils_header">તેલ સ્મોક પોઇન્ટ:</string>
+    <string name="kitchen_tools_temp_sugar_header">ચાસણીના તબક્કા:</string>
+    <string name="kitchen_tools_garnish_none">ગરમ પીરસો અને મીઠું કે લીંબુ તપાસો.</string>
+    <string name="greeting_season_makarsankranti">મકરસંક્રાંતિ અને પોંગલની શુભેચ્છા</string>
+    <string name="greeting_season_holi">હોળીની શુભેચ્છા</string>
+    <string name="greeting_season_monsoon">ચોમાસાની ગરમાગરમ વાનગીઓની મોસમ</string>
+    <string name="greeting_season_onam">ઓણમની શુભેચ્છા</string>
+    <string name="greeting_season_diwali">દિવાળીની શુભેચ્છા</string>
+    <string name="add_recipe_draft_title">સાચવ્યા વગરનો ડ્રાફ્ટ ચાલુ રાખવો?</string>
+    <string name="add_recipe_draft_message">તમારી પાસે અગાઉનો સાચવ્યા વગરનો રેસીપી ડ્રાફ્ટ છે.</string>
+    <string name="add_recipe_draft_resume">ચાલુ રાખો</string>
+    <string name="add_recipe_draft_discard">દૂર કરો</string>
+    <string name="settings_storage_breakdown_title">સ્થાનિક સ્ટોરેજ વિગત</string>
+    <string name="kitchen_tools_opt_math_guides">રસોડાનું ગણિત અને પીણાંનું માપ</string>
 </resources>
+

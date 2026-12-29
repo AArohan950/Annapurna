@@ -133,6 +133,20 @@ public class SettingsActivity extends BaseActivity {
         binding.btnAboutUs.setOnClickListener(v -> startActivity(new Intent(SettingsActivity.this, AboutActivity.class)));
         binding.btnCheckUpdates.setOnClickListener(v -> performUpdateCheck());
         binding.txtAppVersion.setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
+        binding.txtAppVersion.setOnLongClickListener(v -> {
+            showStorageBreakdownDialog();
+            return true;
+        });
+    }
+
+    private void showStorageBreakdownDialog() {
+        ReliabilityAndStorageUtil.StorageBreakdown info =
+                ReliabilityAndStorageUtil.computeStorageBreakdown(this);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_storage_breakdown_title)
+                .setMessage(info.summaryText())
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     private void performUpdateCheck() {

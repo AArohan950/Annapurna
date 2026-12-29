@@ -178,6 +178,7 @@ public class AddRecipeActivity extends BaseActivity {
         } else {
             binding.editServings.setText(String.valueOf(RecipeScalerUtil.DEFAULT_BASE_SERVINGS));
             handleIncomingSharedText(getIntent());
+            maybeOfferDraftRecovery(getIntent());
             initialSnapshot = captureFormSnapshot();
         }
 
@@ -707,8 +708,9 @@ public class AddRecipeActivity extends BaseActivity {
         }
 
         if ("text/plain".equals(type)) {
-            String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
-            if (sharedText != null && !sharedText.isEmpty()) {
+            String rawShared = intent.getStringExtra(Intent.EXTRA_TEXT);
+            String sharedText = ReliabilityAndStorageUtil.sanitizeIncomingShareText(rawShared);
+            if (!sharedText.isEmpty()) {
                 if (LinkParserUtil.isUnsupportedSocialUrl(sharedText)) {
                     binding.editVideoUrl.setText(LinkParserUtil.extractUrl(sharedText));
                     return;
@@ -1011,6 +1013,7 @@ public class AddRecipeActivity extends BaseActivity {
                         finish();
                     } else {
                         AddRecipeDialogHelper.showNearDuplicateConfirmDialog(this, dupes, () -> {
+                            ReliabilityAndStorageUtil.clearDraft(this);
                             recipeViewModel.insertWithLabels(recipe, labelNames);
                             Toast.makeText(this, R.string.toast_recipe_saved, Toast.LENGTH_SHORT).show();
                             finish();
@@ -1019,6 +1022,7 @@ public class AddRecipeActivity extends BaseActivity {
                 });
             });
         } else {
+            ReliabilityAndStorageUtil.clearDraft(this);
             recipeViewModel.insertWithLabels(recipe, labelNames);
             Toast.makeText(this, R.string.toast_recipe_saved, Toast.LENGTH_SHORT).show();
             finish();
@@ -1255,6 +1259,39 @@ public class AddRecipeActivity extends BaseActivity {
                     : R.string.toast_web_title_imported;
         }
         Toast.makeText(this, toastRes, Toast.LENGTH_SHORT).show();
+    }
+
+    private void maybeOfferDraftRecovery(Intent intent) {
+        if (intent != null && Intent.ACTION_SEND.equals(intent.getAction())) return;
+        ReliabilityAndStorageUtil.RecipeDraft draft = ReliabilityAndStorageUtil.loadDraft(this);
+        if (draft == null) return;
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.add_recipe_draft_title)
+                .setMessage(R.string.add_recipe_draft_message)
+                .setPositiveButton(R.string.add_recipe_draft_resume, (d, w) -> {
+                    binding.editRecipeName.setText(draft.title);
+                    binding.editChefName.setText(draft.chef);
+                    binding.editIngredients.setText(draft.ingredients);
+                    binding.editInstructions.setText(draft.instructions);
+                    binding.editNotes.setText(draft.notes);
+                })
+                .setNegativeButton(R.string.add_recipe_draft_discard, (d, w) ->
+                        ReliabilityAndStorageUtil.clearDraft(this))
+                .show();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        if (existingRecipe == null && !isFinishing() && binding != null) {
+            ReliabilityAndStorageUtil.saveDraft(this,
+                    new ReliabilityAndStorageUtil.RecipeDraft(
+                            safeText(binding.editRecipeName),
+                            safeText(binding.editChefName),
+                            safeText(binding.editIngredients),
+                            safeText(binding.editInstructions),
+                            safeText(binding.editNotes)));
+        }
     }
 
     @Override

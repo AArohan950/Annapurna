@@ -191,6 +191,7 @@ dependencies {
     // language packs of roughly 30 MB download on demand over Wi-Fi)
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.language.id)
+    implementation(libs.mlkit.text.recognition)
 
     // Glide for thumbnails and images
     implementation(libs.glide)
