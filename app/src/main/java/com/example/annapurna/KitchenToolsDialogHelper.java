@@ -79,7 +79,6 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_temp_chart),
                 activity.getString(R.string.kitchen_tools_opt_garnish),
                 activity.getString(R.string.kitchen_tools_opt_math_guides),
-                activity.getString(R.string.kitchen_tools_opt_suite_hub),
                 activity.getString(R.string.smart_hub_title)
         };
         new MaterialAlertDialogBuilder(activity)
@@ -123,10 +122,12 @@ public final class KitchenToolsDialogHelper {
                             showKitchenMathGuidesDialog(activity);
                             break;
                         case 12:
-                            showKitchenSuiteHubDialog(activity, recipe);
                             SmartIntelligenceDialogHelper.showHub(activity, recipe, currentStepIndex);
                             break;
-                        default:
+                        case 13:
+                        showKitchenSuiteHubDialog(activity, recipe);
+                        break;
+                    default:
                             break;
                     }
                 })
@@ -145,16 +146,16 @@ public final class KitchenToolsDialogHelper {
                 .setTitle(R.string.kitchen_tools_group_nutrition)
                 .setItems(options, (dialog, which) -> {
                     switch (which) {
-                        case 13:
+                        case 0:
                             showDietaryAndPlateDialog(activity, recipe);
                             break;
-                        case 14:
+                        case 1:
                             showPortionCalculatorDialog(activity, recipe);
                             break;
-                        case 15:
+                        case 2:
                             showHydrationDialog(activity);
                             break;
-                        case 16:
+                        case 3:
                             showSeasonsAndMilestonesDialog(activity);
                             break;
                         default:
@@ -181,28 +182,28 @@ public final class KitchenToolsDialogHelper {
                 .setTitle(R.string.kitchen_tools_group_sharing)
                 .setItems(options, (dialog, which) -> {
                     switch (which) {
-                        case 17:
+                        case 0:
                             shareRecipeCardPng(activity, recipe);
                             break;
-                        case 18:
+                        case 1:
                             showPrintOptionsDialog(activity, recipe, currentServings);
                             break;
-                        case 19:
+                        case 2:
                             copyMarkdownRecipe(activity, recipe);
                             break;
-                        case 20:
+                        case 3:
                             copyCompactQrPayload(activity, recipe);
                             break;
-                        case 21:
+                        case 4:
                             copyWeeklyMealPlanIcs(activity);
                             break;
-                        case 22:
+                        case 5:
                             showFamilyStoryDialog(activity, recipe);
                             break;
-                        case 23:
+                        case 6:
                             showVersionHistoryDialog(activity, recipe);
                             break;
-                        case 24:
+                        case 7:
                             showNearDuplicatesDialog(activity, recipe);
                             break;
                         default:
@@ -850,7 +851,7 @@ public final class KitchenToolsDialogHelper {
         container.addView(noteInput);
 
         new MaterialAlertDialogBuilder(activity)
-                .setTitle(R.string.kitchen_tools_opt_suite_hub),
+                .setTitle(R.string.kitchen_tools_opt_suite_hub)
                 .setMessage(summary)
                 .setView(container)
                 .setPositiveButton(R.string.action_save, (d, w) -> {
