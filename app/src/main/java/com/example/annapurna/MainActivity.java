@@ -190,6 +190,11 @@ public class MainActivity extends BaseActivity {
         });
 
         binding.btnClearSearch.setOnClickListener(v -> binding.etSearch.setText(""));
+        binding.btnClearRecentSearches.setOnClickListener(v -> {
+            RecentSearchStore.clear(this);
+            refreshRecentSearchChips();
+        });
+        refreshRecentSearchChips();
         binding.btnSurpriseMe.setOnClickListener(v -> openRandomRecipe());
         binding.btnSortRecipes.setOnClickListener(this::showSortMenu);
 
@@ -273,6 +278,7 @@ public class MainActivity extends BaseActivity {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 binding.btnClearSearch.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
+                refreshRecentSearchChips();
                 if (!suppressFilterUpdates) {
                     filterRecipes(s.toString());
                 }
@@ -285,6 +291,8 @@ public class MainActivity extends BaseActivity {
 
         binding.etSearch.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                RecentSearchStore.add(this, currentSearchQuery());
+                refreshRecentSearchChips();
                 InputMethodManager imm = getSystemService(InputMethodManager.class);
                 if (imm != null) {
                     imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
@@ -513,7 +521,8 @@ public class MainActivity extends BaseActivity {
 
     private void showOfflineQueueBadgeIfPending() {
         int pendingCount = ImportQueueStore.pendingCount(this);
-        if (pendingCount <= 0) return;
+        if (pendingCount <= 0)
+            return;
         String msg = getResources().getQuantityString(
                 R.plurals.queue_pending_banner_plurals, pendingCount, pendingCount);
         com.google.android.material.snackbar.Snackbar
@@ -629,6 +638,28 @@ public class MainActivity extends BaseActivity {
         return binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "";
     }
 
+    private void refreshRecentSearchChips() {
+        List<String> history = RecentSearchStore.load(this);
+        boolean shouldShow = currentSearchQuery().trim().isEmpty() && !history.isEmpty();
+        binding.layoutRecentSearches.setVisibility(shouldShow ? View.VISIBLE : View.GONE);
+        binding.chipGroupRecentSearches.removeAllViews();
+        if (!shouldShow) {
+            return;
+        }
+        float cornerRadius = 12f * getResources().getDisplayMetrics().density;
+        for (String query : history) {
+            Chip chip = new Chip(this);
+            chip.setId(View.generateViewId());
+            chip.setText(query);
+            chip.setChipCornerRadius(cornerRadius);
+            chip.setOnClickListener(v -> {
+                binding.etSearch.setText(query);
+                binding.etSearch.setSelection(query.length());
+            });
+            binding.chipGroupRecentSearches.addView(chip);
+        }
+    }
+
     private void rebuildLabelChips() {
         binding.chipGroupLabels.removeAllViews();
 
@@ -666,7 +697,8 @@ public class MainActivity extends BaseActivity {
     private void showManageLabelsDialog() {
         List<String> items = new ArrayList<>();
         items.add(getString(R.string.action_add_label));
-        for (RecipeLabelEntity label : allLabels) items.add(label.getName());
+        for (RecipeLabelEntity label : allLabels)
+            items.add(label.getName());
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.action_manage_labels)
                 .setItems(items.toArray(new CharSequence[0]), (dialog, which) -> {
@@ -682,7 +714,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private void showLabelActionsDialog(RecipeLabelEntity label) {
-        CharSequence[] actions = {getString(R.string.action_rename), getString(R.string.action_delete)};
+        CharSequence[] actions = { getString(R.string.action_rename), getString(R.string.action_delete) };
         new MaterialAlertDialogBuilder(this)
                 .setTitle(label.getName())
                 .setItems(actions, (dialog, which) -> {
@@ -703,7 +735,9 @@ public class MainActivity extends BaseActivity {
                 .show();
     }
 
-    private interface LabelNameCallback { void onName(String name); }
+    private interface LabelNameCallback {
+        void onName(String name);
+    }
 
     private void showLabelNameDialog(@StringRes int titleRes, String initial, LabelNameCallback callback) {
         EditText input = new EditText(this);
@@ -751,7 +785,8 @@ public class MainActivity extends BaseActivity {
         updateCategoryChipLabel(binding.chipFavorites, RecipeFilterHelper.CATEGORY_FAVORITES, R.string.cat_favorites);
         updateCategoryChipLabel(binding.chipQuick, RecipeFilterHelper.CATEGORY_QUICK, R.string.cat_quick);
         updateCategoryChipLabel(binding.chipBreakfast, RecipeFilterHelper.CATEGORY_BREAKFAST, R.string.cat_breakfast);
-        updateCategoryChipLabel(binding.chipMainCourse, RecipeFilterHelper.CATEGORY_MAIN_COURSE, R.string.cat_main_course);
+        updateCategoryChipLabel(binding.chipMainCourse, RecipeFilterHelper.CATEGORY_MAIN_COURSE,
+                R.string.cat_main_course);
         updateCategoryChipLabel(binding.chipSweets, RecipeFilterHelper.CATEGORY_SWEETS, R.string.cat_sweets);
         updateCategoryChipLabel(binding.chipSnacks, RecipeFilterHelper.CATEGORY_SNACKS, R.string.cat_snacks);
         updateCategoryChipLabel(binding.chipBeverages, RecipeFilterHelper.CATEGORY_BEVERAGES, R.string.cat_beverages);
@@ -813,8 +848,8 @@ public class MainActivity extends BaseActivity {
             new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.dialog_backup_reminder_title)
                     .setMessage(R.string.dialog_backup_reminder_message)
-                    .setPositiveButton(R.string.action_backup_now, (dialog, which) ->
-                            startActivity(new Intent(MainActivity.this, SettingsActivity.class)))
+                    .setPositiveButton(R.string.action_backup_now,
+                            (dialog, which) -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)))
                     .setNegativeButton(R.string.action_backup_reminder_later, null)
                     .show();
         } else {
