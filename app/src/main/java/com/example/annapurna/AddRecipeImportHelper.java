@@ -162,13 +162,10 @@ public final class AddRecipeImportHelper {
             parsed.needsManualEntry = true;
             return parsed;
         }
-        String sanitizedUrl = LinkWrapperAndSanitizerUtil.unwrapRedirectWrapper(cleanUrl);
-        String effectiveUrl = ImportNetworkUtil.isShortenerUrl(sanitizedUrl)
-                ? ImportNetworkUtil.resolveShortUrl(sanitizedUrl, cancelled)
-                : sanitizedUrl;
-        notifyStage(ImportStageListener.STAGE_RESOLVING);
+            }
+                notifyStage(ImportStageListener.STAGE_RESOLVING);
         String unwrappedUrl = LinkImportEnhancerUtil.stripTrackingParams(
-                LinkImportEnhancerUtil.unwrapAmpUrl(cleanUrl));
+                LinkImportEnhancerUtil.unwrapAmpUrl(LinkWrapperAndSanitizerUtil.unwrapRedirectWrapper(cleanUrl)));
         String effectiveUrl = ImportNetworkUtil.isShortenerUrl(unwrappedUrl)
                 ? ImportNetworkUtil.resolveShortUrl(unwrappedUrl, cancelled)
                 : unwrappedUrl;
