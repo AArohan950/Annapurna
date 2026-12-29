@@ -954,5 +954,24 @@
     <string name="import_tools_queue_domains_title">डोमेननुसार रांगेतील लिंक</string>
     <string name="import_stage_resolving">लिंक तपासत आहे…</string>
     <string name="import_stage_parsing_dom">रेसिपी कार्ड वाचत आहे…</string>
+    <string name="kitchen_tools_opt_pairings">सोबत वाढण्याचे पदार्थ</string>
+    <string name="kitchen_tools_opt_grain_swaps">निरोगी धान्य आणि पीठ पर्याय</string>
+    <string name="kitchen_tools_opt_restaurant_compare">घरगुती विरुद्ध हॉटेल तुलना</string>
+    <string name="pairing_empty_message">पर्यायांसाठी अधिक चटणी, कोशिंबीर किंवा भाकरी जोडा.</string>
+    <string name="pairing_in_vault_label">जतन केलेले: %1$s (%2$s)</string>
+    <string name="pairing_idea_label">सूचना: %1$s (%2$s)</string>
+    <string name="grain_swap_matched_header">या रेसिपीसाठी जुळणारे पर्याय:</string>
+    <string name="grain_swap_show_all">संपूर्ण यादी पहा</string>
+    <string name="restaurant_compare_cal_hint">हॉटेल कॅलरीज प्रति सर्व्हिंग</string>
+    <string name="restaurant_compare_price_hint">हॉटेल किंमत प्रति सर्व्हिंग</string>
+    <string name="restaurant_compare_home_price_hint">घरगुती खर्च प्रति सर्व्हिंग</string>
+    <string name="restaurant_compare_summary_format">प्रति सर्व्हिंग: %1$d kcal कमी (%2$d%%), बचत %3$s.\nएकूण: %4$d kcal कमी, बचत %5$s.</string>
+    <string name="restaurant_compare_saved">तुलना जतन केली</string>
+    <string name="restaurant_compare_inline_badge">हॉटेलपेक्षा: %1$d kcal कमी, बचत %2$s प्रति सर्व्हिंग</string>
+    <string name="meal_pacing_split_format">ना %1$d%% · दु %2$d%% · सं %3$d%% · रा %4$d%%</string>
+    <string name="meal_pacing_hint_light_morning">सकाळचा नाश्ता हलका आहे.</string>
+    <string name="meal_pacing_hint_heavy_dinner">रात्रीचे जेवण जड आहे.</string>
+    <string name="meal_pacing_hint_low_protein_morning">सकाळी प्रथिने कमी आहेत. अंडी, दही किंवा पनीर जोडा.</string>
+    <string name="meal_pacing_hint_balanced">दिवसभर संतुलित आहार वितरण.</string>
 </resources>
 

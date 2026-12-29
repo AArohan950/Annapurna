@@ -1295,6 +1295,20 @@ public class RecipeDetailActivity extends BaseActivity {
             if (!allergens.isEmpty()) {
                 display.append("\nAllergens: ").append(android.text.TextUtils.join(", ", allergens));
             }
+            SmartPairingAndSwapUtil.RestaurantComparison comp =
+                    SmartPairingAndSwapUtil.loadComparison(
+                            this, recipe.getId(), Math.max(1, recipe.getCookCount()));
+            if (comp != null) {
+                SmartPairingAndSwapUtil.ComparisonSummary cs =
+                        SmartPairingAndSwapUtil.computeComparisonSummary(
+                                (int) Math.round(parseMacroDouble(recipe.getCalories())), comp);
+                if (cs.hasData) {
+                    display.append("\n").append(getString(
+                            R.string.restaurant_compare_inline_badge,
+                            cs.caloriesSavedPerServing,
+                            String.format(Locale.ROOT, "%.0f", cs.moneySavedPerServing)));
+                }
+            }
             binding.macroRadarChart.setRatios(radar);
             binding.txtDetailNutrition.setText(display.toString());
             binding.txtNutritionBreakdownTable.setText(getString(
@@ -1308,6 +1322,11 @@ public class RecipeDetailActivity extends BaseActivity {
             binding.cardNutrition.setOnClickListener(v -> {
                 boolean show = binding.txtNutritionBreakdownTable.getVisibility() != View.VISIBLE;
                 binding.txtNutritionBreakdownTable.setVisibility(show ? View.VISIBLE : View.GONE);
+            });
+            binding.cardNutrition.setOnLongClickListener(v -> {
+                KitchenToolsDialogHelper.showRestaurantComparisonDialog(
+                        this, recipe, () -> populateNutrition(recipe));
+                return true;
             });
             binding.txtDetailNutrition.setOnClickListener(v ->
                     RecipeDetailDialogHelper.showOriginalTranslationDialogIfAvailable(this, recipe));

@@ -954,5 +954,24 @@
     <string name="import_tools_queue_domains_title">Queued links by domain</string>
     <string name="import_stage_resolving">Resolving link…</string>
     <string name="import_stage_parsing_dom">Parsing recipe card…</string>
+    <string name="kitchen_tools_opt_pairings">Accompaniments and pairings</string>
+    <string name="kitchen_tools_opt_grain_swaps">Glycemic grain and flour swaps</string>
+    <string name="kitchen_tools_opt_restaurant_compare">Homemade vs restaurant comparison</string>
+    <string name="pairing_empty_message">Add more chutneys, raitas, or breads to see vault matches.</string>
+    <string name="pairing_in_vault_label">Saved: %1$s (%2$s)</string>
+    <string name="pairing_idea_label">Idea: %1$s (%2$s)</string>
+    <string name="grain_swap_matched_header">Matches found in this recipe:</string>
+    <string name="grain_swap_show_all">Show full guide</string>
+    <string name="restaurant_compare_cal_hint">Estimated restaurant kcal per serving</string>
+    <string name="restaurant_compare_price_hint">Estimated takeout price per serving</string>
+    <string name="restaurant_compare_home_price_hint">Estimated homemade cost per serving</string>
+    <string name="restaurant_compare_summary_format" tools:ignore="PluralsCandidate">Per serving: %1$d kcal lighter (%2$d%%), saves %3$s.\nCumulative: %4$d kcal lighter, saves %5$s.</string>
+    <string name="restaurant_compare_saved">Comparison updated</string>
+    <string name="restaurant_compare_inline_badge" tools:ignore="PluralsCandidate">Vs takeout: %1$d kcal lighter, saves %2$s per serving</string>
+    <string name="meal_pacing_split_format" tools:ignore="PluralsCandidate">B %1$d%% · L %2$d%% · S %3$d%% · D %4$d%%</string>
+    <string name="meal_pacing_hint_light_morning">Light morning. Consider adding breakfast energy.</string>
+    <string name="meal_pacing_hint_heavy_dinner">Heavy dinner share. Balancing lunch may feel lighter.</string>
+    <string name="meal_pacing_hint_low_protein_morning">Low morning protein. Eggs, curd, or paneer help.</string>
+    <string name="meal_pacing_hint_balanced">Balanced pacing across the day.</string>
 </resources>
 
