@@ -72,12 +72,12 @@ public final class ImportToolsDialogHelper {
                 context.getString(R.string.import_tools_opt_history),
                 context.getString(R.string.import_tools_opt_diagnostics),
                 context.getString(R.string.import_tools_opt_webview),
-                context.getString(R.string.import_tools_opt_bookmarks),
-                context.getString(R.string.import_tools_opt_scorecard),
-                context.getString(R.string.import_tools_opt_privacy_wifi),
                 context.getString(R.string.import_tools_opt_domain_rules),
                 context.getString(R.string.import_tools_opt_rss_feed),
-                context.getString(R.string.import_tools_opt_queue_domains)
+                context.getString(R.string.import_tools_opt_queue_domains),
+                context.getString(R.string.import_tools_opt_bookmarks),
+                context.getString(R.string.import_tools_opt_scorecard),
+                context.getString(R.string.import_tools_opt_privacy_wifi)
         };
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.import_tools_title)
@@ -108,24 +108,24 @@ public final class ImportToolsDialogHelper {
                             showAssistedWebViewDialog(context, callbacks);
                             break;
                         case 8:
-                            showBookmarksImportDialog(context);
-                            break;
-                        case 9:
-                            showDomainScorecardDialog(context);
-                            break;
-                        case 10:
-                            showPrivacyAndWifiDialog(context);
-break;
-case 11:
                             showDomainCleanupRuleDialog(context, callbacks);
                             break;
-                        case 12:
+                        case 9:
                             showRssFeedImportDialog(context);
                             break;
-                        case 13:
-                            showQueueDomainSummaryDialog(contex);
+                        case 10:
+                            showQueueDomainSummaryDialog(context);
                             break;
-                        default:
+                        case 11:
+                    showBookmarksImportDialog(context);
+                    break;
+                case 12:
+                    showDomainScorecardDialog(context);
+                    break;
+                case 13:
+                    showPrivacyAndWifiDialog(context);
+                    break;
+                default:
                             break;
                     }
                 })
@@ -545,38 +545,6 @@ case 11:
                 .show();
     }
 
-    private static void showPrivacyAndWifiDialog(Context context) {
-        String[] labels = {
-                context.getString(R.string.import_tools_privacy_strict),
-                context.getString(R.string.import_tools_privacy_wifi_only),
-                context.getString(R.string.import_tools_privacy_clipboard_pill)
-        };
-        boolean[] checked = {
-                ImportPrivacyAndReliabilityUtil.isStrictPrivacyMode(context),
-                ImportPrivacyAndReliabilityUtil.isWifiOnlyQueueEnabled(context),
-                ImportPrivacyAndReliabilityUtil.isClipboardPromptEnabled(context)
-        };
-        new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.import_tools_opt_privacy_wifi)
-                .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> checked[which] = isChecked)
-                .setPositiveButton(R.string.action_save, (d, w) -> {
-                    ImportPrivacyAndReliabilityUtil.setStrictPrivacyMode(context, checked[0]);
-                    ImportPrivacyAndReliabilityUtil.setWifiOnlyQueueEnabled(context, checked[1]);
-                    ImportPrivacyAndReliabilityUtil.setClipboardPromptEnabled(context, checked[2]);
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private static String decodeJsString(String raw) {
-        try {
-            org.json.JSONArray arr = new org.json.JSONArray("[" + raw + "]");
-            return arr.optString(0, "");
-        } catch (Exception e) {
-            return raw;
-        }
-    }
-}
     private static void showBookmarksImportDialog(Context context) {
         EditText input = new EditText(context);
         input.setMinLines(4);
@@ -620,9 +588,6 @@ case 11:
                 .show();
     }
 
-                .show();
-    }
-
     private static void showPrivacyAndWifiDialog(Context context) {
         String[] labels = {
                 context.getString(R.string.import_tools_privacy_strict),
@@ -643,49 +608,6 @@ case 11:
                     ImportPrivacyAndReliabilityUtil.setClipboardPromptEnabled(context, checked[2]);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private static void showBookmarksImportDialog(Context context) {
-        EditText input = new EditText(context);
-        input.setMinLines(4);
-        int pad = Math.round(UiPolishHelper.dpToPx(context, 16));
-        LinearLayout box = new LinearLayout(context);
-        box.setPadding(pad, pad / 2, pad, 0);
-        box.addView(input, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.import_tools_bookmarks_title)
-                .setView(box)
-                .setPositiveButton(R.string.action_add, (d, w) -> {
-                    List<LinkWrapperAndSanitizerUtil.DiscoveredLink> links =
-                            LinkWrapperAndSanitizerUtil.parseBookmarksHtml(input.getText().toString());
-                    if (links.isEmpty()) {
-                        Toast.makeText(context, R.string.import_tools_bookmarks_empty, Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    int added = 0;
-                    for (LinkWrapperAndSanitizerUtil.DiscoveredLink link : links) {
-                        if (ImportQueueStore.enqueue(context, link.url)) {
-                            added++;
-                        }
-                    }
-                    Toast.makeText(context,
-                            context.getString(R.string.import_tools_bookmarks_queued, added),
-                            Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private static void showDomainScorecardDialog(Context context) {
-        String card = ImportPrivacyAndReliabilityUtil.formatDomainReliabilityScorecard(context);
-        new MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.import_tools_scorecard_title)
-                .setMessage(card.isEmpty()
-                        ? context.getString(R.string.import_tools_scorecard_empty)
-                        : card)
-                .setPositiveButton(android.R.string.ok, null)
                 .show();
     }
 
