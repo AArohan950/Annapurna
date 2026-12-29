@@ -24,10 +24,6 @@ import java.util.regex.Pattern;
  */
 public final class SmartInputAndVisionUtil {
 
-    private static final Pattern QTY_UNIT_ITEM = Pattern.compile(
-            "^(\\d+(?:\\.\\d+)?|half|a|an|one|two|three|four|five|dozen)\\s*"
-                    + "(dozen|kg|g|gm|grams|ml|l|litre|liter|packet|packets|pack|box|bunch|cup|cups|tbsp|tsp)?\\s+(.+)$");
-
     private SmartInputAndVisionUtil() {
     }
 
@@ -83,12 +79,10 @@ public final class SmartInputAndVisionUtil {
 
             String qtyText = "";
             String itemName = rest.trim();
-            Matcher m = QTY_UNIT_ITEM.matcher(itemName.toLowerCase(Locale.ROOT));
-            if (m.find()) {
-                String num = normalizeWordNumber(m.group(1));
-                String unit = m.group(2) != null ? m.group(2).trim() : "";
-                qtyText = unit.isEmpty() ? num : (num + " " + unit);
-                itemName = m.group(3).trim();
+            String[] parsedQty = splitQuantityUnitAndItem(itemName);
+            if (parsedQty != null) {
+                qtyText = parsedQty[0];
+                itemName = parsedQty[1];
             }
             if (!itemName.isEmpty()) {
                 commands.add(new ParsedKitchenCommand(action, capitalize(itemName), qtyText));
@@ -255,7 +249,15 @@ public final class SmartInputAndVisionUtil {
                             : secs + " seconds remaining.");
         }
         if (q.startsWith("how much ") || q.contains("quantity of ")) {
-            String target = q.replaceFirst(".*?(how much|quantity of)\\s+", "").replace("?", "").trim();
+            int markerIdx = q.indexOf("how much ");
+            int skipLen = "how much ".length();
+            if (markerIdx < 0) {
+                markerIdx = q.indexOf("quantity of ");
+                skipLen = "quantity of ".length();
+            }
+            String target = markerIdx >= 0
+                    ? q.substring(markerIdx + skipLen).replace("?", "").trim()
+                    : "";
             if (recipe != null && recipe.getIngredients() != null && !target.isEmpty()) {
                 for (String line : recipe.getIngredients().split("\\r?\\n")) {
                     if (line.toLowerCase(Locale.ROOT).contains(target)) {
@@ -324,11 +326,11 @@ public final class SmartInputAndVisionUtil {
         String stepBlock = "";
 
         if (ingIdx > 0) {
-            title = capitalize(clean.substring(0, ingIdx).replaceFirst("[,.;:\\s]+$", "").trim());
+            title = capitalize(trimTrailingPunctuation(clean.substring(0, ingIdx)));
             int afterIng = ingIdx + (low.startsWith("ingredients are", ingIdx) ? "ingredients are".length() : "ingredients:".length());
             if (stepIdx > afterIng) {
                 ingBlock = clean.substring(afterIng, stepIdx).trim();
-                stepBlock = clean.substring(stepIdx).replaceFirst("(?i)^(first step|steps:|method:)\\s*", "").trim();
+                stepBlock = stripLeadingStepMarker(clean.substring(stepIdx));
             } else {
                 ingBlock = clean.substring(afterIng).trim();
             }
@@ -337,9 +339,102 @@ public final class SmartInputAndVisionUtil {
             stepBlock = clean;
         }
 
-        String formattedIng = ingBlock.replaceAll("[,;]+\\s*", "\n").trim();
-        String formattedSteps = stepBlock.replaceAll("(?i)\\s+(?:then|next|after that)\\s+", "\n").trim();
+        String formattedIng = splitCsvToLines(ingBlock);
+        String formattedSteps = splitStepConnectors(stepBlock);
         return new ParsedDictatedRecipe(title, servings, cookMinutes, formattedIng, formattedSteps);
+    }
+
+    @Nullable
+    private static String[] splitQuantityUnitAndItem(String raw) {
+        if (raw == null || raw.isEmpty()) return null;
+        String[] tokens = raw.trim().split("\\s+");
+        if (tokens.length < 2) return null;
+        String first = tokens[0].toLowerCase(Locale.ROOT);
+        boolean isNumWord = first.equals("half") || first.equals("a") || first.equals("an")
+                || first.equals("one") || first.equals("two") || first.equals("three")
+                || first.equals("four") || first.equals("five") || first.equals("dozen");
+        boolean isDigits = first.matches("\\d+(?:\\.\\d+)?");
+        if (!isNumWord && !isDigits) return null;
+
+        String num = normalizeWordNumber(first);
+        String unit = "";
+        int itemStart = 1;
+        if (tokens.length >= 3 && isKnownUnit(tokens[1].toLowerCase(Locale.ROOT))) {
+            unit = tokens[1];
+            itemStart = 2;
+        }
+        StringBuilder item = new StringBuilder();
+        for (int i = itemStart; i < tokens.length; i++) {
+            if (item.length() > 0) item.append(' ');
+            item.append(tokens[i]);
+        }
+        String itemText = item.toString().trim();
+        if (itemText.isEmpty()) return null;
+        String qty = unit.isEmpty() ? num : (num + " " + unit);
+        return new String[]{qty, itemText};
+    }
+
+    private static boolean isKnownUnit(String token) {
+        return token.equals("dozen") || token.equals("kg") || token.equals("g")
+                || token.equals("gm") || token.equals("grams") || token.equals("ml")
+                || token.equals("l") || token.equals("litre") || token.equals("liter")
+                || token.equals("packet") || token.equals("packets") || token.equals("pack")
+                || token.equals("box") || token.equals("bunch") || token.equals("cup")
+                || token.equals("cups") || token.equals("tbsp") || token.equals("tsp");
+    }
+
+    private static String trimTrailingPunctuation(String input) {
+        int end = input.length();
+        while (end > 0) {
+            char c = input.charAt(end - 1);
+            if (c == ',' || c == '.' || c == ';' || c == ':' || Character.isWhitespace(c)) {
+                end--;
+            } else {
+                break;
+            }
+        }
+        return input.substring(0, end).trim();
+    }
+
+    private static String stripLeadingStepMarker(String raw) {
+        String low = raw.toLowerCase(Locale.ROOT);
+        if (low.startsWith("first step")) return raw.substring("first step".length()).trim();
+        if (low.startsWith("steps:")) return raw.substring("steps:".length()).trim();
+        if (low.startsWith("method:")) return raw.substring("method:".length()).trim();
+        return raw.trim();
+    }
+
+    private static String splitCsvToLines(String raw) {
+        StringBuilder sb = new StringBuilder();
+        for (String part : raw.split("[,;]")) {
+            String trimmed = part.trim();
+            if (!trimmed.isEmpty()) {
+                if (sb.length() > 0) sb.append('\n');
+                sb.append(trimmed);
+            }
+        }
+        return sb.toString();
+    }
+
+    private static String splitStepConnectors(String raw) {
+        String working = raw.trim();
+        String[] connectors = new String[]{" after that ", " then ", " next "};
+        for (String conn : connectors) {
+            StringBuilder out = new StringBuilder();
+            String low = working.toLowerCase(Locale.ROOT);
+            int pos = 0;
+            while (pos < working.length()) {
+                int hit = low.indexOf(conn, pos);
+                if (hit < 0) {
+                    out.append(working.substring(pos));
+                    break;
+                }
+                out.append(working.substring(pos, hit)).append('\n');
+                pos = hit + conn.length();
+            }
+            working = out.toString();
+        }
+        return working.trim();
     }
 
     /** Enhances photographed recipe page contrast and evens out dim shadows locally. */
