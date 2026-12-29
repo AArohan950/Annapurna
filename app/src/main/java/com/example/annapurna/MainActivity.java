@@ -414,12 +414,20 @@ public class MainActivity extends BaseActivity {
         boolean isLocalVideo = videoPath != null && !videoPath.trim().isEmpty()
                 && LinkParserUtil.SOURCE_LOCAL.equalsIgnoreCase(recipe.getVideoSource())
                 && !videoPath.startsWith("http");
+        binding.imgDetailPaneThumb.setContentDescription(
+                getString(R.string.desc_recipe_photo_for, recipe.getName()));
         if (thumbUrl != null && !thumbUrl.trim().isEmpty()) {
             binding.cardDetailPaneThumb.setVisibility(View.VISIBLE);
-            Glide.with(this).load(thumbUrl.trim()).into(binding.imgDetailPaneThumb);
+            Glide.with(this).load(thumbUrl.trim())
+                    .placeholder(RecipeImagePlaceholder.create(binding.imgDetailPaneThumb))
+                    .error(RecipeImagePlaceholder.create(binding.imgDetailPaneThumb))
+                    .into(binding.imgDetailPaneThumb);
         } else if (isLocalVideo) {
             binding.cardDetailPaneThumb.setVisibility(View.VISIBLE);
-            Glide.with(this).load(android.net.Uri.parse(videoPath)).into(binding.imgDetailPaneThumb);
+            Glide.with(this).load(android.net.Uri.parse(videoPath))
+                    .placeholder(RecipeImagePlaceholder.create(binding.imgDetailPaneThumb))
+                    .error(RecipeImagePlaceholder.create(binding.imgDetailPaneThumb))
+                    .into(binding.imgDetailPaneThumb);
         } else {
             binding.cardDetailPaneThumb.setVisibility(View.GONE);
             Glide.with(this).clear(binding.imgDetailPaneThumb);
