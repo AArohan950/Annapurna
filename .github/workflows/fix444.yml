@@ -1,5 +1,8 @@
 name: Fix444
-on: workflow_dispatch
+on:
+  push:
+    branches: [feat/link-import-wave-2]
+    paths: [.github/workflows/fix444.yml]
 permissions:
   contents: write
 jobs:
@@ -18,7 +21,7 @@ jobs:
           git show origin/master:$P > $P
           git show 8fd1e22:$P > /tmp/old.java
           python3 - <<'PY'
-          import pathlib, re
+          import pathlib
           p=pathlib.Path('app/src/main/java/com/example/annapurna/ImportToolsDialogHelper.java')
           s=p.read_text(); old=pathlib.Path('/tmp/old.java').read_text()
           start=old.index('    private static void showBookmarksImportDialog')
