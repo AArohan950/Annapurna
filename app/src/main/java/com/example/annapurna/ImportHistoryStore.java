@@ -86,6 +86,28 @@ public final class ImportHistoryStore {
         save(context, entries);
     }
 
+    public static synchronized void clear(Context context) {
+        if (context == null) return;
+        prefs(context).edit().remove(KEY_ENTRIES).apply();
+    }
+
+    /** Searches import history by title, URL, or source filter. */
+    public static synchronized List<Entry> search(Context context, String query, String sourceFilter) {
+        List<Entry> all = list(context);
+        String q = query == null ? "" : query.trim().toLowerCase(java.util.Locale.ROOT);
+        String src = sourceFilter == null ? "" : sourceFilter.trim().toUpperCase(java.util.Locale.ROOT);
+        List<Entry> out = new ArrayList<>();
+        for (Entry e : all) {
+            boolean matchesSource = src.isEmpty() || "ALL".equals(src)
+                    || e.source.toUpperCase(java.util.Locale.ROOT).equals(src);
+            boolean matchesQuery = q.isEmpty()
+                    || e.title.toLowerCase(java.util.Locale.ROOT).contains(q)
+                    || e.url.toLowerCase(java.util.Locale.ROOT).contains(q);
+            if (matchesSource && matchesQuery) out.add(e);
+        }
+        return out;
+    }
+
     static String encode(List<Entry> entries) {
         JSONArray array = new JSONArray();
         for (Entry e : entries) {

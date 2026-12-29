@@ -230,6 +230,64 @@ public class RecipeEntity {
         this.servings = servings > 0 ? servings : RecipeScalerUtil.DEFAULT_BASE_SERVINGS;
     }
 
+    // MICRONUTRIENTS, PROVENANCE, ORIGINAL TRANSLATION, AND CULINARY SIGNALS (Schema v11)
+    private String fiber;
+    private String sugar;
+    private String sodium;
+    private String saturatedFat;
+    private String servingWeightGrams;
+    private String nutritionSource;
+    private String sourceLanguage;
+    private String originalName;
+    private String originalIngredients;
+    private String originalInstructions;
+    private String cookware;
+    private String dietaryTags;
+    private String yieldText;
+    private int introSkipSeconds;
+
+    public String getFiber() { return fiber; }
+    public void setFiber(String fiber) { this.fiber = fiber; }
+
+    public String getSugar() { return sugar; }
+    public void setSugar(String sugar) { this.sugar = sugar; }
+
+    public String getSodium() { return sodium; }
+    public void setSodium(String sodium) { this.sodium = sodium; }
+
+    public String getSaturatedFat() { return saturatedFat; }
+    public void setSaturatedFat(String saturatedFat) { this.saturatedFat = saturatedFat; }
+
+    public String getServingWeightGrams() { return servingWeightGrams; }
+    public void setServingWeightGrams(String servingWeightGrams) { this.servingWeightGrams = servingWeightGrams; }
+
+    public String getNutritionSource() { return nutritionSource; }
+    public void setNutritionSource(String nutritionSource) { this.nutritionSource = nutritionSource; }
+
+    public String getSourceLanguage() { return sourceLanguage; }
+    public void setSourceLanguage(String sourceLanguage) { this.sourceLanguage = sourceLanguage; }
+
+    public String getOriginalName() { return originalName; }
+    public void setOriginalName(String originalName) { this.originalName = originalName; }
+
+    public String getOriginalIngredients() { return originalIngredients; }
+    public void setOriginalIngredients(String originalIngredients) { this.originalIngredients = originalIngredients; }
+
+    public String getOriginalInstructions() { return originalInstructions; }
+    public void setOriginalInstructions(String originalInstructions) { this.originalInstructions = originalInstructions; }
+
+    public String getCookware() { return cookware; }
+    public void setCookware(String cookware) { this.cookware = cookware; }
+
+    public String getDietaryTags() { return dietaryTags; }
+    public void setDietaryTags(String dietaryTags) { this.dietaryTags = dietaryTags; }
+
+    public String getYieldText() { return yieldText; }
+    public void setYieldText(String yieldText) { this.yieldText = yieldText; }
+
+    public int getIntroSkipSeconds() { return introSkipSeconds; }
+    public void setIntroSkipSeconds(int introSkipSeconds) { this.introSkipSeconds = Math.max(0, introSkipSeconds); }
+
     public List<String> getLabelNames() { return new ArrayList<>(labelNames); }
     public void setLabelNames(List<String> names) {
         this.labelNames = names != null ? new ArrayList<>(names) : new ArrayList<>();

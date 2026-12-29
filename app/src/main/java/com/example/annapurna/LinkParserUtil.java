@@ -4,12 +4,14 @@
 package com.example.annapurna;
 
 import java.io.UnsupportedEncodingException;
+import java.net.IDN;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -25,13 +27,19 @@ public class LinkParserUtil {
     public static final String SOURCE_FACEBOOK = "FACEBOOK";
     public static final String SOURCE_X = "X";
     public static final String SOURCE_PINTEREST = "PINTEREST";
+    public static final String SOURCE_REDDIT = "REDDIT";
+    public static final String SOURCE_SUBSTACK = "SUBSTACK";
+    public static final String SOURCE_THREADS = "THREADS";
+    public static final String SOURCE_VIMEO = "VIMEO";
+    public static final String SOURCE_DAILYMOTION = "DAILYMOTION";
     public static final String EMBED_APP_ORIGIN = "https://com.example.annapurna";
 
     private static final Pattern URL_PATTERN = Pattern.compile("(https?://\\S+)", Pattern.CASE_INSENSITIVE);
     private static final Pattern BARE_SOCIAL_URL_PATTERN = Pattern.compile(
-            "(?<![A-Za-z0-9._/-])((?:www\\.|m\\.|music\\.|vm\\.|vt\\.|mobile\\.)?"
+            "(?<![A-Za-z0-9._/-])((?:www\\.|m\\.|music\\.|vm\\.|vt\\.|mobile\\.|old\\.)?"
                     + "(?:youtube\\.com|youtu\\.be|instagram\\.com|tiktok\\.com|facebook\\.com|fb\\.watch"
-                    + "|x\\.com|twitter\\.com|t\\.co|pinterest\\.[a-z.]+|pin\\.it)"
+                    + "|x\\.com|twitter\\.com|t\\.co|pinterest\\.[a-z.]+|pin\\.it"
+                    + "|reddit\\.com|threads\\.net|vimeo\\.com|dailymotion\\.com)"
                     + "(?![A-Za-z0-9-]|\\.[A-Za-z0-9])(?:/\\S*)?)",
             Pattern.CASE_INSENSITIVE
     );
@@ -43,13 +51,14 @@ public class LinkParserUtil {
     private static final Pattern SHORT_CODE = Pattern.compile("^[A-Za-z0-9_-]{4,64}$");
     private static final Pattern SOCIAL_USERNAME = Pattern.compile("^@?[A-Za-z0-9._-]{1,50}$");
     private static final Pattern PINTEREST_HOST = Pattern.compile(
-            "^(?:www\\.)?pinterest\\.(?:com|co\\.uk|ca|com\\.au|de|fr|es|it|nl|se|dk|no|fi|ch|at|be|ie|nz|jp|kr|mx|br|cl|co|pe|ph)$");
+            "^(?:www\\.)?pinterest\\.(?:com|in|co\\.in|co\\.uk|ca|com\\.au|de|fr|es|it|nl|se|dk|no|fi|ch|at|be|ie|nz|pl|pt|ru|za|jp|kr|mx|br|cl|co|pe|ph)$");
 
     private static final Set<String> YOUTUBE_HOSTS = new HashSet<>(Arrays.asList(
             "youtube.com",
             "www.youtube.com",
             "m.youtube.com",
             "music.youtube.com",
+            "studio.youtube.com",
             "youtube-nocookie.com",
             "www.youtube-nocookie.com"
     ));
@@ -89,7 +98,9 @@ public class LinkParserUtil {
             "mc_cid", "mc_eid", "igsh", "igshid", "si", "feature", "ref", "ref_src",
             "ref_url", "_ga", "_gl", "li_fat_id", "vero_id", "rb_clickid", "s_cid",
             "mkt_tok", "pk_campaign", "pk_kwd", "piwik_campaign", "spm", "share_id",
-            "trk", "trkcampaign", "hmb_campaign", "hmb_medium", "hmb_source"
+            "trk", "trkcampaign", "hmb_campaign", "hmb_medium", "hmb_source",
+            "t", "s", "app", "is_from_webapp", "sender_device", "rdid", "share_url",
+            "epik", "invite_code", "pp", "ab_channel", "list", "index", "start_radio"
     ));
 
     // Extract raw HTTP/HTTPS URL (or bare YouTube/Instagram link) from text shared by external apps
@@ -126,6 +137,58 @@ public class LinkParserUtil {
             }
         }
         return "";
+    }
+
+    /**
+     * Extracts every unique web URL found in shared text blocks (useful for
+     * WhatsApp messages or multi-link shares containing profiles plus recipe links).
+     */
+    public static List<String> extractAllUrls(String... candidates) {
+        LinkedHashSet<String> found = new LinkedHashSet<>();
+        if (candidates == null) return new ArrayList<>();
+        for (String candidate : candidates) {
+            if (candidate == null || candidate.trim().isEmpty()) continue;
+            Matcher matcher = URL_PATTERN.matcher(candidate);
+            while (matcher.find()) {
+                String clean = trimTrailingPunctuation(matcher.group(1));
+                if (!clean.isEmpty()) found.add(clean);
+            }
+            if (found.isEmpty()) {
+                Matcher bareMatcher = BARE_SOCIAL_URL_PATTERN.matcher(candidate);
+                while (bareMatcher.find()) {
+                    String clean = trimTrailingPunctuation(bareMatcher.group(1));
+                    if (!clean.isEmpty()) found.add("https://" + clean);
+                }
+            }
+        }
+        return new ArrayList<>(found);
+    }
+
+    /**
+     * Extracts a YouTube start timestamp (e.g. ?t=120s, ?t=2m10s, ?start=90) in seconds,
+     * or 0 when absent.
+     */
+    public static int extractYouTubeTimestampSeconds(String rawUrl) {
+        URI uri = parseWebUri(rawUrl);
+        if (uri == null || !isYouTubeHost(hostOf(uri))) return 0;
+        String t = queryParam(uri, "t");
+        if (t == null || t.isEmpty()) t = queryParam(uri, "start");
+        if (t == null || t.isEmpty()) return 0;
+        String clean = t.trim().toLowerCase(Locale.ROOT);
+        try {
+            if (clean.matches("\\d+s?")) {
+                return Integer.parseInt(clean.replace("s", ""));
+            }
+            Matcher hm = Pattern.compile("(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s)?").matcher(clean);
+            if (hm.matches()) {
+                int h = hm.group(1) != null ? Integer.parseInt(hm.group(1)) : 0;
+                int m = hm.group(2) != null ? Integer.parseInt(hm.group(2)) : 0;
+                int s = hm.group(3) != null ? Integer.parseInt(hm.group(3)) : 0;
+                return h * 3600 + m * 60 + s;
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        return 0;
     }
 
     /**
@@ -299,10 +362,13 @@ public class LinkParserUtil {
     public static boolean isSocialSource(String source) {
         return SOURCE_YOUTUBE.equals(source) || SOURCE_INSTAGRAM.equals(source)
                 || SOURCE_TIKTOK.equals(source) || SOURCE_FACEBOOK.equals(source)
-                || SOURCE_X.equals(source) || SOURCE_PINTEREST.equals(source);
+                || SOURCE_X.equals(source) || SOURCE_PINTEREST.equals(source)
+                || SOURCE_REDDIT.equals(source) || SOURCE_SUBSTACK.equals(source)
+                || SOURCE_THREADS.equals(source) || SOURCE_VIMEO.equals(source)
+                || SOURCE_DAILYMOTION.equals(source);
     }
 
-    /** True when the link points at one specific TikTok/Facebook/X/Pinterest post. */
+    /** True when the link points at one specific social video or post. */
     public static boolean isValidSocialPostUrl(String url) {
         URI uri = parseWebUri(url);
         if (uri == null) return false;
@@ -314,8 +380,8 @@ public class LinkParserUtil {
 
     /**
      * Public oEmbed endpoint for platforms that offer one without a token
-     * (TikTok, X, Pinterest), or null when there is none (Facebook needs a
-     * token, so its links go through the OpenGraph page fetch instead).
+     * (TikTok, X, Pinterest, Vimeo, Dailymotion, Reddit), or null when there
+     * is none (Facebook, Substack, and Threads go through page fetch instead).
      */
     public static String getSocialOEmbedUrl(String cleanUrl, String source) {
         if (cleanUrl == null || cleanUrl.isEmpty()) return null;
@@ -326,6 +392,12 @@ public class LinkParserUtil {
             endpoint = "https://publish.twitter.com/oembed?url=";
         } else if (SOURCE_PINTEREST.equals(source)) {
             endpoint = "https://www.pinterest.com/oembed.json?url=";
+        } else if (SOURCE_VIMEO.equals(source)) {
+            endpoint = "https://vimeo.com/api/oembed.json?url=";
+        } else if (SOURCE_DAILYMOTION.equals(source)) {
+            endpoint = "https://www.dailymotion.com/services/oembed?url=";
+        } else if (SOURCE_REDDIT.equals(source)) {
+            endpoint = "https://www.reddit.com/oembed?url=";
         } else {
             return null;
         }
@@ -559,6 +631,24 @@ public class LinkParserUtil {
         if (FACEBOOK_HOSTS.contains(host)) return SOURCE_FACEBOOK;
         if (X_HOSTS.contains(host)) return SOURCE_X;
         if (isPinterestHost(host)) return SOURCE_PINTEREST;
+        if ("reddit.com".equals(host) || "www.reddit.com".equals(host)
+                || "old.reddit.com".equals(host) || "m.reddit.com".equals(host)) {
+            return SOURCE_REDDIT;
+        }
+        if (host.endsWith(".substack.com") || "substack.com".equals(host)) {
+            return SOURCE_SUBSTACK;
+        }
+        if ("threads.net".equals(host) || "www.threads.net".equals(host)) {
+            return SOURCE_THREADS;
+        }
+        if ("vimeo.com".equals(host) || "www.vimeo.com".equals(host)
+                || "player.vimeo.com".equals(host)) {
+            return SOURCE_VIMEO;
+        }
+        if ("dailymotion.com".equals(host) || "www.dailymotion.com".equals(host)
+                || "dai.ly".equals(host)) {
+            return SOURCE_DAILYMOTION;
+        }
         return null;
     }
 
@@ -720,7 +810,33 @@ public class LinkParserUtil {
         try {
             uri = URI.create(extracted);
         } catch (IllegalArgumentException e) {
-            return null;
+            try {
+                // Handle unescaped spaces or Unicode characters in regional blog URLs.
+                String encoded = extracted.replace(" ", "%20");
+                int schemeEnd = encoded.indexOf("://");
+                if (schemeEnd > 0) {
+                    String schemePart = encoded.substring(0, schemeEnd).toLowerCase(Locale.ROOT);
+                    String rest = encoded.substring(schemeEnd + 3);
+                    int pathStart = rest.indexOf('/');
+                    String authority = pathStart >= 0 ? rest.substring(0, pathStart) : rest;
+                    String pathAndQuery = pathStart >= 0 ? rest.substring(pathStart) : "";
+                    String asciiHost = IDN.toASCII(authority);
+                    StringBuilder safeTail = new StringBuilder(pathAndQuery.length());
+                    for (int i = 0; i < pathAndQuery.length(); i++) {
+                        char c = pathAndQuery.charAt(i);
+                        if (c > 0x7F) {
+                            safeTail.append(URLEncoder.encode(String.valueOf(c), StandardCharsets.UTF_8.name()));
+                        } else {
+                            safeTail.append(c);
+                        }
+                    }
+                    uri = URI.create(schemePart + "://" + asciiHost + safeTail);
+                } else {
+                    return null;
+                }
+            } catch (Exception fallbackEx) {
+                return null;
+            }
         }
         String scheme = uri.getScheme();
         if (scheme == null || (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme))) {
