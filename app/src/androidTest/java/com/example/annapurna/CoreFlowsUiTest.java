@@ -7,18 +7,18 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.view.View;
-import android.view.View;
+
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
-import androidx.test.espresso.IdlingRegistry;
+import androidx.test.espresso.IdlingRegistry; import androidx.test.espresso.UiController; import androidx.test.espresso.ViewAction;
 import androidx.test.espresso.IdlingResource;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import org.junit.Before;
+import org.hamcrest.Matcher; import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
