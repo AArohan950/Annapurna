@@ -80,6 +80,7 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_garnish),
                 activity.getString(R.string.kitchen_tools_opt_math_guides),
                 activity.getString(R.string.kitchen_tools_opt_suite_hub)
+                activity.getString(R.string.smart_hub_title)
         };
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.kitchen_tools_group_cooking)
@@ -123,6 +124,7 @@ public final class KitchenToolsDialogHelper {
                             break;
                         case 12:
                             showKitchenSuiteHubDialog(activity, recipe);
+                            SmartIntelligenceDialogHelper.showHub(activity, recipe, currentStepIndex);
                             break;
                         default:
                             break;
@@ -143,16 +145,16 @@ public final class KitchenToolsDialogHelper {
                 .setTitle(R.string.kitchen_tools_group_nutrition)
                 .setItems(options, (dialog, which) -> {
                     switch (which) {
-                        case 0:
+                        case 13:
                             showDietaryAndPlateDialog(activity, recipe);
                             break;
-                        case 1:
+                        case 14:
                             showPortionCalculatorDialog(activity, recipe);
                             break;
-                        case 2:
+                        case 15:
                             showHydrationDialog(activity);
                             break;
-                        case 3:
+                        case 16:
                             showSeasonsAndMilestonesDialog(activity);
                             break;
                         default:
@@ -179,28 +181,28 @@ public final class KitchenToolsDialogHelper {
                 .setTitle(R.string.kitchen_tools_group_sharing)
                 .setItems(options, (dialog, which) -> {
                     switch (which) {
-                        case 0:
+                        case 17:
                             shareRecipeCardPng(activity, recipe);
                             break;
-                        case 1:
+                        case 18:
                             showPrintOptionsDialog(activity, recipe, currentServings);
                             break;
-                        case 2:
+                        case 19:
                             copyMarkdownRecipe(activity, recipe);
                             break;
-                        case 3:
+                        case 20:
                             copyCompactQrPayload(activity, recipe);
                             break;
-                        case 4:
+                        case 21:
                             copyWeeklyMealPlanIcs(activity);
                             break;
-                        case 5:
+                        case 22:
                             showFamilyStoryDialog(activity, recipe);
                             break;
-                        case 6:
+                        case 23:
                             showVersionHistoryDialog(activity, recipe);
                             break;
-                        case 7:
+                        case 24:
                             showNearDuplicatesDialog(activity, recipe);
                             break;
                         default:

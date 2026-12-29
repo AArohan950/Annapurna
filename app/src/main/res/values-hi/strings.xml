@@ -960,5 +960,27 @@
     <string name="kitchen_suite_journal_hint">अगली बार के लिए छोटा नोट जोड़ें</string>
     <string name="kitchen_suite_journal_saved">डायरी नोट सहेजा गया</string>
     <string name="kitchen_suite_oil_and_rescue">तेल तापमान और सुधार सुझाव</string>
+    <string name="smart_hub_title">स्मार्ट इंटेलिजेंस हब</string>
+    <string name="smart_opt_cook_tonight">आज रात के 3 सुझाव</string>
+    <string name="smart_opt_bottlenecks_and_split">तैयारी की रुकावटें और चरण विभाजन</string>
+    <string name="smart_opt_speed_and_spice">खाना पकाने की गति और तीखापन</string>
+    <string name="smart_opt_voice_qa">वॉइस कुकिंग प्रश्न</string>
+    <string name="smart_opt_nl_command">प्राकृतिक भाषा कमांड</string>
+    <string name="smart_opt_dictation_parse">बोली गई रेसिपी पार्सर</string>
+    <string name="smart_opt_plan_intelligence">बैच प्रेप और स्टॉकआउट जांच</string>
+    <string name="smart_opt_atwater_and_gaps">कैलोरी क्रॉस चेक और कमी पूरी</string>
+    <string name="smart_opt_unit_calibrator">घरेलू माप कैलिब्रेशन</string>
+    <string name="smart_opt_insights_and_families">मासिक इनसाइट्स और रेसिपी परिवार</string>
+    <string name="smart_opt_depletion_check">स्मार्ट पैंट्री कटौती पूर्वावलोकन</string>
+    <string name="smart_empty_vault">सुझाव पाने के लिए कुछ रेसिपी जोड़ें।</string>
+    <string name="smart_spice_milder">कम तीखा</string>
+    <string name="smart_spice_bolder">ज्यादा तीखा</string>
+    <string name="smart_saved_toast">पसंद सहेजी गई</string>
+    <string name="smart_voice_qa_hint">पूछें: कितना जीरा, अगला चरण, कितना समय</string>
+    <string name="smart_nl_command_hint">जैसे: bought 2 kg onions, low on haldi</string>
+    <string name="smart_dictation_hint">जैसे: Dal ingredients are… first step…</string>
+    <string name="smart_no_match">कोई आइटम नहीं पहचाना गया।</string>
+    <string name="smart_unit_katori_hint">आपकी कटोरी का माप (ml या g)</string>
+    <string name="smart_unit_cup_hint">आपके चाय कप का माप (ml)</string>
 </resources>
 
