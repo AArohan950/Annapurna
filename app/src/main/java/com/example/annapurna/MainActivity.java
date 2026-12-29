@@ -4,7 +4,9 @@
 package com.example.annapurna;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Menu;
@@ -92,6 +94,9 @@ public class MainActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        if (getResources().getConfiguration().keyboard == Configuration.KEYBOARD_QWERTY) {
+            binding.etSearch.setHint(R.string.search_recipes_shortcut);
+        }
         handleShortcutIntent(getIntent());
         registerDynamicTonightDinnerShortcut();
         if (savedInstanceState == null) {
@@ -306,6 +311,26 @@ public class MainActivity extends BaseActivity {
             }
             return false;
         });
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_K
+                && (event.hasModifiers(KeyEvent.META_CTRL_ON)
+                || event.hasModifiers(KeyEvent.META_META_ON))) {
+            focusSearch();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    private void focusSearch() {
+        binding.etSearch.requestFocus();
+        binding.etSearch.setSelection(binding.etSearch.length());
+        InputMethodManager imm = getSystemService(InputMethodManager.class);
+        if (imm != null) {
+            imm.showSoftInput(binding.etSearch, InputMethodManager.SHOW_IMPLICIT);
+        }
     }
 
     @Override
