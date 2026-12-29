@@ -875,5 +875,22 @@
     <string name="planner_tools_ics_failed">कैलेंडर फ़ाइल नहीं बन सकी।</string>
     <string name="planner_tools_shifted_toast">भोजन योजना एक दिन आगे बढ़ाई गई।</string>
     <string name="shortcut_tonights_dinner">आज का रात खाना</string>
+    <string name="bill_import_scan_photo">फ़ोटो स्कैन करें</string>
+    <string name="bill_import_take_photo">फ़ोटो लें</string>
+    <string name="bill_import_scanning_toast">रसीद का टेक्स्ट ऑफ़लाइन पढ़ा जा रहा है&#8230;</string>
+    <string name="bill_import_ocr_failed">इस छवि से टेक्स्ट नहीं पढ़ा जा सका।</string>
+    <string name="grocery_tools_opt_export_csv">किराना सूची CSV निर्यात करें</string>
+    <string name="kitchen_tools_opt_flavor_rescue">स्वाद सुधार (ज्यादा नमक या तीखा)</string>
+    <string name="kitchen_tools_opt_temp_chart">तेल स्मोक पॉइंट और चाशनी चरण</string>
+    <string name="kitchen_tools_opt_garnish">अंतिम गार्निश सूची</string>
+    <string name="kitchen_tools_print_mono">यह रेसिपी (ब्लैक एंड व्हाइट PDF)</string>
+    <string name="kitchen_tools_rescue_salty">ज्यादा नमक</string>
+    <string name="kitchen_tools_rescue_spicy">ज्यादा तीखा</string>
+    <string name="kitchen_tools_rescue_sour">ज्यादा खट्टा</string>
+    <string name="kitchen_tools_rescue_thin">ग्रेवी पतली है</string>
+    <string name="kitchen_tools_rescue_burnt">हल्का नीचे से जला</string>
+    <string name="kitchen_tools_temp_oils_header">तेल स्मोक पॉइंट:</string>
+    <string name="kitchen_tools_temp_sugar_header">चाशनी के चरण:</string>
+    <string name="kitchen_tools_garnish_none">गर्म परोसें और अंतिम नमक या नींबू जांच लें।</string>
 </resources>
 

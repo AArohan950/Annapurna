@@ -875,5 +875,22 @@
     <string name="planner_tools_ics_failed">ক্যালেন্ডার ফাইল তৈরি করা যায়নি।</string>
     <string name="planner_tools_shifted_toast">খাদ্য পরিকল্পনা একদিন এগিয়ে গেছে।</string>
     <string name="shortcut_tonights_dinner">আজকের রাতের খাবার</string>
+    <string name="bill_import_scan_photo">ছবি স্ক্যান করুন</string>
+    <string name="bill_import_take_photo">ছবি তুলুন</string>
+    <string name="bill_import_scanning_toast">রসিদের লেখা অফলাইনে পড়া হচ্ছে&#8230;</string>
+    <string name="bill_import_ocr_failed">এই ছবি থেকে লেখা পড়া যায়নি।</string>
+    <string name="grocery_tools_opt_export_csv">মুদি তালিকা CSV রপ্তানি করুন</string>
+    <string name="kitchen_tools_opt_flavor_rescue">স্বাদ ঠিক করুন (বেশি নুন বা ঝাল)</string>
+    <string name="kitchen_tools_opt_temp_chart">তেলের স্মোক পয়েন্ট ও চিনির শিরা</string>
+    <string name="kitchen_tools_opt_garnish">শেষের গার্নিশ তালিকা</string>
+    <string name="kitchen_tools_print_mono">এই রেসিপি (সাদা কালো PDF)</string>
+    <string name="kitchen_tools_rescue_salty">বেশি নুন</string>
+    <string name="kitchen_tools_rescue_spicy">বেশি ঝাল</string>
+    <string name="kitchen_tools_rescue_sour">বেশি টক</string>
+    <string name="kitchen_tools_rescue_thin">ঝোল খুব পাতলা</string>
+    <string name="kitchen_tools_rescue_burnt">নিচে হালকা পুড়েছে</string>
+    <string name="kitchen_tools_temp_oils_header">তেলের স্মোক পয়েন্ট:</string>
+    <string name="kitchen_tools_temp_sugar_header">চিনির শিরার ধাপ:</string>
+    <string name="kitchen_tools_garnish_none">গরম পরিবেশন করুন ও নুন বা লেবু দেখে নিন।</string>
 </resources>
 

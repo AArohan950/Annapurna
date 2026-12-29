@@ -875,5 +875,22 @@
     <string name="planner_tools_ics_failed">காலண்டர் கோப்பை உருவாக்க முடியவில்லை.</string>
     <string name="planner_tools_shifted_toast">திட்டம் ஒரு நாள் முன்னே நகர்த்தப்பட்டது.</string>
     <string name="shortcut_tonights_dinner">இன்றைய இரவு உணவு</string>
+    <string name="bill_import_scan_photo">புகைப்படம் ஸ்கேன் செய்</string>
+    <string name="bill_import_take_photo">புகைப்படம் எடு</string>
+    <string name="bill_import_scanning_toast">ரசீது உரை ஆஃப்லைனில் படிக்கப்படுகிறது&#8230;</string>
+    <string name="bill_import_ocr_failed">இந்த படத்திலிருந்து உரையை படிக்க முடியவில்லை.</string>
+    <string name="grocery_tools_opt_export_csv">மளிகை பட்டியல் CSV ஏற்றுமதி</string>
+    <string name="kitchen_tools_opt_flavor_rescue">சுவை சரிசெய்தல் (உப்பு அல்லது காரம்)</string>
+    <string name="kitchen_tools_opt_temp_chart">எண்ணெய் புகை புள்ளி மற்றும் பாகு நிலை</string>
+    <string name="kitchen_tools_opt_garnish">இறுதி அலங்கார பட்டியல்</string>
+    <string name="kitchen_tools_print_mono">இந்த சமையல் (கருப்பு வெள்ளை PDF)</string>
+    <string name="kitchen_tools_rescue_salty">உப்பு அதிகம்</string>
+    <string name="kitchen_tools_rescue_spicy">காரம் அதிகம்</string>
+    <string name="kitchen_tools_rescue_sour">புளிப்பு அதிகம்</string>
+    <string name="kitchen_tools_rescue_thin">குழம்பு மிகவும் நீர்க்கிறது</string>
+    <string name="kitchen_tools_rescue_burnt">அடி லேசாக பிடித்தது</string>
+    <string name="kitchen_tools_temp_oils_header">எண்ணெய் புகை புள்ளி:</string>
+    <string name="kitchen_tools_temp_sugar_header">சர்க்கரை பாகு நிலைகள்:</string>
+    <string name="kitchen_tools_garnish_none">சூடாக பரிமாறி உப்பு அல்லது எலுமிச்சை சரிபார்க்கவும்.</string>
 </resources>
 

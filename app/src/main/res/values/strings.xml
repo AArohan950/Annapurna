@@ -874,5 +874,22 @@
     <string name="planner_tools_ics_failed">Could not create calendar file.</string>
     <string name="planner_tools_shifted_toast">Shifted meal plan forward one day.</string>
     <string name="shortcut_tonights_dinner">Tonight Dinner</string>
+    <string name="bill_import_scan_photo">Scan photo</string>
+    <string name="bill_import_take_photo">Take photo</string>
+    <string name="bill_import_scanning_toast">Reading receipt text offline&#8230;</string>
+    <string name="bill_import_ocr_failed">Could not read text from that image.</string>
+    <string name="grocery_tools_opt_export_csv">Export grocery list CSV</string>
+    <string name="kitchen_tools_opt_flavor_rescue">Flavor rescue (too salty or spicy)</string>
+    <string name="kitchen_tools_opt_temp_chart">Oil smoke points and sugar stages</string>
+    <string name="kitchen_tools_opt_garnish">Finishing garnish checklist</string>
+    <string name="kitchen_tools_print_mono">This recipe (low ink monochrome PDF)</string>
+    <string name="kitchen_tools_rescue_salty">Too salty</string>
+    <string name="kitchen_tools_rescue_spicy">Too spicy</string>
+    <string name="kitchen_tools_rescue_sour">Too sour</string>
+    <string name="kitchen_tools_rescue_thin">Gravy too thin</string>
+    <string name="kitchen_tools_rescue_burnt">Slight burnt bottom</string>
+    <string name="kitchen_tools_temp_oils_header">Oil smoke points:</string>
+    <string name="kitchen_tools_temp_sugar_header">Sugar syrup stages:</string>
+    <string name="kitchen_tools_garnish_none">Serve warm and taste for final salt or lime.</string>
 </resources>
 
