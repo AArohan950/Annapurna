@@ -862,4 +862,21 @@
     <string name="planner_tools_ics_failed">कॅलेंडर फाईल तयार करता आली नाही.</string>
     <string name="planner_tools_shifted_toast">योजना एक दिवस पुढे सरकवली.</string>
     <string name="shortcut_tonights_dinner">आजचे रात्रीचे जेवण</string>
+    <string name="bill_import_scan_photo">फोटो स्कॅन करा</string>
+    <string name="bill_import_take_photo">फोटो घ्या</string>
+    <string name="bill_import_scanning_toast">पावतीचा मजकूर ऑफलाइन वाचत आहे&#8230;</string>
+    <string name="bill_import_ocr_failed">या प्रतिमेतून मजकूर वाचता आला नाही.</string>
+    <string name="grocery_tools_opt_export_csv">किराणा यादी CSV निर्यात करा</string>
+    <string name="kitchen_tools_opt_flavor_rescue">चव दुरुस्ती (जास्त मीठ किंवा तिखट)</string>
+    <string name="kitchen_tools_opt_temp_chart">तेल तापमान आणि पाक टप्पे</string>
+    <string name="kitchen_tools_opt_garnish">शेवटची सजावट यादी</string>
+    <string name="kitchen_tools_print_mono">ही पाककृती (कमी शाई PDF)</string>
+    <string name="kitchen_tools_rescue_salty">जास्त खारट</string>
+    <string name="kitchen_tools_rescue_spicy">जास्त तिखट</string>
+    <string name="kitchen_tools_rescue_sour">जास्त आंबट</string>
+    <string name="kitchen_tools_rescue_thin">ग्रेव्ही पातळ आहे</string>
+    <string name="kitchen_tools_rescue_burnt">किंचित तळाला करपले</string>
+    <string name="kitchen_tools_temp_oils_header">तेल स्मोक पॉइंट:</string>
+    <string name="kitchen_tools_temp_sugar_header">साखर पाक टप्पे:</string>
+    <string name="kitchen_tools_garnish_none">गरम वाढा आणि मीठ किंवा लिंबू तपासा.</string>
 </resources>

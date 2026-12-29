@@ -862,4 +862,21 @@
     <string name="planner_tools_ics_failed">કેલેન્ડર ફાઈલ બનાવી શકાઈ નથી.</string>
     <string name="planner_tools_shifted_toast">યોજના એક દિવસ આગળ ખસેડાઈ.</string>
     <string name="shortcut_tonights_dinner">આજનું રાત્રી ભોજન</string>
+    <string name="bill_import_scan_photo">ફોટો સ્કેન કરો</string>
+    <string name="bill_import_take_photo">ફોટો લો</string>
+    <string name="bill_import_scanning_toast">બિલનો ટેક્સ્ટ ઓફલાઇન વંચાઈ રહ્યો છે&#8230;</string>
+    <string name="bill_import_ocr_failed">આ છબીમાંથી ટેક્સ્ટ વાંચી શકાયો નથી.</string>
+    <string name="grocery_tools_opt_export_csv">કરિયાણા યાદી CSV નિકાસ કરો</string>
+    <string name="kitchen_tools_opt_flavor_rescue">સ્વાદ સુધારણા (વધુ મીઠું કે તીખું)</string>
+    <string name="kitchen_tools_opt_temp_chart">તેલ સ્મોક પોઇન્ટ અને ચાસણી</string>
+    <string name="kitchen_tools_opt_garnish">અંતિમ ગાર્નિશ યાદી</string>
+    <string name="kitchen_tools_print_mono">આ રેસીપી (બ્લેક એન્ડ વ્હાઇટ PDF)</string>
+    <string name="kitchen_tools_rescue_salty">વધુ ખારું</string>
+    <string name="kitchen_tools_rescue_spicy">વધુ તીખું</string>
+    <string name="kitchen_tools_rescue_sour">વધુ ખાટું</string>
+    <string name="kitchen_tools_rescue_thin">ગ્રેવી પાતળી છે</string>
+    <string name="kitchen_tools_rescue_burnt">હલકું તળિયે ચોંટ્યું</string>
+    <string name="kitchen_tools_temp_oils_header">તેલ સ્મોક પોઇન્ટ:</string>
+    <string name="kitchen_tools_temp_sugar_header">ચાસણીના તબક્કા:</string>
+    <string name="kitchen_tools_garnish_none">ગરમ પીરસો અને મીઠું કે લીંબુ તપાસો.</string>
 </resources>

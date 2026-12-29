@@ -74,7 +74,10 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_leftovers),
                 activity.getString(R.string.kitchen_tools_opt_vrat_mild),
                 activity.getString(R.string.kitchen_tools_opt_time_breakdown),
-                activity.getString(R.string.kitchen_tools_opt_step_note)
+                activity.getString(R.string.kitchen_tools_opt_step_note),
+                activity.getString(R.string.kitchen_tools_opt_flavor_rescue),
+                activity.getString(R.string.kitchen_tools_opt_temp_chart),
+                activity.getString(R.string.kitchen_tools_opt_garnish)
         };
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.kitchen_tools_group_cooking)
@@ -103,6 +106,15 @@ public final class KitchenToolsDialogHelper {
                             break;
                         case 7:
                             showStepApplianceNoteDialog(activity, recipe, currentStepIndex);
+                            break;
+                        case 8:
+                            showFlavorRescuePicker(activity);
+                            break;
+                        case 9:
+                            showTempReferenceDialog(activity);
+                            break;
+                        case 10:
+                            showGarnishChecklistDialog(activity, recipe);
                             break;
                         default:
                             break;
@@ -472,6 +484,7 @@ public final class KitchenToolsDialogHelper {
             Activity activity, RecipeEntity recipe, int currentServings) {
         CharSequence[] choices = new CharSequence[] {
                 activity.getString(R.string.kitchen_tools_print_single),
+                activity.getString(R.string.kitchen_tools_print_mono),
                 activity.getString(R.string.kitchen_tools_print_cookbook)
         };
         new MaterialAlertDialogBuilder(activity)
@@ -479,6 +492,8 @@ public final class KitchenToolsDialogHelper {
                 .setItems(choices, (d, which) -> {
                     if (which == 0) {
                         RecipePrintHelper.printRecipe(activity, recipe, currentServings);
+                    } else if (which == 1) {
+                        RecipePrintHelper.printMonochromeRecipe(activity, recipe, currentServings);
                     } else {
                         printMiniCookbook(activity, recipe);
                     }
@@ -726,5 +741,57 @@ public final class KitchenToolsDialogHelper {
                 }
             });
         });
+    }
+
+    private static void showFlavorRescuePicker(Context context) {
+        final String[] keys = new String[] { "salty", "spicy", "sour", "thin", "burnt" };
+        CharSequence[] labels = new CharSequence[] {
+                context.getString(R.string.kitchen_tools_rescue_salty),
+                context.getString(R.string.kitchen_tools_rescue_spicy),
+                context.getString(R.string.kitchen_tools_rescue_sour),
+                context.getString(R.string.kitchen_tools_rescue_thin),
+                context.getString(R.string.kitchen_tools_rescue_burnt)
+        };
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.kitchen_tools_opt_flavor_rescue)
+                .setItems(labels, (d, which) -> {
+                    List<String> tips = CookingCraftAndPantryUtil.findFlavorRescueTips(keys[which]);
+                    new MaterialAlertDialogBuilder(context)
+                            .setTitle(labels[which])
+                            .setMessage(TextUtils.join("\n* ", prefixFirst(tips)))
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static void showTempReferenceDialog(Context context) {
+        StringBuilder sb = new StringBuilder();
+        sb.append(context.getString(R.string.kitchen_tools_temp_oils_header)).append("\n");
+        for (String line : CookingCraftAndPantryUtil.OIL_SMOKE_POINTS) {
+            sb.append("* ").append(line).append("\n");
+        }
+        sb.append("\n").append(context.getString(R.string.kitchen_tools_temp_sugar_header)).append("\n");
+        for (String line : CookingCraftAndPantryUtil.SUGAR_STAGES) {
+            sb.append("* ").append(line).append("\n");
+        }
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.kitchen_tools_opt_temp_chart)
+                .setMessage(sb.toString().trim())
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    private static void showGarnishChecklistDialog(Context context, RecipeEntity recipe) {
+        List<String> garnishes = CookingCraftAndPantryUtil.extractGarnishChecklist(recipe.getIngredients());
+        String msg = garnishes.isEmpty()
+                ? context.getString(R.string.kitchen_tools_garnish_none)
+                : TextUtils.join("\n* ", prefixFirst(garnishes));
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.kitchen_tools_opt_garnish)
+                .setMessage(msg)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 }
