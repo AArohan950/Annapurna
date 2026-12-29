@@ -14,7 +14,6 @@ import android.text.TextUtils;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.annotation.Nullable;
 import androidx.core.content.FileProvider;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -80,7 +79,6 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_temp_chart),
                 activity.getString(R.string.kitchen_tools_opt_garnish),
                 activity.getString(R.string.kitchen_tools_opt_math_guides),
-                activity.getString(R.string.kitchen_tools_opt_pairings),
                 activity.getString(R.string.smart_hub_title)
         };
         new MaterialAlertDialogBuilder(activity)
@@ -124,7 +122,9 @@ public final class KitchenToolsDialogHelper {
                             showKitchenMathGuidesDialog(activity);
                             break;
                         case 12:
-                            showPairingsDialog(activity, recipe);
+                        showPairingsDialog(activity, recipe);
+                        break;
+                    case 13:
                             SmartIntelligenceDialogHelper.showHub(activity, recipe, currentStepIndex);
                             break;
                         default:
@@ -140,31 +140,23 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_dietary_plate),
                 activity.getString(R.string.kitchen_tools_opt_portion_calc),
                 activity.getString(R.string.kitchen_tools_opt_hydration),
-                activity.getString(R.string.kitchen_tools_opt_seasons),
-                activity.getString(R.string.kitchen_tools_opt_grain_swaps),
-                activity.getString(R.string.kitchen_tools_opt_restaurant_compare)
+                activity.getString(R.string.kitchen_tools_opt_seasons)
         };
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.kitchen_tools_group_nutrition)
                 .setItems(options, (dialog, which) -> {
                     switch (which) {
-                        case 13:
+                        case 0:
                             showDietaryAndPlateDialog(activity, recipe);
                             break;
-                        case 14:
+                        case 1:
                             showPortionCalculatorDialog(activity, recipe);
                             break;
-                        case 15:
+                        case 2:
                             showHydrationDialog(activity);
                             break;
-                        case 16:
+                        case 3:
                             showSeasonsAndMilestonesDialog(activity);
-                            break;
-                        case 17:
-                            showGrainSwapsDialog(activity, recipe);
-                            break;
-                        case 18:
-                            showRestaurantComparisonDialog(activity, recipe, null);
                             break;
                         default:
                             break;
@@ -190,28 +182,28 @@ public final class KitchenToolsDialogHelper {
                 .setTitle(R.string.kitchen_tools_group_sharing)
                 .setItems(options, (dialog, which) -> {
                     switch (which) {
-                        case 19:
+                        case 0:
                             shareRecipeCardPng(activity, recipe);
                             break;
-                        case 20:
+                        case 1:
                             showPrintOptionsDialog(activity, recipe, currentServings);
                             break;
-                        case 21:
+                        case 2:
                             copyMarkdownRecipe(activity, recipe);
                             break;
-                        case 22:
+                        case 3:
                             copyCompactQrPayload(activity, recipe);
                             break;
-                        case 23:
+                        case 4:
                             copyWeeklyMealPlanIcs(activity);
                             break;
-                        case 24:
+                        case 5:
                             showFamilyStoryDialog(activity, recipe);
                             break;
-                        case 25:
+                        case 6:
                             showVersionHistoryDialog(activity, recipe);
                             break;
-                        case 26:
+                        case 7:
                             showNearDuplicatesDialog(activity, recipe);
                             break;
                         default:
@@ -852,7 +844,6 @@ public final class KitchenToolsDialogHelper {
             });
         });
     }
-
     private static void renderPairingsList(
             Activity activity, List<SmartPairingAndSwapUtil.PairingSuggestion> suggestions) {
         if (suggestions.isEmpty()) {
@@ -884,7 +875,6 @@ public final class KitchenToolsDialogHelper {
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }
-
     public static void showGrainSwapsDialog(Context context, RecipeEntity recipe) {
         List<SmartPairingAndSwapUtil.GrainSwap> matched =
                 SmartPairingAndSwapUtil.findMatchingGrainSwaps(recipe != null ? recipe.getIngredients() : "");
@@ -920,7 +910,6 @@ public final class KitchenToolsDialogHelper {
         }
         builder.show();
     }
-
     public static void showRestaurantComparisonDialog(
             Activity activity, RecipeEntity recipe, @Nullable Runnable onSaved) {
         int times = Math.max(1, recipe.getCookCount());
@@ -1006,21 +995,5 @@ public final class KitchenToolsDialogHelper {
             });
         }
         builder.show();
-    }
-
-    private static int parseSafeInt(String raw) {
-        try {
-            return Math.max(0, Integer.parseInt(raw.trim()));
-        } catch (Exception e) {
-            return 0;
-        }
-    }
-
-    private static double parseSafeDouble(String raw) {
-        try {
-            return Math.max(0.0, Double.parseDouble(raw.trim()));
-        } catch (Exception e) {
-            return 0.0;
-        }
     }
 }
