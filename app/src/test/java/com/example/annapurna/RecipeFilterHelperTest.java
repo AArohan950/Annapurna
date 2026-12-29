@@ -126,6 +126,85 @@ public class RecipeFilterHelperTest {
     }
 
     @Test
+    public void filterRecipes_ranksTitleMatchesBeforeIngredientMatches() {
+        RecipeEntity ingredientOnly = recipe(1, "Sabzi", "Main Course");
+        ingredientOnly.setIngredients("1 cup paneer, tomatoes");
+        RecipeEntity titleContains = recipe(2, "Shahi Paneer", "Main Course");
+        RecipeEntity titleStarts = recipe(3, "Paneer Tikka", "Snacks");
+        RecipeEntity exactTitle = recipe(4, "Paneer", "Main Course");
+
+        List<RecipeEntity> ranked = RecipeFilterHelper.filterRecipes(
+                Arrays.asList(ingredientOnly, titleContains, titleStarts, exactTitle),
+                "paneer",
+                RecipeFilterHelper.CATEGORY_ALL,
+                0,
+                Collections.emptyList(),
+                Collections.emptyList(),
+                RecipeFilterHelper.SORT_AZ,
+                Locale.ROOT
+        );
+
+        assertEquals(Arrays.asList("Paneer", "Paneer Tikka", "Shahi Paneer", "Sabzi"), names(ranked));
+    }
+
+    @Test
+    public void filterRecipes_breaksEqualRankAndTimeTiesById() {
+        RecipeEntity first = recipe(1, "Paneer Curry", "Main Course");
+        RecipeEntity second = recipe(2, "Paneer Tikka", "Main Course");
+
+        first.setCookTimeMinutes(20);
+        second.setCookTimeMinutes(20);
+
+        for (List<RecipeEntity> input : Arrays.asList(
+                Arrays.asList(first, second),
+                Arrays.asList(second, first))) {
+            assertEquals(Arrays.asList("Paneer Tikka", "Paneer Curry"),
+                    names(RecipeFilterHelper.filterRecipes(
+                            input, "paneer", RecipeFilterHelper.CATEGORY_ALL,
+                            0, Collections.emptyList(), Collections.emptyList(),
+                            RecipeFilterHelper.SORT_QUICKEST, Locale.ROOT)));
+        }
+    }
+
+    @Test
+    public void filterRecipes_preservesActiveFiltersDuringRanking() {
+        RecipeEntity ingredient = recipe(1, "Sabzi", "Main Course");
+        ingredient.setIngredients("paneer");
+
+        RecipeEntity prefix = recipe(2, "Paneer Curry", "Main Course");
+        RecipeEntity wrongCategory = recipe(3, "Paneer", "Snacks");
+        RecipeEntity missingLabel = recipe(4, "Paneer", "Main Course");
+
+        RecipeLabelEntity label = new RecipeLabelEntity("Dinner");
+        label.setId(7);
+
+        List<RecipeLabelCrossRef> refs = Arrays.asList(
+                new RecipeLabelCrossRef(1, 7),
+                new RecipeLabelCrossRef(2, 7),
+                new RecipeLabelCrossRef(3, 7));
+
+        assertEquals(Arrays.asList("Paneer Curry", "Sabzi"),
+                names(RecipeFilterHelper.filterRecipes(
+                        Arrays.asList(ingredient, prefix, wrongCategory, missingLabel),
+                        "paneer", RecipeFilterHelper.CATEGORY_MAIN_COURSE,
+                        7, refs, Collections.singletonList(label),
+                        RecipeFilterHelper.SORT_NEWEST, Locale.ROOT)));
+    }
+
+    @Test
+    public void filterRecipes_preservesSelectedSortForEqualRanks() {
+        RecipeEntity curry = recipe(1, "Paneer Curry", "Main Course");
+        RecipeEntity tikka = recipe(2, "Paneer Tikka", "Main Course");
+
+        assertEquals(Arrays.asList("Paneer Curry", "Paneer Tikka"),
+                names(RecipeFilterHelper.filterRecipes(
+                        Arrays.asList(tikka, curry),
+                        "paneer", RecipeFilterHelper.CATEGORY_ALL,
+                        0, Collections.emptyList(), Collections.emptyList(),
+                        RecipeFilterHelper.SORT_AZ, Locale.ROOT)));
+    }
+
+    @Test
     public void countAndFind_coverNulls() {
         RecipeEntity dal = recipe(1, "Dal", "Main Course");
         List<RecipeEntity> recipes = Arrays.asList(dal, recipe(2, "Poha", "Breakfast"));

@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STAGING_DIR = ROOT / "release-assets"
 
 def main():
-    universal_apk = STAGING_DIR / "Annapurna-v2.16.0.apk"
+    universal_apk = STAGING_DIR / "Annapurna-v2.17.1.apk"
     if not universal_apk.is_file():
         print(f"Error: {universal_apk} not found. Run ./gradlew assembleRelease first.")
         return

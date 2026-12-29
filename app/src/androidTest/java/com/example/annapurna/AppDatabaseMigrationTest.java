@@ -119,8 +119,29 @@ public class AppDatabaseMigrationTest {
     }
 
     @Test
-    public void migrate5To9FullChainPreservesAllData() throws IOException {
-        String dbName = TEST_DB + "-5-9";
+    public void migrate9To10AddsSearchAndGroceryIndexes() throws IOException {
+        String dbName = TEST_DB + "-9-10";
+        try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 9)) {
+            db.execSQL("INSERT INTO recipes (name, chef, category, videoPath, prepTimeMinutes, cookTimeMinutes, videoPlaybackPosition, isFavorite, servings) "
+                    + "VALUES ('Upma', 'Mom', 'Breakfast', '', 5, 10, 0, 0, 2)");
+            db.execSQL("INSERT INTO grocery_items (name, source, isPurchased, timestamp) "
+                    + "VALUES ('Rava', 'Upma', 0, 1700000000000)");
+        }
+        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(
+                dbName, 10, true, AppDatabase.MIGRATION_9_10)) {
+            try (android.database.Cursor cursor = db.query(
+                    "SELECT name, chef FROM recipes WHERE name = 'Upma'")) {
+                assertTrue(cursor.moveToFirst());
+                assertEquals("Upma", cursor.getString(0));
+                assertEquals("Mom", cursor.getString(1));
+            }
+            assertEquals(1, countRows(db, "grocery_items"));
+        }
+    }
+
+    @Test
+    public void migrate5To10FullChainPreservesAllData() throws IOException {
+        String dbName = TEST_DB + "-5-10";
         try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 5)) {
             db.execSQL("INSERT INTO recipes (name, chef, category, videoPath, prepTimeMinutes, cookTimeMinutes, isFavorite, videoPlaybackPosition) "
                     + "VALUES ('Khichdi', 'Mom', 'Main Course', '', 10, 20, 1, 0)");
@@ -133,10 +154,11 @@ public class AppDatabaseMigrationTest {
         }
 
         // The same migration chain AppDatabase.getInstance registers,
-        // validated against the exported v9 schema.
-        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(dbName, 9, true,
+        // validated against the exported v10 schema.
+        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(dbName, 10, true,
                 AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7,
-                AppDatabase.MIGRATION_7_8, AppDatabase.MIGRATION_8_9)) {
+                AppDatabase.MIGRATION_7_8, AppDatabase.MIGRATION_8_9,
+                AppDatabase.MIGRATION_9_10)) {
             try (android.database.Cursor cursor = db.query(
                     "SELECT name, chef, isFavorite, servings FROM recipes")) {
                 assertTrue(cursor.moveToFirst());
@@ -160,6 +182,68 @@ public class AppDatabaseMigrationTest {
             db.execSQL("INSERT INTO recipe_label_cross_ref (recipeId, labelId) "
                     + "SELECT id, (SELECT id FROM recipe_labels WHERE name = 'Comfort') FROM recipes");
             assertEquals(1, countRows(db, "recipe_label_cross_ref"));
+        }
+    }
+
+    @Test
+    public void migrate10To11AddsNutritionAndProvenanceColumns() throws IOException {
+        String dbName = TEST_DB + "-10-11";
+        try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 10)) {
+            db.execSQL("INSERT INTO recipes (name, chef, category, videoPath, prepTimeMinutes, cookTimeMinutes, videoPlaybackPosition, isFavorite, servings) "
+                    + "VALUES ('Dal', 'Mom', 'Main Course', '', 10, 20, 0, 1, 2)");
+        }
+        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(
+                dbName, 11, true, AppDatabase.MIGRATION_10_11)) {
+            try (android.database.Cursor cursor = db.query(
+                    "SELECT name, fiber, nutritionSource, introSkipSeconds FROM recipes WHERE name = 'Dal'")) {
+                assertTrue(cursor.moveToFirst());
+                assertEquals("Dal", cursor.getString(0));
+                assertTrue(cursor.isNull(1));
+                assertTrue(cursor.isNull(2));
+                assertEquals(0, cursor.getInt(3));
+            }
+        }
+    }
+
+    @Test
+    public void migrate11To12AddsCookLogColumns() throws IOException {
+        String dbName = TEST_DB + "-11-12";
+        try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 11)) {
+            db.execSQL("INSERT INTO recipes (name, chef, category, videoPath, prepTimeMinutes, cookTimeMinutes, videoPlaybackPosition, isFavorite, servings, introSkipSeconds) "
+                    + "VALUES ('Khichdi', 'Mom', 'Main Course', '', 10, 20, 0, 1, 2, 0)");
+        }
+        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(
+                dbName, 12, true, AppDatabase.MIGRATION_11_12)) {
+            try (android.database.Cursor cursor = db.query(
+                    "SELECT name, cookCount, lastCookedAtMillis FROM recipes WHERE name = 'Khichdi'")) {
+                assertTrue(cursor.moveToFirst());
+                assertEquals("Khichdi", cursor.getString(0));
+                assertEquals(0, cursor.getInt(1));
+                assertEquals(0L, cursor.getLong(2));
+            }
+        }
+    }
+
+    @Test
+    public void migrate8To12PreservesDataThroughAllSteps() throws IOException {
+        String dbName = TEST_DB + "-8-12";
+        try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 8)) {
+            db.execSQL("INSERT INTO recipes (name, chef, category, videoPath, prepTimeMinutes, cookTimeMinutes, videoPlaybackPosition, isFavorite, servings) "
+                    + "VALUES ('Poha', 'Mom', 'Breakfast', '', 5, 10, 0, 1, 2)");
+        }
+        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(
+                dbName, 12, true,
+                AppDatabase.MIGRATION_8_9,
+                AppDatabase.MIGRATION_9_10,
+                AppDatabase.MIGRATION_10_11,
+                AppDatabase.MIGRATION_11_12)) {
+            try (android.database.Cursor cursor = db.query(
+                    "SELECT name, cookCount, lastCookedAtMillis FROM recipes WHERE name = 'Poha'")) {
+                assertTrue(cursor.moveToFirst());
+                assertEquals("Poha", cursor.getString(0));
+                assertEquals(0, cursor.getInt(1));
+                assertEquals(0L, cursor.getLong(2));
+            }
         }
     }
 

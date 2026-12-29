@@ -61,7 +61,8 @@ public final class LocalMediaStorageHelper {
             if (copyUriToFile(resolver, sourceUri, destFile, maxBytes)) {
                 return Uri.fromFile(destFile).toString();
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            AppLog.warn("LocalMediaStorage", "Failed saving local media copy", e);
         }
         return null;
     }
@@ -77,7 +78,8 @@ public final class LocalMediaStorageHelper {
                     return cursor.getLong(sizeIdx);
                 }
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            AppLog.warn("LocalMediaStorage", "Failed querying openable media size", e);
         }
         return -1L;
     }

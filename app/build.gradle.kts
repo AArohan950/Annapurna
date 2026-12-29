@@ -37,8 +37,8 @@ android {
         applicationId = "io.github.shashanks1011.annapurna"
         minSdk = 24
         targetSdk = 37
-        versionCode = 32
-        versionName = "2.16.0"
+        versionCode = 35
+        versionName = "2.17.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -93,7 +93,7 @@ android {
     // much larger; the splits let most users download only their ABI.
     splits {
         abi {
-            isEnable = true
+            isEnable = !project.hasProperty("disableAbiSplits")
             reset()
             include("arm64-v8a", "armeabi-v7a", "x86_64", "x86")
             isUniversalApk = true
@@ -191,13 +191,11 @@ dependencies {
     // language packs of roughly 30 MB download on demand over Wi-Fi)
     implementation(libs.mlkit.translate)
     implementation(libs.mlkit.language.id)
+    implementation(libs.mlkit.text.recognition)
 
     // Glide for thumbnails and images
     implementation(libs.glide)
     annotationProcessor(libs.glide.compiler)
-
-    // LeakCanary memory leak detection (debug builds only)
-    debugImplementation(libs.leakcanary)
 
     // Testing
     testImplementation(libs.junit)
@@ -264,7 +262,7 @@ tasks.named<JacocoCoverageVerification>("testDebugUnitTestCoverageVerification")
 }
 
 dependencies {
-    androidTestImplementation("tools.fastlane:screengrab:2.1.1")
+    androidTestImplementation(libs.fastlane.screengrab)
 }
 
 

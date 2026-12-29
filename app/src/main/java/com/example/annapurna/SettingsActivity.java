@@ -108,7 +108,7 @@ public class SettingsActivity extends BaseActivity {
                         && ContextCompat.checkSelfPermission(
                                 this, Manifest.permission.POST_NOTIFICATIONS)
                         != PackageManager.PERMISSION_GRANTED) {
-                    pantryExpiryPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+                    requestNotificationPermissionWithRationale(pantryExpiryPermissionLauncher);
                 } else {
                     diskExecutor.execute(
                             () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
@@ -129,7 +129,6 @@ public class SettingsActivity extends BaseActivity {
         }));
         binding.btnLoadSamples.setOnClickListener(v -> confirmLoadSampleRecipes());
         binding.btnShareQr.setOnClickListener(v -> QrCodeDialogHelper.showShareQrDialog(this));
-        binding.btnExportApk.setOnClickListener(v -> ApkExporterUtil.shareInstalledApk(this));
         binding.btnClearData.setOnClickListener(v -> showSelectiveDeleteDialog());
         binding.btnAboutUs.setOnClickListener(v -> startActivity(new Intent(SettingsActivity.this, AboutActivity.class)));
         binding.btnCheckUpdates.setOnClickListener(v -> performUpdateCheck());
@@ -185,26 +184,24 @@ public class SettingsActivity extends BaseActivity {
         });
     }
 
-    private static final String KEY_SETTINGS_SCROLL_Y = "settings_last_scroll_y";
-
     private void saveCurrentScrollPosition() {
         if (binding != null && binding.scrollViewSettings != null) {
             int y = binding.scrollViewSettings.getScrollY();
-            ThemeHelper.getPrefs(this).edit().putInt(KEY_SETTINGS_SCROLL_Y, y).apply();
+            ThemeHelper.getPrefs(this).edit().putInt(ThemeHelper.KEY_SETTINGS_SCROLL_Y, y).apply();
         }
     }
 
     private void restoreScrollPosition(Bundle savedInstanceState) {
         int savedScrollY = 0;
         if (savedInstanceState != null) {
-            savedScrollY = savedInstanceState.getInt(KEY_SETTINGS_SCROLL_Y, 0);
+            savedScrollY = savedInstanceState.getInt(ThemeHelper.KEY_SETTINGS_SCROLL_Y, 0);
         }
         if (savedScrollY <= 0) {
-            savedScrollY = ThemeHelper.getPrefs(this).getInt(KEY_SETTINGS_SCROLL_Y, 0);
+            savedScrollY = ThemeHelper.getPrefs(this).getInt(ThemeHelper.KEY_SETTINGS_SCROLL_Y, 0);
         }
         if (savedScrollY > 0) {
             final int targetY = savedScrollY;
-            ThemeHelper.getPrefs(this).edit().remove(KEY_SETTINGS_SCROLL_Y).apply();
+            ThemeHelper.getPrefs(this).edit().remove(ThemeHelper.KEY_SETTINGS_SCROLL_Y).apply();
             if (binding != null && binding.scrollViewSettings != null) {
                 binding.scrollViewSettings.getViewTreeObserver().addOnGlobalLayoutListener(
                         new ViewTreeObserver.OnGlobalLayoutListener() {
@@ -225,7 +222,7 @@ public class SettingsActivity extends BaseActivity {
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         if (binding != null && binding.scrollViewSettings != null) {
-            outState.putInt(KEY_SETTINGS_SCROLL_Y, binding.scrollViewSettings.getScrollY());
+            outState.putInt(ThemeHelper.KEY_SETTINGS_SCROLL_Y, binding.scrollViewSettings.getScrollY());
         }
     }
 
@@ -327,8 +324,8 @@ public class SettingsActivity extends BaseActivity {
     private void showPeerToPeerTransferDialog() {
         String payload = ThemeHelper.formatPeerToPeerTransferPayload("Chef Phone", "02:00:00:00:00:00", 50);
         new MaterialAlertDialogBuilder(this)
-                .setTitle("Wi-Fi Direct Recipe Beam")
-                .setMessage("Offline Peer Discovery Active:\n" + payload)
+                .setTitle(R.string.p2p_beam_dialog_title)
+                .setMessage(getString(R.string.p2p_beam_dialog_message_format, payload))
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }
@@ -497,7 +494,22 @@ public class SettingsActivity extends BaseActivity {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) {
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+            requestNotificationPermissionWithRationale(notificationPermissionLauncher);
+        }
+    }
+
+    private void requestNotificationPermissionWithRationale(ActivityResultLauncher<String> launcher) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
+        if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.dialog_notification_rationale_title)
+                    .setMessage(R.string.dialog_notification_rationale_message)
+                    .setPositiveButton(R.string.action_allow,
+                            (dialog, which) -> launcher.launch(Manifest.permission.POST_NOTIFICATIONS))
+                    .setNegativeButton(R.string.action_not_now, null)
+                    .show();
+        } else {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS);
         }
     }
 
@@ -571,7 +583,11 @@ public class SettingsActivity extends BaseActivity {
                 MediaStorageCleanupUtil.cleanupOrphanedLocalMedia(getApplicationContext());
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
-                        Toast.makeText(this, R.string.toast_import_empty_or_failed, Toast.LENGTH_SHORT).show();
+                        new MaterialAlertDialogBuilder(this)
+                                .setTitle(R.string.dialog_import_failed_title)
+                                .setMessage(R.string.dialog_import_failed_message)
+                                .setPositiveButton(R.string.btn_close, null)
+                                .show();
                     }
                 });
                 return;

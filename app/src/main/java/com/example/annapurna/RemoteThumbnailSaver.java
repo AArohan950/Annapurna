@@ -8,15 +8,14 @@ import android.net.Uri;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.Locale;
+import java.util.UUID;
 
 /**
  * Downloads an imported video thumbnail into app private storage so the
  * recipe keeps its picture offline and after signed CDN links expire.
- * Returns null on any failure; callers keep the remote URL as fallback.
+ * Validates URI safety (SSRF/port/userinfo), redirect downgrades, and image
+ * magic bytes before persisting. Returns null on any failure.
  */
 public final class RemoteThumbnailSaver {
 
@@ -27,8 +26,7 @@ public final class RemoteThumbnailSaver {
 
     public static boolean isRemoteThumbnail(String url) {
         if (url == null) return false;
-        String trimmed = url.trim().toLowerCase(Locale.ROOT);
-        return trimmed.startsWith("https://") || trimmed.startsWith("http://");
+        return ImportNetworkUtil.isAllowedRemoteUrl(url.trim());
     }
 
     /** Extension for an image content type, or null when not an image we accept. */
@@ -50,58 +48,46 @@ public final class RemoteThumbnailSaver {
         }
     }
 
+    /** Resolves safe extension purely from image magic bytes, never blindly defaulting to .jpg. */
+    static String resolveSafeExtension(byte[] data) {
+        if (data == null || data.length == 0) return null;
+        return ImportNetworkUtil.detectExtensionFromMagicBytes(data, data.length);
+    }
+
     /** Blocking download. Call off the main thread. */
     public static String saveThumbnailLocally(Context context, String remoteUrl) {
         if (context == null || !isRemoteThumbnail(remoteUrl)) return null;
-        HttpURLConnection connection = null;
         File destFile = null;
         try {
-            connection = (HttpURLConnection) new URL(remoteUrl.trim()).openConnection();
-            connection.setConnectTimeout(10000);
-            connection.setReadTimeout(15000);
-            connection.setInstanceFollowRedirects(true);
-            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) Annapurna");
-            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return null;
-            String ext = extensionForContentType(connection.getContentType());
-            if (ext == null) ext = ".jpg";
-            long declared = connection.getContentLengthLong();
-            if (declared > MAX_THUMBNAIL_BYTES) return null;
+            ImportNetworkUtil.RawResponse response = ImportNetworkUtil.fetchBytes(
+                    remoteUrl.trim(),
+                    (int) MAX_THUMBNAIL_BYTES,
+                    "Mozilla/5.0 (Android) Annapurna",
+                    null,
+                    false,
+                    null
+            );
+            if (response.status != 200 || response.bytes.length == 0) return null;
+            String ext = resolveSafeExtension(response.bytes);
+            if (ext == null) return null;
 
             File dir = new File(context.getFilesDir(), MediaStorageCleanupUtil.DIR_RECIPE_PHOTOS);
             if (!dir.exists() && !dir.mkdirs()) return null;
-            destFile = new File(dir, "thumb_" + System.currentTimeMillis() + ext);
-
-            long copied = 0L;
-            try (InputStream in = connection.getInputStream();
-                 FileOutputStream out = new FileOutputStream(destFile)) {
-                byte[] buf = new byte[16 * 1024];
-                int read;
-                while ((read = in.read(buf)) != -1) {
-                    copied += read;
-                    if (copied > MAX_THUMBNAIL_BYTES) {
-                        out.close();
-                        //noinspection ResultOfMethodCallIgnored
-                        destFile.delete();
-                        return null;
-                    }
-                    out.write(buf, 0, read);
-                }
+            String uniqueName = "thumb_" + System.currentTimeMillis() + "_"
+                    + UUID.randomUUID().toString().substring(0, 8) + ext;
+            destFile = new File(dir, uniqueName);
+            try (FileOutputStream out = new FileOutputStream(destFile)) {
+                out.write(response.bytes);
                 out.flush();
             }
-            if (copied == 0L) {
-                //noinspection ResultOfMethodCallIgnored
-                destFile.delete();
-                return null;
-            }
             return Uri.fromFile(destFile).toString();
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            AppLog.warn("RemoteThumbnailSaver", "Failed saving remote thumbnail", e);
             if (destFile != null && destFile.exists()) {
                 //noinspection ResultOfMethodCallIgnored
                 destFile.delete();
             }
             return null;
-        } finally {
-            if (connection != null) connection.disconnect();
         }
     }
 }

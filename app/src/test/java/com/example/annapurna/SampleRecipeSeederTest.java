@@ -16,26 +16,31 @@ public class SampleRecipeSeederTest {
     public void createStarterRecipes_returnsExpectedRecipes() {
         List<RecipeEntity> recipes = SampleRecipeSeeder.createStarterRecipes();
 
-        assertEquals(4, recipes.size());
+        assertEquals(8, recipes.size());
 
         String[] expectedNames = {
                 "Grandma's Dal Tadka",
                 "Kadak Masala Chai",
                 "Kanda Batata Poha",
-                "Festive Besan Ladoo"
+                "Festive Besan Ladoo",
+                "Classic Masala Omelette",
+                "Spinach Cheese Omelette",
+                "Aloo Paratha",
+                "Palak Paneer Paratha"
         };
 
         String[] expectedChefs = {
-                "Dadi", "Mom", "Shashank", "Nani"
+                "Dadi", "Mom", "Shashank", "Nani",
+                "Mom", "Shashank", "Dadi", "Mom"
         };
 
         String[] expectedCategories = {
-                "Main Course", "Beverages", "Breakfast", "Sweets"
+                "Main Course", "Beverages", "Breakfast", "Sweets",
+                "Breakfast", "Breakfast", "Breakfast", "Main Course"
         };
 
         for (int i = 0; i < recipes.size(); i++) {
             RecipeEntity recipe = recipes.get(i);
-
             assertEquals(expectedNames[i], recipe.getName());
             assertEquals(expectedChefs[i], recipe.getChef());
             assertEquals(expectedCategories[i], recipe.getCategory());
@@ -43,25 +48,24 @@ public class SampleRecipeSeederTest {
     }
 
     @Test
-    public void createStarterRecipes_containsValidRecipeDetails() {
+    public void createStarterRecipes_containsValidRecipeDetailsAndMacros() {
         List<RecipeEntity> recipes = SampleRecipeSeeder.createStarterRecipes();
 
         for (RecipeEntity recipe : recipes) {
             assertNotNull(recipe.getName());
             assertFalse(recipe.getName().trim().isEmpty());
-
             assertNotNull(recipe.getChef());
             assertFalse(recipe.getChef().trim().isEmpty());
-
             assertNotNull(recipe.getCategory());
             assertFalse(recipe.getCategory().trim().isEmpty());
-
             assertNotNull(recipe.getIngredients());
             assertFalse(recipe.getIngredients().trim().isEmpty());
-
             assertNotNull(recipe.getInstructions());
             assertFalse(recipe.getInstructions().trim().isEmpty());
-
+            assertNotNull(recipe.getCalories());
+            assertFalse(recipe.getCalories().trim().isEmpty());
+            assertNotNull(recipe.getProtein());
+            assertFalse(recipe.getProtein().trim().isEmpty());
             assertTrue("Servings must be positive for " + recipe.getName(),
                     recipe.getServings() > 0);
         }
@@ -70,9 +74,15 @@ public class SampleRecipeSeederTest {
     @Test
     public void hindiStartersAreInHindiWithCanonicalKeys() {
         List<RecipeEntity> recipes = SampleRecipeSeeder.createStarterRecipes(true);
-        assertEquals(4, recipes.size());
-        String[] expectedCategories = {"Main Course", "Beverages", "Breakfast", "Sweets"};
-        String[] expectedDifficulties = {"Easy", "Easy", "Easy", "Medium"};
+        assertEquals(8, recipes.size());
+        String[] expectedCategories = {
+                "Main Course", "Beverages", "Breakfast", "Sweets",
+                "Breakfast", "Breakfast", "Breakfast", "Main Course"
+        };
+        String[] expectedDifficulties = {
+                "Easy", "Easy", "Easy", "Medium",
+                "Easy", "Easy", "Medium", "Medium"
+        };
         for (int i = 0; i < recipes.size(); i++) {
             RecipeEntity recipe = recipes.get(i);
             assertTrue(recipe.getName().matches(".*[\u0900-\u097F].*"));
@@ -86,9 +96,15 @@ public class SampleRecipeSeederTest {
     @Test
     public void marathiStartersAreInMarathiWithCanonicalKeys() {
         List<RecipeEntity> recipes = SampleRecipeSeeder.createStarterRecipes("mr");
-        assertEquals(4, recipes.size());
-        String[] expectedCategories = {"Main Course", "Beverages", "Breakfast", "Sweets"};
-        String[] expectedDifficulties = {"Easy", "Easy", "Easy", "Medium"};
+        assertEquals(8, recipes.size());
+        String[] expectedCategories = {
+                "Main Course", "Beverages", "Breakfast", "Sweets",
+                "Breakfast", "Breakfast", "Breakfast", "Main Course"
+        };
+        String[] expectedDifficulties = {
+                "Easy", "Easy", "Easy", "Medium",
+                "Easy", "Easy", "Medium", "Medium"
+        };
         for (int i = 0; i < recipes.size(); i++) {
             RecipeEntity recipe = recipes.get(i);
             assertTrue(recipe.getName().matches(".*[\u0900-\u097F].*"));
