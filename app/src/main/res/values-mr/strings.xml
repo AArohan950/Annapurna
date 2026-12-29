@@ -973,5 +973,27 @@
     <string name="meal_pacing_hint_heavy_dinner">रात्रीचे जेवण जड आहे.</string>
     <string name="meal_pacing_hint_low_protein_morning">सकाळी प्रथिने कमी आहेत. अंडी, दही किंवा पनीर जोडा.</string>
     <string name="meal_pacing_hint_balanced">दिवसभर संतुलित आहार वितरण.</string>
+    <string name="smart_hub_title">स्मार्ट इंटेलिजन्स हब</string>
+    <string name="smart_opt_cook_tonight">आज रात्रीसाठी 3 पर्याय</string>
+    <string name="smart_opt_bottlenecks_and_split">पूर्वतयारी सूचना आणि पायरी विभाजन</string>
+    <string name="smart_opt_speed_and_spice">स्वयंपाक वेग आणि तिखटपणा</string>
+    <string name="smart_opt_voice_qa">आवाज स्वयंपाक प्रश्न</string>
+    <string name="smart_opt_nl_command">नैसर्गिक भाषा कमांड</string>
+    <string name="smart_opt_dictation_parse">बोललेली रेसिपी पार्सर</string>
+    <string name="smart_opt_plan_intelligence">बॅच तयारी आणि तुटवडा अंदाज</string>
+    <string name="smart_opt_atwater_and_gaps">कॅलरी तपासणी आणि कमतरता भरपाई</string>
+    <string name="smart_opt_unit_calibrator">घरगुती माप सेटिंग</string>
+    <string name="smart_opt_insights_and_families">मासिक अहवाल आणि रेसिपी गट</string>
+    <string name="smart_opt_depletion_check">स्मार्ट पँट्री कपात पूर्वदृश्य</string>
+    <string name="smart_empty_vault">सूचनांसाठी काही रेसिपी जोडा.</string>
+    <string name="smart_spice_milder">कमी तिखट</string>
+    <string name="smart_spice_bolder">जास्त तिखट</string>
+    <string name="smart_saved_toast">पसंती जतन केली</string>
+    <string name="smart_voice_qa_hint">विचारा: पुढील पायरी, वेळ किती उरली</string>
+    <string name="smart_nl_command_hint">उदा: bought 2 kg onions, low on haldi</string>
+    <string name="smart_dictation_hint">उदा: Dal ingredients are… first step…</string>
+    <string name="smart_no_match">कोणतेही साहित्य ओळखले गेले नाही.</string>
+    <string name="smart_unit_katori_hint">तुमच्या वाटीचे माप (ml किंवा g)</string>
+    <string name="smart_unit_cup_hint">तुमच्या चहाच्या कपाचे माप (ml)</string>
 </resources>
 

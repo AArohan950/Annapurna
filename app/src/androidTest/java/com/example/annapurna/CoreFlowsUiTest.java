@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Shashank Singh
 // SPDX-License-Identifier: MIT
 
-package com.example.annapurna;  
+package com.example.annapurna;
 
 import android.app.Activity;
 import android.content.Context;
@@ -13,11 +13,11 @@ import android.widget.TextView;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
-import androidx.test.espresso.IdlingRegistry; import androidx.test.espresso.UiController; import androidx.test.espresso.ViewAction;
-import androidx.test.espresso.IdlingResource; import androidx.test.espresso.NoMatchingViewException;
+import androidx.test.espresso.IdlingRegistry;
+import androidx.test.espresso.IdlingResource;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import org.hamcrest.Matcher; import org.junit.Before;
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -173,8 +173,10 @@ public class CoreFlowsUiTest {
                 waitForViewText(scenario, recipeName);
                 onView(withId(R.id.txtDetailTitle)).check(matches(withText(recipeName)));
 
-                onView(withId(R.id.btnStickyCookNow)).perform(new ViewAction() { @Override public Matcher<View> getConstraints() { return isDisplayed(); } @Override public String getDescription() { return "performClick"; } @Override public void perform(UiController c, View v) { v.performClick(); } });
-                try { onView(withText("Cancel")).perform(click()); onView(withId(R.id.btnCookingMode)).perform(new ViewAction() { @Override public Matcher<View> getConstraints() { return withId(R.id.btnCookingMode); } @Override public String getDescription() { return "performClick"; } @Override public void perform(UiController c, View v) { v.performClick(); } }); } catch (RuntimeException ignored) { } onView(withId(R.id.cookingMode)).check(matches(isDisplayed()));
+                onView(withId(R.id.btnCookingMode)).perform(scrollTo());
+                // Invoke click directly so slow software emulators do not trigger the long press tools menu.
+                scenario.onActivity(activity -> activity.findViewById(R.id.btnCookingMode).performClick());
+                onView(withId(R.id.cookingMode)).check(matches(isDisplayed()));
                 onView(withId(R.id.txtCookingStepBody))
                         .check(matches(withText(containsString("Heat the pan"))));
 
