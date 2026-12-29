@@ -243,7 +243,7 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
                 if (thumbUrl != null && !thumbUrl.trim().isEmpty()) {
                     if (imgItemPlaceholder != null) imgItemPlaceholder.setVisibility(View.GONE);
                     imgItemThumbnail.setVisibility(View.VISIBLE);
-                    Glide.with(ctx).load(thumbUrl.trim())
+                    Glide.with(ctx).load(SampleRecipeImages.resolveGlideModel(thumbUrl))
                             .override(320, 320)
                             .centerCrop()
                             .transition(DrawableTransitionOptions.withCrossFade(180))

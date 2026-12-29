@@ -327,6 +327,7 @@ public class MealPlannerActivity extends BaseActivity {
             }
             Map<String, MealPlanEntity> planMap = new HashMap<>();
             Map<String, Integer> mealKcalMap = new HashMap<>();
+            Map<String, Integer> mealProtMap = new HashMap<>();
             int totalCal = 0, totalProt = 0, totalCarb = 0, totalFat = 0;
 
             for (MealPlanEntity p : plans) {
@@ -334,13 +335,28 @@ public class MealPlannerActivity extends BaseActivity {
                 RecipeEntity r = db.recipeDao().getRecipeByIdDirect(p.getRecipeId());
                 if (r != null) {
                     int rCal = safeParseInt(r.getCalories());
+                    int rProt = safeParseInt(r.getProtein());
                     mealKcalMap.put(p.getMealType(), rCal);
+                    mealProtMap.put(p.getMealType(), rProt);
                     totalCal += rCal;
-                    totalProt += safeParseInt(r.getProtein());
+                    totalProt += rProt;
                     totalCarb += safeParseInt(r.getCarbs());
                     totalFat += safeParseInt(r.getFats());
                 }
             }
+
+            final int bCalVal = mapGetOrZero(mealKcalMap, "Breakfast");
+            final int lCalVal = mapGetOrZero(mealKcalMap, "Lunch");
+            final int sCalVal = mapGetOrZero(mealKcalMap, "Snacks");
+            final int dCalVal = mapGetOrZero(mealKcalMap, "Dinner");
+            final int bProtVal = mapGetOrZero(mealProtMap, "Breakfast");
+            final int lProtVal = mapGetOrZero(mealProtMap, "Lunch");
+            final int sProtVal = mapGetOrZero(mealProtMap, "Snacks");
+            final int dProtVal = mapGetOrZero(mealProtMap, "Dinner");
+            final SmartPairingAndSwapUtil.MealSlotPacing pacing =
+                    SmartPairingAndSwapUtil.calculateMealSlotPacing(
+                            bCalVal, lCalVal, sCalVal, dCalVal,
+                            bProtVal, lProtVal, sProtVal, dProtVal);
 
             final String summary = getString(
                     R.string.daily_nutrition_format,
@@ -356,26 +372,55 @@ public class MealPlannerActivity extends BaseActivity {
                 currentDayPlans.putAll(planMap);
 
                 updateDayChipDots(dayFillCounts);
-                Integer bCal = mealKcalMap.get("Breakfast");
-                Integer lCal = mealKcalMap.get("Lunch");
-                Integer sCal = mealKcalMap.get("Snacks");
-                Integer dCal = mealKcalMap.get("Dinner");
                 updateSlotUI("Breakfast", binding.cardBreakfast,
-                        binding.tvBreakfastRecipeName, binding.btnPlanBreakfast,
-                        bCal != null ? bCal : 0);
+                        binding.tvBreakfastRecipeName, binding.btnPlanBreakfast, bCalVal);
                 updateSlotUI("Lunch", binding.cardLunch,
-                        binding.tvLunchRecipeName, binding.btnPlanLunch,
-                        lCal != null ? lCal : 0);
+                        binding.tvLunchRecipeName, binding.btnPlanLunch, lCalVal);
                 updateSlotUI("Snacks", binding.cardSnacks,
-                        binding.tvSnacksRecipeName, binding.btnPlanSnacks,
-                        sCal != null ? sCal : 0);
+                        binding.tvSnacksRecipeName, binding.btnPlanSnacks, sCalVal);
                 updateSlotUI("Dinner", binding.cardDinner,
-                        binding.tvDinnerRecipeName, binding.btnPlanDinner,
-                        dCal != null ? dCal : 0);
+                        binding.tvDinnerRecipeName, binding.btnPlanDinner, dCalVal);
 
                 binding.tvDailyNutritionSummary.setText(summary);
+                updateMealSlotPacingUi(pacing);
             });
         });
+    }
+
+    private void updateMealSlotPacingUi(SmartPairingAndSwapUtil.MealSlotPacing pacing) {
+        if (pacing == null || pacing.totalCal <= 0) {
+            binding.mealSlotPacingBar.setVisibility(View.GONE);
+            binding.tvDailyPacingSummary.setVisibility(View.GONE);
+            binding.tvDailyPacingHint.setVisibility(View.GONE);
+            return;
+        }
+        binding.mealSlotPacingBar.setVisibility(View.VISIBLE);
+        binding.tvDailyPacingSummary.setVisibility(View.VISIBLE);
+        binding.tvDailyPacingHint.setVisibility(View.VISIBLE);
+        binding.mealSlotPacingBar.setPacingPercentages(
+                pacing.breakfastPct, pacing.lunchPct, pacing.snacksPct, pacing.dinnerPct);
+        String pacingText = getString(
+                R.string.meal_pacing_split_format,
+                pacing.breakfastPct, pacing.lunchPct, pacing.snacksPct, pacing.dinnerPct);
+        binding.tvDailyPacingSummary.setText(pacingText);
+        binding.mealSlotPacingBar.setContentDescription(pacingText);
+
+        int hintRes;
+        if ("light_morning".equals(pacing.adviceCode)) {
+            hintRes = R.string.meal_pacing_hint_light_morning;
+        } else if ("heavy_dinner".equals(pacing.adviceCode)) {
+            hintRes = R.string.meal_pacing_hint_heavy_dinner;
+        } else if ("low_protein_morning".equals(pacing.adviceCode)) {
+            hintRes = R.string.meal_pacing_hint_low_protein_morning;
+        } else {
+            hintRes = R.string.meal_pacing_hint_balanced;
+        }
+        binding.tvDailyPacingHint.setText(hintRes);
+    }
+
+    private int mapGetOrZero(Map<String, Integer> map, String key) {
+        Integer value = map.get(key);
+        return value != null ? value : 0;
     }
 
     private int safeParseInt(String val) {

@@ -1,4 +1,4 @@
-// Copyright (c) 2026 Shashank Singh
+// Copyright (c) 2026 Shashank Singh 
 // SPDX-License-Identifier: MIT
 
 package com.example.annapurna;
@@ -15,6 +15,7 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
+import androidx.annotation.Nullable;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -122,9 +123,12 @@ public final class KitchenToolsDialogHelper {
                             showKitchenMathGuidesDialog(activity);
                             break;
                         case 12:
+                showPairingsDialog(activity, recipe);
+                break;
+            case 13:
                             SmartIntelligenceDialogHelper.showHub(activity, recipe, currentStepIndex);
                             break;
-                        case 13:
+                        case 14:
                         showKitchenSuiteHubDialog(activity, recipe);
                         break;
                     default:
@@ -864,5 +868,185 @@ public final class KitchenToolsDialogHelper {
                 })
                 .setNegativeButton(android.R.string.ok, null)
                 .show();
+    }
+
+    public static void showPairingsDialog(Activity activity, RecipeEntity recipe) {
+        if (!(activity.getApplication() instanceof AnnapurnaApp)) {
+            renderPairingsList(activity, SmartPairingAndSwapUtil.suggestPairings(recipe, null));
+            return;
+        }
+        ((AnnapurnaApp) activity.getApplication()).getDiskIOExecutor().execute(() -> {
+            List<RecipeEntity> vault = AppDatabase.getInstance(activity.getApplicationContext())
+                    .recipeDao().getAllRecipesList();
+            List<SmartPairingAndSwapUtil.PairingSuggestion> suggestions =
+                    SmartPairingAndSwapUtil.suggestPairings(recipe, vault);
+            activity.runOnUiThread(() -> {
+                if (!activity.isFinishing() && !activity.isDestroyed()) {
+                    renderPairingsList(activity, suggestions);
+                }
+            });
+        });
+    }
+
+    private static void renderPairingsList(
+            Activity activity, List<SmartPairingAndSwapUtil.PairingSuggestion> suggestions) {
+        if (suggestions.isEmpty()) {
+            new MaterialAlertDialogBuilder(activity)
+                    .setTitle(R.string.kitchen_tools_opt_pairings)
+                    .setMessage(R.string.pairing_empty_message)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show();
+            return;
+        }
+        CharSequence[] items = new CharSequence[suggestions.size()];
+        for (int i = 0; i < suggestions.size(); i++) {
+            SmartPairingAndSwapUtil.PairingSuggestion s = suggestions.get(i);
+            String title = s.isInVault()
+                    ? activity.getString(R.string.pairing_in_vault_label, s.matchedRecipeName, s.category)
+                    : activity.getString(R.string.pairing_idea_label, s.label, s.category);
+            items[i] = title + "\n" + s.reason;
+        }
+        new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.kitchen_tools_opt_pairings)
+                .setItems(items, (dialog, which) -> {
+                    SmartPairingAndSwapUtil.PairingSuggestion picked = suggestions.get(which);
+                    if (picked.isInVault()) {
+                        Intent intent = new Intent(activity, RecipeDetailActivity.class);
+                        intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, picked.matchedRecipeId);
+                        activity.startActivity(intent);
+                    }
+                })
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
+    }
+
+    public static void showGrainSwapsDialog(Context context, RecipeEntity recipe) {
+        List<SmartPairingAndSwapUtil.GrainSwap> matched =
+                SmartPairingAndSwapUtil.findMatchingGrainSwaps(recipe != null ? recipe.getIngredients() : "");
+        List<SmartPairingAndSwapUtil.GrainSwap> display =
+                matched.isEmpty() ? SmartPairingAndSwapUtil.getAllGrainSwaps() : matched;
+        StringBuilder sb = new StringBuilder();
+        if (!matched.isEmpty()) {
+            sb.append(context.getString(R.string.grain_swap_matched_header)).append("\n\n");
+        }
+        for (SmartPairingAndSwapUtil.GrainSwap swap : display) {
+            sb.append("* ").append(swap.baseItem).append(" -> ").append(swap.swapOption).append("\n");
+            sb.append("  ").append(swap.ratioNote).append(". ").append(swap.hydrationAdjustment).append("\n");
+            sb.append("  ").append(swap.textureNote).append("\n\n");
+        }
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.kitchen_tools_opt_grain_swaps)
+                .setMessage(sb.toString().trim())
+                .setPositiveButton(android.R.string.ok, null);
+        if (!matched.isEmpty()) {
+            builder.setNeutralButton(R.string.grain_swap_show_all, (d, w) -> {
+                StringBuilder all = new StringBuilder();
+                for (SmartPairingAndSwapUtil.GrainSwap swap : SmartPairingAndSwapUtil.getAllGrainSwaps()) {
+                    all.append("* ").append(swap.baseItem).append(" -> ").append(swap.swapOption).append("\n");
+                    all.append("  ").append(swap.ratioNote).append(". ").append(swap.hydrationAdjustment).append("\n");
+                    all.append("  ").append(swap.textureNote).append("\n\n");
+                }
+                new MaterialAlertDialogBuilder(context)
+                        .setTitle(R.string.kitchen_tools_opt_grain_swaps)
+                        .setMessage(all.toString().trim())
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            });
+        }
+        builder.show();
+    }
+
+    public static void showRestaurantComparisonDialog(
+            Activity activity, RecipeEntity recipe, @Nullable Runnable onSaved) {
+        int times = Math.max(1, recipe.getCookCount());
+        SmartPairingAndSwapUtil.RestaurantComparison existing =
+                SmartPairingAndSwapUtil.loadComparison(activity, recipe.getId(), times);
+        int homeCal = 0;
+        if (recipe.getCalories() != null && !recipe.getCalories().trim().isEmpty()) {
+            try {
+                homeCal = (int) Math.round(Double.parseDouble(recipe.getCalories().trim()));
+            } catch (NumberFormatException ignored) {
+                // Keep 0 when stored calories cannot be parsed as a number.
+            }
+        }
+        android.widget.LinearLayout box = new android.widget.LinearLayout(activity);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = Math.round(18 * activity.getResources().getDisplayMetrics().density);
+        box.setPadding(pad, pad / 2, pad, 0);
+
+        if (existing != null) {
+            SmartPairingAndSwapUtil.ComparisonSummary s =
+                    SmartPairingAndSwapUtil.computeComparisonSummary(homeCal, existing);
+            android.widget.TextView summaryView = new android.widget.TextView(activity);
+            summaryView.setText(activity.getString(
+                    R.string.restaurant_compare_summary_format,
+                    s.caloriesSavedPerServing,
+                    s.caloriesSavedPercent,
+                    String.format(Locale.ROOT, "%.0f", s.moneySavedPerServing),
+                    s.totalCaloriesSaved,
+                    String.format(Locale.ROOT, "%.0f", s.totalMoneySaved)));
+            summaryView.setPadding(0, 0, 0, pad / 2);
+            box.addView(summaryView);
+        }
+
+        EditText etCal = new EditText(activity);
+        etCal.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        etCal.setHint(R.string.restaurant_compare_cal_hint);
+        if (existing != null && existing.restaurantCalories > 0) {
+            etCal.setText(String.valueOf(existing.restaurantCalories));
+        }
+        box.addView(etCal);
+
+        EditText etRestPrice = new EditText(activity);
+        etRestPrice.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+                | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        etRestPrice.setHint(R.string.restaurant_compare_price_hint);
+        if (existing != null && existing.restaurantPrice > 0) {
+            etRestPrice.setText(String.format(Locale.ROOT, "%.0f", existing.restaurantPrice));
+        }
+        box.addView(etRestPrice);
+
+        EditText etHomePrice = new EditText(activity);
+        etHomePrice.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+                | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        etHomePrice.setHint(R.string.restaurant_compare_home_price_hint);
+        if (existing != null && existing.homemadePrice > 0) {
+            etHomePrice.setText(String.format(Locale.ROOT, "%.0f", existing.homemadePrice));
+        }
+        box.addView(etHomePrice);
+
+        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(activity)
+                .setTitle(R.string.kitchen_tools_opt_restaurant_compare)
+                .setView(box)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    int rCal = parseSafeInt(etCal.getText().toString());
+                    double rPrice = parseSafeDouble(etRestPrice.getText().toString());
+                    double hPrice = parseSafeDouble(etHomePrice.getText().toString());
+                    if (rCal <= 0 && rPrice <= 0) {
+                        SmartPairingAndSwapUtil.clearComparison(activity, recipe.getId());
+                    } else {
+                        SmartPairingAndSwapUtil.saveComparison(
+                                activity,
+                                new SmartPairingAndSwapUtil.RestaurantComparison(
+                                        recipe.getId(), rCal, rPrice, hPrice, times));
+                    }
+                    Toast.makeText(activity, R.string.restaurant_compare_saved, Toast.LENGTH_SHORT).show();
+                    if (onSaved != null) onSaved.run();
+                })
+                .setNegativeButton(android.R.string.cancel, null);
+        if (existing != null) {
+            builder.setNeutralButton(R.string.action_remove, (d, w) -> {
+                SmartPairingAndSwapUtil.clearComparison(activity, recipe.getId());
+                if (onSaved != null) onSaved.run();
+            });
+        }
+        builder.show();
+    }
+
+    private static int parseSafeInt(String s) {
+        try { return Integer.parseInt(s.trim()); } catch (Exception e) { return 0; }
+    }
+    private static double parseSafeDouble(String s) {
+        try { return Double.parseDouble(s.trim()); } catch (Exception e) { return 0; }
     }
 }
