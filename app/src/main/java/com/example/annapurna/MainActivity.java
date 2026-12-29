@@ -193,7 +193,15 @@ public class MainActivity extends BaseActivity {
             filterRecipes(currentSearchQuery());
         });
 
-        binding.btnClearSearch.setOnClickListener(v -> binding.etSearch.setText(""));
+        binding.btnClearSearch.setOnClickListener(v -> {
+            binding.etSearch.setText("");
+            // The keyboard's Search action dismisses the IME and clears focus.
+            binding.etSearch.requestFocus();
+            InputMethodManager imm = getSystemService(InputMethodManager.class);
+            if (imm != null) {
+                imm.showSoftInput(binding.etSearch, 0);
+            }
+        });
         binding.btnSurpriseMe.setOnClickListener(v -> openRandomRecipe());
         binding.btnSortRecipes.setOnClickListener(this::showSortMenu);
 
