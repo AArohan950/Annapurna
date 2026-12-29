@@ -93,6 +93,7 @@ public class MainActivity extends BaseActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         handleShortcutIntent(getIntent());
+        registerDynamicTonightDinnerShortcut();
         if (savedInstanceState == null) {
             checkBackupReminderOnLaunch();
         }
@@ -849,6 +850,23 @@ public class MainActivity extends BaseActivity {
         } else {
             binding.rvRecipes.setVisibility(View.VISIBLE);
             binding.layoutEmptyState.setVisibility(View.GONE);
+        }
+    }
+
+    private void registerDynamicTonightDinnerShortcut() {
+        try {
+            Intent plannerIntent = new Intent(this, MealPlannerActivity.class);
+            plannerIntent.setAction(Intent.ACTION_VIEW);
+            androidx.core.content.pm.ShortcutInfoCompat shortcut =
+                    new androidx.core.content.pm.ShortcutInfoCompat.Builder(this, "tonights_dinner")
+                            .setShortLabel(getString(R.string.shortcut_tonights_dinner))
+                            .setIcon(androidx.core.graphics.drawable.IconCompat.createWithResource(
+                                    this, R.drawable.ic_calendar_today))
+                            .setIntent(plannerIntent)
+                            .build();
+            ShortcutManagerCompat.pushDynamicShortcut(this, shortcut);
+        } catch (Exception e) {
+            AppLog.warn("Shortcuts", "Failed registering Tonight Dinner dynamic shortcut", e);
         }
     }
 }

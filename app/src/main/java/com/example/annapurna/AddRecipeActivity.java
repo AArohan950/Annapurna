@@ -157,6 +157,7 @@ public class AddRecipeActivity extends BaseActivity {
         setupCategorySpinner();
         setupDifficultySpinner();
         setupMediaInputListeners();
+        AddRecipeDialogHelper.attachQuickUnitChipsBar(this, binding.editIngredients);
 
         recipeViewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
         addRecipeViewModel = new ViewModelProvider(this).get(AddRecipeViewModel.class);
@@ -995,12 +996,33 @@ public class AddRecipeActivity extends BaseActivity {
         if (existingRecipe != null) {
             recipeViewModel.updateWithLabels(recipe, labelNames);
             Toast.makeText(this, R.string.toast_recipe_updated, Toast.LENGTH_SHORT).show();
+            finish();
+        } else if (getApplication() instanceof AnnapurnaApp) {
+            ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+                List<RecipeEntity> all = AppDatabase.getInstance(getApplicationContext())
+                        .recipeDao().getAllRecipesList();
+                List<RecipeCraftMediaAndDiffUtil.DuplicateCandidate> dupes =
+                        RecipeCraftMediaAndDiffUtil.findNearDuplicates(recipe, all, 0.60);
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (dupes.isEmpty()) {
+                        recipeViewModel.insertWithLabels(recipe, labelNames);
+                        Toast.makeText(this, R.string.toast_recipe_saved, Toast.LENGTH_SHORT).show();
+                        finish();
+                    } else {
+                        AddRecipeDialogHelper.showNearDuplicateConfirmDialog(this, dupes, () -> {
+                            recipeViewModel.insertWithLabels(recipe, labelNames);
+                            Toast.makeText(this, R.string.toast_recipe_saved, Toast.LENGTH_SHORT).show();
+                            finish();
+                        });
+                    }
+                });
+            });
         } else {
             recipeViewModel.insertWithLabels(recipe, labelNames);
             Toast.makeText(this, R.string.toast_recipe_saved, Toast.LENGTH_SHORT).show();
+            finish();
         }
-
-        finish();
     }
 
     private void setImportingUi(boolean importing) {

@@ -43,7 +43,8 @@ def generate_synthetic_vault(count=50, seed=42):
 
 def main():
     vault = generate_synthetic_vault(50)
-    OUTPUT_PATH.write_text(json.dumps(vault, indent=2), encoding="utf-8")
+    with OUTPUT_PATH.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(vault, indent=2))
     print(f"Generated synthetic recipe vault with {len(vault['recipes'])} recipes at {OUTPUT_PATH.name}.")
     print("Synthetic Vault Generator PASSED: Recipe vault benchmark dataset ready!")
 
