@@ -943,5 +943,17 @@
     <string name="settings_choose_language">ભાષા પસંદ કરો</string>
     <string name="settings_group_personalization">વૈયક્તિકરણ</string>
     <string name="settings_group_kitchen">રસોડું અને એલર્ટ</string>
+    <string name="import_tools_opt_domain_rules">ડોમેન સફાઈ નિયમો</string>
+    <string name="import_tools_opt_rss_feed">RSS અથવા Atom ફીડ આયાત કરો</string>
+    <string name="import_tools_opt_queue_domains">કતારબદ્ધ ડોમેન સારાંશ</string>
+    <string name="import_tools_domain_rules_title">ડોમેન દીઠ સફાઈ વાક્ય</string>
+    <string name="import_tools_domain_rules_hint">નીચેનું લખાણ કાપવાનું વાક્ય (ખાલી રાખો તો હટે)</string>
+    <string name="import_tools_domain_rules_saved">સફાઈ નિયમ સાચવ્યો</string>
+    <string name="import_tools_rss_title">RSS અથવા Atom ફીડ XML પેસ્ટ કરો</string>
+    <string name="import_tools_rss_empty">ફીડમાં કોઈ રેસીપી લિંક મળી નથી.</string>
+    <string name="import_tools_rss_queued">ફીડમાંથી %1$d લિંક કતારમાં ઉમેરી.</string>
+    <string name="import_tools_queue_domains_title">ડોમેન પ્રમાણે કતારબદ્ધ લિંક</string>
+    <string name="import_stage_resolving">લિંક ખોલાઈ રહી છે…</string>
+    <string name="import_stage_parsing_dom">રેસીપી કાર્ડ વંચાઈ રહ્યું છે…</string>
 </resources>
 

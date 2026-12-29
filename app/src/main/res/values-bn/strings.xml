@@ -944,5 +944,17 @@
     <string name="settings_choose_language">ভাষা নির্বাচন করুন</string>
     <string name="settings_group_personalization">ব্যক্তিগতকরণ</string>
     <string name="settings_group_kitchen">রান্নাঘর ও সতর্কতা</string>
+    <string name="import_tools_opt_domain_rules">ডোমেইন পরিচ্ছন্নতার নিয়ম</string>
+    <string name="import_tools_opt_rss_feed">RSS বা Atom ফিড আমদানি করুন</string>
+    <string name="import_tools_opt_queue_domains">সারিবদ্ধ ডোমেইন সারাংশ</string>
+    <string name="import_tools_domain_rules_title">ডোমেইন অনুযায়ী পরিচ্ছন্নতার বাক্যাংশ</string>
+    <string name="import_tools_domain_rules_hint">নিচের অংশ বাদ দেওয়ার বাক্যাংশ (খালি রাখলে মুছে যাবে)</string>
+    <string name="import_tools_domain_rules_saved">নিয়ম সংরক্ষিত হয়েছে</string>
+    <string name="import_tools_rss_title">RSS বা Atom ফিড XML পেস্ট করুন</string>
+    <string name="import_tools_rss_empty">ফিডে কোনো রেসিপি লিংক পাওয়া যায়নি।</string>
+    <string name="import_tools_rss_queued">ফিড থেকে %1$d টি লিংক সারিতে যোগ হয়েছে।</string>
+    <string name="import_tools_queue_domains_title">ডোমেইন অনুযায়ী সারিবদ্ধ লিংক</string>
+    <string name="import_stage_resolving">লিংক খোলা হচ্ছে…</string>
+    <string name="import_stage_parsing_dom">রেসিপি কার্ড পড়া হচ্ছে…</string>
 </resources>
 

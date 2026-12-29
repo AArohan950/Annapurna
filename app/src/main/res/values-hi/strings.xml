@@ -944,5 +944,17 @@
     <string name="settings_choose_language">भाषा चुनें</string>
     <string name="settings_group_personalization">वैयक्तिकरण</string>
     <string name="settings_group_kitchen">रसोई और अलर्ट</string>
+    <string name="import_tools_opt_domain_rules">डोमेन सफाई नियम</string>
+    <string name="import_tools_opt_rss_feed">RSS या Atom फ़ीड आयात करें</string>
+    <string name="import_tools_opt_queue_domains">कतारबद्ध डोमेन सारांश</string>
+    <string name="import_tools_domain_rules_title">प्रति डोमेन सफाई वाक्यांश</string>
+    <string name="import_tools_domain_rules_hint">अतिरिक्त पाठ हटाने का वाक्यांश (खाली रखें हटाने हेतु)</string>
+    <string name="import_tools_domain_rules_saved">सफाई नियम सहेजा गया</string>
+    <string name="import_tools_rss_title">RSS या Atom फ़ीड XML चिपकाएं</string>
+    <string name="import_tools_rss_empty">फ़ीड में कोई रेसिपी लिंक नहीं मिला।</string>
+    <string name="import_tools_rss_queued">फ़ीड से %1$d लिंक कतार में जोड़े गए।</string>
+    <string name="import_tools_queue_domains_title">डोमेन के अनुसार कतारबद्ध लिंक</string>
+    <string name="import_stage_resolving">लिंक खोला जा रहा है…</string>
+    <string name="import_stage_parsing_dom">रेसिपी कार्ड पढ़ा जा रहा है…</string>
 </resources>
 
