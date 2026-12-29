@@ -255,8 +255,6 @@ public class NextGenKitchenFeaturesTest {
         assertTrue(html.contains("Dal Tadka"));
 
         Context context = RuntimeEnvironment.getApplication();
-        SharingPrivacyBackupAndExportUtil.setAppLockEnabled(context, true);
-        assertTrue(SharingPrivacyBackupAndExportUtil.isAppLockEnabled(context));
         SharingPrivacyBackupAndExportUtil.setReadOnlyGuestMode(context, true);
         assertTrue(SharingPrivacyBackupAndExportUtil.isReadOnlyGuestMode(context));
 

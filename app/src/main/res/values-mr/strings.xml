@@ -618,7 +618,6 @@
     <string name="share_qr_dialog_title">डाउनलोड करण्यासाठी QR कोड स्कॅन करा</string>
     <string name="share_qr_dialog_message">अन्नपूर्णा थेट डाउनलोड करण्यासाठी कोणत्याही फोन कॅमेऱ्याने हा QR कोड स्कॅन करा.</string>
     <string name="btn_close">बंद करा</string>
-    <string name="btn_export_apk">इन्स्टॉल केलेले APK एक्सपोर्ट आणि शेअर करा</string>
     <string name="dialog_import_failed_title">बॅकअप पुनर्संचयित करता आला नाही</string>
     <string name="dialog_import_failed_message">निवडलेली फाइल रिकामी, खराब झालेली किंवा असमर्थित स्वरूपातील दिसते. कृपया वैध अन्नपूर्णा JSON किंवा ZIP बॅकअप निवडा आणि पुन्हा प्रयत्न करा.</string>
     <string name="dialog_notification_rationale_title">सूचनांना परवानगी द्या</string>

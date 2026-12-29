@@ -15,14 +15,13 @@ import java.util.List;
 
 /**
  * Offline sharing, privacy, and export helpers: local Wi-Fi LAN cookbook HTML
- * page builder, biometric app lock preference state, automatic backup rotation
- * pruning, offscreen Canvas recipe card bitmap generator, Obsidian/Notion
- * Markdown plus YAML frontmatter exporter, and kids/guest read only mode flag.
+ * page builder, automatic backup rotation pruning, offscreen Canvas recipe card
+ * bitmap generator, Obsidian/Notion Markdown plus YAML frontmatter exporter,
+ * and kids/guest read only mode flag.
  */
 public final class SharingPrivacyBackupAndExportUtil {
 
     private static final String PREFS_PRIVACY = "privacy_and_guest_mode";
-    private static final String KEY_APP_LOCK = "biometric_app_lock_enabled";
     private static final String KEY_GUEST_READ_ONLY = "guest_read_only_mode";
 
     private SharingPrivacyBackupAndExportUtil() {
@@ -57,18 +56,6 @@ public final class SharingPrivacyBackupAndExportUtil {
         }
         sb.append("</body></html>");
         return sb.toString();
-    }
-
-    public static void setAppLockEnabled(Context context, boolean enabled) {
-        if (context == null) return;
-        context.getSharedPreferences(PREFS_PRIVACY, Context.MODE_PRIVATE)
-                .edit().putBoolean(KEY_APP_LOCK, enabled).apply();
-    }
-
-    public static boolean isAppLockEnabled(Context context) {
-        if (context == null) return false;
-        return context.getSharedPreferences(PREFS_PRIVACY, Context.MODE_PRIVATE)
-                .getBoolean(KEY_APP_LOCK, false);
     }
 
     public static void setReadOnlyGuestMode(Context context, boolean enabled) {

@@ -618,7 +618,6 @@
     <string name="share_qr_dialog_title">Scan QR Code to Download</string>
     <string name="share_qr_dialog_message">Scan this QR code with any phone camera to download Annapurna directly.</string>
     <string name="btn_close">Close</string>
-    <string name="btn_export_apk">Export &amp; Share Installed APK</string>
     <string name="dialog_import_failed_title">Could Not Restore Backup</string>
     <string name="dialog_import_failed_message">The selected file appears empty, corrupted, or in an unsupported format. Please pick a valid Annapurna JSON or ZIP backup and try again.</string>
     <string name="dialog_notification_rationale_title">Allow Notifications</string>
