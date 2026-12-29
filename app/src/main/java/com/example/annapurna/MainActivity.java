@@ -162,6 +162,10 @@ public class MainActivity extends BaseActivity {
                 }
             }
         });
+        binding.fabAddRecipe.setOnLongClickListener(v -> {
+            binding.rvRecipes.smoothScrollToPosition(0);
+            return true;
+        });
 
         // Observe LiveData from Room via ViewModel
         recipeViewModel = new ViewModelProvider(this).get(RecipeViewModel.class);

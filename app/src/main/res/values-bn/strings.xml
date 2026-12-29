@@ -899,5 +899,16 @@
     <string name="kitchen_tools_temp_oils_header">তেলের স্মোক পয়েন্ট:</string>
     <string name="kitchen_tools_temp_sugar_header">চিনির শিরার ধাপ:</string>
     <string name="kitchen_tools_garnish_none">গরম পরিবেশন করুন ও নুন বা লেবু দেখে নিন।</string>
+    <string name="greeting_season_makarsankranti">মকর সংক্রান্তি ও পোঙ্গলের শুভেচ্ছা</string>
+    <string name="greeting_season_holi">হোলির শুভেচ্ছা</string>
+    <string name="greeting_season_monsoon">বর্ষার গরম খাবারের মরসুম</string>
+    <string name="greeting_season_onam">ওনামের শুভেচ্ছা</string>
+    <string name="greeting_season_diwali">দীপাবলির শুভেচ্ছা</string>
+    <string name="add_recipe_draft_title">অসংরক্ষিত খসড়া চালিয়ে যাবেন?</string>
+    <string name="add_recipe_draft_message">আগের একটি অসংরক্ষিত রেসিপি খসড়া রয়েছে।</string>
+    <string name="add_recipe_draft_resume">চালিয়ে যান</string>
+    <string name="add_recipe_draft_discard">বাদ দিন</string>
+    <string name="settings_storage_breakdown_title">স্থানীয় স্টোরেজ বিবরণ</string>
+    <string name="kitchen_tools_opt_math_guides">রান্নার হিসাব ও পানীয়ের অনুপাত</string>
 </resources>
 

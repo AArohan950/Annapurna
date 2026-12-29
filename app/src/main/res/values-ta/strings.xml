@@ -899,5 +899,16 @@
     <string name="kitchen_tools_temp_oils_header">எண்ணெய் புகை புள்ளி:</string>
     <string name="kitchen_tools_temp_sugar_header">சர்க்கரை பாகு நிலைகள்:</string>
     <string name="kitchen_tools_garnish_none">சூடாக பரிமாறி உப்பு அல்லது எலுமிச்சை சரிபார்க்கவும்.</string>
+    <string name="greeting_season_makarsankranti">பொங்கல் மற்றும் மகர சங்கராந்தி வாழ்த்துகள்</string>
+    <string name="greeting_season_holi">ஹோலி வாழ்த்துகள்</string>
+    <string name="greeting_season_monsoon">மழைக்கால சூடான சமையல் நேரம்</string>
+    <string name="greeting_season_onam">ஓணம் வாழ்த்துகள்</string>
+    <string name="greeting_season_diwali">தீபாவளி வாழ்த்துகள்</string>
+    <string name="add_recipe_draft_title">சேமிக்காத வரைவை தொடரவா?</string>
+    <string name="add_recipe_draft_message">முந்தைய சேமிக்காத சமையல் வரைவு உள்ளது.</string>
+    <string name="add_recipe_draft_resume">தொடரவும்</string>
+    <string name="add_recipe_draft_discard">நீக்கு</string>
+    <string name="settings_storage_breakdown_title">உள்ளூர் சேமிப்பக விவரம்</string>
+    <string name="kitchen_tools_opt_math_guides">சமையல் கணிதம் மற்றும் பான விகிதம்</string>
 </resources>
 

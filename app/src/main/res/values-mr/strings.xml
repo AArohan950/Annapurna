@@ -898,5 +898,16 @@
     <string name="kitchen_tools_temp_oils_header">तेल स्मोक पॉइंट:</string>
     <string name="kitchen_tools_temp_sugar_header">साखर पाक टप्पे:</string>
     <string name="kitchen_tools_garnish_none">गरम वाढा आणि मीठ किंवा लिंबू तपासा.</string>
+    <string name="greeting_season_makarsankranti">मकरसंक्रांत आणि पोंगलच्या शुभेच्छा</string>
+    <string name="greeting_season_holi">होळीच्या शुभेच्छा</string>
+    <string name="greeting_season_monsoon">पावसाळ्यातील गरमागरम खाण्याचा हंगाम</string>
+    <string name="greeting_season_onam">ओणमच्या शुभेच्छा</string>
+    <string name="greeting_season_diwali">दिवाळीच्या शुभेच्छा</string>
+    <string name="add_recipe_draft_title">जतन न केलेला मसुदा पुढे न्या?</string>
+    <string name="add_recipe_draft_message">तुमच्याकडे आधीचा जतन न केलेला पाककृती मसुदा आहे.</string>
+    <string name="add_recipe_draft_resume">पुढे चालू ठेवा</string>
+    <string name="add_recipe_draft_discard">काढून टाका</string>
+    <string name="settings_storage_breakdown_title">स्थानिक स्टोरेज तपशील</string>
+    <string name="kitchen_tools_opt_math_guides">स्वयंपाक गणित आणि पेय प्रमाण</string>
 </resources>
 
