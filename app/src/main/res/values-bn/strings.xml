@@ -967,5 +967,27 @@
     <string name="import_tools_queue_domains_title">ডোমেইন অনুযায়ী সারিবদ্ধ লিংক</string>
     <string name="import_stage_resolving">লিংক খোলা হচ্ছে…</string>
     <string name="import_stage_parsing_dom">রেসিপি কার্ড পড়া হচ্ছে…</string>
+    <string name="smart_hub_title">স্মার্ট ইন্টেলিজেন্স হাব</string>
+    <string name="smart_opt_cook_tonight">আজ রাতের ৩টি পরামর্শ</string>
+    <string name="smart_opt_bottlenecks_and_split">প্রস্তুতির সতর্কতা ও ধাপ বিভাজন</string>
+    <string name="smart_opt_speed_and_spice">রান্নার গতি ও ঝাল নিয়ন্ত্রণ</string>
+    <string name="smart_opt_voice_qa">ভয়েস কুকিং প্রশ্ন</string>
+    <string name="smart_opt_nl_command">স্বাভাবিক ভাষা কমান্ড</string>
+    <string name="smart_opt_dictation_parse">মুখের কথার রেসিপি পার্সার</string>
+    <string name="smart_opt_plan_intelligence">ব্যাচ প্রেপ ও স্টক সতর্কতা</string>
+    <string name="smart_opt_atwater_and_gaps">ক্যালোরি যাচাই ও ঘাটতি পূরণ</string>
+    <string name="smart_opt_unit_calibrator">ঘরোয়া পরিমাপ ক্যালিব্রেশন</string>
+    <string name="smart_opt_insights_and_families">মাসিক বিশ্লেষণ ও রেসিপি পরিবার</string>
+    <string name="smart_opt_depletion_check">স্মার্ট প্যান্ট্রি হ্রাস পূর্বরূপ</string>
+    <string name="smart_empty_vault">পরামর্শের জন্য কিছু রেসিপি যোগ করুন।</string>
+    <string name="smart_spice_milder">কম ঝাল</string>
+    <string name="smart_spice_bolder">বেশি ঝাল</string>
+    <string name="smart_saved_toast">পছন্দ সংরক্ষিত হয়েছে</string>
+    <string name="smart_voice_qa_hint">জিজ্ঞেস করুন: next step, time left</string>
+    <string name="smart_nl_command_hint">যেমন: bought 2 kg onions, low on haldi</string>
+    <string name="smart_dictation_hint">যেমন: Dal ingredients are… first step…</string>
+    <string name="smart_no_match">কোনো উপকরণ চেনা যায়নি।</string>
+    <string name="smart_unit_katori_hint">আপনার বাটির মাপ (ml বা g)</string>
+    <string name="smart_unit_cup_hint">আপনার চায়ের কাপের মাপ (ml)</string>
 </resources>
 
