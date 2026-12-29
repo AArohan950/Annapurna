@@ -168,8 +168,8 @@
     <string name="dialog_custom_timer_title">काउंटडाउन टाइमर सेट करें</string>
     <string name="hint_minutes">मिनट (उदा. 20)</string>
     <string name="action_set">सेट करें</string>
-    <string name="timer_finished_title">टाइमर पूरा हुआ!</string>
-    <string name="timer_finished_toast">%1$s का कुकिंग टाइमर पूरा हो गया!</string>
+    <string name="timer_finished_title">டைமர் முடிந்தது!</string>
+    <string name="timer_finished_toast">%1$s-க்கான சமையல் டைமர் முடிந்தது!</string>
     <string name="action_start">शुरू करें</string>
     <string name="action_pause">रोकें</string>
     <string name="action_reset">रीसेट</string>
@@ -219,16 +219,16 @@
         <item quantity="one">%1$d सामग्री जोड़ी गई, %2$d पहले से सूची में</item>
         <item quantity="other">%1$d सामग्रियां जोड़ी गईं, %2$d पहले से सूची में</item>
     </plurals>
-    <string name="dialog_select_day_title">सप्ताह का दिन चुनें</string>
-    <string name="dialog_select_meal_type_title">%1$s के लिए भोजन का समय चुनें</string>
+    <string name="dialog_select_day_title">வாரத்தின் நாளைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="dialog_select_meal_type_title">%1$s-க்கான உணவு வகையைத் தேர்ந்தெடுக்கவும்</string>
     <string name="action_next">आगे</string>
     <string name="action_save">सहेजें</string>
     <string name="action_cancel">रद्द करें</string>
     <string name="action_ok">ठीक है</string>
     <string name="action_close">बंद करें</string>
     <string name="toast_meal_planned">%2$s (%3$s) के लिए %1$s प्लान किया गया</string>
-    <string name="dialog_delete_recipe_title">व्यंजन हटाएं</string>
-    <string name="dialog_delete_recipe_message">क्या आप वाकई इस व्यंजन को हटाना चाहते हैं?</string>
+    <string name="dialog_delete_recipe_title">செய்முறையை நீக்கவும்</string>
+    <string name="dialog_delete_recipe_message">இந்தச் செய்முறையை நிச்சயமாக நீக்க விரும்புகிறீர்களா?</string>
     <string name="toast_recipe_deleted">व्यंजन हटा दिया गया</string>
     <string name="toast_local_video_access_error">लोकल वीडियो फ़ाइल तक पहुँच नहीं हो सकी।</string>
     <string name="toast_local_video_load_error">लोकल वीडियो फ़ाइल लोड नहीं हो सकी</string>
@@ -239,7 +239,7 @@
     <string name="action_copy_ingredients">सामग्री कॉपी करें</string>
     <string name="toast_ingredients_copied">सामग्री क्लिपबोर्ड पर कॉपी की गई</string>
     <string name="toast_ingredients_copy_failed">सामग्री कॉपी करने में विफल</string>
-    <string name="dialog_share_export_title">व्यंजन साझा या निर्यात करें</string>
+    <string name="dialog_share_export_title">செய்முறையைப் பகிரவும் அல்லது ஏற்றுமதி செய்யவும்</string>
     <string name="option_share_plain_text">साधारण टेक्स्ट साझा करें</string>
     <string name="option_share_markdown">Markdown साझा करें</string>
     <string name="option_export_markdown">Markdown फ़ाइल (.md) सहेजें</string>
@@ -459,7 +459,7 @@
     <string name="timer_notification_title">टाइमर पूरा हुआ!</string>
     <string name="timer_notification_body">%1$s कुकिंग टाइमर पूरा हो गया है।</string>
     <string name="action_start_step_timer">%1$d मिनट टाइमर शुरू करें</string>
-    <string name="dialog_select_grocery_ingredients_title">जोड़ने के लिए सामग्री चुनें</string>
+    <string name="dialog_select_grocery_ingredients_title">சேர்க்க வேண்டிய பொருட்களைத் தேர்ந்தெடுக்கவும்</string>
     <string name="action_add_selected">चयनित जोड़ें</string>
     <string name="label_ingredient_in_pantry_format">%1$s (पैंट्री में उपलब्ध)</string>
     <string name="label_ingredient_on_grocery_format">%1$s (सूची में पहले से)</string>
