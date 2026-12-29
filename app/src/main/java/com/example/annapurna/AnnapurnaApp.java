@@ -60,8 +60,8 @@ public class AnnapurnaApp extends Application {
                     drainOfflineQueueIfReady();
                 }
             });
-        } catch (Exception ignored) {
-            // Never block app startup on restricted devices.
+        } catch (Exception e) {
+            AppLog.warn("AnnapurnaApp", "Network callback unavailable", e);
         }
     }
 

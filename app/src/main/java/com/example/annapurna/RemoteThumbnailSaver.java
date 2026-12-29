@@ -81,7 +81,8 @@ public final class RemoteThumbnailSaver {
                 out.flush();
             }
             return Uri.fromFile(destFile).toString();
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            AppLog.warn("RemoteThumbnailSaver", "Failed saving remote thumbnail", e);
             if (destFile != null && destFile.exists()) {
                 //noinspection ResultOfMethodCallIgnored
                 destFile.delete();

@@ -134,7 +134,9 @@ public final class RecipeFilterHelper {
                         || containsIgnoreCase(recipe.getOccasion(), lowerQuery, locale)
                         || containsIgnoreCase(recipe.getIngredients(), lowerQuery, locale)
                         || matchesLabelName(recipe.getId(), lowerQuery,
-                                labelCrossRefs, allLabels, locale);
+                                labelCrossRefs, allLabels, locale)
+                        || SmartCollectionsAndFuzzySearch.fuzzyMatches(recipe.getName(), lowerQuery)
+                        || SmartCollectionsAndFuzzySearch.fuzzyMatches(recipe.getIngredients(), lowerQuery);
                 if (matchesCategory && matchesSearch) {
                     filtered.add(recipe);
                 }

@@ -387,6 +387,7 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.txtServingCount.setText(getResources().getQuantityString(
                 R.plurals.servings_count_plurals, servingCount, servingCount));
         if (currentRecipe != null) {
+            KitchenFeatureHelpers.savePreferredServings(this, currentRecipe.getId(), servingCount);
             populateNutrition(currentRecipe);
             populateIngredientsChecklist(currentRecipe.getIngredients());
         }
@@ -444,6 +445,13 @@ public class RecipeDetailActivity extends BaseActivity {
 
         binding.btnDetailShare.setOnClickListener(v -> {
             if (currentRecipe != null) shareRecipe(currentRecipe);
+        });
+        binding.btnDetailShare.setOnLongClickListener(v -> {
+            if (currentRecipe != null) {
+                RecipePrintHelper.printRecipe(this, currentRecipe, servingCount);
+                return true;
+            }
+            return false;
         });
 
         binding.btnStartTimer.setOnClickListener(v -> timerController.toggleTimerRunning());
@@ -1025,7 +1033,8 @@ public class RecipeDetailActivity extends BaseActivity {
                 currentRecipe = recipe;
                 if (recipe.getServings() != lastBaseServings) {
                     lastBaseServings = recipe.getServings();
-                    servingCount = recipe.getServings();
+                    servingCount = KitchenFeatureHelpers.getPreferredServings(
+                            this, recipe.getId(), recipe.getServings());
                 }
                 populateRecipeDetails(recipe);
             }
@@ -1160,6 +1169,10 @@ public class RecipeDetailActivity extends BaseActivity {
                         Math.round(radar[3] * 100),
                         Math.round(radar[4] * 100)));
             }
+            List<String> allergens = KitchenFeatureHelpers.detectAllergens(recipe.getIngredients());
+            if (!allergens.isEmpty()) {
+                display.append("\nAllergens: ").append(android.text.TextUtils.join(", ", allergens));
+            }
             binding.macroRadarChart.setRatios(radar);
             binding.txtDetailNutrition.setText(display.toString());
             binding.txtDetailNutrition.setOnClickListener(v ->
@@ -1260,8 +1273,12 @@ public class RecipeDetailActivity extends BaseActivity {
         }
 
         int baseServings = getBaseServings();
+        int recipeId = currentRecipe != null ? currentRecipe.getId() : -1;
+        java.util.Set<Integer> savedChecks = KitchenFeatureHelpers.loadCheckedIngredients(this, recipeId);
         List<String> items = RecipeScalerUtil.parseIngredientLines(rawIngredients);
-        for (String trimmed : items) {
+        for (int i = 0; i < items.size(); i++) {
+            String trimmed = items.get(i);
+            final int index = i;
             String scaledText = RecipeScalerUtil.scaleAndConvertIngredientLine(
                     trimmed, baseServings, servingCount, useMetricUnits);
 
@@ -1272,12 +1289,21 @@ public class RecipeDetailActivity extends BaseActivity {
             checkBox.setMinHeight(
                     (int) (48 * getResources().getDisplayMetrics().density));
 
+            boolean initiallyChecked = savedChecks.contains(index);
+            checkBox.setChecked(initiallyChecked);
+            if (initiallyChecked) {
+                checkBox.setPaintFlags(checkBox.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            }
+
             checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 if (isChecked) {
                     checkBox.setPaintFlags(checkBox.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+                    savedChecks.add(index);
                 } else {
                     checkBox.setPaintFlags(checkBox.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
+                    savedChecks.remove(index);
                 }
+                KitchenFeatureHelpers.saveCheckedIngredients(this, recipeId, savedChecks);
             });
 
             binding.layoutIngredientsContainer.addView(checkBox);

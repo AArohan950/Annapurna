@@ -122,7 +122,8 @@ public abstract class AppDatabase extends RoomDatabase {
     public void performDatabaseMaintenance() {
         try {
             getOpenHelper().getWritableDatabase().execSQL("PRAGMA wal_checkpoint(FULL);");
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            AppLog.warn("AppDatabase", "WAL checkpoint skipped", e);
         }
     }
 }

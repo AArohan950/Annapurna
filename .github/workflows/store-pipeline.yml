@@ -21,4 +21,6 @@ jobs:
           python-version: '3.11'
 
       - name: Verify Fastlane Metadata & Version Alignment
-        run: python3 scripts/check_fastlane_metadata.py
+        run: |
+          python3 scripts/check_fastlane_metadata.py
+          python3 scripts/bump_version_code.py
