@@ -956,5 +956,9 @@
     <string name="import_tools_queue_domains_title">ডোমেইন অনুযায়ী সারিবদ্ধ লিংক</string>
     <string name="import_stage_resolving">লিংক খোলা হচ্ছে…</string>
     <string name="import_stage_parsing_dom">রেসিপি কার্ড পড়া হচ্ছে…</string>
+    <string name="kitchen_tools_opt_suite_hub">রান্নার স্যুট ও ডায়েরি</string>
+    <string name="kitchen_suite_journal_hint">পরের বারের জন্য ছোট নোট যোগ করুন</string>
+    <string name="kitchen_suite_journal_saved">নোট সংরক্ষিত হয়েছে</string>
+    <string name="kitchen_suite_oil_and_rescue">তেলের তাপমাত্রা ও সমাধান</string>
 </resources>
 

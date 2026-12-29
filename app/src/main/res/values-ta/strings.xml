@@ -956,5 +956,9 @@
     <string name="import_tools_queue_domains_title">டொமைன் வாரியான வரிசை</string>
     <string name="import_stage_resolving">இணைப்பு திறக்கப்படுகிறது…</string>
     <string name="import_stage_parsing_dom">சமையல் அட்டை படிக்கப்படுகிறது…</string>
+    <string name="kitchen_tools_opt_suite_hub">சமையல் தொகுப்பு மற்றும் குறிப்பு</string>
+    <string name="kitchen_suite_journal_hint">அடுத்த முறைக்காக சிறு குறிப்பு சேர்க்கவும்</string>
+    <string name="kitchen_suite_journal_saved">குறிப்பு சேமிக்கப்பட்டது</string>
+    <string name="kitchen_suite_oil_and_rescue">எண்ணெய் புகை நிலை மற்றும் தீர்வுகள்</string>
 </resources>
 

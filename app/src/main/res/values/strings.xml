@@ -954,5 +954,9 @@
     <string name="import_tools_queue_domains_title">Queued links by domain</string>
     <string name="import_stage_resolving">Resolving link…</string>
     <string name="import_stage_parsing_dom">Parsing recipe card…</string>
+    <string name="kitchen_tools_opt_suite_hub">Kitchen suite and journal</string>
+    <string name="kitchen_suite_journal_hint">Add a quick batch note for next time</string>
+    <string name="kitchen_suite_journal_saved">Journal note saved</string>
+    <string name="kitchen_suite_oil_and_rescue">Oil smoke points and rescue</string>
 </resources>
 

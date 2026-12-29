@@ -954,5 +954,9 @@
     <string name="import_tools_queue_domains_title">डोमेननुसार रांगेतील लिंक</string>
     <string name="import_stage_resolving">लिंक तपासत आहे…</string>
     <string name="import_stage_parsing_dom">रेसिपी कार्ड वाचत आहे…</string>
+    <string name="kitchen_tools_opt_suite_hub">स्वयंपाक संच आणि डायरी</string>
+    <string name="kitchen_suite_journal_hint">पुढच्या वेळेसाठी छोटी नोंद जोडा</string>
+    <string name="kitchen_suite_journal_saved">नोंद जतन केली</string>
+    <string name="kitchen_suite_oil_and_rescue">तेल तापमान आणि उपाय</string>
 </resources>
 
