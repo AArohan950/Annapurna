@@ -848,7 +848,7 @@ public final class KitchenToolsDialogHelper {
             Activity activity, List<SmartPairingAndSwapUtil.PairingSuggestion> suggestions) {
         if (suggestions.isEmpty()) {
             new MaterialAlertDialogBuilder(activity)
-                    .setTitle(R.string.kitchen_tools_opt_pairings),
+                    .setTitle(R.string.kitchen_tools_opt_pairings)
                     .setMessage(R.string.pairing_empty_message)
                     .setPositiveButton(android.R.string.ok, null)
                     .show();
@@ -863,7 +863,7 @@ public final class KitchenToolsDialogHelper {
             items[i] = title + "\n" + s.reason;
         }
         new MaterialAlertDialogBuilder(activity)
-                .setTitle(R.string.kitchen_tools_opt_pairings),
+                .setTitle(R.string.kitchen_tools_opt_pairings)
                 .setItems(items, (dialog, which) -> {
                     SmartPairingAndSwapUtil.PairingSuggestion picked = suggestions.get(which);
                     if (picked.isInVault()) {
