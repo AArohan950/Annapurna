@@ -162,8 +162,7 @@ public final class AddRecipeImportHelper {
             parsed.needsManualEntry = true;
             return parsed;
         }
-            }
-                notifyStage(ImportStageListener.STAGE_RESOLVING);
+            notifyStage(ImportStageListener.STAGE_RESOLVING);
         String unwrappedUrl = LinkImportEnhancerUtil.stripTrackingParams(
                 LinkImportEnhancerUtil.unwrapAmpUrl(LinkWrapperAndSanitizerUtil.unwrapRedirectWrapper(cleanUrl)));
         String effectiveUrl = ImportNetworkUtil.isShortenerUrl(unwrappedUrl)
@@ -405,7 +404,6 @@ public final class AddRecipeImportHelper {
                         }
                     }
                 }
-            }
             if (context != null && page.status == 429) {
                 ImportCacheAndRateLimitStore.recordHostBackoff(
                         context, effectiveUrl, page.retryAfterMs, System.currentTimeMillis());

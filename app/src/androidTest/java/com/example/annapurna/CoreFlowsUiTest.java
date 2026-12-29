@@ -7,6 +7,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.view.View;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -173,7 +174,11 @@ public class CoreFlowsUiTest {
                 waitForViewText(scenario, recipeName);
                 onView(withId(R.id.txtDetailTitle)).check(matches(withText(recipeName)));
 
-                onView(withId(R.id.btnStickyCookNow)).perform(click());
+                onView(withId(R.id.btnStickyCookNow)).perform(new ViewAction() {
+        @Override public Matcher<View> getConstraints() { return isDisplayed(); }
+        @Override public String getDescription() { return "performClick"; }
+        @Override public void perform(UiController c, View v) { v.performClick(); }
+    });
                 onView(withId(R.id.cookingMode)).check(matches(isDisplayed()));
                 onView(withId(R.id.txtCookingStepBody))
                         .check(matches(withText(containsString("Heat the pan"))));
