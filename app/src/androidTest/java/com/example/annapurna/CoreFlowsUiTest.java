@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Shashank Singh
 // SPDX-License-Identifier: MIT
 
-package com.example.annapurna;
+package com.example.annapurna; 
 
 import android.app.Activity;
 import android.content.Context;
