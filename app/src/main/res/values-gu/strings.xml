@@ -911,5 +911,35 @@
     <string name="add_recipe_draft_discard">દૂર કરો</string>
     <string name="settings_storage_breakdown_title">સ્થાનિક સ્ટોરેજ વિગત</string>
     <string name="kitchen_tools_opt_math_guides">રસોડાનું ગણિત અને પીણાંનું માપ</string>
+    <string name="home_active_filter_single">1 ફિલ્ટર સક્રિય</string>
+    <string name="home_active_filters_count">%d ફિલ્ટર સક્રિય</string>
+    <string name="home_density_toggle_desc">સંક્ષિપ્ત સૂચિ બદલો</string>
+    <string name="home_detail_pane_empty_title">રેસીપી પસંદ કરો</string>
+    <string name="home_detail_pane_empty_subtitle">સામગ્રી જોવા અને રસોઈ શરૂ કરવા ડાબી બાજુની વાનગી પર ટૅપ કરો.</string>
+    <string name="detail_ingredients_progress">%2$d માંથી %1$d તૈયાર</string>
+    <string name="detail_nutrition_expand_hint">પૂર્ણ વિગત માટે ટૅપ કરો</string>
+    <string name="detail_nutrition_breakdown_format">કેલરી: %1$d kcal\nપ્રોટીન: %2$s g\nકાર્બ્સ: %3$s g\nફેટ: %4$s g\nફાઇબર: %5$s g\nસોડિયમ: %6$s mg</string>
+    <string name="detail_sticky_cook_now">હમણાં બનાવો</string>
+    <string name="cooking_next_step_prefix">આગલું: %s</string>
+    <string name="cooking_timer_live_pill">ટાઇમર ચાલુ: %s</string>
+    <string name="add_recipe_optional_filled">વધુ વિગતો (%d ભરેલ)</string>
+    <string name="add_recipe_paste_url_desc">ક્લિપબોર્ડમાંથી લિંક પેસ્ટ કરો</string>
+    <string name="add_recipe_ingredients_count">%d સામગ્રી</string>
+    <string name="add_recipe_steps_count">%d પગલાં</string>
+    <string name="import_stage_fetching">પેજ લાવવામાં આવી રહ્યું છે…</string>
+    <string name="import_stage_parsing">સામગ્રી વાંચવામાં આવી રહી છે…</string>
+    <string name="import_stage_macros">પોષણનો અંદાજ લગાવવામાં આવી રહ્યો છે…</string>
+    <string name="grocery_all_done_banner">ખરીદી પૂર્ણ થઈ</string>
+    <string name="grocery_staple_milk">દૂધ</string>
+    <string name="grocery_staple_onions">ડુંગળી</string>
+    <string name="grocery_staple_coriander">કોથમીર</string>
+    <string name="grocery_staple_curd">દહીં</string>
+    <string name="grocery_staple_eggs">ઈંડા</string>
+    <string name="grocery_more_options">વધુ વિકલ્પો</string>
+    <string name="meal_plan_empty_prompt">ભોજન ઉમેરવા + ટૅપ કરો</string>
+    <string name="meal_plan_kcal_badge">%d kcal</string>
+    <string name="settings_choose_language">ભાષા પસંદ કરો</string>
+    <string name="settings_group_personalization">વૈયક્તિકરણ</string>
+    <string name="settings_group_kitchen">રસોડું અને એલર્ટ</string>
 </resources>
 

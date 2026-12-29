@@ -176,6 +176,20 @@ public class GroceryListActivity extends BaseActivity {
             GroceryToolsDialogHelper.showMenu(this, currentGroceryItems);
             return true;
         });
+        binding.btnGroceryMore.setOnClickListener(v ->
+                GroceryToolsDialogHelper.showMenu(this, currentGroceryItems));
+        UiPolishHelper.applyHorizontalFadeEdge(binding.scrollQuickStaples);
+        wireQuickStapleChip(binding.chipStapleMilk, getString(R.string.grocery_staple_milk));
+        wireQuickStapleChip(binding.chipStapleOnions, getString(R.string.grocery_staple_onions));
+        wireQuickStapleChip(binding.chipStapleCoriander, getString(R.string.grocery_staple_coriander));
+        wireQuickStapleChip(binding.chipStapleCurd, getString(R.string.grocery_staple_curd));
+        wireQuickStapleChip(binding.chipStapleEggs, getString(R.string.grocery_staple_eggs));
+        binding.rvGroceryList.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                updateStickyAisleHeader();
+            }
+        });
         binding.btnClearAll.setOnClickListener(v -> clearAllItems());
         binding.btnCheckPantry.setOnClickListener(v -> checkPantryItems());
         binding.btnManagePantry.setOnClickListener(v -> showManagePantryDialog());
@@ -189,16 +203,47 @@ public class GroceryListActivity extends BaseActivity {
         outState.putInt(STATE_SORT_MODE, currentSortMode);
     }
 
+    private void wireQuickStapleChip(com.google.android.material.chip.Chip chip, String label) {
+        chip.setOnClickListener(v -> {
+            GroceryItemEntity item = new GroceryItemEntity(label, "Manual");
+            diskExecutor.execute(() -> db.groceryDao().insertGroceryItem(item));
+            UiPolishHelper.performGentleHaptic(v);
+        });
+    }
+
+    private void updateStickyAisleHeader() {
+        RecyclerView.LayoutManager lm = binding.rvGroceryList.getLayoutManager();
+        if (!(lm instanceof LinearLayoutManager)) {
+            binding.txtStickyAisleHeader.setVisibility(View.GONE);
+            return;
+        }
+        int first = ((LinearLayoutManager) lm).findFirstVisibleItemPosition();
+        List<GroceryGroupingHelper.Row> rows = groceryAdapter.getCurrentList();
+        if (first >= 0 && first < rows.size() && currentSortMode == SORT_CATEGORY) {
+            GroceryGroupingHelper.Row row = rows.get(first);
+            String header = row.heading != null
+                    ? row.heading
+                    : (row.item != null ? GroceryGroupingHelper.classifyAisleCategory(row.item.getName()) : "");
+            if (!header.trim().isEmpty()) {
+                binding.txtStickyAisleHeader.setText(header.trim());
+                binding.txtStickyAisleHeader.setVisibility(View.VISIBLE);
+                return;
+            }
+        }
+        binding.txtStickyAisleHeader.setVisibility(View.GONE);
+    }
+
     private void deleteGroceryItemWithUndo(GroceryItemEntity item) {
         diskExecutor.execute(() -> db.groceryDao().deleteGroceryItem(item));
-        Snackbar.make(
+        Snackbar snackbar = UiPolishHelper.showAnchoredSnackbar(
                 binding.getRoot(),
+                null,
                 getString(R.string.toast_grocery_item_removed, item.getName()),
                 Snackbar.LENGTH_LONG
-        )
-                .setAction(R.string.action_undo, v ->
-                        diskExecutor.execute(() -> db.groceryDao().insertGroceryItem(item)))
-                .show();
+        );
+        snackbar.setAction(R.string.action_undo, v ->
+                diskExecutor.execute(() -> db.groceryDao().insertGroceryItem(item)));
+        snackbar.show();
     }
 
     private void observeGroceryItems() {
@@ -215,11 +260,18 @@ public class GroceryListActivity extends BaseActivity {
             binding.tvProgressCount.setContentDescription(
                     getString(R.string.desc_grocery_progress, progressText));
             binding.pbGroceryProgress.setMax(total > 0 ? total : 1);
-            binding.pbGroceryProgress.setProgress(purchased);
+            binding.pbGroceryProgress.setProgressCompat(purchased, true);
+            boolean allDone = total > 0 && purchased == total;
+            binding.pbGroceryProgress.setIndicatorColor(allDone
+                    ? androidx.core.content.ContextCompat.getColor(this, R.color.success)
+                    : ThemeHelper.resolveColorAttr(this, R.attr.kitchenPrimary));
+            binding.tvGroceryAllDoneBanner.setVisibility(allDone ? View.VISIBLE : View.GONE);
+            updateStickyAisleHeader();
 
             if (total == 0) {
                 binding.rvGroceryList.setVisibility(View.GONE);
                 binding.layoutGroceryEmpty.setVisibility(View.VISIBLE);
+                binding.txtStickyAisleHeader.setVisibility(View.GONE);
             } else {
                 binding.rvGroceryList.setVisibility(View.VISIBLE);
                 binding.layoutGroceryEmpty.setVisibility(View.GONE);
