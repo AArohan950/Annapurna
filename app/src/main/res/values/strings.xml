@@ -439,6 +439,9 @@
     <string name="toast_local_photo_access_error">Unable to read selected photo.</string>
     <string name="media_badge_photo">Recipe Photo</string>
     <string name="action_start_cooking">Cooking Mode</string>
+    <string name="resume_cooking_title">Resume cooking?</string>
+    <string name="resume_cooking_message">%1$s · Step %2$d</string>
+    <string name="action_resume_cooking">Resume</string>
     <string name="cooking_mode_title">Step-by-Step Cooking</string>
     <string name="action_keep_screen_on">Keep screen on</string>
     <string name="action_read_step">Read Step</string>

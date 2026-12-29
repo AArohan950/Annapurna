@@ -73,6 +73,7 @@ public class MainActivity extends BaseActivity {
     private int currentSortMode = SORT_NEWEST;
     private int selectedRecipeId = -1;
     private boolean twoPane;
+    private boolean checkedCookingSession;
     private boolean suppressCategoryAnnouncement;
     private boolean suppressFilterUpdates;
 
@@ -176,6 +177,7 @@ public class MainActivity extends BaseActivity {
         recipeViewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
         recipeViewModel.getAllRecipes().observe(this, recipes -> {
             fullRecipeList = recipes != null ? recipes : new ArrayList<>();
+            if (recipes != null) offerCookingSession();
             updateCategoryChipCounts();
             rebuildLabelChips();
             filterRecipes(binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "");
@@ -431,6 +433,36 @@ public class MainActivity extends BaseActivity {
         } else {
             launchRecipeDetail(recipe.getId());
         }
+    }
+
+    private void offerCookingSession() {
+        if (checkedCookingSession || isFinishing() || isDestroyed()) return;
+        checkedCookingSession = true;
+        CookingSessionStore.Session session = CookingSessionStore.load(this);
+        if (session == null) return;
+        for (RecipeEntity recipe : fullRecipeList) {
+            if (!session.matches(recipe)) continue;
+            String message = getString(R.string.resume_cooking_message, recipe.getName(), session.step + 1);
+            if (session.timer.isFinished()) {
+                message += "\n\n" + getString(R.string.timer_finished_title);
+            }
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.resume_cooking_title)
+                    .setMessage(message)
+                    .setPositiveButton(R.string.action_resume_cooking, (dialog, which) -> {
+                        Intent intent = new Intent(this, RecipeDetailActivity.class);
+                        intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, session.recipeId);
+                        intent.putExtra(RecipeDetailActivity.EXTRA_COOKING_SESSION, session.id);
+                        recipeDetailLauncher.launch(intent);
+                    })
+                    .setNegativeButton(R.string.action_discard,
+                            (dialog, which) -> CookingSessionStore.clear(this, session.id))
+                    .setCancelable(false)
+                    .show();
+            return;
+        }
+        // A deleted or replaced Room row must not reopen unrelated instructions.
+        CookingSessionStore.clear(this, session.id);
     }
 
     private void launchRecipeDetail(int recipeId) {
@@ -852,7 +884,7 @@ public class MainActivity extends BaseActivity {
     private void checkBackupReminderOnLaunch() {
         long now = System.currentTimeMillis();
         BackupReminderHelper.ensureBaseline(this, now);
-        if (BackupReminderHelper.shouldShowNow(this, now)) {
+        if (BackupReminderHelper.shouldShowNow(this, now) && CookingSessionStore.load(this) == null) {
             BackupReminderHelper.markShown(this, now);
             BackupReminderReceiver.schedule(this);
             new MaterialAlertDialogBuilder(this)

@@ -29,6 +29,7 @@ public class CookingTimerController {
         int getRecipeId();
         String getRecipeName();
         void onRequestNotificationPermissionIfNeeded();
+        default void onTimerChanged() {}
         void onCountdownCompletedInForeground(String recipeName);
     }
 
@@ -40,9 +41,11 @@ public class CookingTimerController {
         private long countdownRemainingSeconds = 0L;
         private boolean countdownMode = false;
         private boolean running = false;
+        private boolean finished;
         private long lastTickElapsedMs = 0L;
 
         public void start(long nowElapsedMs) {
+            finished = false;
             lastTickElapsedMs = nowElapsedMs;
             running = true;
         }
@@ -52,6 +55,7 @@ public class CookingTimerController {
         }
 
         public void reset() {
+            finished = false;
             secondsElapsed = 0L;
             countdownRemainingSeconds = 0L;
             countdownMode = false;
@@ -61,6 +65,7 @@ public class CookingTimerController {
 
         public void startCountdown(int minutes, long nowElapsedMs) {
             if (minutes <= 0) return;
+            finished = false;
             countdownMode = true;
             countdownRemainingSeconds = minutes * 60L;
             lastTickElapsedMs = nowElapsedMs;
@@ -83,6 +88,7 @@ public class CookingTimerController {
             if (countdownMode) {
                 countdownRemainingSeconds = Math.max(0L, countdownRemainingSeconds - deltaSec);
                 if (countdownRemainingSeconds == 0L) {
+                    finished = true;
                     running = false;
                     countdownMode = false;
                     return true;
@@ -91,6 +97,22 @@ public class CookingTimerController {
                 secondsElapsed += deltaSec;
             }
             return false;
+        }
+
+        boolean isFinished() {
+            return finished;
+        }
+
+        // Keep the sub-second phase of a durable deadline across repeated relaunches.
+        void restoreSession(boolean countdown, boolean active, long stopwatchMs, long remainingMs,
+                            long nowElapsedMs) {
+            secondsElapsed = stopwatchMs / 1000L;
+            countdownRemainingSeconds = (remainingMs + 999L) / 1000L;
+            finished = countdown && remainingMs == 0;
+            countdownMode = countdown && !finished;
+            running = active && !finished;
+            long phase = countdown ? countdownRemainingSeconds * 1000L - remainingMs : stopwatchMs % 1000L;
+            lastTickElapsedMs = nowElapsedMs - phase;
         }
 
         public boolean isCountdownMode() {
@@ -132,6 +154,7 @@ public class CookingTimerController {
         public boolean restore(boolean savedCountdownMode, boolean savedRunning,
                                long savedSecondsElapsed, long savedCountdownRemainingSeconds,
                                long savedLastTickElapsedMs, long nowElapsedMs) {
+            finished = false;
             secondsElapsed = Math.max(0L, savedSecondsElapsed);
             countdownRemainingSeconds = Math.max(0L, savedCountdownRemainingSeconds);
             countdownMode = savedCountdownMode && countdownRemainingSeconds > 0L;
@@ -323,7 +346,20 @@ public class CookingTimerController {
     private final HostCallbacks callbacks;
 
     private final Handler timerHandler = new Handler(Looper.getMainLooper());
-    private final TimerState state = new TimerState();
+    private TimerState state = new TimerState();
+
+    TimerState state() {
+        return state;
+    }
+
+    private void notifyTimerChanged() {
+        if (callbacks != null) callbacks.onTimerChanged();
+    }
+
+    private void postNextTick() {
+        long delay = state.getLastTickElapsedMs() + 1000L - SystemClock.elapsedRealtime();
+        timerHandler.postDelayed(timerRunnable, Math.max(0L, delay));
+    }
 
     private final Runnable timerRunnable = new Runnable() {
         @Override
@@ -335,7 +371,7 @@ public class CookingTimerController {
                 handleCountdownComplete();
                 return;
             }
-            timerHandler.postDelayed(this, 1000L);
+            postNextTick();
         }
     };
 
@@ -371,23 +407,34 @@ public class CookingTimerController {
             scheduleBackgroundAlert(now);
         }
         renderTimerText();
+        notifyTimerChanged();
         announceState(R.string.announce_timer_started);
         timerHandler.postDelayed(timerRunnable, 1000L);
     }
 
     public void pauseTimer() {
         timerHandler.removeCallbacks(timerRunnable);
+        if (state.tick(SystemClock.elapsedRealtime())) {
+            handleCountdownComplete();
+            return;
+        }
         state.pause();
         TimerAlertReceiver.cancelCountdownAlert(appContext);
         renderTimerText();
+        notifyTimerChanged();
         announceState(R.string.announce_timer_paused);
     }
 
-    public void resetTimer() {
+    void closeSession() {
         timerHandler.removeCallbacks(timerRunnable);
         state.reset();
-        TimerAlertReceiver.cancelCountdownAlert(appContext);
         renderTimerText();
+    }
+
+    public void resetTimer() {
+        closeSession();
+        TimerAlertReceiver.cancelCountdownAlert(appContext);
+        notifyTimerChanged();
         announceState(R.string.announce_timer_reset);
     }
 
@@ -396,6 +443,7 @@ public class CookingTimerController {
         timerHandler.removeCallbacks(timerRunnable);
         long now = SystemClock.elapsedRealtime();
         state.startCountdown(minutes, now);
+        notifyTimerChanged();
         if (callbacks != null) {
             callbacks.onRequestNotificationPermissionIfNeeded();
         }
@@ -434,10 +482,34 @@ public class CookingTimerController {
                 .show();
     }
 
+    void restoreSession(TimerState restored) {
+        timerHandler.removeCallbacks(timerRunnable);
+        state = restored;
+        state.tick(SystemClock.elapsedRealtime());
+        if (state.isRunning() && state.isCountdownMode()) {
+            // Same PendingIntent replaces a surviving alarm, or re-arms it after force-stop.
+            scheduleBackgroundAlert(state.getLastTickElapsedMs());
+        } else if (state.isFinished()) {
+            TimerAlertReceiver.cancelCountdownAlert(appContext);
+        }
+        renderTimerText();
+        if (state.isRunning()) postNextTick();
+    }
+
+    void onStop() {
+        // AlarmManager owns background completion. Do not also play a foreground tone.
+        timerHandler.removeCallbacks(timerRunnable);
+    }
+
     public void onResume() {
         if (state.isRunning()) {
             timerHandler.removeCallbacks(timerRunnable);
-            timerHandler.post(timerRunnable);
+            if (state.tick(SystemClock.elapsedRealtime())) {
+                TimerAlertReceiver.cancelCountdownAlert(appContext);
+                notifyTimerChanged();
+            }
+            renderTimerText();
+            if (state.isRunning()) postNextTick();
         }
     }
 
@@ -483,7 +555,9 @@ public class CookingTimerController {
 
     public void renderTimerText() {
         String text;
-        if (state.isCountdownMode()) {
+        if (state.isFinished()) {
+            text = appContext.getString(R.string.timer_finished_title);
+        } else if (state.isCountdownMode()) {
             long mins = state.getCountdownRemainingSeconds() / 60L;
             long secs = state.getCountdownRemainingSeconds() % 60L;
             text = appContext.getString(R.string.timer_countdown_format, mins, secs);
@@ -527,6 +601,7 @@ public class CookingTimerController {
     }
 
     private void handleCountdownComplete() {
+        notifyTimerChanged();
         TimerAlertReceiver.cancelCountdownAlert(appContext);
         renderTimerText();
 

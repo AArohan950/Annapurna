@@ -439,6 +439,9 @@
     <string name="toast_local_photo_access_error">निवडलेला फोटो वाचता आला नाही.</string>
     <string name="media_badge_photo">पाककृती फोटो</string>
     <string name="action_start_cooking">स्वयंपाक मोड</string>
+    <string name="resume_cooking_title">स्वयंपाक पुढे सुरू ठेवायचा?</string>
+    <string name="resume_cooking_message">%1$s · पायरी %2$d</string>
+    <string name="action_resume_cooking">पुढे सुरू ठेवा</string>
     <string name="cooking_mode_title">पायरी-पायरीने स्वयंपाक</string>
     <string name="action_keep_screen_on">स्क्रीन चालू ठेवा</string>
     <string name="action_read_step">पायरी वाचा</string>
