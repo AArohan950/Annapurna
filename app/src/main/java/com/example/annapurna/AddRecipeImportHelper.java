@@ -138,9 +138,10 @@ public final class AddRecipeImportHelper {
             parsed.needsManualEntry = true;
             return parsed;
         }
-        String effectiveUrl = ImportNetworkUtil.isShortenerUrl(cleanUrl)
-                ? ImportNetworkUtil.resolveShortUrl(cleanUrl, cancelled)
-                : cleanUrl;
+        String sanitizedUrl = LinkWrapperAndSanitizerUtil.unwrapRedirectWrapper(cleanUrl);
+        String effectiveUrl = ImportNetworkUtil.isShortenerUrl(sanitizedUrl)
+                ? ImportNetworkUtil.resolveShortUrl(sanitizedUrl, cancelled)
+                : sanitizedUrl;
         if (!effectiveUrl.equals(cleanUrl)) {
             String normalizedResolved = LinkParserUtil.normalizeWebUrl(effectiveUrl);
             if (!normalizedResolved.isEmpty()) effectiveUrl = normalizedResolved;
@@ -329,6 +330,26 @@ public final class AddRecipeImportHelper {
             if (!page.body.isEmpty()) {
                 mergeParsedRecipe(parsed,
                         WebRecipeParserUtil.parseHtml(page.body, effectiveUrl, targetLanguage));
+                if (parsed.ingredients.isEmpty() && parsed.instructions.isEmpty()) {
+                    UnstructuredRecipeSignalsUtil.FallbackSchemaResult fallback =
+                            UnstructuredRecipeSignalsUtil.extractFromHowToOrVideoObject(page.body);
+                    if (fallback.hasContent()) {
+                        if (parsed.name.isEmpty()) parsed.name = fallback.title;
+                        if (parsed.instructions.isEmpty()) parsed.instructions = fallback.steps;
+                        if (parsed.thumbnailUrl.isEmpty()
+                                && LinkWrapperAndSanitizerUtil.isValidThumbnailUrlOrDataUri(fallback.thumbnailUrl)) {
+                            parsed.thumbnailUrl = fallback.thumbnailUrl;
+                        }
+                        branch = branch + "+howto_video";
+                    } else {
+                        java.util.List<String> heuristic =
+                                UnstructuredRecipeSignalsUtil.extractKitchenSignalBlocks(page.body);
+                        if (!heuristic.isEmpty()) {
+                            parsed.instructions = android.text.TextUtils.join("\n", heuristic);
+                            branch = branch + "+kitchen_heuristic";
+                        }
+                    }
+                }
             }
         }
 
@@ -393,6 +414,8 @@ public final class AddRecipeImportHelper {
                     !lastErrorReason.isEmpty() ? lastErrorReason
                             : (parsed.importBlocked ? "blocked_or_wall" : "ok")
             ));
+            ImportPrivacyAndReliabilityUtil.recordDomainOutcome(
+                    context, effectiveUrl, !parsed.needsManualEntry);
         }
 
         if (translateEnabled && (cancelled == null || !cancelled.get())) {
