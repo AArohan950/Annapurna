@@ -618,7 +618,6 @@
     <string name="share_qr_dialog_title">ডাউনলোড করতে QR কোড স্ক্যান করুন</string>
     <string name="share_qr_dialog_message">অন্নপূর্ণা সরাসরি ডাউনলোড করতে যেকোনো ফোন ক্যামেরা দিয়ে এই QR কোডটি স্ক্যান করুন।</string>
     <string name="btn_close">বন্ধ করুন</string>
-    <string name="btn_export_apk">ইনস্টল করা APK রপ্তানি ও শেয়ার করুন</string>
     <string name="dialog_import_failed_title">ব্যাকআপ পুনরুদ্ধার করা যায়নি</string>
     <string name="dialog_import_failed_message">নির্বাচিত ফাইলটি খালি, ক্ষতিগ্রস্ত বা অসমর্থিত ফরম্যাটে আছে বলে মনে হচ্ছে। অনুগ্রহ করে একটি বৈধ অন্নপূর্ণা JSON বা ZIP ব্যাকআপ বেছে নিয়ে আবার চেষ্টা করুন।</string>
     <string name="dialog_notification_rationale_title">বিজ্ঞপ্তির অনুমতি দিন</string>
@@ -811,4 +810,23 @@
     <string name="kitchen_tools_leftover_idli">ইডলি</string>
     <string name="kitchen_tools_leftover_paneer">পনির</string>
     <string name="kitchen_tools_leftover_bread">পাউরুটি</string>
+    <string name="kitchen_tools_opt_dietary_plate">সুষম থালা ও খাদ্য পরীক্ষা</string>
+    <string name="kitchen_tools_opt_portion_calc">পরিমাণ অনুযায়ী ক্যালোরি হিসাব</string>
+    <string name="kitchen_tools_opt_time_breakdown">প্রস্তুতি, রান্না ও বিশ্রাম সময়</string>
+    <string name="kitchen_tools_opt_markdown_copy">Markdown কপি করুন (YAML)</string>
+    <string name="kitchen_tools_opt_hydration">পানি পানের হিসাব</string>
+    <string name="kitchen_tools_opt_export_ics">সাপ্তাহিক খাদ্য তালিকা ICS কপি করুন</string>
+    <string name="kitchen_tools_opt_duplicate_check">অনুরূপ রেসিপি খুঁজুন</string>
+    <string name="kitchen_tools_dietary_pass">সঠিক</string>
+    <string name="kitchen_tools_dietary_fail">দেখুন</string>
+    <string name="kitchen_tools_portion_title">পরিমাণ বেছে নিন</string>
+    <string name="kitchen_tools_portion_result_format">ক্যালোরি: %1$.0f kcal\nপ্রোটিন: %2$.1f g\nকার্বস: %3$.1f g\nফ্যাট: %4$.1f g\nফাইবার: %5$.1f g</string>
+    <string name="kitchen_tools_time_format">প্রস্তুতি মিনিট: %1$d\nসক্রিয় রান্না মিনিট: %2$d\nভেজানো বা বিশ্রাম মিনিট: %3$d\nমোট মিনিট: %4$d</string>
+    <string name="kitchen_tools_markdown_copied">Markdown রেসিপি কপি হয়েছে।</string>
+    <string name="kitchen_tools_hydration_format">সংরক্ষিত পানির গ্লাস: %1$d</string>
+    <string name="kitchen_tools_hydration_plus_one">+1 গ্লাস</string>
+    <string name="kitchen_tools_ics_copied">সাপ্তাহিক খাদ্য তালিকা ICS কপি হয়েছে।</string>
+    <string name="kitchen_tools_ics_empty">আগে খাদ্য পরিকল্পনায় খাবার যোগ করুন।</string>
+    <string name="kitchen_tools_duplicates_none">সংগ্রহে অনুরূপ রেসিপি পাওয়া যায়নি।</string>
+    <string name="kitchen_tools_duplicates_header">অনুরূপ সংরক্ষিত রেসিপি:</string>
 </resources>

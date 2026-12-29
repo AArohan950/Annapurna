@@ -16,6 +16,7 @@ import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
 import android.util.Log;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.CheckBox;
@@ -1416,6 +1417,30 @@ public class RecipeDetailActivity extends BaseActivity {
                 }
             });
         });
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        boolean cookingOpen = binding != null
+                && binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE;
+        KitchenSensorsAndMotionUtil.VolumeStepAction action =
+                KitchenSensorsAndMotionUtil.resolveVolumeStepAction(keyCode, cookingOpen);
+        if (action == KitchenSensorsAndMotionUtil.VolumeStepAction.NEXT_STEP) {
+            if (currentStepIndex + 1 < instructionSteps.size()) {
+                currentStepIndex++;
+                updateStepIndicator();
+                renderCookingOverlayStep();
+            }
+            return true;
+        } else if (action == KitchenSensorsAndMotionUtil.VolumeStepAction.PREV_STEP) {
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                updateStepIndicator();
+                renderCookingOverlayStep();
+            }
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     @Override

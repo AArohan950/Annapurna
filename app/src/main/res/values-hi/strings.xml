@@ -618,7 +618,6 @@
     <string name="share_qr_dialog_title">डाउनलोड करने के लिए QR कोड स्कैन करें</string>
     <string name="share_qr_dialog_message">अन्नपूर्णा को सीधे डाउनलोड करने के लिए किसी भी फोन कैमरे से इस QR कोड को स्कैन करें।</string>
     <string name="btn_close">बंद करें</string>
-    <string name="btn_export_apk">इंस्टॉल किया गया APK निर्यात और साझा करें</string>
     <string name="dialog_import_failed_title">बैकअप पुनर्स्थापित नहीं हो सका</string>
     <string name="dialog_import_failed_message">चयनित फ़ाइल खाली, क्षतिग्रस्त या असमर्थित प्रारूप में प्रतीत होती है। कृपया एक मान्य अन्नपूर्णा JSON या ZIP बैकअप चुनकर पुनः प्रयास करें।</string>
     <string name="dialog_notification_rationale_title">सूचनाओं की अनुमति दें</string>
@@ -811,4 +810,23 @@
     <string name="kitchen_tools_leftover_idli">इडली</string>
     <string name="kitchen_tools_leftover_paneer">पनीर</string>
     <string name="kitchen_tools_leftover_bread">ब्रेड</string>
+    <string name="kitchen_tools_opt_dietary_plate">संतुलित थाली और आहार जांच</string>
+    <string name="kitchen_tools_opt_portion_calc">हिस्सा कैलोरी कैलकुलेटर</string>
+    <string name="kitchen_tools_opt_time_breakdown">तैयारी, सक्रिय और प्रतीक्षा समय</string>
+    <string name="kitchen_tools_opt_markdown_copy">Markdown कॉपी करें (YAML)</string>
+    <string name="kitchen_tools_opt_hydration">पानी गिलास ट्रैकर</string>
+    <string name="kitchen_tools_opt_export_ics">साप्ताहिक भोजन योजना ICS कॉपी करें</string>
+    <string name="kitchen_tools_opt_duplicate_check">समान रेसिपी जांचें</string>
+    <string name="kitchen_tools_dietary_pass">सही</string>
+    <string name="kitchen_tools_dietary_fail">जांचें</string>
+    <string name="kitchen_tools_portion_title">हिस्सा आकार चुनें</string>
+    <string name="kitchen_tools_portion_result_format">कैलोरी: %1$.0f kcal\nप्रोटीन: %2$.1f g\nकार्ब्स: %3$.1f g\nवसा: %4$.1f g\nफाइबर: %5$.1f g</string>
+    <string name="kitchen_tools_time_format">तैयारी मिनट: %1$d\nसक्रिय पकाने के मिनट: %2$d\nभिगोने या विश्राम मिनट: %3$d\nकुल मिनट: %4$d</string>
+    <string name="kitchen_tools_markdown_copied">Markdown रेसिपी कॉपी हो गई।</string>
+    <string name="kitchen_tools_hydration_format">दर्ज पानी के गिलास: %1$d</string>
+    <string name="kitchen_tools_hydration_plus_one">+1 गिलास</string>
+    <string name="kitchen_tools_ics_copied">साप्ताहिक भोजन योजना ICS कॉपी हो गया।</string>
+    <string name="kitchen_tools_ics_empty">पहले भोजन योजना में भोजन जोड़ें।</string>
+    <string name="kitchen_tools_duplicates_none">संग्रह में कोई समान रेसिपी नहीं मिली।</string>
+    <string name="kitchen_tools_duplicates_header">मिलती जुलती सहेजी गई रेसिपी:</string>
 </resources>
