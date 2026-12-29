@@ -74,7 +74,7 @@ public final class ImportToolsDialogHelper {
                 context.getString(R.string.import_tools_opt_webview),
                 context.getString(R.string.import_tools_opt_bookmarks),
                 context.getString(R.string.import_tools_opt_scorecard),
-                context.getString(R.string.import_tools_opt_privacy_wifi)
+                context.getString(R.string.import_tools_opt_privacy_wifi),
                 context.getString(R.string.import_tools_opt_domain_rules),
                 context.getString(R.string.import_tools_opt_rss_feed),
                 context.getString(R.string.import_tools_opt_queue_domains)
@@ -115,13 +115,15 @@ public final class ImportToolsDialogHelper {
                             break;
                         case 10:
                             showPrivacyAndWifiDialog(context);
+break;
+case 11:
                             showDomainCleanupRuleDialog(context, callbacks);
                             break;
-                        case 9:
+                        case 12:
                             showRssFeedImportDialog(context);
                             break;
-                        case 10:
-                            showQueueDomainSummaryDialog(context);
+                        case 13:
+                            showQueueDomainSummaryDialog(contex);
                             break;
                         default:
                             break;
@@ -472,7 +474,6 @@ public final class ImportToolsDialogHelper {
                 .show();
     }
 
-    private static void showBookmarksImportDialog(Context context) {
     private static void showDomainCleanupRuleDialog(Context context, ImportCallbacks callbacks) {
         String currentUrl = callbacks.getCurrentUrl();
         String domain = LinkImportEnhancerUtil.normalizeDomainKey(currentUrl);
