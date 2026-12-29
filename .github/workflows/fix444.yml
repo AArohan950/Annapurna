@@ -16,22 +16,33 @@ jobs:
       - run: |
           git config user.name github-actions
           git config user.email github-actions@github.com
-          git fetch origin master
-          P=app/src/main/java/com/example/annapurna/ImportToolsDialogHelper.java
-          git show origin/master:$P > $P
-          git show 8fd1e22:$P > /tmp/old.java
           python3 - <<'PY'
-          import pathlib
-          p=pathlib.Path('app/src/main/java/com/example/annapurna/ImportToolsDialogHelper.java')
-          s=p.read_text(); old=pathlib.Path('/tmp/old.java').read_text()
-          start=old.index('    private static void showBookmarksImportDialog')
-          end=old.index('    private static String decodeJsString')
-          methods=old[start:end]
-          s=s.replace('    private static String decodeJsString', methods+'    private static String decodeJsString',1)
-          s=s.replace('context.getString(R.string.import_tools_opt_queue_domains)', 'context.getString(R.string.import_tools_opt_queue_domains),\n                context.getString(R.string.import_tools_opt_bookmarks),\n                context.getString(R.string.import_tools_opt_scorecard),\n                context.getString(R.string.import_tools_opt_privacy_wifi)',1)
-          s=s.replace('                default:', '                case 11:\n                    showBookmarksImportDialog(context);\n                    break;\n                case 12:\n                    showDomainScorecardDialog(context);\n                    break;\n                case 13:\n                    showPrivacyAndWifiDialog(context);\n                    break;\n                default:',1)
+          import pathlib, re
+          p=pathlib.Path('app/src/main/java/com/example/annapurna/AddRecipeImportHelper.java')
+          s=p.read_text()
+          s,n=re.subn(r'(return parsed;\s*\}\s*)\}\s*(notifyStage\(ImportStageListener\.STAGE_RESOLVING)', r'\1\2', s, count=1)
+          print('fix1',n)
+          s,n2=re.subn(r'(\}\s*)\}\s*(if \(context != null && page\.status == 429\))', r'\1\2', s, count=1)
+          print('fix2',n2)
+          assert n==1 and n2==1
           p.write_text(s)
+          t=pathlib.Path('app/src/androidTest/java/com/example/annapurna/CoreFlowsUiTest.java')
+          u=t.read_text()
+          if 'performClick' not in u:
+              u=u.replace('import android.content.Intent;', 'import android.content.Intent;\nimport android.view.View;')
+              u=u.replace('import androidx.test.espresso.intent.Intents;', 'import androidx.test.espresso.UiController;\nimport androidx.test.espresso.ViewAction;\nimport androidx.test.espresso.intent.Intents;')
+              u=u.replace('import org.hamcrest.Matchers;', 'import org.hamcrest.Matcher;\nimport org.hamcrest.Matchers;')
+              old='onView(withId(R.id.btnStickyCookNow)).perform(click());'
+              new='''onView(withId(R.id.btnStickyCookNow)).perform(new ViewAction() {
+                  @Override public Matcher<View> getConstraints() { return isDisplayed(); }
+                  @Override public String getDescription() { return "performClick"; }
+                  @Override public void perform(UiController c, View v) { v.performClick(); }
+              });'''
+              assert old in u, 'sticky click not found'
+              u=u.replace(old,new)
+              t.write_text(u)
           PY
-          git add $P
-          git commit -m 'fix: restore merged import tools dialogs' || true
+          git rm -q .github/workflows/fix444.yml
+          git add -A
+          git commit -m 'fix: repair merged import helper braces' || true
           git push
