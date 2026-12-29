@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 public final class LinkWrapperAndSanitizerUtil {
 
     private static final Pattern ANCHOR_HREF_PATTERN = Pattern.compile(
-            "<a[^>]+href=[\"'](https?://[^\"']+)[\"'][^>]*>(.*?)</a>",
+            "<a[^>]*+href=[\"'](https?://[^\"'<>]++)[\"'][^>]*+>([^<]*+)</a>",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
 
@@ -53,7 +53,7 @@ public final class LinkWrapperAndSanitizerUtil {
             Pattern.CASE_INSENSITIVE
     );
 
-    private static final Pattern TAG_STRIP = Pattern.compile("<[^>]+>");
+    private static final Pattern TAG_STRIP = Pattern.compile("<[^>]*+>");
 
     private LinkWrapperAndSanitizerUtil() {
     }
