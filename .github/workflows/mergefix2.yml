@@ -1,0 +1,35 @@
+name: MergeFix2
+on:
+  push:
+    branches: [feat/smart-companion-and-indian-starters]
+    paths: [.github/workflows/mergefix2.yml]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          python3 - <<'PY'
+          import pathlib
+          p=pathlib.Path('app/src/main/java/com/example/annapurna/KitchenToolsDialogHelper.java')
+          t=p.read_text().rstrip()
+          helpers='''
+              private static int parseSafeInt(String s, int fallback) {
+                  try { return Integer.parseInt(s.trim()); } catch (Exception e) { return fallback; }
+              }
+              private static double parseSafeDouble(String s, double fallback) {
+                  try { return Double.parseDouble(s.trim()); } catch (Exception e) { return fallback; }
+              }
+          '''
+          if 'parseSafeInt(String' not in t:
+              t=t[:t.rfind('}')]+helpers+'}\n'
+              p.write_text(t)
+          pathlib.Path('.github/workflows/mergefix2.yml').unlink()
+          PY
+          git add -A
+          git commit -m "fix: add parse helpers for pairings"
+          git push origin HEAD:feat/smart-companion-and-indian-starters
