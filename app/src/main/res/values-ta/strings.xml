@@ -944,6 +944,17 @@
     <string name="settings_choose_language">மொழியை தேர்ந்தெடு</string>
     <string name="settings_group_personalization">தனிப்பயனாக்கம்</string>
     <string name="settings_group_kitchen">சமையலறை மற்றும் எச்சரிக்கைகள்</string>
+    <string name="import_tools_opt_bookmarks">புத்தகக்குறி HTML இறக்குமதி</string>
+    <string name="import_tools_opt_scorecard">டொமைன் நம்பகத்தன்மை அட்டை</string>
+    <string name="import_tools_opt_privacy_wifi">தனியுரிமை மற்றும் Wi Fi வரிசை</string>
+    <string name="import_tools_bookmarks_title">bookmarks.html ஒட்டவும்</string>
+    <string name="import_tools_bookmarks_empty">புத்தகக்குறியில் இணைப்புகள் எதுவும் இல்லை.</string>
+    <string name="import_tools_bookmarks_queued">%1$d இணைப்புகள் வரிசையில் சேர்க்கப்பட்டன.</string>
+    <string name="import_tools_scorecard_title">டொமைன் வாரியான நம்பகத்தன்மை</string>
+    <string name="import_tools_scorecard_empty">இதுவரை இறக்குமதி முயற்சிகள் இல்லை.</string>
+    <string name="import_tools_privacy_strict">கடுமையான தனியுரிமை முறை</string>
+    <string name="import_tools_privacy_wifi_only">Wi Fi இல் மட்டும் வரிசை இயக்கு</string>
+    <string name="import_tools_privacy_clipboard_pill">முகப்பில் நகல் இணைப்பை காட்டு</string>
     <string name="import_tools_opt_domain_rules">டொமைன் சுத்திகரிப்பு விதிகள்</string>
     <string name="import_tools_opt_rss_feed">RSS அல்லது Atom ஊட்டம் இறக்குமதி</string>
     <string name="import_tools_opt_queue_domains">வரிசையில் உள்ள டொமைன் சுருக்கம்</string>

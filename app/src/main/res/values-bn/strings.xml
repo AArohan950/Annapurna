@@ -944,6 +944,17 @@
     <string name="settings_choose_language">ভাষা নির্বাচন করুন</string>
     <string name="settings_group_personalization">ব্যক্তিগতকরণ</string>
     <string name="settings_group_kitchen">রান্নাঘর ও সতর্কতা</string>
+    <string name="import_tools_opt_bookmarks">বুকমার্ক HTML আমদানি করুন</string>
+    <string name="import_tools_opt_scorecard">ডোমেইন নির্ভরযোগ্যতা স্কোরকার্ড</string>
+    <string name="import_tools_opt_privacy_wifi">গোপনীয়তা ও Wi Fi সারি</string>
+    <string name="import_tools_bookmarks_title">bookmarks.html পেস্ট করুন</string>
+    <string name="import_tools_bookmarks_empty">বুকমার্কে কোনো রেসিপি লিংক পাওয়া যায়নি।</string>
+    <string name="import_tools_bookmarks_queued">%1$d টি রেসিপি লিংক সারিতে যোগ হয়েছে।</string>
+    <string name="import_tools_scorecard_title">ডোমেইন অনুযায়ী নির্ভরযোগ্যতা</string>
+    <string name="import_tools_scorecard_empty">এখনো কোনো আমদানি চেষ্টা নেই।</string>
+    <string name="import_tools_privacy_strict">কঠোর গোপনীয়তা মোড</string>
+    <string name="import_tools_privacy_wifi_only">শুধু Wi Fi তে সারি চালান</string>
+    <string name="import_tools_privacy_clipboard_pill">হোমে কপি করা লিংক দেখান</string>
     <string name="import_tools_opt_domain_rules">ডোমেইন পরিচ্ছন্নতার নিয়ম</string>
     <string name="import_tools_opt_rss_feed">RSS বা Atom ফিড আমদানি করুন</string>
     <string name="import_tools_opt_queue_domains">সারিবদ্ধ ডোমেইন সারাংশ</string>

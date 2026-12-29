@@ -942,6 +942,17 @@
     <string name="settings_choose_language">भाषा निवडा</string>
     <string name="settings_group_personalization">वैयक्तिकरण</string>
     <string name="settings_group_kitchen">स्वयंपाकघर आणि सूचना</string>
+    <string name="import_tools_opt_bookmarks">बुकमार्क HTML आयात करा</string>
+    <string name="import_tools_opt_scorecard">डोमेन विश्वासार्हता तक्ता</string>
+    <string name="import_tools_opt_privacy_wifi">गोपनीयता आणि Wi Fi रांग</string>
+    <string name="import_tools_bookmarks_title">bookmarks.html मजकूर पेस्ट करा</string>
+    <string name="import_tools_bookmarks_empty">बुकमार्कमध्ये रेसिपी लिंक सापडली नाही.</string>
+    <string name="import_tools_bookmarks_queued">%1$d रेसिपी लिंक रांगेत जोडल्या.</string>
+    <string name="import_tools_scorecard_title">डोमेननुसार विश्वासार्हता</string>
+    <string name="import_tools_scorecard_empty">अद्याप कोणतीही आयात नोंद नाही.</string>
+    <string name="import_tools_privacy_strict">कडक गोपनीयता मोड</string>
+    <string name="import_tools_privacy_wifi_only">फक्त Wi Fi वर रांग चालवा</string>
+    <string name="import_tools_privacy_clipboard_pill">होमवर कॉपी लिंक सुचवा</string>
     <string name="import_tools_opt_domain_rules">डोमेन स्वच्छता नियम</string>
     <string name="import_tools_opt_rss_feed">RSS किंवा Atom फीड आयात करा</string>
     <string name="import_tools_opt_queue_domains">रांगेतील डोमेन सारांश</string>

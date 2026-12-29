@@ -942,6 +942,17 @@
     <string name="settings_choose_language">Choose language</string>
     <string name="settings_group_personalization">Personalization</string>
     <string name="settings_group_kitchen">Kitchen and alerts</string>
+    <string name="import_tools_opt_bookmarks">Import bookmarks HTML</string>
+    <string name="import_tools_opt_scorecard">Domain reliability scorecard</string>
+    <string name="import_tools_opt_privacy_wifi">Privacy and Wi Fi queue</string>
+    <string name="import_tools_bookmarks_title">Paste bookmarks.html content</string>
+    <string name="import_tools_bookmarks_empty">No recipe links found in bookmarks.</string>
+    <string name="import_tools_bookmarks_queued" tools:ignore="PluralsCandidate">Queued %1$d recipe links.</string>
+    <string name="import_tools_scorecard_title">Per domain reliability</string>
+    <string name="import_tools_scorecard_empty">No import attempts recorded yet.</string>
+    <string name="import_tools_privacy_strict">Strict privacy mode (zero referer)</string>
+    <string name="import_tools_privacy_wifi_only">Queue imports on Wi Fi only</string>
+    <string name="import_tools_privacy_clipboard_pill">Suggest copied links on Home</string>
     <string name="import_tools_opt_domain_rules">Domain cleanup rules</string>
     <string name="import_tools_opt_rss_feed">Import RSS or Atom feed</string>
     <string name="import_tools_opt_queue_domains">Queued domains summary</string>

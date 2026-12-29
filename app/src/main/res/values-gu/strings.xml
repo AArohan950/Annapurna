@@ -943,6 +943,17 @@
     <string name="settings_choose_language">ભાષા પસંદ કરો</string>
     <string name="settings_group_personalization">વૈયક્તિકરણ</string>
     <string name="settings_group_kitchen">રસોડું અને એલર્ટ</string>
+    <string name="import_tools_opt_bookmarks">બુકમાર્ક HTML આયાત કરો</string>
+    <string name="import_tools_opt_scorecard">ડોમેન વિશ્વસનીયતા કાર્ડ</string>
+    <string name="import_tools_opt_privacy_wifi">ગોપનીયતા અને Wi Fi કતાર</string>
+    <string name="import_tools_bookmarks_title">bookmarks.html સામગ્રી પેસ્ટ કરો</string>
+    <string name="import_tools_bookmarks_empty">બુકમાર્કમાં કોઈ રેસીપી લિંક મળી નથી.</string>
+    <string name="import_tools_bookmarks_queued">%1$d રેસીપી લિંક કતારમાં ઉમેરી.</string>
+    <string name="import_tools_scorecard_title">ડોમેન દીઠ વિશ્વસનીયતા</string>
+    <string name="import_tools_scorecard_empty">હજી સુધી કોઈ આયાત પ્રયાસ નોંધાયો નથી.</string>
+    <string name="import_tools_privacy_strict">કડક ગોપનીયતા મોડ</string>
+    <string name="import_tools_privacy_wifi_only">ફક્ત Wi Fi પર કતાર ચલાવો</string>
+    <string name="import_tools_privacy_clipboard_pill">હોમ પર કોપી લિંક સૂચવો</string>
     <string name="import_tools_opt_domain_rules">ડોમેન સફાઈ નિયમો</string>
     <string name="import_tools_opt_rss_feed">RSS અથવા Atom ફીડ આયાત કરો</string>
     <string name="import_tools_opt_queue_domains">કતારબદ્ધ ડોમેન સારાંશ</string>
