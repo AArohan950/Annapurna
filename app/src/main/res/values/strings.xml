@@ -714,4 +714,14 @@
     <string name="import_note_per_100g">Note: source nutrition values are reported per 100g or 100ml.</string>
     <string name="import_note_pinned_comment_cue">Creator mentioned measurements are in a pinned comment or bio link.</string>
     <string name="import_warn_translation_truncated">Long notes skipped the translation budget.</string>
+
+    <plurals name="recipe_ingredient_count">
+        <item quantity="one">%d ingredient</item>
+        <item quantity="other">%d ingredients</item>
+    </plurals>
+
+    <plurals name="recipe_step_count">
+        <item quantity="one">%d step</item>
+        <item quantity="other">%d steps</item>
+    </plurals>
 </resources>

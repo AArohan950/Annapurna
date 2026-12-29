@@ -59,7 +59,9 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
                     oldItem.getPrepTimeMinutes() == newItem.getPrepTimeMinutes() &&
                     oldItem.getCookTimeMinutes() == newItem.getCookTimeMinutes() &&
                     Objects.equals(oldItem.getDifficulty(), newItem.getDifficulty()) &&
-                    oldItem.getServings() == newItem.getServings();
+                    oldItem.getServings() == newItem.getServings() &&
+                    Objects.equals(oldItem.getIngredients(), newItem.getIngredients()) &&
+                    Objects.equals(oldItem.getInstructions(), newItem.getInstructions());
         }
     };
 
@@ -79,6 +81,19 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
     public void onBindViewHolder(@NonNull RecipeViewHolder holder, int position) {
         RecipeEntity recipe = getItem(position);
         holder.bind(recipe, listener);
+    }
+
+    public static int countNonEmptyLines(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return 0;
+        }
+        int count = 0;
+        for (String line : text.split("\\r?\\n")) {
+            if (!line.trim().isEmpty()) {
+                count++;
+            }
+        }
+        return count;
     }
 
     public static String localizeCategory(Context context, String category) {
@@ -114,6 +129,9 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
         private final TextView txtChef;
         private final TextView txtCategory;
         private final TextView txtMeta;
+        private final View chipGroupCounts;
+        private final TextView txtIngredientsCount;
+        private final TextView txtStepsCount;
         private final ImageButton btnFavorite;
         private final ImageView imgVideoBadge;
 
@@ -127,6 +145,9 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
             txtChef = itemView.findViewById(R.id.txtItemChef);
             txtCategory = itemView.findViewById(R.id.txtItemCategory);
             txtMeta = itemView.findViewById(R.id.txtItemMeta);
+            chipGroupCounts = itemView.findViewById(R.id.chipGroupCounts);
+            txtIngredientsCount = itemView.findViewById(R.id.txtItemIngredientsCount);
+            txtStepsCount = itemView.findViewById(R.id.txtItemStepsCount);
             btnFavorite = itemView.findViewById(R.id.btnItemFavorite);
             imgVideoBadge = itemView.findViewById(R.id.imgItemVideoBadge);
         }
@@ -160,6 +181,27 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
                 String metaText = meta.toString();
                 txtMeta.setVisibility(!metaText.isEmpty() ? View.VISIBLE : View.GONE);
                 txtMeta.setText(metaText);
+            }
+
+            int ingredientCount = countNonEmptyLines(recipe.getIngredients());
+            int stepCount = countNonEmptyLines(recipe.getInstructions());
+            String ingredientsLabel = ingredientCount > 0
+                    ? ctx.getResources().getQuantityString(R.plurals.recipe_ingredient_count, ingredientCount, ingredientCount)
+                    : "";
+            String stepsLabel = stepCount > 0
+                    ? ctx.getResources().getQuantityString(R.plurals.recipe_step_count, stepCount, stepCount)
+                    : "";
+
+            if (txtIngredientsCount != null) {
+                txtIngredientsCount.setVisibility(ingredientCount > 0 ? View.VISIBLE : View.GONE);
+                txtIngredientsCount.setText(ingredientsLabel);
+            }
+            if (txtStepsCount != null) {
+                txtStepsCount.setVisibility(stepCount > 0 ? View.VISIBLE : View.GONE);
+                txtStepsCount.setText(stepsLabel);
+            }
+            if (chipGroupCounts != null) {
+                chipGroupCounts.setVisibility((ingredientCount > 0 || stepCount > 0) ? View.VISIBLE : View.GONE);
             }
 
             if (cardItemThumb != null && imgItemThumbnail != null) {
@@ -231,6 +273,14 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
             if (txtMeta != null && txtMeta.getText().length() > 0) {
                 if (details.length() > 0) details.append(". ");
                 details.append(txtMeta.getText());
+            }
+            if (!ingredientsLabel.isEmpty()) {
+                if (details.length() > 0) details.append(". ");
+                details.append(ingredientsLabel);
+            }
+            if (!stepsLabel.isEmpty()) {
+                if (details.length() > 0) details.append(". ");
+                details.append(stepsLabel);
             }
             if (details.length() > 0) details.append(". ");
             details.append(ctx.getString(
