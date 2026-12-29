@@ -891,5 +891,16 @@
     <string name="kitchen_tools_temp_oils_header">Oil smoke points:</string>
     <string name="kitchen_tools_temp_sugar_header">Sugar syrup stages:</string>
     <string name="kitchen_tools_garnish_none">Serve warm and taste for final salt or lime.</string>
+    <string name="greeting_season_makarsankranti">Happy Makarsankranti and Pongal</string>
+    <string name="greeting_season_holi">Happy Holi</string>
+    <string name="greeting_season_monsoon">Cozy monsoon cooking weather</string>
+    <string name="greeting_season_onam">Happy Onam</string>
+    <string name="greeting_season_diwali">Happy Diwali</string>
+    <string name="add_recipe_draft_title">Resume unsaved draft?</string>
+    <string name="add_recipe_draft_message">You have an unsaved recipe draft from earlier.</string>
+    <string name="add_recipe_draft_resume">Resume</string>
+    <string name="add_recipe_draft_discard">Discard</string>
+    <string name="settings_storage_breakdown_title">Local storage breakdown</string>
+    <string name="kitchen_tools_opt_math_guides">Kitchen math and brew guides</string>
 </resources>
 
