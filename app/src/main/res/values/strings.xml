@@ -31,6 +31,7 @@
 
     <!-- Home Screen -->
     <string name="search_recipes">Search recipes&#8230;</string>
+    <string name="search_recipes_shortcut">Search recipes&#8230; (Ctrl+K)</string>
     <string name="cat_all">All</string>
     <string name="cat_favorites">Favorites</string>
     <string name="cat_quick">Quick (&lt;30m)</string>
@@ -288,6 +289,13 @@
     <string name="option_share_json">Share as JSON</string>
     <string name="desc_sort_grocery">Sort grocery list</string>
     <string name="sort_grocery_default">Default Order</string>
+    <string name="sort_grocery_category">By category</string>
+    <string name="grocery_category_produce">Produce</string>
+    <string name="grocery_category_dairy">Dairy</string>
+    <string name="grocery_category_spices">Spices</string>
+    <string name="grocery_category_grains">Grains and pulses</string>
+    <string name="grocery_category_general">General</string>
+    <string name="grocery_category_purchased">Purchased · %1$s</string>
 
     <!-- Meal Planner & Widget -->
     <string name="meal_planner_header">Weekly Meal Planner</string>
@@ -891,5 +899,16 @@
     <string name="kitchen_tools_temp_oils_header">Oil smoke points:</string>
     <string name="kitchen_tools_temp_sugar_header">Sugar syrup stages:</string>
     <string name="kitchen_tools_garnish_none">Serve warm and taste for final salt or lime.</string>
+    <string name="greeting_season_makarsankranti">Happy Makarsankranti and Pongal</string>
+    <string name="greeting_season_holi">Happy Holi</string>
+    <string name="greeting_season_monsoon">Cozy monsoon cooking weather</string>
+    <string name="greeting_season_onam">Happy Onam</string>
+    <string name="greeting_season_diwali">Happy Diwali</string>
+    <string name="add_recipe_draft_title">Resume unsaved draft?</string>
+    <string name="add_recipe_draft_message">You have an unsaved recipe draft from earlier.</string>
+    <string name="add_recipe_draft_resume">Resume</string>
+    <string name="add_recipe_draft_discard">Discard</string>
+    <string name="settings_storage_breakdown_title">Local storage breakdown</string>
+    <string name="kitchen_tools_opt_math_guides">Kitchen math and brew guides</string>
 </resources>
 
