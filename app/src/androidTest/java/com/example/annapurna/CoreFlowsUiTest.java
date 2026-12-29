@@ -13,11 +13,11 @@ import android.widget.TextView;
 
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.core.app.ApplicationProvider;
-import androidx.test.espresso.IdlingRegistry;
+import androidx.test.espresso.IdlingRegistry;import androidx.test.espresso.UiController;import androidx.test.espresso.ViewAction;
 import androidx.test.espresso.IdlingResource;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
-import org.junit.Before;
+import org.hamcrest.Matcher; import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
@@ -173,7 +173,7 @@ public class CoreFlowsUiTest {
                 waitForViewText(scenario, recipeName);
                 onView(withId(R.id.txtDetailTitle)).check(matches(withText(recipeName)));
 
-                onView(withId(R.id.btnStickyCookNow)).perform(click());
+                onView(withId(R.id.btnStickyCookNow)).perform(new ViewAction() { @Override public Matcher<View> getConstraints() { return isDisplayed(); } @Override public String getDescription() { return "performClick"; } @Override public void perform(UiController c, View v) { v.performClick(); } });
                 onView(withId(R.id.cookingMode)).check(matches(isDisplayed()));
                 onView(withId(R.id.txtCookingStepBody))
                         .check(matches(withText(containsString("Heat the pan"))));
