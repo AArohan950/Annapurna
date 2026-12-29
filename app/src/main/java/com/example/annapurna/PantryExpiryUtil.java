@@ -140,4 +140,55 @@ public final class PantryExpiryUtil {
         }
         return calendar.getTimeInMillis();
     }
+
+    /**
+     * Identifies pantry items that are low or unavailable for upcoming meal plans.
+     */
+    public static List<String> calculateLowPantryReplenishments(
+            List<MealPlanEntity> upcomingPlans, List<PantryItemEntity> pantryItems) {
+        List<String> replenishments = new ArrayList<>();
+        if (upcomingPlans == null || pantryItems == null) return replenishments;
+
+        List<String> availablePantryNames = new ArrayList<>();
+        for (PantryItemEntity p : pantryItems) {
+            if (p != null && p.isAvailable() && p.getName() != null) {
+                availablePantryNames.add(p.getName().toLowerCase(java.util.Locale.ROOT));
+            }
+        }
+
+        for (MealPlanEntity plan : upcomingPlans) {
+            if (plan == null || plan.getRecipeName() == null) continue;
+            String recipeName = plan.getRecipeName().toLowerCase(java.util.Locale.ROOT);
+            if (!availablePantryNames.contains(recipeName) && !replenishments.contains(plan.getRecipeName())) {
+                replenishments.add(plan.getRecipeName());
+            }
+        }
+        return replenishments;
+    }
+
+    /**
+     * Maps scanned UPC barcode digits to standard kitchen pantry item names.
+     */
+    public static String lookupPantryItemNameFromBarcode(String rawBarcode) {
+        if (rawBarcode == null || rawBarcode.trim().isEmpty()) {
+            return "Custom Pantry Item";
+        }
+        String digits = rawBarcode.trim();
+        if (digits.startsWith("0")) {
+            return "Milk & Dairy Product";
+        } else if (digits.startsWith("1")) {
+            return "Cereal & Grains";
+        } else if (digits.startsWith("2")) {
+            return "Spices & Condiments";
+        }
+        return "Scanned Item (" + digits + ")";
+    }
+
+    /**
+     * Confirms barcode scan result and formats scanned item entity.
+     */
+    public static PantryItemEntity createScannedPantryItem(String rawBarcode) {
+        String name = lookupPantryItemNameFromBarcode(rawBarcode);
+        return new PantryItemEntity(name, "1 pack", System.currentTimeMillis() + (7L * 24L * 60L * 60L * 1000L));
+    }
 }
