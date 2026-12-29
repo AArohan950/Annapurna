@@ -912,5 +912,35 @@
     <string name="add_recipe_draft_discard">நீக்கு</string>
     <string name="settings_storage_breakdown_title">உள்ளூர் சேமிப்பக விவரம்</string>
     <string name="kitchen_tools_opt_math_guides">சமையல் கணிதம் மற்றும் பான விகிதம்</string>
+    <string name="home_active_filter_single">1 வடிகட்டி செயல்பாட்டில்</string>
+    <string name="home_active_filters_count">%d வடிகட்டிகள் செயல்பாட்டில்</string>
+    <string name="home_density_toggle_desc">சுருக்கமான பட்டியல் மாற்று</string>
+    <string name="home_detail_pane_empty_title">ஒரு சமையலை தேர்ந்தெடு</string>
+    <string name="home_detail_pane_empty_subtitle">பொருட்களை காணவும் சமைக்க தொடங்கவும் இடதுபுறம் தட்டவும்.</string>
+    <string name="detail_ingredients_progress">%2$d இல் %1$d தயார்</string>
+    <string name="detail_nutrition_expand_hint">முழு விவரத்திற்கு தட்டவும்</string>
+    <string name="detail_nutrition_breakdown_format">கலோரிகள்: %1$d kcal\nபுரதம்: %2$s g\nகார்ப்ஸ்: %3$s g\nகொழுப்பு: %4$s g\nநார்ச்சத்து: %5$s g\nசோடியம்: %6$s mg</string>
+    <string name="detail_sticky_cook_now">இப்போது சமைக்க</string>
+    <string name="cooking_next_step_prefix">அடுத்து: %s</string>
+    <string name="cooking_timer_live_pill">நேரக்கணக்கி ஓடுகிறது: %s</string>
+    <string name="add_recipe_optional_filled">மேலும் விவரங்கள் (%d நிரப்பப்பட்டது)</string>
+    <string name="add_recipe_paste_url_desc">இணைப்பை ஒட்டவும்</string>
+    <string name="add_recipe_ingredients_count">%d பொருட்கள்</string>
+    <string name="add_recipe_steps_count">%d படிகள்</string>
+    <string name="import_stage_fetching">பக்கம் பெறப்படுகிறது…</string>
+    <string name="import_stage_parsing">பொருட்கள் படிக்கப்படுகின்றன…</string>
+    <string name="import_stage_macros">ஊட்டச்சத்து கணக்கிடப்படுகிறது…</string>
+    <string name="grocery_all_done_banner">ஷாப்பிங் முடிந்தது</string>
+    <string name="grocery_staple_milk">பால்</string>
+    <string name="grocery_staple_onions">வெங்காயம்</string>
+    <string name="grocery_staple_coriander">கொத்தமல்லி</string>
+    <string name="grocery_staple_curd">தயிர்</string>
+    <string name="grocery_staple_eggs">முட்டை</string>
+    <string name="grocery_more_options">மேலும் விருப்பங்கள்</string>
+    <string name="meal_plan_empty_prompt">உணவு திட்டமிட + தட்டவும்</string>
+    <string name="meal_plan_kcal_badge">%d kcal</string>
+    <string name="settings_choose_language">மொழியை தேர்ந்தெடு</string>
+    <string name="settings_group_personalization">தனிப்பயனாக்கம்</string>
+    <string name="settings_group_kitchen">சமையலறை மற்றும் எச்சரிக்கைகள்</string>
 </resources>
 

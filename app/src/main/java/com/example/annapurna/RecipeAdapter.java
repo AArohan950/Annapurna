@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 
 import java.util.Objects;
 
@@ -35,10 +36,22 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
     }
 
     private final OnRecipeClickListener listener;
+    private boolean compactMode = false;
     private static final RecyclerView.RecycledViewPool SHARED_VIEW_POOL = new RecyclerView.RecycledViewPool();
 
     public static RecyclerView.RecycledViewPool getSharedViewPool() {
         return SHARED_VIEW_POOL;
+    }
+
+    public void setCompactMode(boolean compact) {
+        if (this.compactMode != compact) {
+            this.compactMode = compact;
+            notifyItemRangeChanged(0, getItemCount());
+        }
+    }
+
+    public boolean isCompactMode() {
+        return compactMode;
     }
 
     private static final DiffUtil.ItemCallback<RecipeEntity> DIFF_CALLBACK = new DiffUtil.ItemCallback<RecipeEntity>() {
@@ -80,7 +93,7 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
     @Override
     public void onBindViewHolder(@NonNull RecipeViewHolder holder, int position) {
         RecipeEntity recipe = getItem(position);
-        holder.bind(recipe, listener);
+        holder.bind(recipe, listener, compactMode);
     }
 
     public static int countNonEmptyLines(String text) {
@@ -153,8 +166,24 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
         }
 
         public void bind(RecipeEntity recipe, OnRecipeClickListener listener) {
+            bind(recipe, listener, false);
+        }
+
+        public void bind(RecipeEntity recipe, OnRecipeClickListener listener, boolean compactMode) {
             Context ctx = itemView.getContext();
-            if (txtName != null) txtName.setText(recipe.getName());
+            if (cardItemThumb != null) {
+                ViewGroup.LayoutParams lp = cardItemThumb.getLayoutParams();
+                int targetPx = Math.round(UiPolishHelper.dpToPx(ctx, compactMode ? 52 : 72));
+                if (lp != null && (lp.width != targetPx || lp.height != targetPx)) {
+                    lp.width = targetPx;
+                    lp.height = targetPx;
+                    cardItemThumb.setLayoutParams(lp);
+                }
+            }
+            if (txtName != null) {
+                txtName.setText(recipe.getName());
+                txtName.setTextSize(compactMode ? 15f : 17f);
+            }
             if (txtChef != null) {
                 String chef = recipe.getChef();
                 boolean hasChef = chef != null && !chef.trim().isEmpty();
@@ -201,7 +230,7 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
                 txtStepsCount.setText(stepsLabel);
             }
             if (chipGroupCounts != null) {
-                chipGroupCounts.setVisibility((ingredientCount > 0 || stepCount > 0) ? View.VISIBLE : View.GONE);
+                chipGroupCounts.setVisibility(!compactMode && (ingredientCount > 0 || stepCount > 0) ? View.VISIBLE : View.GONE);
             }
 
             if (cardItemThumb != null && imgItemThumbnail != null) {
@@ -217,6 +246,7 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
                     Glide.with(ctx).load(thumbUrl.trim())
                             .override(320, 320)
                             .centerCrop()
+                            .transition(DrawableTransitionOptions.withCrossFade(180))
                             .placeholder(RecipeImagePlaceholder.create(imgItemThumbnail))
                             .error(RecipeImagePlaceholder.create(imgItemThumbnail))
                             .into(imgItemThumbnail);
@@ -226,6 +256,7 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
                     Glide.with(ctx).load(Uri.parse(videoPath))
                             .override(320, 320)
                             .centerCrop()
+                            .transition(DrawableTransitionOptions.withCrossFade(180))
                             .placeholder(RecipeImagePlaceholder.create(imgItemThumbnail))
                             .error(RecipeImagePlaceholder.create(imgItemThumbnail))
                             .into(imgItemThumbnail);
