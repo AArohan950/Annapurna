@@ -49,7 +49,7 @@ public class MacroRadarChartView extends View {
     }
 
     private void init(Context context) {
-        float textPx = spToPx(11f);
+        float textPx = Math.min(spToPx(11f), dpToPx(16f));
         labelPaint.setTextSize(textPx);
         labelPaint.setColor(resolveAttrColor(context, R.attr.kitchenTextMain, 0xFF1C1B1F));
 

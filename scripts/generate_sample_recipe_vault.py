@@ -14,18 +14,19 @@ INGREDIENTS = [
     "1 cup Toor Dal", "1 tsp Cumin Seeds", "2 Green Chilies", "1 tsp Mustard Seeds"
 ]
 
-def generate_synthetic_vault(count=50):
+def generate_synthetic_vault(count=50, seed=42):
+    rng = random.Random(seed)
     recipes = []
     for i in range(1, count + 1):
         recipes.append({
             "id": i,
             "title": f"Test Recipe {i} - Special Curry",
-            "category": random.choice(CATEGORIES),
-            "ingredients": "\n".join(random.sample(INGREDIENTS, k=4)),
+            "category": rng.choice(CATEGORIES),
+            "ingredients": "\n".join(rng.sample(INGREDIENTS, k=4)),
             "instructions": f"Step 1: Prep ingredients for recipe {i}.\nStep 2: Cook on medium flame for 15 mins.\nStep 3: Serve hot.",
-            "prepTimeMinutes": random.choice([5, 10, 15, 20]),
-            "cookTimeMinutes": random.choice([15, 20, 30, 45]),
-            "servings": random.choice([2, 4, 6]),
+            "prepTimeMinutes": rng.choice([5, 10, 15, 20]),
+            "cookTimeMinutes": rng.choice([15, 20, 30, 45]),
+            "servings": rng.choice([2, 4, 6]),
             "isFavorite": (i % 3 == 0),
             "createdAtMillis": 1700000000000 + i * 86400000
         })
