@@ -714,4 +714,14 @@
     <string name="import_note_per_100g">নোট: পুষ্টিগুণ প্রতি 100 গ্রাম বা 100 মিলি হিসেবে দেওয়া আছে।</string>
     <string name="import_note_pinned_comment_cue">পরিমাপ পিন করা মন্তব্য বা বায়ো লিঙ্কে দেওয়া আছে।</string>
     <string name="import_warn_translation_truncated">দীর্ঘ নোট অনুবাদ করা হয়নি।</string>
+
+    <plurals name="recipe_ingredient_count">
+        <item quantity="one">%d উপকরণ</item>
+        <item quantity="other">%d উপকরণ</item>
+    </plurals>
+
+    <plurals name="recipe_step_count">
+        <item quantity="one">%d ধাপ</item>
+        <item quantity="other">%d ধাপ</item>
+    </plurals>
 </resources>

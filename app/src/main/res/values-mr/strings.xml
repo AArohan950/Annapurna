@@ -714,4 +714,14 @@
     <string name="import_note_per_100g">सूचना: पोषण मूल्ये प्रति 100 ग्रॅम किंवा 100 मिलीसाठी आहेत.</string>
     <string name="import_note_pinned_comment_cue">मापे पिन केलेल्या कमेंटमध्ये किंवा बायो दुव्यात आहेत.</string>
     <string name="import_warn_translation_truncated">लांब टिपांचे भाषांतर वगळले गेले.</string>
+
+    <plurals name="recipe_ingredient_count">
+        <item quantity="one">%d साहित्य</item>
+        <item quantity="other">%d साहित्य</item>
+    </plurals>
+
+    <plurals name="recipe_step_count">
+        <item quantity="one">%d पायरी</item>
+        <item quantity="other">%d पायऱ्या</item>
+    </plurals>
 </resources>

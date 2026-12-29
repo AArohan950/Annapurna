@@ -714,4 +714,14 @@
     <string name="import_note_per_100g">નોંધ: પોષણ મૂલ્યો પ્રતિ 100 ગ્રામ અથવા 100 મિલી માટે છે.</string>
     <string name="import_note_pinned_comment_cue">માપ પિન કરેલી કમેન્ટ અથવા બાયો લિંકમાં છે.</string>
     <string name="import_warn_translation_truncated">લાંબી નોંધોનું ભાષાંતર બાકી રખાયું છે.</string>
+
+    <plurals name="recipe_ingredient_count">
+        <item quantity="one">%d સામગ્રી</item>
+        <item quantity="other">%d સામગ્રી</item>
+    </plurals>
+
+    <plurals name="recipe_step_count">
+        <item quantity="one">%d પગલું</item>
+        <item quantity="other">%d પગલાં</item>
+    </plurals>
 </resources>
