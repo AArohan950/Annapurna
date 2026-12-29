@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 public final class LinkWrapperAndSanitizerUtil {
 
     private static final Pattern ANCHOR_HREF_PATTERN = Pattern.compile(
-            "<a[^>]*+href=[\"'](https?://[^\"'<>]++)[\"'][^>]*+>([^<]*+)</a>",
+            "<a[^>]{0,300}?href=[\"'](https?://[^\"'<>]++)[\"'][^>]*+>([^<]*+)</a>",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
 
