@@ -288,6 +288,18 @@ public class RecipeEntity {
     public int getIntroSkipSeconds() { return introSkipSeconds; }
     public void setIntroSkipSeconds(int introSkipSeconds) { this.introSkipSeconds = Math.max(0, introSkipSeconds); }
 
+    // COOKING LOG & STREAK (Schema v12)
+    private int cookCount;
+    private long lastCookedAtMillis;
+
+    public int getCookCount() { return Math.max(0, cookCount); }
+    public void setCookCount(int cookCount) { this.cookCount = Math.max(0, cookCount); }
+
+    public long getLastCookedAtMillis() { return Math.max(0L, lastCookedAtMillis); }
+    public void setLastCookedAtMillis(long lastCookedAtMillis) {
+        this.lastCookedAtMillis = Math.max(0L, lastCookedAtMillis);
+    }
+
     public List<String> getLabelNames() { return new ArrayList<>(labelNames); }
     public void setLabelNames(List<String> names) {
         this.labelNames = names != null ? new ArrayList<>(names) : new ArrayList<>();

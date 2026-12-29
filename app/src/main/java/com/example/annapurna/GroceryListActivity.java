@@ -729,16 +729,16 @@ public class GroceryListActivity extends BaseActivity {
     /** Issue #391: Parses pasted grocery bill/receipt text and adds selected items to pantry. */
     private void showImportBillToPantryDialog(Runnable onAdded) {
         EditText billInput = new EditText(this);
-        billInput.setHint("Paste grocery bill or receipt items (one per line)");
+        billInput.setHint(R.string.bill_import_hint);
         billInput.setMinLines(4);
         new MaterialAlertDialogBuilder(this)
-                .setTitle("Import bill items to pantry")
+                .setTitle(R.string.bill_import_dialog_title)
                 .setView(billInput)
-                .setPositiveButton("Parse items", (d, w) -> {
+                .setPositiveButton(R.string.bill_import_parse_btn, (d, w) -> {
                     String raw = billInput.getText() != null ? billInput.getText().toString() : "";
                     List<BillTextParserUtil.ParsedBillItem> parsed = BillTextParserUtil.parseBillText(raw);
                     if (parsed.isEmpty()) {
-                        Toast.makeText(this, "No grocery items found in the bill text.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.bill_import_none_found, Toast.LENGTH_SHORT).show();
                         return;
                     }
                     String[] labels = new String[parsed.size()];
@@ -749,9 +749,9 @@ public class GroceryListActivity extends BaseActivity {
                         checked[i] = true;
                     }
                     new MaterialAlertDialogBuilder(this)
-                            .setTitle("Add selected items to pantry")
+                            .setTitle(R.string.bill_import_select_title)
                             .setMultiChoiceItems(labels, checked, (dlg, idx, isChecked) -> checked[idx] = isChecked)
-                            .setPositiveButton("Add to pantry", (dlg, which) ->
+                            .setPositiveButton(R.string.bill_import_add_btn, (dlg, which) ->
                                     diskExecutor.execute(() -> {
                                         List<PantryItemEntity> existing = db.pantryDao().getAllPantryItemsList();
                                         int added = 0;
@@ -770,7 +770,9 @@ public class GroceryListActivity extends BaseActivity {
                                         runOnUiThread(() -> {
                                             if (!isFinishing() && !isDestroyed()) {
                                                 Toast.makeText(this,
-                                                        "Added " + finalAdded + " items to pantry.",
+                                                        getResources().getQuantityString(
+                                                                R.plurals.bill_import_added_plurals,
+                                                                finalAdded, finalAdded),
                                                         Toast.LENGTH_SHORT).show();
                                                 if (onAdded != null) onAdded.run();
                                             }
@@ -797,7 +799,7 @@ public class GroceryListActivity extends BaseActivity {
                     return;
                 }
                 if (matches.isEmpty()) {
-                    Toast.makeText(this, "No matching recipes found for your pantry items yet.",
+                    Toast.makeText(this, R.string.pantry_match_none_found,
                             Toast.LENGTH_SHORT).show();
                     return;
                 }
@@ -806,13 +808,13 @@ public class GroceryListActivity extends BaseActivity {
                 for (int i = 0; i < limit; i++) {
                     PantryRecipeMatcherUtil.RecipeMatch m = matches.get(i);
                     String status = m.isReadyToCook()
-                            ? "Ready (100%)"
+                            ? getString(R.string.pantry_match_ready_label)
                             : m.matchedIngredients.size() + "/" + m.totalCountableIngredients
                                     + " (" + m.matchPercentage + "%)";
-                    labels[i] = m.recipe.getName() + " - " + status;
+                    labels[i] = m.recipe.getName() + " \u2022 " + status;
                 }
                 new MaterialAlertDialogBuilder(this)
-                        .setTitle("Recipes from your pantry")
+                        .setTitle(R.string.pantry_match_dialog_title)
                         .setItems(labels, (d, idx) -> {
                             PantryRecipeMatcherUtil.RecipeMatch selected = matches.get(idx);
                             if (selected.isReadyToCook()) {
@@ -829,17 +831,16 @@ public class GroceryListActivity extends BaseActivity {
 
     private void showMissingIngredientsDialog(PantryRecipeMatcherUtil.RecipeMatch match) {
         StringBuilder msg = new StringBuilder();
-        msg.append("Matched ").append(match.matchedIngredients.size())
-                .append(" of ").append(match.totalCountableIngredients)
-                .append(" ingredients.\n\nMissing:\n");
+        msg.append(getString(R.string.pantry_match_missing_header_format,
+                match.matchedIngredients.size(), match.totalCountableIngredients));
         for (String miss : match.missingIngredients) {
             msg.append("* ").append(miss).append('\n');
         }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(match.recipe.getName())
                 .setMessage(msg.toString().trim())
-                .setPositiveButton("Open recipe", (d, w) -> openRecipeDetail(match.recipe.getId()))
-                .setNeutralButton("Add missing to list", (d, w) ->
+                .setPositiveButton(R.string.pantry_match_open_recipe, (d, w) -> openRecipeDetail(match.recipe.getId()))
+                .setNeutralButton(R.string.pantry_match_add_missing, (d, w) ->
                         diskExecutor.execute(() -> {
                             for (String miss : match.missingIngredients) {
                                 db.groceryDao().insertGroceryItem(
@@ -847,7 +848,7 @@ public class GroceryListActivity extends BaseActivity {
                             }
                             runOnUiThread(() -> {
                                 if (!isFinishing() && !isDestroyed()) {
-                                    Toast.makeText(this, "Added missing ingredients to grocery list.",
+                                    Toast.makeText(this, R.string.pantry_match_added_missing,
                                             Toast.LENGTH_SHORT).show();
                                 }
                             });
