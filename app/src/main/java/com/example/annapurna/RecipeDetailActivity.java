@@ -500,6 +500,13 @@ public class RecipeDetailActivity extends BaseActivity {
 
         // Step-by-Step Cooking Mode Overlay
         binding.btnCookingMode.setOnClickListener(v -> openCookingMode());
+        binding.btnCookingMode.setOnLongClickListener(v -> {
+            if (currentRecipe != null) {
+                KitchenToolsDialogHelper.showMenu(this, currentRecipe, servingCount);
+                return true;
+            }
+            return false;
+        });
         binding.cookingMode.btnCookingIngredients.setOnClickListener(v -> showCookingIngredientsSheet());
         binding.cookingMode.btnCookingStepTimer.setOnClickListener(v -> {
             if (detectedStepTimerMinutes > 0 && timerController != null) {

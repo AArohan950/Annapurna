@@ -77,17 +77,23 @@ public final class RecipePrintHelper {
 
     public static void printRecipe(Activity activity, RecipeEntity recipe, int servings) {
         if (activity == null || recipe == null) return;
+        String html = buildPrintableHtml(recipe, servings);
+        String jobName = nonEmpty(recipe.getName(), "Annapurna_Recipe");
+        printHtml(activity, html, jobName);
+    }
+
+    public static void printHtml(Activity activity, String html, String jobName) {
+        if (activity == null || html == null || html.trim().isEmpty()) return;
         PrintManager printManager = (PrintManager) activity.getSystemService(Activity.PRINT_SERVICE);
         if (printManager == null) return;
+        String safeJob = nonEmpty(jobName, "Annapurna_Document");
         WebView webView = new WebView(activity);
         webView.getSettings().setAllowFileAccess(false);
         webView.getSettings().setAllowContentAccess(false);
-        String html = buildPrintableHtml(recipe, servings);
-        String jobName = nonEmpty(recipe.getName(), "Annapurna_Recipe");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
-                printManager.print(jobName, view.createPrintDocumentAdapter(jobName),
+                printManager.print(safeJob, view.createPrintDocumentAdapter(safeJob),
                         new PrintAttributes.Builder().build());
             }
         });
