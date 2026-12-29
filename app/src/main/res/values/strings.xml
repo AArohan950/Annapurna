@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- App Information -->
     <string name="app_name">Annapurna</string>
@@ -56,6 +56,8 @@
     <string name="desc_sort_recipes">Sort recipes</string>
     <string name="desc_surprise_me">Surprise me with a random recipe</string>
     <string name="desc_clear_search">Clear search</string>
+    <string name="action_clear_recent_searches">Clear</string>
+    <string name="desc_clear_recent_searches">Clear recent searches</string>
     <string name="toast_surprise_recipe">Picked for you: %1$s</string>
     <string name="sort_newest">Newest First</string>
     <string name="sort_az">Name (A–Z)</string>
@@ -913,5 +915,69 @@
     <string name="add_recipe_draft_discard">Discard</string>
     <string name="settings_storage_breakdown_title">Local storage breakdown</string>
     <string name="kitchen_tools_opt_math_guides">Kitchen math and brew guides</string>
+    <string name="home_active_filter_single">1 filter active</string>
+    <string name="home_active_filters_count" tools:ignore="PluralsCandidate">%d filters active</string>
+    <string name="home_density_toggle_desc">Toggle compact list</string>
+    <string name="home_detail_pane_empty_title">Select a recipe</string>
+    <string name="home_detail_pane_empty_subtitle">Tap any dish on the left to preview ingredients and start cooking.</string>
+    <string name="detail_ingredients_progress" tools:ignore="PluralsCandidate">%1$d of %2$d gathered</string>
+    <string name="detail_nutrition_expand_hint">Tap for full breakdown</string>
+    <string name="detail_nutrition_breakdown_format" tools:ignore="PluralsCandidate">Calories: %1$d kcal\nProtein: %2$s g\nCarbs: %3$s g\nFats: %4$s g\nFiber: %5$s g\nSodium: %6$s mg</string>
+    <string name="detail_sticky_cook_now">Cook now</string>
+    <string name="cooking_next_step_prefix">Next: %s</string>
+    <string name="cooking_timer_live_pill">Timer running: %s</string>
+    <string name="add_recipe_optional_filled" tools:ignore="PluralsCandidate">More details (%d filled)</string>
+    <string name="add_recipe_paste_url_desc">Paste link from clipboard</string>
+    <string name="add_recipe_ingredients_count" tools:ignore="PluralsCandidate">%d ingredients</string>
+    <string name="add_recipe_steps_count" tools:ignore="PluralsCandidate">%d steps</string>
+    <string name="import_stage_fetching">Fetching page…</string>
+    <string name="import_stage_parsing">Parsing ingredients…</string>
+    <string name="import_stage_macros">Estimating macros…</string>
+    <string name="grocery_all_done_banner">All done shopping</string>
+    <string name="grocery_staple_milk">Milk</string>
+    <string name="grocery_staple_onions">Onions</string>
+    <string name="grocery_staple_coriander">Coriander</string>
+    <string name="grocery_staple_curd">Curd</string>
+    <string name="grocery_staple_eggs">Eggs</string>
+    <string name="grocery_more_options">More options</string>
+    <string name="meal_plan_empty_prompt">Tap + to plan meal</string>
+    <string name="meal_plan_kcal_badge" tools:ignore="PluralsCandidate">%d kcal</string>
+    <string name="settings_choose_language">Choose language</string>
+    <string name="settings_group_personalization">Personalization</string>
+    <string name="settings_group_kitchen">Kitchen and alerts</string>
+    <string name="import_tools_opt_domain_rules">Domain cleanup rules</string>
+    <string name="import_tools_opt_rss_feed">Import RSS or Atom feed</string>
+    <string name="import_tools_opt_queue_domains">Queued domains summary</string>
+    <string name="import_tools_domain_rules_title">Per domain cleanup phrase</string>
+    <string name="import_tools_domain_rules_hint">Phrase to cut footer text (blank clears)</string>
+    <string name="import_tools_domain_rules_saved">Cleanup rule saved</string>
+    <string name="import_tools_rss_title">Paste RSS or Atom feed XML</string>
+    <string name="import_tools_rss_empty">No recipe links found in feed.</string>
+    <string name="import_tools_rss_queued" tools:ignore="PluralsCandidate">Queued %1$d links from feed.</string>
+    <string name="import_tools_queue_domains_title">Queued links by domain</string>
+    <string name="import_stage_resolving">Resolving link…</string>
+    <string name="import_stage_parsing_dom">Parsing recipe card…</string>
+    <string name="smart_hub_title">Smart intelligence hub</string>
+    <string name="smart_opt_cook_tonight">Pick 3 for tonight</string>
+    <string name="smart_opt_bottlenecks_and_split">Prep bottlenecks and step breakdown</string>
+    <string name="smart_opt_speed_and_spice">Cooking speed and spice tuner</string>
+    <string name="smart_opt_voice_qa">Voice cooking question</string>
+    <string name="smart_opt_nl_command">Natural language command</string>
+    <string name="smart_opt_dictation_parse">Dictated recipe parser</string>
+    <string name="smart_opt_plan_intelligence">Plan fatigue, batch prep, stockouts</string>
+    <string name="smart_opt_atwater_and_gaps">Macro energy check and gap fillers</string>
+    <string name="smart_opt_unit_calibrator">Household unit calibration</string>
+    <string name="smart_opt_insights_and_families">Monthly insights and recipe families</string>
+    <string name="smart_opt_depletion_check">Smart pantry depletion preview</string>
+    <string name="smart_empty_vault">Add a few recipes to unlock suggestions.</string>
+    <string name="smart_spice_milder">Prefer milder</string>
+    <string name="smart_spice_bolder">Prefer spicier</string>
+    <string name="smart_saved_toast">Preference saved</string>
+    <string name="smart_voice_qa_hint">Ask: how much cumin, next step, time left</string>
+    <string name="smart_nl_command_hint">e.g. bought 2 kg onions, low on haldi</string>
+    <string name="smart_dictation_hint">e.g. Dal ingredients are… first step…</string>
+    <string name="smart_no_match">Could not recognize items. Try simple phrases.</string>
+    <string name="smart_unit_katori_hint">Your katori size (ml or g)</string>
+    <string name="smart_unit_cup_hint">Your chai cup size (ml)</string>
 </resources>
 

@@ -257,47 +257,47 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private void confirmClearWeek() {
-        diskExecutor.execute(() -> {
-            List<MealPlanEntity> all = db.mealPlanDao().getAllMealPlansList();
-            runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                if (all.isEmpty()) {
-                    Toast.makeText(this, R.string.toast_no_meals_planned_week, Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                new MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.dialog_clear_week_title)
-                        .setMessage(R.string.dialog_clear_week_message)
-                        .setPositiveButton(R.string.action_clear_week, (d, w) -> {
-                            final List<MealPlanEntity> backup = new ArrayList<>(all);
-                            diskExecutor.execute(() -> {
-                                db.mealPlanDao().clearAllMealPlans();
-                                TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
-                                runOnUiThread(() -> {
-                                    if (!isFinishing() && !isDestroyed()) {
-                                        loadMealPlansForDay(currentDay);
-                                        com.google.android.material.snackbar.Snackbar.make(
-                                                binding.getRoot(),
-                                                R.string.toast_week_cleared,
-                                                com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
-                                                .setAction(R.string.action_undo, v -> diskExecutor.execute(() -> {
-                                                    db.mealPlanDao().insertMealPlans(backup);
-                                                    TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
-                                                    runOnUiThread(() -> {
-                                                        if (!isFinishing() && !isDestroyed()) {
-                                                            loadMealPlansForDay(currentDay);
-                                                        }
-                                                    });
-                                                }))
-                                                .show();
-                                    }
-                                });
-                            });
-                        })
-                        .setNegativeButton(R.string.action_cancel, null)
-                        .show();
-            });
-        });
+      diskExecutor.execute(() -> {
+          List<MealPlanEntity> all = db.mealPlanDao().getAllMealPlansList();
+          runOnUiThread(() -> {
+              if (isFinishing() || isDestroyed()) return;
+              if (all.isEmpty()) {
+                  Toast.makeText(this, R.string.toast_no_meals_planned_week, Toast.LENGTH_SHORT).show();
+                  return;
+              }
+              new MaterialAlertDialogBuilder(this)
+                      .setTitle(R.string.dialog_clear_week_title)
+                      .setMessage(R.string.dialog_clear_week_message)
+                      .setPositiveButton(R.string.action_clear_week, (d, w) -> {
+                          final List<MealPlanEntity> backup = new ArrayList<>(all);
+                          diskExecutor.execute(() -> {
+                              db.mealPlanDao().clearAllMealPlans();
+                              TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+                              runOnUiThread(() -> {
+                                  if (!isFinishing() && !isDestroyed()) {
+                                      loadMealPlansForDay(currentDay);
+                                      com.google.android.material.snackbar.Snackbar.make(
+                                              binding.getRoot(),
+                                              R.string.toast_week_cleared,
+                                              com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+                                              .setAction(R.string.action_undo, v -> diskExecutor.execute(() -> {
+                                                  db.mealPlanDao().insertMealPlans(backup);
+                                                  TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+                                                  runOnUiThread(() -> {
+                                                      if (!isFinishing() && !isDestroyed()) {
+                                                          loadMealPlansForDay(currentDay);
+                                                      }
+                                                  });
+                                              }))
+                                              .show();
+                                  }
+                              });
+                          });
+                      })
+                      .setNegativeButton(R.string.action_cancel, null)
+                      .show();
+              });
+          });
     }
 
     private void openPlannedRecipe(String mealType) {
@@ -314,14 +314,28 @@ public class MealPlannerActivity extends BaseActivity {
     private void loadMealPlansForDay(String day) {
         diskExecutor.execute(() -> {
             List<MealPlanEntity> plans = db.mealPlanDao().getMealPlansForDay(day);
+            List<MealPlanEntity> allWeekPlans = db.mealPlanDao().getAllMealPlansList();
+            Map<String, Integer> dayFillCounts = new HashMap<>();
+            if (allWeekPlans != null) {
+                for (MealPlanEntity wp : allWeekPlans) {
+                    if (wp.getDayOfWeek() != null && wp.getRecipeName() != null && !wp.getRecipeName().trim().isEmpty()) {
+                        Integer prevObj = dayFillCounts.get(wp.getDayOfWeek());
+                        int prev = prevObj != null ? prevObj : 0;
+                        dayFillCounts.put(wp.getDayOfWeek(), prev + 1);
+                    }
+                }
+            }
             Map<String, MealPlanEntity> planMap = new HashMap<>();
+            Map<String, Integer> mealKcalMap = new HashMap<>();
             int totalCal = 0, totalProt = 0, totalCarb = 0, totalFat = 0;
 
             for (MealPlanEntity p : plans) {
                 planMap.put(p.getMealType(), p);
                 RecipeEntity r = db.recipeDao().getRecipeByIdDirect(p.getRecipeId());
                 if (r != null) {
-                    totalCal += safeParseInt(r.getCalories());
+                    int rCal = safeParseInt(r.getCalories());
+                    mealKcalMap.put(p.getMealType(), rCal);
+                    totalCal += rCal;
                     totalProt += safeParseInt(r.getProtein());
                     totalCarb += safeParseInt(r.getCarbs());
                     totalFat += safeParseInt(r.getFats());
@@ -341,14 +355,23 @@ public class MealPlannerActivity extends BaseActivity {
                 currentDayPlans.clear();
                 currentDayPlans.putAll(planMap);
 
+                updateDayChipDots(dayFillCounts);
+                Integer bCal = mealKcalMap.get("Breakfast");
+                Integer lCal = mealKcalMap.get("Lunch");
+                Integer sCal = mealKcalMap.get("Snacks");
+                Integer dCal = mealKcalMap.get("Dinner");
                 updateSlotUI("Breakfast", binding.cardBreakfast,
-                        binding.tvBreakfastRecipeName, binding.btnPlanBreakfast);
+                        binding.tvBreakfastRecipeName, binding.btnPlanBreakfast,
+                        bCal != null ? bCal : 0);
                 updateSlotUI("Lunch", binding.cardLunch,
-                        binding.tvLunchRecipeName, binding.btnPlanLunch);
+                        binding.tvLunchRecipeName, binding.btnPlanLunch,
+                        lCal != null ? lCal : 0);
                 updateSlotUI("Snacks", binding.cardSnacks,
-                        binding.tvSnacksRecipeName, binding.btnPlanSnacks);
+                        binding.tvSnacksRecipeName, binding.btnPlanSnacks,
+                        sCal != null ? sCal : 0);
                 updateSlotUI("Dinner", binding.cardDinner,
-                        binding.tvDinnerRecipeName, binding.btnPlanDinner);
+                        binding.tvDinnerRecipeName, binding.btnPlanDinner,
+                        dCal != null ? dCal : 0);
 
                 binding.tvDailyNutritionSummary.setText(summary);
             });
@@ -364,22 +387,70 @@ public class MealPlannerActivity extends BaseActivity {
         }
     }
 
+    private void updateDayChipDots(Map<String, Integer> dayFillCounts) {
+        updateSingleDayChip(binding.chipMonday, "Monday", dayFillCounts);
+        updateSingleDayChip(binding.chipTuesday, "Tuesday", dayFillCounts);
+        updateSingleDayChip(binding.chipWednesday, "Wednesday", dayFillCounts);
+        updateSingleDayChip(binding.chipThursday, "Thursday", dayFillCounts);
+        updateSingleDayChip(binding.chipFriday, "Friday", dayFillCounts);
+        updateSingleDayChip(binding.chipSaturday, "Saturday", dayFillCounts);
+        updateSingleDayChip(binding.chipSunday, "Sunday", dayFillCounts);
+    }
+
+    private void updateSingleDayChip(com.google.android.material.chip.Chip chip, String dayKey,
+                                     Map<String, Integer> dayFillCounts) {
+        if (chip == null) return;
+        Integer countObj = dayFillCounts.get(dayKey);
+        int count = countObj != null ? countObj : 0;
+        String dots = UiPolishHelper.formatDayFillDots(count);
+        String shortLabel = localizeDay(dayKey);
+        if (shortLabel.length() > 3) {
+            shortLabel = shortLabel.substring(0, 3);
+        }
+        chip.setText(dots.isEmpty() ? shortLabel : shortLabel + " " + dots);
+    }
+
     private void updateSlotUI(String mealType, View card,
                               TextView tvRecipeName, MaterialButton btnPlan) {
+        updateSlotUI(mealType, card, tvRecipeName, btnPlan, 0);
+    }
+
+    private void updateSlotUI(String mealType, View card,
+                              TextView tvRecipeName, MaterialButton btnPlan, int kcal) {
         MealPlanEntity plan = currentDayPlans.get(mealType);
         String day = localizeDay(currentDay);
         String meal = localizeMealType(mealType);
         if (plan != null && plan.getRecipeName() != null && !plan.getRecipeName().isEmpty()) {
-            tvRecipeName.setText(plan.getRecipeName());
+            String label = kcal > 0
+                    ? plan.getRecipeName() + " • " + getString(R.string.meal_plan_kcal_badge, kcal)
+                    : plan.getRecipeName();
+            tvRecipeName.setText(label);
             tvRecipeName.setTextColor(ThemeHelper.resolveColorAttr(this, R.attr.kitchenTextMain));
+            card.setBackground(null);
+            if (card instanceof com.google.android.material.card.MaterialCardView) {
+                com.google.android.material.card.MaterialCardView mcv =
+                        (com.google.android.material.card.MaterialCardView) card;
+                mcv.setCardBackgroundColor(ThemeHelper.resolveColorAttr(this, R.attr.kitchenSurface));
+                mcv.setStrokeWidth(Math.round(UiPolishHelper.dpToPx(this, 1)));
+            }
             btnPlan.setText(R.string.action_change);
             btnPlan.setContentDescription(getString(
                     R.string.desc_change_meal_slot, meal, day, plan.getRecipeName()));
             card.setContentDescription(getString(
                     R.string.desc_meal_slot, day, meal, plan.getRecipeName()));
         } else {
-            tvRecipeName.setText(R.string.label_no_meal_planned);
+            tvRecipeName.setText(R.string.meal_plan_empty_prompt);
             tvRecipeName.setTextColor(ThemeHelper.resolveColorAttr(this, R.attr.kitchenTextSecondary));
+            if (card instanceof com.google.android.material.card.MaterialCardView) {
+                com.google.android.material.card.MaterialCardView mcv =
+                        (com.google.android.material.card.MaterialCardView) card;
+                mcv.setStrokeWidth(0);
+            }
+            card.setBackground(UiPolishHelper.createDashedCardDrawable(
+                    ThemeHelper.resolveColorAttr(this, R.attr.kitchenOutline),
+                    ThemeHelper.resolveColorAttr(this, R.attr.kitchenSurfaceTonal),
+                    UiPolishHelper.dpToPx(this, 16),
+                    UiPolishHelper.dpToPx(this, 1.2f)));
             btnPlan.setText(R.string.action_plan_plus);
             btnPlan.setContentDescription(getString(
                     R.string.desc_plan_meal_slot, meal, day));
