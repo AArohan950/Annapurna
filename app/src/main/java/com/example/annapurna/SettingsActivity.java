@@ -325,8 +325,8 @@ public class SettingsActivity extends BaseActivity {
     private void showPeerToPeerTransferDialog() {
         String payload = ThemeHelper.formatPeerToPeerTransferPayload("Chef Phone", "02:00:00:00:00:00", 50);
         new MaterialAlertDialogBuilder(this)
-                .setTitle("Wi-Fi Direct Recipe Beam")
-                .setMessage("Offline Peer Discovery Active:\n" + payload)
+                .setTitle(R.string.p2p_beam_dialog_title)
+                .setMessage(getString(R.string.p2p_beam_dialog_message_format, payload))
                 .setPositiveButton(android.R.string.ok, null)
                 .show();
     }

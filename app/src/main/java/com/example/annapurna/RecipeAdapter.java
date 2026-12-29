@@ -172,11 +172,11 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
                 if (thumbUrl != null && !thumbUrl.trim().isEmpty()) {
                     if (imgItemPlaceholder != null) imgItemPlaceholder.setVisibility(View.GONE);
                     imgItemThumbnail.setVisibility(View.VISIBLE);
-                    Glide.with(ctx).load(thumbUrl.trim()).into(imgItemThumbnail);
+                    Glide.with(ctx).load(thumbUrl.trim()).override(320, 320).centerCrop().into(imgItemThumbnail);
                 } else if (isLocalVideo) {
                     if (imgItemPlaceholder != null) imgItemPlaceholder.setVisibility(View.GONE);
                     imgItemThumbnail.setVisibility(View.VISIBLE);
-                    Glide.with(ctx).load(Uri.parse(videoPath)).into(imgItemThumbnail);
+                    Glide.with(ctx).load(Uri.parse(videoPath)).override(320, 320).centerCrop().into(imgItemThumbnail);
                 } else {
                     Glide.with(ctx).clear(imgItemThumbnail);
                     imgItemThumbnail.setVisibility(View.GONE);
