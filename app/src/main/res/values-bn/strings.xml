@@ -31,6 +31,8 @@
 
     <!-- Home Screen -->
     <string name="search_recipes">व्यंजन खोजें&#8230;</string>
+<string name="search_recipes_shortcut">রেসিপি খুঁজুন&#8230; (Ctrl+K)</string>
+
     <string name="cat_all">সব</string>
     <string name="cat_favorites">প্রিয়</string>
     <string name="cat_quick">त्वरित (&lt;30मि)</string>
@@ -168,8 +170,8 @@
     <string name="dialog_custom_timer_title">काउंटडाउन टाइमर सेट करें</string>
     <string name="hint_minutes">मिनट (उदा. 20)</string>
     <string name="action_set">सेट करें</string>
-    <string name="timer_finished_title">टाइमर पूरा हुआ!</string>
-    <string name="timer_finished_toast">%1$s का कुकिंग टाइमर पूरा हो गया!</string>
+    <string name="timer_finished_title">টাইমার শেষ হয়েছে!</string>
+    <string name="timer_finished_toast">%1$s-এর রান্নার টাইমার শেষ হয়েছে!</string>
     <string name="action_start">शुरू करें</string>
     <string name="action_pause">रोकें</string>
     <string name="action_reset">रीसेट</string>
@@ -219,16 +221,16 @@
         <item quantity="one">%1$d सामग्री जोड़ी गई, %2$d पहले से सूची में</item>
         <item quantity="other">%1$d सामग्रियां जोड़ी गईं, %2$d पहले से सूची में</item>
     </plurals>
-    <string name="dialog_select_day_title">सप्ताह का दिन चुनें</string>
-    <string name="dialog_select_meal_type_title">%1$s के लिए भोजन का समय चुनें</string>
+    <string name="dialog_select_day_title">সপ্তাহের দিন নির্বাচন করুন</string>
+    <string name="dialog_select_meal_type_title">%1$s-এর জন্য খাবারের ধরন নির্বাচন করুন</string>
     <string name="action_next">आगे</string>
     <string name="action_save">सहेजें</string>
     <string name="action_cancel">रद्द करें</string>
     <string name="action_ok">ठीक है</string>
     <string name="action_close">बंद करें</string>
     <string name="toast_meal_planned">%2$s (%3$s) के लिए %1$s प्लान किया गया</string>
-    <string name="dialog_delete_recipe_title">व्यंजन हटाएं</string>
-    <string name="dialog_delete_recipe_message">क्या आप वाकई इस व्यंजन को हटाना चाहते हैं?</string>
+    <string name="dialog_delete_recipe_title">রেসিপি মুছে ফেলুন</string>
+    <string name="dialog_delete_recipe_message">আপনি কি নিশ্চিত যে এই রেসিপিটি মুছে ফেলতে চান?</string>
     <string name="toast_recipe_deleted">व्यंजन हटा दिया गया</string>
     <string name="toast_local_video_access_error">लोकल वीडियो फ़ाइल तक पहुँच नहीं हो सकी।</string>
     <string name="toast_local_video_load_error">लोकल वीडियो फ़ाइल लोड नहीं हो सकी</string>
@@ -239,7 +241,7 @@
     <string name="action_copy_ingredients">सामग्री कॉपी करें</string>
     <string name="toast_ingredients_copied">सामग्री क्लिपबोर्ड पर कॉपी की गई</string>
     <string name="toast_ingredients_copy_failed">सामग्री कॉपी करने में विफल</string>
-    <string name="dialog_share_export_title">व्यंजन साझा या निर्यात करें</string>
+    <string name="dialog_share_export_title">রেসিপি শেয়ার করুন বা রপ্তানি করুন</string>
     <string name="option_share_plain_text">साधारण टेक्स्ट साझा करें</string>
     <string name="option_share_markdown">Markdown साझा करें</string>
     <string name="option_export_markdown">Markdown फ़ाइल (.md) सहेजें</string>
@@ -290,6 +292,13 @@
     <string name="option_share_json">JSON হিসেবে শেয়ার করুন</string>
     <string name="desc_sort_grocery">किराना सूची क्रमबद्ध करें</string>
     <string name="sort_grocery_default">डिफ़ॉल्ट क्रम</string>
+    <string name="sort_grocery_category">বিভাগ অনুযায়ী</string>
+    <string name="grocery_category_produce">ফল ও সবজি</string>
+    <string name="grocery_category_dairy">দুধ ও দুগ্ধজাত পণ্য</string>
+    <string name="grocery_category_spices">মশলা</string>
+    <string name="grocery_category_grains">শস্য ও ডাল</string>
+    <string name="grocery_category_general">অন্যান্য</string>
+    <string name="grocery_category_purchased">কেনা হয়েছে · %1$s</string>
 
     <!-- Meal Planner & Widget -->
     <string name="meal_planner_header">साप्ताहिक भोजन योजनाकार</string>
@@ -452,7 +461,7 @@
     <string name="timer_notification_title">टाइमर पूरा हुआ!</string>
     <string name="timer_notification_body">%1$s कुकिंग टाइमर पूरा हो गया है।</string>
     <string name="action_start_step_timer">%1$d मिनट टाइमर शुरू करें</string>
-    <string name="dialog_select_grocery_ingredients_title">जोड़ने के लिए सामग्री चुनें</string>
+    <string name="dialog_select_grocery_ingredients_title">যোগ করার জন্য উপকরণ নির্বাচন করুন</string>
     <string name="action_add_selected">चयनित जोड़ें</string>
     <string name="label_ingredient_in_pantry_format">%1$s (पैंट्री में उपलब्ध)</string>
     <string name="label_ingredient_on_grocery_format">%1$s (सूची में पहले से)</string>
@@ -877,5 +886,33 @@
     <string name="planner_tools_ics_failed">ক্যালেন্ডার ফাইল তৈরি করা যায়নি।</string>
     <string name="planner_tools_shifted_toast">খাদ্য পরিকল্পনা একদিন এগিয়ে গেছে।</string>
     <string name="shortcut_tonights_dinner">আজকের রাতের খাবার</string>
+    <string name="bill_import_scan_photo">ছবি স্ক্যান করুন</string>
+    <string name="bill_import_take_photo">ছবি তুলুন</string>
+    <string name="bill_import_scanning_toast">রসিদের লেখা অফলাইনে পড়া হচ্ছে&#8230;</string>
+    <string name="bill_import_ocr_failed">এই ছবি থেকে লেখা পড়া যায়নি।</string>
+    <string name="grocery_tools_opt_export_csv">মুদি তালিকা CSV রপ্তানি করুন</string>
+    <string name="kitchen_tools_opt_flavor_rescue">স্বাদ ঠিক করুন (বেশি নুন বা ঝাল)</string>
+    <string name="kitchen_tools_opt_temp_chart">তেলের স্মোক পয়েন্ট ও চিনির শিরা</string>
+    <string name="kitchen_tools_opt_garnish">শেষের গার্নিশ তালিকা</string>
+    <string name="kitchen_tools_print_mono">এই রেসিপি (সাদা কালো PDF)</string>
+    <string name="kitchen_tools_rescue_salty">বেশি নুন</string>
+    <string name="kitchen_tools_rescue_spicy">বেশি ঝাল</string>
+    <string name="kitchen_tools_rescue_sour">বেশি টক</string>
+    <string name="kitchen_tools_rescue_thin">ঝোল খুব পাতলা</string>
+    <string name="kitchen_tools_rescue_burnt">নিচে হালকা পুড়েছে</string>
+    <string name="kitchen_tools_temp_oils_header">তেলের স্মোক পয়েন্ট:</string>
+    <string name="kitchen_tools_temp_sugar_header">চিনির শিরার ধাপ:</string>
+    <string name="kitchen_tools_garnish_none">গরম পরিবেশন করুন ও নুন বা লেবু দেখে নিন।</string>
+    <string name="greeting_season_makarsankranti">মকর সংক্রান্তি ও পোঙ্গলের শুভেচ্ছা</string>
+    <string name="greeting_season_holi">হোলির শুভেচ্ছা</string>
+    <string name="greeting_season_monsoon">বর্ষার গরম খাবারের মরসুম</string>
+    <string name="greeting_season_onam">ওনামের শুভেচ্ছা</string>
+    <string name="greeting_season_diwali">দীপাবলির শুভেচ্ছা</string>
+    <string name="add_recipe_draft_title">অসংরক্ষিত খসড়া চালিয়ে যাবেন?</string>
+    <string name="add_recipe_draft_message">আগের একটি অসংরক্ষিত রেসিপি খসড়া রয়েছে।</string>
+    <string name="add_recipe_draft_resume">চালিয়ে যান</string>
+    <string name="add_recipe_draft_discard">বাদ দিন</string>
+    <string name="settings_storage_breakdown_title">স্থানীয় স্টোরেজ বিবরণ</string>
+    <string name="kitchen_tools_opt_math_guides">রান্নার হিসাব ও পানীয়ের অনুপাত</string>
 </resources>
 

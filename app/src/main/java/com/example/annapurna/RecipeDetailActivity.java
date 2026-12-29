@@ -848,7 +848,7 @@ public class RecipeDetailActivity extends BaseActivity {
         if (instructionSteps.isEmpty() || textToSpeech == null || !isTtsReady) {
             Toast.makeText(this,
                     instructionSteps.isEmpty() ? R.string.toast_no_instructions_tts : R.string.toast_tts_not_ready,
-                    Toast.LENGTH_SHORT).show();
+                    Toast.LENGTH_LONG).show();
             return;
         }
         currentStepIndex = RecipeDetailHelper.clampStepIndex(index, instructionSteps.size());
@@ -867,7 +867,7 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private void toggleSpeakInstructions() {
         if (textToSpeech == null || !isTtsReady) {
-            Toast.makeText(this, R.string.toast_tts_not_ready, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.toast_tts_not_ready, Toast.LENGTH_LONG).show();
             return;
         }
         if (textToSpeech.isSpeaking() || isTtsPlayingAll) {
@@ -1046,7 +1046,7 @@ public class RecipeDetailActivity extends BaseActivity {
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
-                    Toast.makeText(this, getString(R.string.toast_meal_planned, rName, displayDay, displayMeal), Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, getString(R.string.toast_meal_planned, rName, displayDay, displayMeal), Toast.LENGTH_SHORT).show();
                 }
             });
         });

@@ -4,7 +4,9 @@
 package com.example.annapurna;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
+import android.view.KeyEvent;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Menu;
@@ -92,6 +94,9 @@ public class MainActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        if (getResources().getConfiguration().keyboard == Configuration.KEYBOARD_QWERTY) {
+            binding.etSearch.setHint(R.string.search_recipes_shortcut);
+        }
         handleShortcutIntent(getIntent());
         registerDynamicTonightDinnerShortcut();
         if (savedInstanceState == null) {
@@ -162,6 +167,10 @@ public class MainActivity extends BaseActivity {
                 }
             }
         });
+        binding.fabAddRecipe.setOnLongClickListener(v -> {
+            binding.rvRecipes.smoothScrollToPosition(0);
+            return true;
+        });
 
         // Observe LiveData from Room via ViewModel
         recipeViewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
@@ -189,7 +198,15 @@ public class MainActivity extends BaseActivity {
             filterRecipes(currentSearchQuery());
         });
 
-        binding.btnClearSearch.setOnClickListener(v -> binding.etSearch.setText(""));
+        binding.btnClearSearch.setOnClickListener(v -> {
+            binding.etSearch.setText("");
+            // The keyboard's Search action dismisses the IME and clears focus.
+            binding.etSearch.requestFocus();
+            InputMethodManager imm = getSystemService(InputMethodManager.class);
+            if (imm != null) {
+                imm.showSoftInput(binding.etSearch, 0);
+            }
+        });
         binding.btnClearRecentSearches.setOnClickListener(v -> {
             RecentSearchStore.clear(this);
             refreshRecentSearchChips();
@@ -302,6 +319,26 @@ public class MainActivity extends BaseActivity {
             }
             return false;
         });
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_K
+                && (event.hasModifiers(KeyEvent.META_CTRL_ON)
+                || event.hasModifiers(KeyEvent.META_META_ON))) {
+            focusSearch();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    private void focusSearch() {
+        binding.etSearch.requestFocus();
+        binding.etSearch.setSelection(binding.etSearch.length());
+        InputMethodManager imm = getSystemService(InputMethodManager.class);
+        if (imm != null) {
+            imm.showSoftInput(binding.etSearch, InputMethodManager.SHOW_IMPLICIT);
+        }
     }
 
     @Override
@@ -437,12 +474,20 @@ public class MainActivity extends BaseActivity {
         boolean isLocalVideo = videoPath != null && !videoPath.trim().isEmpty()
                 && LinkParserUtil.SOURCE_LOCAL.equalsIgnoreCase(recipe.getVideoSource())
                 && !videoPath.startsWith("http");
+        binding.imgDetailPaneThumb.setContentDescription(
+                getString(R.string.desc_recipe_photo_for, recipe.getName()));
         if (thumbUrl != null && !thumbUrl.trim().isEmpty()) {
             binding.cardDetailPaneThumb.setVisibility(View.VISIBLE);
-            Glide.with(this).load(thumbUrl.trim()).into(binding.imgDetailPaneThumb);
+            Glide.with(this).load(thumbUrl.trim())
+                    .placeholder(RecipeImagePlaceholder.create(binding.imgDetailPaneThumb))
+                    .error(RecipeImagePlaceholder.create(binding.imgDetailPaneThumb))
+                    .into(binding.imgDetailPaneThumb);
         } else if (isLocalVideo) {
             binding.cardDetailPaneThumb.setVisibility(View.VISIBLE);
-            Glide.with(this).load(android.net.Uri.parse(videoPath)).into(binding.imgDetailPaneThumb);
+            Glide.with(this).load(android.net.Uri.parse(videoPath))
+                    .placeholder(RecipeImagePlaceholder.create(binding.imgDetailPaneThumb))
+                    .error(RecipeImagePlaceholder.create(binding.imgDetailPaneThumb))
+                    .into(binding.imgDetailPaneThumb);
         } else {
             binding.cardDetailPaneThumb.setVisibility(View.GONE);
             Glide.with(this).clear(binding.imgDetailPaneThumb);
