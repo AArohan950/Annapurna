@@ -81,6 +81,28 @@ public class MealPlannerActivity extends BaseActivity {
 
         binding.btnGenerateGroceryList.setOnClickListener(v -> generateGroceryListFromWeekPlan());
         binding.btnShareMealPlan.setOnClickListener(v -> showShareMealPlanDialog());
+        binding.btnShareMealPlan.setOnLongClickListener(v -> {
+            diskExecutor.execute(() -> {
+                List<MealPlanEntity> plans = db.mealPlanDao().getAllMealPlansList();
+                List<RecipeEntity> recipes = db.recipeDao().getAllRecipesList();
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    MealPlannerToolsDialogHelper.showMenu(this, plans, recipes, shifted ->
+                            diskExecutor.execute(() -> {
+                                db.mealPlanDao().clearAllMealPlans();
+                                db.mealPlanDao().insertMealPlans(shifted);
+                                TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+                                runOnUiThread(() -> {
+                                    if (!isFinishing() && !isDestroyed()) {
+                                        Toast.makeText(this, R.string.planner_tools_shifted_toast, Toast.LENGTH_SHORT).show();
+                                        loadMealPlansForDay(currentDay);
+                                    }
+                                });
+                            }));
+                });
+            });
+            return true;
+        });
         binding.btnCopyDay.setOnClickListener(v -> openCopyDayDialog());
         binding.btnClearWeek.setOnClickListener(v -> confirmClearWeek());
     }
@@ -246,16 +268,32 @@ public class MealPlannerActivity extends BaseActivity {
                 new MaterialAlertDialogBuilder(this)
                         .setTitle(R.string.dialog_clear_week_title)
                         .setMessage(R.string.dialog_clear_week_message)
-                        .setPositiveButton(R.string.action_clear_week, (d, w) -> diskExecutor.execute(() -> {
-                            db.mealPlanDao().clearAllMealPlans();
-                            TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
-                            runOnUiThread(() -> {
-                                if (!isFinishing() && !isDestroyed()) {
-                                    Toast.makeText(this, R.string.toast_week_cleared, Toast.LENGTH_SHORT).show();
-                                    loadMealPlansForDay(currentDay);
-                                }
+                        .setPositiveButton(R.string.action_clear_week, (d, w) -> {
+                            final List<MealPlanEntity> backup = new ArrayList<>(all);
+                            diskExecutor.execute(() -> {
+                                db.mealPlanDao().clearAllMealPlans();
+                                TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+                                runOnUiThread(() -> {
+                                    if (!isFinishing() && !isDestroyed()) {
+                                        loadMealPlansForDay(currentDay);
+                                        com.google.android.material.snackbar.Snackbar.make(
+                                                binding.getRoot(),
+                                                R.string.toast_week_cleared,
+                                                com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+                                                .setAction(R.string.action_undo, v -> diskExecutor.execute(() -> {
+                                                    db.mealPlanDao().insertMealPlans(backup);
+                                                    TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+                                                    runOnUiThread(() -> {
+                                                        if (!isFinishing() && !isDestroyed()) {
+                                                            loadMealPlansForDay(currentDay);
+                                                        }
+                                                    });
+                                                }))
+                                                .show();
+                                    }
+                                });
                             });
-                        }))
+                        })
                         .setNegativeButton(R.string.action_cancel, null)
                         .show();
             });
