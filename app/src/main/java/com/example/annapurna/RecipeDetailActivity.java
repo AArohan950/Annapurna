@@ -623,6 +623,7 @@ public class RecipeDetailActivity extends BaseActivity {
     private void showCookingOverlay(boolean keepScreenOn) {
         binding.topBar.setVisibility(View.GONE);
         binding.scrollDetailContent.setVisibility(View.GONE);
+        binding.layoutStickyActionBar.setVisibility(View.GONE);
         // Set the switch before showing the overlay so its listener stays a no-op here.
         binding.cookingMode.switchCookingKeepScreenOn.setChecked(keepScreenOn);
         binding.cookingMode.layoutCookingOverlay.setVisibility(View.VISIBLE);
@@ -637,6 +638,7 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.cookingMode.layoutCookingOverlay.setVisibility(View.GONE);
         binding.topBar.setVisibility(View.VISIBLE);
         binding.scrollDetailContent.setVisibility(View.VISIBLE);
+        binding.layoutStickyActionBar.setVisibility(View.VISIBLE);
         updateCookingMode(ThemeHelper.isCookingModeEnabled(this));
         AccessibilityUtils.requestAccessibilityFocus(binding.btnCookingMode);
         AccessibilityUtils.announce(
