@@ -70,6 +70,7 @@ public class MainActivity extends BaseActivity {
     private int selectedRecipeId = -1;
     private boolean twoPane;
     private boolean suppressCategoryAnnouncement;
+    private boolean suppressFilterUpdates;
 
     private final ActivityResultLauncher<Intent> recipeDetailLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -169,19 +170,7 @@ public class MainActivity extends BaseActivity {
             refreshDetailPane();
         });
 
-        binding.btnClearFilters.setOnClickListener(v -> {
-            binding.etSearch.setText("");
-            selectedCategory = RecipeFilterHelper.CATEGORY_ALL;
-            selectedLabelId = 0;
-            suppressCategoryAnnouncement = true;
-            binding.chipGroupCategories.check(R.id.chipAll);
-            suppressCategoryAnnouncement = false;
-            rebuildLabelChips();
-            filterRecipes("");
-            AccessibilityUtils.announce(
-                    binding.getRoot(), getString(R.string.announce_filters_cleared));
-            AccessibilityUtils.requestAccessibilityFocus(binding.etSearch);
-        });
+        binding.btnClearFilters.setOnClickListener(v -> clearSearchAndFilters());
         binding.btnManageLabels.setOnClickListener(v -> showManageLabelsDialog());
         recipeViewModel.getAllLabels().observe(this, labels -> {
             allLabels = labels != null ? labels : new ArrayList<>();
@@ -260,9 +249,11 @@ public class MainActivity extends BaseActivity {
             } else {
                 selectedCategory = RecipeFilterHelper.CATEGORY_ALL;
             }
-            filterRecipes(
-                    binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "",
-                    !suppressCategoryAnnouncement);
+            if (!suppressFilterUpdates) {
+                filterRecipes(
+                        binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "",
+                        !suppressCategoryAnnouncement);
+            }
         });
 
         binding.etSearch.addTextChangedListener(new TextWatcher() {
@@ -273,7 +264,9 @@ public class MainActivity extends BaseActivity {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 binding.btnClearSearch.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
-                filterRecipes(s.toString());
+                if (!suppressFilterUpdates) {
+                    filterRecipes(s.toString());
+                }
             }
 
             @Override
@@ -498,6 +491,21 @@ public class MainActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         updateGreetingHeader();
+        showOfflineQueueBadgeIfPending();
+    }
+
+    private void showOfflineQueueBadgeIfPending() {
+        int pendingCount = ImportQueueStore.pendingCount(this);
+        if (pendingCount <= 0) return;
+        String msg = getResources().getQuantityString(
+                R.plurals.queue_pending_banner_plurals, pendingCount, pendingCount);
+        com.google.android.material.snackbar.Snackbar
+                .make(binding.getRoot(), msg, com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
+                .setAction(R.string.queue_action_retry_now, v -> {
+                    ((AnnapurnaApp) getApplication()).drainOfflineQueueIfReady();
+                    Toast.makeText(this, R.string.queue_retrying_toast, Toast.LENGTH_SHORT).show();
+                })
+                .show();
     }
 
     private void updateGreetingHeader() {
@@ -545,6 +553,25 @@ public class MainActivity extends BaseActivity {
                         : R.string.theme_mode_system;
         binding.btnThemeToggle.setContentDescription(
                 getString(R.string.desc_theme_current, getString(labelRes)));
+    }
+
+    private void clearSearchAndFilters() {
+        suppressFilterUpdates = true;
+        suppressCategoryAnnouncement = true;
+        try {
+            binding.etSearch.setText("");
+            selectedCategory = RecipeFilterHelper.CATEGORY_ALL;
+            selectedLabelId = 0;
+            binding.chipGroupCategories.check(R.id.chipAll);
+        } finally {
+            suppressCategoryAnnouncement = false;
+            suppressFilterUpdates = false;
+        }
+        rebuildLabelChips();
+        filterRecipes("");
+        AccessibilityUtils.announce(
+                binding.getRoot(), getString(R.string.announce_filters_cleared));
+        AccessibilityUtils.requestAccessibilityFocus(binding.etSearch);
     }
 
     private void filterRecipes(String query) {

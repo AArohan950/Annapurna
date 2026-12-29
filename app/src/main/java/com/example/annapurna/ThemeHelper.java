@@ -27,6 +27,7 @@ public class ThemeHelper {
     public static final String KEY_SORT_MODE = "key_sort_mode";
     public static final String KEY_TRANSLATE_IMPORTS = "translate_imports_to_english";
     public static final String KEY_PANTRY_EXPIRY_NOTIFICATIONS = "pantry_expiry_notifications";
+    public static final String KEY_SETTINGS_SCROLL_Y = "settings_last_scroll_y";
 
     public static final int APPEARANCE_LIGHT = 0;
     public static final int APPEARANCE_DARK = 1;

@@ -363,7 +363,7 @@ public class AddRecipeActivity extends BaseActivity {
                     : "";
             List<String> urls = LinkParserUtil.extractAllUrls(urlText);
             if (urls.size() > 1) {
-                showMultiUrlPicker(urls);
+                showMultiUrlPicker(urls, false);
                 return;
             }
             importRecipeFromWebUrl(urlText, false);
@@ -374,14 +374,18 @@ public class AddRecipeActivity extends BaseActivity {
         });
     }
 
-    private void showMultiUrlPicker(List<String> urls) {
+    private void showMultiUrlPicker(List<String> urls, boolean isShareFlow) {
         String[] choices = urls.toArray(new String[0]);
         new MaterialAlertDialogBuilder(this)
-                .setTitle("Pick recipe link")
+                .setTitle(R.string.share_multi_url_title)
                 .setItems(choices, (d, idx) -> {
                     String selected = choices[idx];
-                    binding.editVideoUrl.setText(selected);
-                    importRecipeFromWebUrl(selected, false);
+                    if (isShareFlow) {
+                        showShareQuickSaveSheet(selected);
+                    } else {
+                        binding.editVideoUrl.setText(selected);
+                        importRecipeFromWebUrl(selected, false);
+                    }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -421,6 +425,37 @@ public class AddRecipeActivity extends BaseActivity {
                 WebRecipeParserUtil.ParsedWebRecipe parsed = WebRecipeParserUtil.parseHtml(html);
                 parsed.sourceUrl = url;
                 applyImportedRecipe(parsed, LinkParserUtil.detectSource(url), false, "");
+            }
+            @Override public void onOpenRecipeRequested(int recipeId) {
+                ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+                    RecipeEntity existing = AppDatabase.getInstance(AddRecipeActivity.this)
+                            .recipeDao().getRecipeByIdDirect(recipeId);
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        if (existing == null) {
+                            Toast.makeText(AddRecipeActivity.this,
+                                    R.string.import_tools_history_missing_recipe,
+                                    Toast.LENGTH_SHORT).show();
+                        } else {
+                            Intent detail = new Intent(AddRecipeActivity.this, RecipeDetailActivity.class);
+                            detail.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipeId);
+                            startActivity(detail);
+                        }
+                    });
+                });
+            }
+            @Override public void onUndoImportRequested(int recipeId, String title) {
+                ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+                    AppDatabase.getInstance(AddRecipeActivity.this)
+                            .recipeDao().deleteRecipesByIds(java.util.Collections.singletonList(recipeId));
+                    ImportHistoryStore.remove(AddRecipeActivity.this, recipeId);
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        Toast.makeText(AddRecipeActivity.this,
+                                getString(R.string.import_tools_history_undone, title),
+                                Toast.LENGTH_SHORT).show();
+                    });
+                });
             }
         });
     }
@@ -652,24 +687,79 @@ public class AddRecipeActivity extends BaseActivity {
     }
 
     private void handleIncomingSharedText(Intent intent) {
-        if (intent != null && Intent.ACTION_SEND.equals(intent.getAction()) && "text/plain".equals(intent.getType())) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
+        String type = intent.getType() != null ? intent.getType() : "";
+
+        // Handle shared offline files (.html, .txt, .url) via EXTRA_STREAM.
+        Uri streamUri = androidx.core.content.IntentCompat.getParcelableExtra(
+                intent, Intent.EXTRA_STREAM, Uri.class);
+        if (streamUri != null && (type.contains("html") || type.contains("octet-stream")
+                || intent.getStringExtra(Intent.EXTRA_TEXT) == null)) {
+            ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+                SharedFileImportHelper.SharedFileResult fileRes =
+                        SharedFileImportHelper.parseSharedFile(this, streamUri, type);
+                runOnUiThread(() -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    if (!fileRes.extractedUrl.isEmpty()) {
+                        showShareQuickSaveSheet(fileRes.extractedUrl);
+                    } else if (fileRes.parsedRecipe != null) {
+                        applyImportedRecipe(fileRes.parsedRecipe,
+                                LinkParserUtil.SOURCE_LOCAL, false, "");
+                    }
+                });
+            });
+            return;
+        }
+
+        if ("text/plain".equals(type)) {
             String sharedText = intent.getStringExtra(Intent.EXTRA_TEXT);
             if (sharedText != null && !sharedText.isEmpty()) {
                 if (LinkParserUtil.isUnsupportedSocialUrl(sharedText)) {
-                    // Show the shared link so processEnteredUrl can explain why it is rejected
                     binding.editVideoUrl.setText(LinkParserUtil.extractUrl(sharedText));
                     return;
                 }
-                String extractedUrl = LinkParserUtil.normalizeWebUrl(sharedText);
-                if (extractedUrl.startsWith("https://") || extractedUrl.startsWith("http://")) {
-                    lastAutoImportedUrl = extractedUrl;
-                    binding.editVideoUrl.setText(extractedUrl);
-                    importRecipeFromWebUrl(extractedUrl, true);
+                java.util.List<String> allUrls = LinkParserUtil.extractAllUrls(sharedText);
+                if (allUrls.size() >= 2) {
+                    showMultiUrlPicker(allUrls, true);
                 } else {
-                    binding.editVideoUrl.setText(extractedUrl);
+                    String extractedUrl = LinkParserUtil.normalizeWebUrl(sharedText);
+                    if (extractedUrl.startsWith("https://") || extractedUrl.startsWith("http://")) {
+                        showShareQuickSaveSheet(extractedUrl);
+                    } else {
+                        // Treat plain multi-line OCR/recipe text directly via OcrImportHelper.
+                        WebRecipeParserUtil.ParsedWebRecipe ocrParsed =
+                                OcrImportHelper.toParsedRecipe(sharedText);
+                        if (ocrParsed.hasRichDetails) {
+                            applyImportedRecipe(ocrParsed, LinkParserUtil.SOURCE_LOCAL, false, "");
+                        } else {
+                            binding.editVideoUrl.setText(extractedUrl);
+                        }
+                    }
                 }
             }
         }
+    }
+
+    /** Compact share quick-save dialog allowing 1-tap queue save without waiting for network. */
+    private void showShareQuickSaveSheet(String extractedUrl) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.share_sheet_quick_save_title)
+                .setMessage(extractedUrl)
+                .setPositiveButton(R.string.share_sheet_import_now, (d, w) -> {
+                    lastAutoImportedUrl = extractedUrl;
+                    binding.editVideoUrl.setText(extractedUrl);
+                    importRecipeFromWebUrl(extractedUrl, true);
+                })
+                .setNeutralButton(R.string.share_sheet_save_to_queue, (d, w) -> {
+                    ImportQueueStore.enqueue(this, extractedUrl);
+                    Toast.makeText(this, R.string.share_sheet_queued_toast, Toast.LENGTH_SHORT).show();
+                    finish();
+                })
+                .setNegativeButton(R.string.share_sheet_open_form, (d, w) -> {
+                    lastAutoImportedUrl = extractedUrl;
+                    binding.editVideoUrl.setText(extractedUrl);
+                })
+                .show();
     }
 
     private void processEnteredUrl(String rawText) {
@@ -1125,10 +1215,29 @@ public class AddRecipeActivity extends BaseActivity {
             return;
         }
 
-        if (finalParsed.quantityMismatchWarning) {
-            Toast.makeText(this, "Check ingredient quantities after translation.", Toast.LENGTH_LONG).show();
+        if (!finalParsed.sourceUrl.isEmpty() && addRecipeViewModel != null) {
+            int excludeId = existingRecipe != null ? existingRecipe.getId() : -1;
+            addRecipeViewModel.checkDuplicateByImportUrl(finalParsed.sourceUrl, excludeId, duplicate -> {
+                if (duplicate != null && !isFinishing() && !isDestroyed()) {
+                    runOnUiThread(() -> Toast.makeText(this,
+                            getString(R.string.toast_duplicate_resolved_url, duplicate.getName()),
+                            Toast.LENGTH_LONG).show());
+                }
+            });
+        }
+
+        if (finalParsed.isRoundupPage) {
+            Toast.makeText(this, R.string.import_warn_roundup_page, Toast.LENGTH_LONG).show();
+        } else if (finalParsed.quantityMismatchWarning) {
+            Toast.makeText(this, R.string.import_warn_quantity_drift, Toast.LENGTH_LONG).show();
+        } else if (!finalParsed.calorieSanityPassed) {
+            Toast.makeText(this, R.string.import_warn_macro_sanity, Toast.LENGTH_LONG).show();
+        } else if (finalParsed.isPer100gNutrition) {
+            Toast.makeText(this, R.string.import_note_per_100g, Toast.LENGTH_LONG).show();
+        } else if (finalParsed.hasPinnedCommentCue && finalParsed.ingredients.isEmpty()) {
+            Toast.makeText(this, R.string.import_note_pinned_comment_cue, Toast.LENGTH_LONG).show();
         } else if (finalParsed.translationTruncated) {
-            Toast.makeText(this, "Long notes skipped translation budget.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.import_warn_translation_truncated, Toast.LENGTH_LONG).show();
         } else if (!finalParsed.macroConfidenceSummary.isEmpty()) {
             Toast.makeText(this, finalParsed.macroConfidenceSummary, Toast.LENGTH_LONG).show();
         }

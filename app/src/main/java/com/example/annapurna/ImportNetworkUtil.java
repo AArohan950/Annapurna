@@ -53,9 +53,16 @@ public final class ImportNetworkUtil {
             "pin.it", "www.pin.it",
             "vm.tiktok.com", "vt.tiktok.com",
             "fb.watch", "www.fb.watch",
+            "on.fb.me",
             "rb.gy", "www.rb.gy",
             "tinyurl.com", "www.tinyurl.com",
-            "goo.gl", "youtu.be"
+            "instagr.am", "www.instagr.am",
+            "buff.ly", "www.buff.ly",
+            "ow.ly", "www.ow.ly",
+            "is.gd", "www.is.gd",
+            "shorturl.at", "www.shorturl.at",
+            "ift.tt", "www.ift.tt",
+            "goo.gl"
     ));
 
     private static final class CacheEntry {

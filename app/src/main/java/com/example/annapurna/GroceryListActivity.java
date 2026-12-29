@@ -696,6 +696,26 @@ public class GroceryListActivity extends BaseActivity {
             return false;
         });
 
+        LinearLayout toolsRow = new LinearLayout(this);
+        toolsRow.setOrientation(LinearLayout.HORIZONTAL);
+        MaterialButton btnImportBill = new MaterialButton(
+                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        btnImportBill.setText(R.string.action_import_from_bill);
+        btnImportBill.setMinHeight((int) (48 * density));
+        btnImportBill.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        MaterialButton btnWhatCanICook = new MaterialButton(
+                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+        btnWhatCanICook.setText(R.string.action_what_can_i_cook);
+        btnWhatCanICook.setMinHeight((int) (48 * density));
+        btnWhatCanICook.setLayoutParams(new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        btnImportBill.setOnClickListener(v -> showImportBillToPantryDialog(() -> refreshRef[0].run()));
+        btnWhatCanICook.setOnClickListener(v -> showPantryRecipeSuggestionsDialog());
+        toolsRow.addView(btnImportBill);
+        toolsRow.addView(btnWhatCanICook);
+        root.addView(toolsRow);
+
         refreshRef[0].run();
 
         new MaterialAlertDialogBuilder(this)
@@ -704,6 +724,142 @@ public class GroceryListActivity extends BaseActivity {
                 .setPositiveButton(R.string.action_check_pantry, (d, w) -> checkPantryItems())
                 .setNegativeButton(R.string.action_close, null)
                 .show();
+    }
+
+    /** Issue #391: Parses pasted grocery bill/receipt text and adds selected items to pantry. */
+    private void showImportBillToPantryDialog(Runnable onAdded) {
+        EditText billInput = new EditText(this);
+        billInput.setHint("Paste grocery bill or receipt items (one per line)");
+        billInput.setMinLines(4);
+        new MaterialAlertDialogBuilder(this)
+                .setTitle("Import bill items to pantry")
+                .setView(billInput)
+                .setPositiveButton("Parse items", (d, w) -> {
+                    String raw = billInput.getText() != null ? billInput.getText().toString() : "";
+                    List<BillTextParserUtil.ParsedBillItem> parsed = BillTextParserUtil.parseBillText(raw);
+                    if (parsed.isEmpty()) {
+                        Toast.makeText(this, "No grocery items found in the bill text.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    String[] labels = new String[parsed.size()];
+                    boolean[] checked = new boolean[parsed.size()];
+                    for (int i = 0; i < parsed.size(); i++) {
+                        BillTextParserUtil.ParsedBillItem item = parsed.get(i);
+                        labels[i] = item.name + " (" + item.quantity + ")";
+                        checked[i] = true;
+                    }
+                    new MaterialAlertDialogBuilder(this)
+                            .setTitle("Add selected items to pantry")
+                            .setMultiChoiceItems(labels, checked, (dlg, idx, isChecked) -> checked[idx] = isChecked)
+                            .setPositiveButton("Add to pantry", (dlg, which) ->
+                                    diskExecutor.execute(() -> {
+                                        List<PantryItemEntity> existing = db.pantryDao().getAllPantryItemsList();
+                                        int added = 0;
+                                        for (int i = 0; i < parsed.size(); i++) {
+                                            if (!checked[i]) continue;
+                                            BillTextParserUtil.ParsedBillItem item = parsed.get(i);
+                                            if (!GroceryGroupingHelper.hasPantryDuplicate(existing, item.name)) {
+                                                PantryItemEntity entity = new PantryItemEntity(item.name, item.quantity);
+                                                entity.setAvailable(true);
+                                                db.pantryDao().insertPantryItem(entity);
+                                                existing.add(entity);
+                                                added++;
+                                            }
+                                        }
+                                        int finalAdded = added;
+                                        runOnUiThread(() -> {
+                                            if (!isFinishing() && !isDestroyed()) {
+                                                Toast.makeText(this,
+                                                        "Added " + finalAdded + " items to pantry.",
+                                                        Toast.LENGTH_SHORT).show();
+                                                if (onAdded != null) onAdded.run();
+                                            }
+                                        });
+                                    }))
+                            .setNegativeButton(R.string.action_cancel, null)
+                            .show();
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    /** Issue #392: Reverse-matches available pantry items against vault recipes. */
+    private void showPantryRecipeSuggestionsDialog() {
+        diskExecutor.execute(() -> {
+            List<PantryItemEntity> pantry = db.pantryDao().getAvailablePantryItemsList();
+            List<RecipeEntity> recipes = db.recipeDao().getAllRecipesList();
+            List<PantryRecipeMatcherUtil.RecipeMatch> matches =
+                    PantryRecipeMatcherUtil.matchRecipes(recipes, pantry);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (pantry.isEmpty()) {
+                    Toast.makeText(this, R.string.toast_no_pantry_items, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                if (matches.isEmpty()) {
+                    Toast.makeText(this, "No matching recipes found for your pantry items yet.",
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                int limit = Math.min(matches.size(), 15);
+                String[] labels = new String[limit];
+                for (int i = 0; i < limit; i++) {
+                    PantryRecipeMatcherUtil.RecipeMatch m = matches.get(i);
+                    String status = m.isReadyToCook()
+                            ? "Ready (100%)"
+                            : m.matchedIngredients.size() + "/" + m.totalCountableIngredients
+                                    + " (" + m.matchPercentage + "%)";
+                    labels[i] = m.recipe.getName() + " - " + status;
+                }
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle("Recipes from your pantry")
+                        .setItems(labels, (d, idx) -> {
+                            PantryRecipeMatcherUtil.RecipeMatch selected = matches.get(idx);
+                            if (selected.isReadyToCook()) {
+                                openRecipeDetail(selected.recipe.getId());
+                            } else {
+                                showMissingIngredientsDialog(selected);
+                            }
+                        })
+                        .setNegativeButton(R.string.action_close, null)
+                        .show();
+            });
+        });
+    }
+
+    private void showMissingIngredientsDialog(PantryRecipeMatcherUtil.RecipeMatch match) {
+        StringBuilder msg = new StringBuilder();
+        msg.append("Matched ").append(match.matchedIngredients.size())
+                .append(" of ").append(match.totalCountableIngredients)
+                .append(" ingredients.\n\nMissing:\n");
+        for (String miss : match.missingIngredients) {
+            msg.append("* ").append(miss).append('\n');
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(match.recipe.getName())
+                .setMessage(msg.toString().trim())
+                .setPositiveButton("Open recipe", (d, w) -> openRecipeDetail(match.recipe.getId()))
+                .setNeutralButton("Add missing to list", (d, w) ->
+                        diskExecutor.execute(() -> {
+                            for (String miss : match.missingIngredients) {
+                                db.groceryDao().insertGroceryItem(
+                                        new GroceryItemEntity(miss, match.recipe.getName()));
+                            }
+                            runOnUiThread(() -> {
+                                if (!isFinishing() && !isDestroyed()) {
+                                    Toast.makeText(this, "Added missing ingredients to grocery list.",
+                                            Toast.LENGTH_SHORT).show();
+                                }
+                            });
+                        }))
+                .setNegativeButton(R.string.action_close, null)
+                .show();
+    }
+
+    private void openRecipeDetail(int recipeId) {
+        android.content.Intent intent = new android.content.Intent(this, RecipeDetailActivity.class);
+        intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipeId);
+        startActivity(intent);
     }
 
     private void showExpiryDatePicker(Long currentMillis, java.util.function.Consumer<Long> onPicked) {

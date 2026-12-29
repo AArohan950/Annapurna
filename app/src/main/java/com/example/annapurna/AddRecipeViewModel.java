@@ -99,11 +99,25 @@ public class AddRecipeViewModel extends AndroidViewModel {
                     importingState.postValue(false);
                     return;
                 }
-                // Eagerly persist remote CDN thumbnail locally so expiring links never break.
+                // Eagerly persist remote CDN thumbnail locally; probe maxresdefault for YouTube first.
                 String localThumb = "";
                 if (parsed.thumbnailUrl != null && RemoteThumbnailSaver.isRemoteThumbnail(parsed.thumbnailUrl)) {
-                    String saved = RemoteThumbnailSaver.saveThumbnailLocally(app, parsed.thumbnailUrl);
-                    if (saved != null) localThumb = saved;
+                    String candidateUrl = parsed.thumbnailUrl;
+                    if (candidateUrl.contains("img.youtube.com/vi/")
+                            && (candidateUrl.contains("/hqdefault.jpg") || candidateUrl.contains("/mqdefault.jpg"))) {
+                        String hdUrl = candidateUrl
+                                .replace("/hqdefault.jpg", "/maxresdefault.jpg")
+                                .replace("/mqdefault.jpg", "/maxresdefault.jpg");
+                        String hdSaved = RemoteThumbnailSaver.saveThumbnailLocally(app, hdUrl);
+                        if (hdSaved != null) {
+                            localThumb = hdSaved;
+                            parsed.thumbnailUrl = hdUrl;
+                        }
+                    }
+                    if (localThumb.isEmpty()) {
+                        String saved = RemoteThumbnailSaver.saveThumbnailLocally(app, candidateUrl);
+                        if (saved != null) localThumb = saved;
+                    }
                 }
                 importingState.postValue(false);
                 importOutcome.postValue(new ImportOutcome(parsed, source, isAutoTrigger, false, localThumb));
