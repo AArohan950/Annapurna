@@ -546,6 +546,9 @@
     <string name="settings_translate_imports_summary">दूसरी भाषा के शीर्षक, सामग्री और चरण इस डिवाइस पर चुनी हुई ऐप भाषा में अनुवादित होते हैं; मूल पाठ नोट्स में रखा जाता है। भाषा पैक (लगभग 30 MB) Wi-Fi पर डाउनलोड हो सकता है।</string>
     <string name="import_original_text_header">मूल पाठ (%1$s), संदर्भ के लिए रखा गया:</string>
     <!-- Pantry expiry notifications -->
+    <string name="settings_sharing_header">শেয়ারিং</string>
+    <string name="settings_include_source_link_label">রেসিপি টেক্সট হিসেবে শেয়ার করার সময় উৎসের লিঙ্ক অন্তর্ভুক্ত করুন</string>
+    <string name="settings_include_source_link_summary">উপলভ্য থাকলে শেয়ার করা টেক্সটে মূল রেসিপির URL যোগ করুন।</string>
     <string name="settings_pantry_expiry_header">पैंट्री एक्सपायरी</string>
     <string name="settings_pantry_expiry_label">एक्सपायरी सूचनाएं</string>
     <string name="settings_pantry_expiry_summary">जब पैंट्री वस्तुएं 3 दिनों के भीतर एक्सपायर हों तो दैनिक रिमाइंडर पाएं। पैंट्री प्रबंधन में हर वस्तु की एक्सपायरी तारीख सेट करें।</string>

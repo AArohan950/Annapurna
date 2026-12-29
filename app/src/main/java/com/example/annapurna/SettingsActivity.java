@@ -98,6 +98,12 @@ public class SettingsActivity extends BaseActivity {
                 ThemeHelper.setTranslateImportsEnabled(this, isChecked)
         );
 
+        binding.switchIncludeSourceLink.setChecked(
+                ThemeHelper.isIncludeSourceLinkInTextShareEnabled(this));
+        binding.switchIncludeSourceLink.setOnCheckedChangeListener((btn, isChecked) ->
+                ThemeHelper.setIncludeSourceLinkInTextShareEnabled(this, isChecked));
+
+
         binding.switchPantryExpiryNotifications.setChecked(
                 ThemeHelper.isPantryExpiryNotificationsEnabled(this));
         binding.switchPantryExpiryNotifications.setOnCheckedChangeListener((btn, isChecked) -> {

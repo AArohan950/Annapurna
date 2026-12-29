@@ -1437,7 +1437,8 @@ public class RecipeDetailActivity extends BaseActivity {
                 getString(R.string.share_footer));
         String shareText = RecipeDetailHelper.buildPlainTextShare(recipe, labels,
                 RecipeDetailHelper.scaledIngredientLines(
-                        recipe.getIngredients(), getBaseServings(), servingCount, useMetricUnits));
+                        recipe.getIngredients(), getBaseServings(), servingCount, useMetricUnits),
+                ThemeHelper.isIncludeSourceLinkInTextShareEnabled(this));
 
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
         shareIntent.setType(MIME_TEXT_PLAIN);
