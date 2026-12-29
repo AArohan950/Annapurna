@@ -288,6 +288,13 @@
     <string name="option_share_json">Share as JSON</string>
     <string name="desc_sort_grocery">Sort grocery list</string>
     <string name="sort_grocery_default">Default Order</string>
+    <string name="sort_grocery_category">By category</string>
+    <string name="grocery_category_produce">Produce</string>
+    <string name="grocery_category_dairy">Dairy</string>
+    <string name="grocery_category_spices">Spices</string>
+    <string name="grocery_category_grains">Grains and pulses</string>
+    <string name="grocery_category_general">General</string>
+    <string name="grocery_category_purchased">Purchased · %1$s</string>
 
     <!-- Meal Planner & Widget -->
     <string name="meal_planner_header">Weekly Meal Planner</string>
@@ -713,6 +720,18 @@
     <string name="import_note_per_100g">Note: source nutrition values are reported per 100g or 100ml.</string>
     <string name="import_note_pinned_comment_cue">Creator mentioned measurements are in a pinned comment or bio link.</string>
     <string name="import_warn_translation_truncated">Long notes skipped the translation budget.</string>
+
+
+    <plurals name="recipe_ingredient_count">
+        <item quantity="one">%d ingredient</item>
+        <item quantity="other">%d ingredients</item>
+    </plurals>
+
+    <plurals name="recipe_step_count">
+        <item quantity="one">%d step</item>
+        <item quantity="other">%d steps</item>
+    </plurals>
+
     <string name="toast_offline_queued">Offline. Link saved to import queue.</string>
     <string name="dialog_replace_fields_title">Replace selected fields?</string>
     <string name="action_apply">Apply</string>
@@ -862,4 +881,33 @@
     <string name="planner_tools_ics_failed">Could not create calendar file.</string>
     <string name="planner_tools_shifted_toast">Shifted meal plan forward one day.</string>
     <string name="shortcut_tonights_dinner">Tonight Dinner</string>
+    <string name="bill_import_scan_photo">Scan photo</string>
+    <string name="bill_import_take_photo">Take photo</string>
+    <string name="bill_import_scanning_toast">Reading receipt text offline&#8230;</string>
+    <string name="bill_import_ocr_failed">Could not read text from that image.</string>
+    <string name="grocery_tools_opt_export_csv">Export grocery list CSV</string>
+    <string name="kitchen_tools_opt_flavor_rescue">Flavor rescue (too salty or spicy)</string>
+    <string name="kitchen_tools_opt_temp_chart">Oil smoke points and sugar stages</string>
+    <string name="kitchen_tools_opt_garnish">Finishing garnish checklist</string>
+    <string name="kitchen_tools_print_mono">This recipe (low ink monochrome PDF)</string>
+    <string name="kitchen_tools_rescue_salty">Too salty</string>
+    <string name="kitchen_tools_rescue_spicy">Too spicy</string>
+    <string name="kitchen_tools_rescue_sour">Too sour</string>
+    <string name="kitchen_tools_rescue_thin">Gravy too thin</string>
+    <string name="kitchen_tools_rescue_burnt">Slight burnt bottom</string>
+    <string name="kitchen_tools_temp_oils_header">Oil smoke points:</string>
+    <string name="kitchen_tools_temp_sugar_header">Sugar syrup stages:</string>
+    <string name="kitchen_tools_garnish_none">Serve warm and taste for final salt or lime.</string>
+    <string name="greeting_season_makarsankranti">Happy Makarsankranti and Pongal</string>
+    <string name="greeting_season_holi">Happy Holi</string>
+    <string name="greeting_season_monsoon">Cozy monsoon cooking weather</string>
+    <string name="greeting_season_onam">Happy Onam</string>
+    <string name="greeting_season_diwali">Happy Diwali</string>
+    <string name="add_recipe_draft_title">Resume unsaved draft?</string>
+    <string name="add_recipe_draft_message">You have an unsaved recipe draft from earlier.</string>
+    <string name="add_recipe_draft_resume">Resume</string>
+    <string name="add_recipe_draft_discard">Discard</string>
+    <string name="settings_storage_breakdown_title">Local storage breakdown</string>
+    <string name="kitchen_tools_opt_math_guides">Kitchen math and brew guides</string>
 </resources>
+
