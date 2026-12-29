@@ -940,5 +940,17 @@
     <string name="settings_choose_language">Choose language</string>
     <string name="settings_group_personalization">Personalization</string>
     <string name="settings_group_kitchen">Kitchen and alerts</string>
+    <string name="import_tools_opt_domain_rules">Domain cleanup rules</string>
+    <string name="import_tools_opt_rss_feed">Import RSS or Atom feed</string>
+    <string name="import_tools_opt_queue_domains">Queued domains summary</string>
+    <string name="import_tools_domain_rules_title">Per domain cleanup phrase</string>
+    <string name="import_tools_domain_rules_hint">Phrase to cut footer text (blank clears)</string>
+    <string name="import_tools_domain_rules_saved">Cleanup rule saved</string>
+    <string name="import_tools_rss_title">Paste RSS or Atom feed XML</string>
+    <string name="import_tools_rss_empty">No recipe links found in feed.</string>
+    <string name="import_tools_rss_queued" tools:ignore="PluralsCandidate">Queued %1$d links from feed.</string>
+    <string name="import_tools_queue_domains_title">Queued links by domain</string>
+    <string name="import_stage_resolving">Resolving link…</string>
+    <string name="import_stage_parsing_dom">Parsing recipe card…</string>
 </resources>
 

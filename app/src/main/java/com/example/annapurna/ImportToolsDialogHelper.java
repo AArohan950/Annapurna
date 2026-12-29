@@ -71,7 +71,10 @@ public final class ImportToolsDialogHelper {
                 queueLabel,
                 context.getString(R.string.import_tools_opt_history),
                 context.getString(R.string.import_tools_opt_diagnostics),
-                context.getString(R.string.import_tools_opt_webview)
+                context.getString(R.string.import_tools_opt_webview),
+                context.getString(R.string.import_tools_opt_domain_rules),
+                context.getString(R.string.import_tools_opt_rss_feed),
+                context.getString(R.string.import_tools_opt_queue_domains)
         };
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.import_tools_title)
@@ -100,6 +103,15 @@ public final class ImportToolsDialogHelper {
                             break;
                         case 7:
                             showAssistedWebViewDialog(context, callbacks);
+                            break;
+                        case 8:
+                            showDomainCleanupRuleDialog(context, callbacks);
+                            break;
+                        case 9:
+                            showRssFeedImportDialog(context);
+                            break;
+                        case 10:
+                            showQueueDomainSummaryDialog(context);
                             break;
                         default:
                             break;
@@ -447,6 +459,77 @@ public final class ImportToolsDialogHelper {
                         }))
                 .setNegativeButton(android.R.string.cancel, (d, w) -> webView.destroy())
                 .setOnCancelListener(d -> webView.destroy())
+                .show();
+    }
+
+    private static void showDomainCleanupRuleDialog(Context context, ImportCallbacks callbacks) {
+        String currentUrl = callbacks.getCurrentUrl();
+        String domain = LinkImportEnhancerUtil.normalizeDomainKey(currentUrl);
+        if (domain.isEmpty()) {
+            domain = "example.com";
+        }
+        final String targetDomain = domain;
+        EditText input = new EditText(context);
+        input.setHint(R.string.import_tools_domain_rules_hint);
+        input.setText(LinkImportEnhancerUtil.loadDomainCleanupPhrase(context, targetDomain));
+        int pad = Math.round(UiPolishHelper.dpToPx(context, 16));
+        LinearLayout box = new LinearLayout(context);
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(input, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(context.getString(R.string.import_tools_domain_rules_title) + " (" + targetDomain + ")")
+                .setView(box)
+                .setPositiveButton(R.string.action_save, (d, w) -> {
+                    LinkImportEnhancerUtil.saveDomainCleanupPhrase(
+                            context, targetDomain, input.getText().toString());
+                    Toast.makeText(context, R.string.import_tools_domain_rules_saved, Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static void showRssFeedImportDialog(Context context) {
+        EditText input = new EditText(context);
+        input.setMinLines(4);
+        int pad = Math.round(UiPolishHelper.dpToPx(context, 16));
+        LinearLayout box = new LinearLayout(context);
+        box.setPadding(pad, pad / 2, pad, 0);
+        box.addView(input, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.import_tools_rss_title)
+                .setView(box)
+                .setPositiveButton(R.string.action_add, (d, w) -> {
+                    List<ReimportDiffAndHealthUtil.FeedEntry> entries =
+                            ReimportDiffAndHealthUtil.parseRssOrAtomFeed(input.getText().toString());
+                    if (entries.isEmpty()) {
+                        Toast.makeText(context, R.string.import_tools_rss_empty, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    int added = 0;
+                    for (ReimportDiffAndHealthUtil.FeedEntry entry : entries) {
+                        if (ImportQueueStore.enqueue(context, entry.url)) {
+                            added++;
+                        }
+                    }
+                    Toast.makeText(context,
+                            context.getString(R.string.import_tools_rss_queued, added),
+                            Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static void showQueueDomainSummaryDialog(Context context) {
+        List<String> urls = ImportQueueStore.queuedUrls(context);
+        String summary = ImportCacheAndRateLimitStore.formatQueueDomainSummary(urls);
+        new MaterialAlertDialogBuilder(context)
+                .setTitle(R.string.import_tools_queue_domains_title)
+                .setMessage(summary.isEmpty()
+                        ? context.getString(R.string.import_tools_queue_empty)
+                        : summary)
+                .setPositiveButton(android.R.string.ok, null)
                 .show();
     }
 

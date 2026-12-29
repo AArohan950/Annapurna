@@ -1138,7 +1138,9 @@ public class AddRecipeActivity extends BaseActivity {
             Toast.makeText(this, R.string.error_unsupported_social_link, Toast.LENGTH_SHORT).show();
             return;
         }
-        String cleanUrl = LinkParserUtil.normalizeWebUrl(urlString);
+        String unwrapped = LinkImportEnhancerUtil.stripTrackingParams(
+                LinkImportEnhancerUtil.unwrapAmpUrl(urlString));
+        String cleanUrl = LinkParserUtil.normalizeWebUrl(unwrapped);
         if (cleanUrl.isEmpty() || (!cleanUrl.startsWith("https://") && !cleanUrl.startsWith("http://"))) {
             if (!isAutoTrigger) {
                 Toast.makeText(this, R.string.toast_invalid_web_url, Toast.LENGTH_SHORT).show();
@@ -1155,6 +1157,22 @@ public class AddRecipeActivity extends BaseActivity {
 
         lastAutoImportedUrl = cleanUrl;
         final String source = LinkParserUtil.detectSource(cleanUrl);
+        AddRecipeImportHelper.setActiveStageListener(stage -> runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed() || binding == null) return;
+            int labelRes;
+            if (stage == AddRecipeImportHelper.ImportStageListener.STAGE_RESOLVING) {
+                labelRes = R.string.import_stage_resolving;
+            } else if (stage == AddRecipeImportHelper.ImportStageListener.STAGE_PARSING_DOM) {
+                labelRes = R.string.import_stage_parsing_dom;
+            } else if (stage == AddRecipeImportHelper.ImportStageListener.STAGE_PARSING) {
+                labelRes = R.string.import_stage_parsing;
+            } else if (stage == AddRecipeImportHelper.ImportStageListener.STAGE_MACROS) {
+                labelRes = R.string.import_stage_macros;
+            } else {
+                labelRes = R.string.import_stage_fetching;
+            }
+            binding.txtImportStatus.setText(labelRes);
+        }));
         addRecipeViewModel.startWebImport(
                 cleanUrl,
                 source,
@@ -1392,6 +1410,7 @@ public class AddRecipeActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        AddRecipeImportHelper.setActiveStageListener(null);
         autoImportHandler.removeCallbacksAndMessages(null);
         if (isFinishing() && addRecipeViewModel != null) {
             addRecipeViewModel.cancelActiveImport();

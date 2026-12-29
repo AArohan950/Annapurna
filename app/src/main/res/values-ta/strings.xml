@@ -942,5 +942,17 @@
     <string name="settings_choose_language">மொழியை தேர்ந்தெடு</string>
     <string name="settings_group_personalization">தனிப்பயனாக்கம்</string>
     <string name="settings_group_kitchen">சமையலறை மற்றும் எச்சரிக்கைகள்</string>
+    <string name="import_tools_opt_domain_rules">டொமைன் சுத்திகரிப்பு விதிகள்</string>
+    <string name="import_tools_opt_rss_feed">RSS அல்லது Atom ஊட்டம் இறக்குமதி</string>
+    <string name="import_tools_opt_queue_domains">வரிசையில் உள்ள டொமைன் சுருக்கம்</string>
+    <string name="import_tools_domain_rules_title">டொமைன் வாரியான சுத்திகரிப்பு வாசகம்</string>
+    <string name="import_tools_domain_rules_hint">அடிக்குறிப்பை நீக்கும் வாசகம் (காலி செய்தால் நீங்கும்)</string>
+    <string name="import_tools_domain_rules_saved">விதி சேமிக்கப்பட்டது</string>
+    <string name="import_tools_rss_title">RSS அல்லது Atom XML ஒட்டவும்</string>
+    <string name="import_tools_rss_empty">ஊட்டத்தில் இணைப்புகள் எதுவும் இல்லை.</string>
+    <string name="import_tools_rss_queued">ஊட்டத்திலிருந்து %1$d இணைப்புகள் சேர்க்கப்பட்டன.</string>
+    <string name="import_tools_queue_domains_title">டொமைன் வாரியான வரிசை</string>
+    <string name="import_stage_resolving">இணைப்பு திறக்கப்படுகிறது…</string>
+    <string name="import_stage_parsing_dom">சமையல் அட்டை படிக்கப்படுகிறது…</string>
 </resources>
 
