@@ -1,0 +1,21 @@
+name: MergeFix2
+on:
+  push:
+    branches: [feat/smart-companion-and-indian-starters]
+    paths: [.github/workflows/mergefix2.yml]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          F=app/src/main/java/com/example/annapurna/KitchenToolsDialogHelper.java
+          sed -i 's/parseSafeInt(String s, int fallback)/parseSafeInt(String s)/; s/parseSafeDouble(String s, double fallback)/parseSafeDouble(String s)/; s/return fallback/return 0/g' $F
+          rm .github/workflows/mergefix2.yml
+          git add -A
+          git commit -m "fix: correct parse helper signatures"
+          git push origin HEAD:feat/smart-companion-and-indian-starters
