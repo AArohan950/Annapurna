@@ -32,7 +32,7 @@
     <!-- Home Screen -->
     <string name="search_recipes">व्यंजन खोजें&#8230;</string>
 
- <string name="search_recipes_shortcut">சமையல் குறிப்புகளைத் தேடுங்கள்&#8230; (Ctrl+K)</string>
+<string name="search_recipes_shortcut">রেসিপি খুঁজুন&#8230; (Ctrl+K)</string>
     <string name="cat_all">அனைத்தும்</string>
     <string name="cat_favorites">பிடித்தவை</string>
     <string name="cat_quick">त्वरित (&lt;30मि)</string>
