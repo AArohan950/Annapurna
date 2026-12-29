@@ -136,12 +136,51 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+     <!-- Recent Search Query Chips (shown when search box is empty and history exists) -->
+ <LinearLayout
+     android:id="@+id/layoutRecentSearches"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+     android:layout_below="@id/cardSearch"
+     android:layout_marginBottom="4dp"
+     android:gravity="center_vertical"
+     android:orientation="horizontal"
+     android:paddingStart="16dp"
+     android:paddingEnd="8dp"
+     android:visibility="gone">
+
+     <HorizontalScrollView
+         android:layout_width="0dp"
+         android:layout_height="wrap_content"
+         android:layout_weight="1"
+         android:clipToPadding="false"
+         android:scrollbars="none">
+
+         <com.google.android.material.chip.ChipGroup
+             android:id="@+id/chipGroupRecentSearches"
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
+             app:chipSpacingHorizontal="8dp"
+             app:singleLine="true" />
+     </HorizontalScrollView>
+
+     <com.google.android.material.button.MaterialButton
+         android:id="@+id/btnClearRecentSearches"
+         style="@style/Widget.Material3.Button.TextButton"
+         android:layout_width="wrap_content"
+         android:layout_height="wrap_content"
+         android:contentDescription="@string/desc_clear_recent_searches"
+         android:minWidth="48dp"
+         android:minHeight="48dp"
+         android:text="@string/action_clear_recent_searches" />
+ </LinearLayout>
+
     <!-- Horizontal Category Filter Chips -->
     <HorizontalScrollView
         android:id="@+id/scrollCategoryChips"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/cardSearch"
+        android:layout_below="@id/layoutRecentSearches"
         android:layout_marginBottom="4dp"
         android:clipToPadding="false"
         android:fadingEdgeLength="24dp"
