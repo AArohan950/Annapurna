@@ -138,7 +138,7 @@ public final class ImportToolsDialogHelper {
         }
 
         new MaterialAlertDialogBuilder(context)
-                .setTitle(estimate.confidenceSummary())
+                .setTitle(estimate.confidenceSummary(context))
                 .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> {
                     checked[which] = isChecked;
                     rows.get(which).includedInMacros = isChecked;

@@ -662,6 +662,15 @@
     <string name="import_tools_opt_webview">मदतनीस WebView आयात</string>
     <string name="import_tools_add_ingredients_first">मॅक्रो अंदाजासाठी आधी साहित्य जोडा.</string>
     <string name="import_tools_no_countable_ingredients">मोजण्यायोग्य साहित्य सापडले नाही.</string>
+    <string name="import_tools_macro_confidence_no_ingredients">मोजता येणारे घटक आढळले नाहीत.</string>
+    <plurals name="import_tools_macro_confidence_matched_plurals">
+        <item quantity="one">%1$d पैकी %2$d घटक जुळला</item>
+        <item quantity="other">%1$d पैकी %2$d घटक जुळले</item>
+    </plurals>
+    <plurals name="import_tools_macro_confidence_missing_plurals">
+        <item quantity="one">%1$d पैकी %2$d घटक जुळला; अनुपलब्ध: %3$s</item>
+        <item quantity="other">%1$d पैकी %2$d घटक जुळले; अनुपलब्ध: %3$s</item>
+    </plurals>
     <string name="import_tools_zero_cal">शून्य कॅलरी</string>
     <string name="import_tools_unmatched">न जुळलेले</string>
     <string name="import_tools_apply_per_serving">प्रति सर्व्हिंग लागू करा</string>
@@ -910,5 +919,7 @@
     <string name="add_recipe_draft_discard">काढून टाका</string>
     <string name="settings_storage_breakdown_title">स्थानिक स्टोरेज तपशील</string>
     <string name="kitchen_tools_opt_math_guides">स्वयंपाक गणित आणि पेय प्रमाण</string>
+    <string name="toast_translation_completed_truncated">भाषांतर पूर्ण झाले (बजेट मर्यादेमुळे संक्षिप्त केले).</string>
+    <string name="toast_translation_updated">भाषांतर अद्ययावत केले.</string>
 </resources>
 

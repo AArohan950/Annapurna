@@ -487,8 +487,9 @@ public class AddRecipeActivity extends BaseActivity {
                     if (!draft.originalInstructions.isEmpty()) metaOriginalInstructions = draft.originalInstructions;
                 }
                 Toast.makeText(this, draft.translationTruncated
-                        ? "Translation completed (truncated by budget)."
-                        : "Translation updated.", Toast.LENGTH_SHORT).show();
+                    ? R.string.toast_translation_completed_truncated
+                    : R.string.toast_translation_updated,
+                    Toast.LENGTH_SHORT).show();
             });
         });
     }

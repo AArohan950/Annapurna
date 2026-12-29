@@ -362,7 +362,9 @@ public final class AddRecipeImportHelper {
                     parsed.sodium = VideoSignalExtractor.formatClean(est.sodiumMgPerServing);
                 }
                 parsed.nutritionSource = "offline_estimate";
-                parsed.macroConfidenceSummary = est.confidenceSummary();
+                parsed.macroConfidenceSummary = context != null
+                        ? est.confidenceSummary(context)
+                        : "";
             }
         }
 
