@@ -205,6 +205,48 @@ public class AppDatabaseMigrationTest {
         }
     }
 
+    @Test
+    public void migrate11To12AddsCookLogColumns() throws IOException {
+        String dbName = TEST_DB + "-11-12";
+        try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 11)) {
+            db.execSQL("INSERT INTO recipes (name, chef, category, videoPath, prepTimeMinutes, cookTimeMinutes, videoPlaybackPosition, isFavorite, servings, introSkipSeconds) "
+                    + "VALUES ('Khichdi', 'Mom', 'Main Course', '', 10, 20, 0, 1, 2, 0)");
+        }
+        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(
+                dbName, 12, true, AppDatabase.MIGRATION_11_12)) {
+            try (android.database.Cursor cursor = db.query(
+                    "SELECT name, cookCount, lastCookedAtMillis FROM recipes WHERE name = 'Khichdi'")) {
+                assertTrue(cursor.moveToFirst());
+                assertEquals("Khichdi", cursor.getString(0));
+                assertEquals(0, cursor.getInt(1));
+                assertEquals(0L, cursor.getLong(2));
+            }
+        }
+    }
+
+    @Test
+    public void migrate8To12PreservesDataThroughAllSteps() throws IOException {
+        String dbName = TEST_DB + "-8-12";
+        try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 8)) {
+            db.execSQL("INSERT INTO recipes (name, chef, category, videoPath, prepTimeMinutes, cookTimeMinutes, videoPlaybackPosition, isFavorite, servings) "
+                    + "VALUES ('Poha', 'Mom', 'Breakfast', '', 5, 10, 0, 1, 2)");
+        }
+        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(
+                dbName, 12, true,
+                AppDatabase.MIGRATION_8_9,
+                AppDatabase.MIGRATION_9_10,
+                AppDatabase.MIGRATION_10_11,
+                AppDatabase.MIGRATION_11_12)) {
+            try (android.database.Cursor cursor = db.query(
+                    "SELECT name, cookCount, lastCookedAtMillis FROM recipes WHERE name = 'Poha'")) {
+                assertTrue(cursor.moveToFirst());
+                assertEquals("Poha", cursor.getString(0));
+                assertEquals(0, cursor.getInt(1));
+                assertEquals(0L, cursor.getLong(2));
+            }
+        }
+    }
+
     private static int countRows(SupportSQLiteDatabase db, String table) {
         try (android.database.Cursor cursor = db.query("SELECT COUNT(*) FROM " + table)) {
             assertTrue(cursor.moveToFirst());
