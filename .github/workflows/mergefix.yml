@@ -1,0 +1,49 @@
+name: MergeFix
+on:
+  push:
+    branches: [feat/smart-companion-and-indian-starters]
+    paths: [.github/workflows/mergefix.yml]
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: feat/smart-companion-and-indian-starters
+          fetch-depth: 0
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git fetch origin master:refs/remotes/origin/master
+          python3 - <<'PY'
+          import pathlib, re, subprocess
+          path='app/src/main/java/com/example/annapurna/KitchenToolsDialogHelper.java'
+          cur=pathlib.Path(path).read_text()
+          def extract(src,name):
+              i=src.index(name)
+              start=src.rfind(chr(10)+'    ',0,i)+1
+              brace=src.index('{',i); depth=0
+              for j in range(brace,len(src)):
+                  if src[j]=='{': depth+=1
+                  elif src[j]=='}':
+                      depth-=1
+                      if depth==0:
+                          return src[start:j+1]
+              raise ValueError(name)
+          names=re.findall(r'(?:public|private) static void (\w*(?:Pairing|Grain|Restaurant)\w*)\(',cur)
+          print(names)
+          methods=[extract(cur,'void '+n) for n in dict.fromkeys(names)]
+          master=subprocess.check_output(['git','show','origin/master:'+path],text=True)
+          s=master.replace('activity.getString(R.string.kitchen_tools_opt_smart_hub_title)','activity.getString(R.string.kitchen_tools_opt_pairings),'+chr(10)+'                activity.getString(R.string.kitchen_tools_opt_smart_hub_title)',1)
+          s=s.replace('case 12:','case 13:',1)
+          s=s.replace('case 13:','case 12:\n                        showPairingsDialog(activity, recipe);\n                        break;\n                    case 13:',1)
+          s=s.rstrip()
+          s=s[:s.rfind('}')]+chr(10)+chr(10).join(methods)+chr(10)+'}\n'
+          pathlib.Path(path).write_text(s)
+          PY
+          git rm -q .github/workflows/mergefix.yml
+          git add -A
+          git commit -m 'fix: restore merged kitchen tools menu' || true
+          git push
