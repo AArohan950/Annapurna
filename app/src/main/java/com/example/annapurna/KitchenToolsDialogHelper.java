@@ -78,7 +78,8 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_flavor_rescue),
                 activity.getString(R.string.kitchen_tools_opt_temp_chart),
                 activity.getString(R.string.kitchen_tools_opt_garnish),
-                activity.getString(R.string.kitchen_tools_opt_math_guides)
+                activity.getString(R.string.kitchen_tools_opt_math_guides),
+                activity.getString(R.string.smart_hub_title)
         };
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.kitchen_tools_group_cooking)
@@ -119,6 +120,9 @@ public final class KitchenToolsDialogHelper {
                             break;
                         case 11:
                             showKitchenMathGuidesDialog(activity);
+                            break;
+                        case 12:
+                            SmartIntelligenceDialogHelper.showHub(activity, recipe, currentStepIndex);
                             break;
                         default:
                             break;

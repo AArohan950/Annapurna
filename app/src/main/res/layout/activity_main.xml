@@ -773,19 +773,15 @@
             android:orientation="vertical"
             android:paddingVertical="4dp">
 
-            <FrameLayout
-                android:layout_width="56dp"
-                android:layout_height="30dp">
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_grocery_list"
-                    app:tint="?attr/kitchenTextSecondary" />
-            </FrameLayout>
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_grocery_list"
+                app:tint="?attr/kitchenTextSecondary" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -813,19 +809,15 @@
             android:orientation="vertical"
             android:paddingVertical="4dp">
 
-            <FrameLayout
-                android:layout_width="56dp"
-                android:layout_height="30dp">
-
-                <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@null"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_settings"
-                    app:tint="?attr/kitchenTextSecondary" />
-            </FrameLayout>
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="30dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_settings"
+                app:tint="?attr/kitchenTextSecondary" />
 
             <TextView
                 android:layout_width="wrap_content"
