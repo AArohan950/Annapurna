@@ -107,6 +107,10 @@ public final class RecipeFilterHelper {
                 }
             }
         }
+        // Establish a deterministic fallback for equal search and sort scores.
+        if (!lowerQuery.isEmpty()) {
+            filtered.sort((a, b) -> Integer.compare(b.getId(), a.getId()));
+        }
         sortRecipes(filtered, sortMode);
         if (!lowerQuery.isEmpty()) {
             filtered.sort(java.util.Comparator.comparingInt(
