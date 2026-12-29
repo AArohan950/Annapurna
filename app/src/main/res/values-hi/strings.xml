@@ -50,7 +50,7 @@
     <string name="empty_filtered_title">कोई मेल खाने वाला व्यंजन नहीं</string>
     <string name="empty_filtered_subtitle">कृपया अपनी खोज या श्रेणी फ़िल्टर साफ़ करें।</string>
     <string name="action_add_first_recipe">+ पहला व्यंजन जोड़ें</string>
-    <string name="action_clear_filters">फ़िल्टर साफ़ करें</string>
+    <string name="action_clear_filters">खोज और फ़िल्टर साफ़ करें</string>
     <string name="label_by_chef">द्वारा: %1$s</string>
     <string name="desc_sort_recipes">व्यंजन क्रमबद्ध करें</string>
     <string name="desc_surprise_me">रैंडम व्यंजन चुनें</string>
