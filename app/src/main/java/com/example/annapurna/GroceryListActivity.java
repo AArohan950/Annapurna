@@ -3,13 +3,11 @@
 
 package com.example.annapurna;
 
-import android.Manifest;
 import android.app.DatePickerDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Paint;
 import android.os.Build;
 import android.os.Bundle;
@@ -32,7 +30,6 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -96,7 +93,9 @@ public class GroceryListActivity extends BaseActivity {
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
-                if (Boolean.TRUE.equals(isGranted) && diskExecutor != null) {
+                boolean granted = Boolean.TRUE.equals(isGranted);
+                NotificationPermissionHelper.onPermissionResult(this, granted);
+                if (granted && diskExecutor != null) {
                     diskExecutor.execute(
                             () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
                 }
@@ -1086,24 +1085,11 @@ public class GroceryListActivity extends BaseActivity {
     }
 
     private void requestNotificationPermissionIfNeeded() {
-        if (askedNotificationPermissionThisSession
-                || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        if (askedNotificationPermissionThisSession) {
             return;
         }
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
+        if (NotificationPermissionHelper.requestIfNeeded(this, notificationPermissionLauncher)) {
             askedNotificationPermissionThisSession = true;
-            if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-                new MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.dialog_notification_rationale_title)
-                        .setMessage(R.string.dialog_notification_rationale_message)
-                        .setPositiveButton(R.string.action_allow, (dialog, which) ->
-                                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS))
-                        .setNegativeButton(R.string.action_not_now, null)
-                        .show();
-            } else {
-                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
-            }
         }
     }
 
