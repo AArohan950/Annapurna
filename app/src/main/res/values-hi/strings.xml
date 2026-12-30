@@ -667,12 +667,12 @@
     <string name="import_tools_no_countable_ingredients">कोई गिनने योग्य सामग्री नहीं मिली।</string>
     <string name="import_tools_macro_confidence_no_ingredients">गिनने योग्य सामग्री नहीं मिली।</string>
     <plurals name="import_tools_macro_confidence_matched_plurals">
-        <item quantity="one">%1$d में से %2$d सामग्री का मिलान हुआ</item>
-        <item quantity="other">%1$d में से %2$d सामग्री का मिलान हुआ</item>
+        <item quantity="one">%2$d में से %1$d सामग्री का मिलान हुआ</item>
+        <item quantity="other">%2$d में से %1$d सामग्री का मिलान हुआ</item>
     </plurals>
     <plurals name="import_tools_macro_confidence_missing_plurals">
-        <item quantity="one">%1$d में से %2$d सामग्री का मिलान हुआ; अनुपलब्ध: %3$s</item>
-        <item quantity="other">%1$d में से %2$d सामग्री का मिलान हुआ; अनुपलब्ध: %3$s</item>
+        <item quantity="one">%2$d में से %1$d सामग्री का मिलान हुआ; अनुपलब्ध: %3$s</item>
+        <item quantity="other">%2$d में से %1$d सामग्री का मिलान हुआ; अनुपलब्ध: %3$s</item>
     </plurals>
     <string name="import_tools_zero_cal">शून्य कैलोरी</string>
     <string name="import_tools_unmatched">अमेलित</string>

@@ -666,12 +666,12 @@
     <string name="import_tools_no_countable_ingredients">मोजण्यायोग्य साहित्य सापडले नाही.</string>
     <string name="import_tools_macro_confidence_no_ingredients">मोजता येणारे घटक आढळले नाहीत.</string>
     <plurals name="import_tools_macro_confidence_matched_plurals">
-        <item quantity="one">%1$d पैकी %2$d घटक जुळला</item>
-        <item quantity="other">%1$d पैकी %2$d घटक जुळले</item>
+        <item quantity="one">%2$d पैकी %1$d घटक जुळला</item>
+        <item quantity="other">%2$d पैकी %1$d घटक जुळले</item>
     </plurals>
     <plurals name="import_tools_macro_confidence_missing_plurals">
-        <item quantity="one">%1$d पैकी %2$d घटक जुळला; अनुपलब्ध: %3$s</item>
-        <item quantity="other">%1$d पैकी %2$d घटक जुळले; अनुपलब्ध: %3$s</item>
+        <item quantity="one">%2$d पैकी %1$d घटक जुळला; अनुपलब्ध: %3$s</item>
+        <item quantity="other">%2$d पैकी %1$d घटक जुळले; अनुपलब्ध: %3$s</item>
     </plurals>
     <string name="import_tools_zero_cal">शून्य कॅलरी</string>
     <string name="import_tools_unmatched">न जुळलेले</string>
