@@ -404,7 +404,7 @@ public class MainActivity extends BaseActivity {
         RecipeEntity recipe = RecipeFilterHelper.findRecipeById(fullRecipeList, deletedId);
         if (recipe == null)
             return;
-        recipeViewModel.deleteRecipeWithMealPlanSnapshot(recipe, affectedMealPlans -> {
+        recipeViewModel.deleteRecipeWithSnapshot(recipe, snapshot -> {
             if (isFinishing() || isDestroyed()) {
                 recipeViewModel.cleanupOrphanedMedia();
                 return;
@@ -415,7 +415,7 @@ public class MainActivity extends BaseActivity {
                     Snackbar.LENGTH_LONG)
                     .setAnchorView(binding.fabAddRecipe)
                     .setAction(R.string.action_undo,
-                            v -> recipeViewModel.restoreRecipeWithMealPlans(recipe, affectedMealPlans))
+                            v -> recipeViewModel.restoreDeletedRecipe(snapshot))
                     .addCallback(new Snackbar.Callback() {
                         @Override
                         public void onDismissed(Snackbar transientBottomBar, int event) {

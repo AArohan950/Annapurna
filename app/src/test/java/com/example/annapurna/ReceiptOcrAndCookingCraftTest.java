@@ -83,7 +83,7 @@ public class ReceiptOcrAndCookingCraftTest {
 
         GroceryItemEntity item = new GroceryItemEntity("Milk", "Manual");
         assertTrue(CookingCraftAndPantryUtil.toGroceryCsv(Collections.singletonList(item))
-                .contains("\"Milk\",\"Manual\",false"));
+                .contains("\"Milk\",\"\",\"Dairy\",false"));
         assertTrue(CookingCraftAndPantryUtil.toPantryCsv(Collections.singletonList(dhaniya))
                 .contains("\"Dhaniya\",\"1 bunch\",true"));
 
