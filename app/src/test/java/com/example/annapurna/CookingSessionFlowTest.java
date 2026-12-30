@@ -148,7 +148,7 @@ public class CookingSessionFlowTest {
                      Robolectric.buildActivity(RecipeDetailActivity.class, resume)) {
             RecipeDetailActivity activity = load(detail);
             assertEquals(View.VISIBLE, activity.findViewById(R.id.cookingMode).getVisibility());
-            assertEquals("Simmer 2 minutes", ((TextView) activity.findViewById(R.id.txtCookingStepBody)).getText().toString();
+            assertEquals("Simmer 2 minutes", ((TextView) activity.findViewById(R.id.txtCookingStepBody)).getText().toString());
             assertTrue(ingredient(activity).isChecked());
             assertEquals(3, CookingSessionStore.load(app).servings);
             assertEquals(app.getString(R.string.timer_finished_title),
