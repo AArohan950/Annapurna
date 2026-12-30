@@ -260,7 +260,7 @@ public final class SmartIntelligenceDialogHelper {
         if (!(activity.getApplication() instanceof AnnapurnaApp)) return;
         ((AnnapurnaApp) activity.getApplication()).getDiskIOExecutor().execute(() -> {
             AppDatabase db = AppDatabase.getInstance(activity.getApplicationContext());
-            List<MealPlanEntity> plans = db.mealPlanDao().getAllMealPlansList();
+            List<MealPlanEntity> plans = db.mealPlanDao().getMealPlansForWeekList(MealPlanWeekUtil.currentWeekStartDate());
             List<RecipeEntity> vault = db.recipeDao().getAllRecipesList();
             List<PantryItemEntity> pantry = db.pantryDao().getAllPantryItemsList();
             Map<Integer, RecipeEntity> map = new HashMap<>();
