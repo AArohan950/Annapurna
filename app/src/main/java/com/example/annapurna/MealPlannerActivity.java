@@ -636,7 +636,7 @@ public class MealPlannerActivity extends BaseActivity {
             }
             for (String mealType : canonicalMeals) {
                 MealPlanEntity sourcePlan = byMeal.get(mealType.toLowerCase(Locale.ROOT));
-                if (sourcePlan != null) {
+                if (sourcePlan == null) { db.mealPlanDao().deleteMealPlan(weekStartDate, targetDay, mealType); } else {
                     db.mealPlanDao().insertOrUpdateMealPlan(new MealPlanEntity(
                             weekStartDate, targetDay, mealType,
                             sourcePlan.getRecipeId(), sourcePlan.getRecipeName()));
