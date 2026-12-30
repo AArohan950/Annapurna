@@ -6,6 +6,7 @@
     <string name="app_tagline">Ghar ke swaad ki apni kitaab.</string>
     <string name="version_label">Version %1$s</string>
 
+
     <!-- Splash & About Screen -->
     <string name="creator_credit">Made by Shashank Singh · View on GitHub</string>
     <string name="title_about">About Annapurna</string>
@@ -673,6 +674,18 @@
     <string name="import_tools_opt_webview">Assisted WebView import (opt in)</string>
     <string name="import_tools_add_ingredients_first">Add ingredients first to estimate macros.</string>
     <string name="import_tools_no_countable_ingredients">No countable ingredients found.</string>
+    <string name="import_tools_macro_confidence_no_ingredients">No countable ingredients found.</string>
+
+    <plurals name="import_tools_macro_confidence_matched_plurals">
+        <item quantity="one">Matched %1$d of %2$d ingredient</item>
+        <item quantity="other">Matched %1$d of %2$d ingredients</item>
+    </plurals>
+
+    <plurals name="import_tools_macro_confidence_missing_plurals">
+        <item quantity="one">Matched %1$d of %2$d ingredient; missing: %3$s</item>
+        <item quantity="other">Matched %1$d of %2$d ingredients; missing: %3$s</item>
+    </plurals>
+
     <string name="import_tools_zero_cal">zero cal</string>
     <string name="import_tools_unmatched">unmatched</string>
     <string name="import_tools_apply_per_serving">Apply per serving</string>
@@ -921,6 +934,8 @@
     <string name="add_recipe_draft_discard">Discard</string>
     <string name="settings_storage_breakdown_title">Local storage breakdown</string>
     <string name="kitchen_tools_opt_math_guides">Kitchen math and brew guides</string>
+    <string name="toast_translation_completed_truncated">Translation completed (truncated by budget).</string>
+    <string name="toast_translation_updated">Translation updated.</string>
     <string name="home_active_filter_single">1 filter active</string>
     <string name="home_active_filters_count" tools:ignore="PluralsCandidate">%d filters active</string>
     <string name="home_density_toggle_desc">Toggle compact list</string>
@@ -1188,4 +1203,3 @@
     <string name="receipt_pro_pages_format" tools:ignore="PluralsCandidate">%1$d page(s)</string>
     <string name="receipt_pro_store_template">Template: %1$s</string>
 </resources>
-

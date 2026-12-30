@@ -674,6 +674,15 @@
     <string name="import_tools_opt_webview">সহায়তাপ্রাপ্ত WebView আমদানি</string>
     <string name="import_tools_add_ingredients_first">ম্যাক্রো হিসাব করতে আগে উপকরণ যোগ করুন।</string>
     <string name="import_tools_no_countable_ingredients">হিসাবযোগ্য উপকরণ পাওয়া যায়নি।</string>
+    <string name="import_tools_macro_confidence_no_ingredients">গণনা করার মতো কোনো উপকরণ পাওয়া যায়নি।</string>
+    <plurals name="import_tools_macro_confidence_matched_plurals">
+        <item quantity="one">%2$dটি উপকরণের মধ্যে %1$dটি মিলেছে</item>
+        <item quantity="other">%2$dটি উপকরণের মধ্যে %1$dটি মিলেছে</item>
+    </plurals>
+    <plurals name="import_tools_macro_confidence_missing_plurals">
+        <item quantity="one">%2$dটি উপকরণের মধ্যে %1$dটি মিলেছে; অনুপস্থিত: %3$s</item>
+        <item quantity="other">%2$dটি উপকরণের মধ্যে %1$dটি মিলেছে; অনুপস্থিত: %3$s</item>
+    </plurals>
     <string name="import_tools_zero_cal">শূন্য ক্যালোরি</string>
     <string name="import_tools_unmatched">অমিল</string>
     <string name="import_tools_apply_per_serving">প্রতি পরিবেশনে প্রয়োগ করুন</string>
@@ -923,6 +932,8 @@
     <string name="add_recipe_draft_discard">বাদ দিন</string>
     <string name="settings_storage_breakdown_title">স্থানীয় স্টোরেজ বিবরণ</string>
     <string name="kitchen_tools_opt_math_guides">রান্নার হিসাব ও পানীয়ের অনুপাত</string>
+    <string name="toast_translation_completed_truncated">অনুবাদ সম্পন্ন হয়েছে (বাজেট সীমার কারণে সংক্ষিপ্ত করা হয়েছে)।</string>
+    <string name="toast_translation_updated">অনুবাদ আপডেট করা হয়েছে।</string>
     <string name="home_active_filter_single">1 টি ফিল্টার সক্রিয়</string>
     <string name="home_active_filters_count">%d টি ফিল্টার সক্রিয়</string>
     <string name="home_density_toggle_desc">সংক্ষিপ্ত তালিকা বদলান</string>

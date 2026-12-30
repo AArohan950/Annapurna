@@ -673,6 +673,15 @@
     <string name="import_tools_opt_webview">મદદરૂપ WebView આયાત</string>
     <string name="import_tools_add_ingredients_first">મેક્રો અંદાજ માટે પહેલા સામગ્રી ઉમેરો.</string>
     <string name="import_tools_no_countable_ingredients">ગણી શકાય તેવી સામગ્રી મળી નથી.</string>
+    <string name="import_tools_macro_confidence_no_ingredients">ગણતરી કરી શકાય તેવી સામગ્રી મળી નથી.</string>
+    <plurals name="import_tools_macro_confidence_matched_plurals">
+        <item quantity="one">%2$d માંથી %1$d સામગ્રી મેળ ખાય છે</item>
+        <item quantity="other">%2$d માંથી %1$d સામગ્રી મેળ ખાય છે</item>
+    </plurals>
+    <plurals name="import_tools_macro_confidence_missing_plurals">
+        <item quantity="one">%2$d માંથી %1$d સામગ્રી મેળ ખાય છે; બાકી: %3$s</item>
+        <item quantity="other">%2$d માંથી %1$d સામગ્રી મેળ ખાય છે; બાકી: %3$s</item>
+    </plurals>
     <string name="import_tools_zero_cal">શૂન્ય કેલરી</string>
     <string name="import_tools_unmatched">મેળ ન ખાતી</string>
     <string name="import_tools_apply_per_serving">પ્રતિ સર્વિંગ લાગુ કરો</string>
@@ -922,6 +931,8 @@
     <string name="add_recipe_draft_discard">દૂર કરો</string>
     <string name="settings_storage_breakdown_title">સ્થાનિક સ્ટોરેજ વિગત</string>
     <string name="kitchen_tools_opt_math_guides">રસોડાનું ગણિત અને પીણાંનું માપ</string>
+    <string name="toast_translation_completed_truncated">અનુવાદ પૂર્ણ થયો (બજેટ મર્યાદાને કારણે ટૂંકો કરવામાં આવ્યો).</string>
+    <string name="toast_translation_updated">અનુવાદ અપડેટ થયો.</string>
     <string name="home_active_filter_single">1 ફિલ્ટર સક્રિય</string>
     <string name="home_active_filters_count">%d ફિલ્ટર સક્રિય</string>
     <string name="home_density_toggle_desc">સંક્ષિપ્ત સૂચિ બદલો</string>
