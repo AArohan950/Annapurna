@@ -98,7 +98,7 @@ public abstract class AppDatabase extends RoomDatabase {
     public static final Migration MIGRATION_12_13 = new Migration(12, 13) {
         @Override
         public void migrate(@NonNull SupportSQLiteDatabase database) {
-            database.execSQL("ALTER TABLE meal_plans ADD COLUMN weekStartDate TEXT NOT NULL DEFAULT '1970-01-05'");
+            database.execSQL("ALTER TABLE meal_plans ADD COLUMN weekStartDate TEXT DEFAULT '1970-01-05'");
             database.execSQL("UPDATE meal_plans SET weekStartDate = date('now', 'localtime', '-' || "
                     + "((CAST(strftime('%w', 'now', 'localtime') AS INTEGER) + 6) % 7) || ' days')");
             database.execSQL("DELETE FROM meal_plans WHERE id NOT IN ("

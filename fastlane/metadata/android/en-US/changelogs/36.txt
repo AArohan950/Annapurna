@@ -1,0 +1,8 @@
+Annapurna v2.18.0
+* Added 58 curated everyday Indian home starter recipes with offline bundled photos (veg, egg, chicken, fish, prawn, mutton, beverages, chutneys, raitas, and full nutrition details)
+* Removed Kanda Batata Poha from starter recipes and localized all 58 starter names across 6 languages
+* Added accompaniment and pairing recommender checking saved vault recipes first
+* Added meal slot calorie pacing bar inside Meal Planner with light morning and heavy dinner hints
+* Added glycemic friendly grain and flour swap guide and homemade vs restaurant comparison card
+* Added 26 offline smart intelligence engines accessible from Kitchen Tools and Grocery Tools
+* Upgraded link importer with AMP unwrapping, canonical URL handling, DOM fallbacks, and per host rate limiting
