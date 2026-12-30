@@ -84,6 +84,20 @@ public class GroceryListActivity extends BaseActivity {
     private boolean pendingReceiptIsPdf = false;
     private boolean pendingAddPageMode = false;
     private List<BillTextParserUtil.ParsedBillItem> stitchedBillItems;
+    private PantrySuggestionsDialogHelper.VoiceResultListener pendingVoiceListener;
+
+    private final ActivityResultLauncher<android.content.Intent> voiceInputLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK && result.getData() != null
+                        && pendingVoiceListener != null) {
+                    ArrayList<String> matches = result.getData().getStringArrayListExtra(
+                            android.speech.RecognizerIntent.EXTRA_RESULTS);
+                    if (matches != null && !matches.isEmpty()) {
+                        pendingVoiceListener.onSpokenText(matches.get(0));
+                    }
+                }
+                pendingVoiceListener = null;
+            });
 
     private final ActivityResultLauncher<String> groceryCsvLauncher =
             registerForActivityResult(new ActivityResultContracts.CreateDocument("text/csv"), uri -> {
@@ -872,13 +886,9 @@ public class GroceryListActivity extends BaseActivity {
                                 : getString(R.string.pantry_stock_values, item.getQuantity(), limit));
                         stock.setOnClickListener(v -> editPantryStock(item, refreshRef[0]));
                         row.addView(stock);
-
-                        LinearLayout expiryItemRow = new LinearLayout(this);
-                        expiryItemRow.setOrientation(LinearLayout.HORIZONTAL);
                         TextView expiryLabel = new TextView(this);
                         expiryLabel.setTextSize(13f);
-                        expiryLabel.setLayoutParams(new LinearLayout.LayoutParams(
-                                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                        expiryLabel.setPadding(0, 0, 0, (int) (4 * density));
                         if (item.getExpiryDateMillis() == null) {
                             expiryLabel.setText(R.string.pantry_expiry_date_optional);
                         } else {
@@ -890,12 +900,20 @@ public class GroceryListActivity extends BaseActivity {
                                     DateFormat.getDateInstance(DateFormat.MEDIUM, LanguageHelper.effectiveLocale(this))
                                             .format(new Date(item.getExpiryDateMillis()))));
                         }
+                        row.addView(expiryLabel);
+
+                        LinearLayout expiryItemRow = new LinearLayout(this);
+                        expiryItemRow.setOrientation(LinearLayout.HORIZONTAL);
+                        expiryItemRow.setGravity(Gravity.CENTER_VERTICAL);
                         MaterialButton btnSetExpiry = new MaterialButton(this, null,
                                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
                         btnSetExpiry.setText(R.string.pantry_expiry_set_date);
                         btnSetExpiry.setContentDescription(
                                 getString(R.string.desc_set_pantry_expiry, item.getName()));
-                        btnSetExpiry.setMinHeight((int) (48 * density));
+                        btnSetExpiry.setMinHeight((int) (44 * density));
+                        LinearLayout.LayoutParams setLp = new LinearLayout.LayoutParams(
+                                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                        btnSetExpiry.setLayoutParams(setLp);
                         btnSetExpiry.setOnClickListener(v -> showExpiryDatePicker(
                                 item.getExpiryDateMillis(), picked -> diskExecutor.execute(() -> {
                                     item.setExpiryDateMillis(picked);
@@ -905,13 +923,16 @@ public class GroceryListActivity extends BaseActivity {
                                     });
                                     onPantryExpiryChanged();
                                 })));
-                        expiryItemRow.addView(expiryLabel);
                         expiryItemRow.addView(btnSetExpiry);
                         if (item.getExpiryDateMillis() != null) {
                             MaterialButton btnClearItemExpiry = new MaterialButton(this, null,
                                     com.google.android.material.R.attr.materialButtonOutlinedStyle);
                             btnClearItemExpiry.setText(R.string.pantry_expiry_clear_date);
-                            btnClearItemExpiry.setMinHeight((int) (48 * density));
+                            btnClearItemExpiry.setMinHeight((int) (44 * density));
+                            LinearLayout.LayoutParams clrLp = new LinearLayout.LayoutParams(
+                                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                            clrLp.setMarginStart((int) (8 * density));
+                            btnClearItemExpiry.setLayoutParams(clrLp);
                             btnClearItemExpiry.setOnClickListener(v -> diskExecutor.execute(() -> {
                                 item.setExpiryDateMillis(null);
                                 db.pantryDao().updatePantryItem(item);
@@ -967,18 +988,30 @@ public class GroceryListActivity extends BaseActivity {
 
         LinearLayout toolsRow = new LinearLayout(this);
         toolsRow.setOrientation(LinearLayout.HORIZONTAL);
+        toolsRow.setGravity(Gravity.CENTER_VERTICAL);
+        toolsRow.setPadding(0, (int) (8 * density), 0, 0);
         MaterialButton btnImportBill = new MaterialButton(
                 this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
         btnImportBill.setText(R.string.action_import_from_bill);
         btnImportBill.setMinHeight((int) (48 * density));
+        btnImportBill.setSingleLine(true);
+        btnImportBill.setMaxLines(1);
+        btnImportBill.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
+        btnImportBill.setEllipsize(android.text.TextUtils.TruncateAt.END);
         btnImportBill.setLayoutParams(new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         MaterialButton btnWhatCanICook = new MaterialButton(
                 this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
         btnWhatCanICook.setText(R.string.action_what_can_i_cook);
         btnWhatCanICook.setMinHeight((int) (48 * density));
-        btnWhatCanICook.setLayoutParams(new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        btnWhatCanICook.setSingleLine(true);
+        btnWhatCanICook.setMaxLines(1);
+        btnWhatCanICook.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
+        btnWhatCanICook.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams cookLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        cookLp.setMarginStart((int) (8 * density));
+        btnWhatCanICook.setLayoutParams(cookLp);
         btnImportBill.setOnClickListener(v -> showImportBillToPantryDialog(() -> refreshRef[0].run()));
         btnWhatCanICook.setOnClickListener(v -> showPantryRecipeSuggestionsDialog());
         toolsRow.addView(btnImportBill);
@@ -1165,82 +1198,39 @@ public class GroceryListActivity extends BaseActivity {
         }
     }
 
-    /** Issue #392: Reverse-matches available pantry items against vault recipes. */
+    /** Reverse-matches pantry items and ad hoc leftovers with rich cards, filters, and audit. */
     private void showPantryRecipeSuggestionsDialog() {
-        diskExecutor.execute(() -> {
-            List<PantryItemEntity> pantry = db.pantryDao().getAvailablePantryItemsList();
-            List<RecipeEntity> recipes = db.recipeDao().getAllRecipesList();
-            List<PantryRecipeMatcherUtil.RecipeMatch> matches =
-                    PantryRecipeMatcherUtil.matchRecipes(recipes, pantry);
-            runOnUiThread(() -> {
-                if (isFinishing() || isDestroyed()) return;
-                if (pantry.isEmpty()) {
-                    Toast.makeText(this, R.string.toast_no_pantry_items, Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                if (matches.isEmpty()) {
-                    Toast.makeText(this, R.string.pantry_match_none_found,
-                            Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                int limit = Math.min(matches.size(), 15);
-                String[] labels = new String[limit];
-                for (int i = 0; i < limit; i++) {
-                    PantryRecipeMatcherUtil.RecipeMatch m = matches.get(i);
-                    String status = m.isReadyToCook()
-                            ? getString(R.string.pantry_match_ready_label)
-                            : m.matchedIngredients.size() + "/" + m.totalCountableIngredients
-                                    + " (" + m.matchPercentage + "%)";
-                    labels[i] = m.recipe.getName() + " \u2022 " + status;
-                }
-                new MaterialAlertDialogBuilder(this)
-                        .setTitle(R.string.pantry_match_dialog_title)
-                        .setItems(labels, (d, idx) -> {
-                            PantryRecipeMatcherUtil.RecipeMatch selected = matches.get(idx);
-                            if (selected.isReadyToCook()) {
-                                openRecipeDetail(selected.recipe.getId());
-                            } else {
-                                showMissingIngredientsDialog(selected);
-                            }
-                        })
-                        .setNegativeButton(R.string.action_close, null)
-                        .show();
-            });
-        });
-    }
+        PantrySuggestionsDialogHelper.show(this, db, diskExecutor,
+                new PantrySuggestionsDialogHelper.HostCallbacks() {
+                    @Override
+                    public void openRecipe(int recipeId, int initialServings) {
+                        android.content.Intent intent = new android.content.Intent(
+                                GroceryListActivity.this, RecipeDetailActivity.class);
+                        intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipeId);
+                        if (initialServings > 0) {
+                            intent.putExtra(RecipeDetailActivity.EXTRA_INITIAL_SERVINGS, initialServings);
+                        }
+                        startActivity(intent);
+                    }
 
-    private void showMissingIngredientsDialog(PantryRecipeMatcherUtil.RecipeMatch match) {
-        StringBuilder msg = new StringBuilder();
-        msg.append(getString(R.string.pantry_match_missing_header_format,
-                match.matchedIngredients.size(), match.totalCountableIngredients));
-        for (String miss : match.missingIngredients) {
-            msg.append("* ").append(miss).append('\n');
-        }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(match.recipe.getName())
-                .setMessage(msg.toString().trim())
-                .setPositiveButton(R.string.pantry_match_open_recipe, (d, w) -> openRecipeDetail(match.recipe.getId()))
-                .setNeutralButton(R.string.pantry_match_add_missing, (d, w) ->
-                        diskExecutor.execute(() -> {
-                            for (String miss : match.missingIngredients) {
-                                db.groceryDao().insertGroceryItem(
-                                        new GroceryItemEntity(miss, match.recipe.getName()));
-                            }
-                            runOnUiThread(() -> {
-                                if (!isFinishing() && !isDestroyed()) {
-                                    Toast.makeText(this, R.string.pantry_match_added_missing,
-                                            Toast.LENGTH_SHORT).show();
-                                }
-                            });
-                        }))
-                .setNegativeButton(R.string.action_close, null)
-                .show();
-    }
-
-    private void openRecipeDetail(int recipeId) {
-        android.content.Intent intent = new android.content.Intent(this, RecipeDetailActivity.class);
-        intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipeId);
-        startActivity(intent);
+                    @Override
+                    public void launchVoiceInput(PantrySuggestionsDialogHelper.VoiceResultListener listener) {
+                        pendingVoiceListener = listener;
+                        try {
+                            android.content.Intent intent = new android.content.Intent(
+                                    android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                            intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                                    android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                            intent.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,
+                                    getString(R.string.pantry_pro_hint_leftovers));
+                            voiceInputLauncher.launch(intent);
+                        } catch (android.content.ActivityNotFoundException e) {
+                            pendingVoiceListener = null;
+                            Toast.makeText(GroceryListActivity.this,
+                                    R.string.pantry_match_none_found, Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
     }
 
     private void showExpiryDatePicker(Long currentMillis, java.util.function.Consumer<Long> onPicked) {

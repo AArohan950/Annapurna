@@ -50,7 +50,7 @@ public final class NotificationPermissionHelper {
 
     /** Returns {@code true} if notifications are permitted or runtime permission is not required. */
     public static boolean isPermissionGranted(Context context) {
-        if (!requiresRuntimePermission(Build.VERSION.SDK_INT)) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             return true;
         }
         return ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)

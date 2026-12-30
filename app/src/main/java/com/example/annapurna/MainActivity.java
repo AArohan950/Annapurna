@@ -70,6 +70,7 @@ public class MainActivity extends BaseActivity {
     private List<RecipeLabelEntity> allLabels = new ArrayList<>();
     private List<RecipeLabelCrossRef> labelCrossRefs = new ArrayList<>();
     private final java.util.Set<Integer> readyFromPantryIds = new java.util.HashSet<>();
+    private boolean pantryAlmostReadyMode = false;
     private int currentSortMode = SORT_NEWEST;
     private int selectedRecipeId = -1;
     private boolean twoPane;
@@ -908,20 +909,41 @@ public class MainActivity extends BaseActivity {
         updateCategoryChipLabel(binding.chipSideDish, RecipeFilterHelper.CATEGORY_SIDE_DISH, R.string.cat_side_dish);
         updateCategoryChipLabel(binding.chipHighProtein, RecipeFilterHelper.CATEGORY_HIGH_PROTEIN, R.string.cat_high_protein);
         updateCategoryChipLabel(binding.chipUnder400, RecipeFilterHelper.CATEGORY_UNDER_400, R.string.cat_under_400);
+        String pantryLabel = getString(pantryAlmostReadyMode
+                ? R.string.pantry_pro_almost_ready_label
+                : R.string.cat_ready_pantry);
         binding.chipReadyPantry.setText(getString(R.string.cat_with_count,
-                getString(R.string.cat_ready_pantry), readyFromPantryIds.size()));
+                pantryLabel, readyFromPantryIds.size()));
+        binding.chipReadyPantry.setOnLongClickListener(v -> {
+            pantryAlmostReadyMode = !pantryAlmostReadyMode;
+            Toast.makeText(this, pantryAlmostReadyMode
+                    ? R.string.pantry_pro_home_mode_almost
+                    : R.string.pantry_pro_home_mode_ready, Toast.LENGTH_SHORT).show();
+            refreshReadyFromPantryIds();
+            binding.scrollCategoryChips.post(
+                    () -> binding.scrollCategoryChips.smoothScrollTo(
+                            binding.chipReadyPantry.getRight(), 0));
+            return true;
+        });
+        if (RecipeFilterHelper.CATEGORY_READY_PANTRY.equals(selectedCategory)) {
+            binding.scrollCategoryChips.post(
+                    () -> binding.scrollCategoryChips.smoothScrollTo(
+                            binding.chipReadyPantry.getRight(), 0));
+        }
     }
 
     private void refreshReadyFromPantryIds() {
         if (!(getApplication() instanceof AnnapurnaApp)) return;
+        final boolean almostReady = pantryAlmostReadyMode;
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             List<PantryItemEntity> pantry = AppDatabase.getInstance(getApplicationContext())
                     .pantryDao().getAvailablePantryItemsList();
-            List<PantryRecipeMatcherUtil.RecipeMatch> matches =
-                    PantryRecipeMatcherUtil.matchRecipes(fullRecipeList, pantry);
+            PantryMatchIntelligenceUtil.MatchOptions opts = new PantryMatchIntelligenceUtil.MatchOptions();
+            List<PantryMatchIntelligenceUtil.RichRecipeMatch> matches =
+                    PantryMatchIntelligenceUtil.matchAdvanced(fullRecipeList, pantry, null, opts);
             java.util.Set<Integer> ready = new java.util.HashSet<>();
-            for (PantryRecipeMatcherUtil.RecipeMatch m : matches) {
-                if (m.isReadyToCook()) {
+            for (PantryMatchIntelligenceUtil.RichRecipeMatch m : matches) {
+                if (m.isReadyToCook() || (almostReady && m.missingIngredients.size() <= 1)) {
                     ready.add(m.recipe.getId());
                 }
             }

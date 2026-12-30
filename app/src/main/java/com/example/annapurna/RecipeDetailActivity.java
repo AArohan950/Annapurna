@@ -46,6 +46,7 @@ import java.util.Set;
 public class RecipeDetailActivity extends BaseActivity {
 
     public static final String EXTRA_RECIPE_ID = "RECIPE_ID";
+    public static final String EXTRA_INITIAL_SERVINGS = "INITIAL_SERVINGS";
     public static final int RESULT_RECIPE_DELETED = 2001;
     private static final String TAG = "RecipeDetail";
 
@@ -87,6 +88,7 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private int servingCount = RecipeScalerUtil.DEFAULT_BASE_SERVINGS;
     private int lastBaseServings = -1;
+    private int pendingInitialServings = -1;
     private boolean useMetricUnits = false;
     private boolean askedNotificationPermissionThisSession = false;
     private int detectedStepTimerMinutes = 0;
@@ -157,6 +159,9 @@ public class RecipeDetailActivity extends BaseActivity {
             recipeId = getIntent().getIntExtra(EXTRA_RECIPE_ID, -1);
             if (recipeId == -1) {
                 recipeId = getIntent().getIntExtra(EXTRA_RECIPE_ID_LEGACY, -1);
+            }
+            if (savedInstanceState == null) {
+                pendingInitialServings = getIntent().getIntExtra(EXTRA_INITIAL_SERVINGS, -1);
             }
         }
 
@@ -1296,8 +1301,13 @@ public class RecipeDetailActivity extends BaseActivity {
             }
             if (recipe.getServings() != lastBaseServings) {
                 lastBaseServings = recipe.getServings();
-                servingCount = KitchenFeatureHelpers.getPreferredServings(
-                        this, recipe.getId(), recipe.getServings());
+                if (pendingInitialServings > 0) {
+                    servingCount = RecipeDetailHelper.clampServingCount(pendingInitialServings);
+                    pendingInitialServings = -1;
+                } else {
+                    servingCount = KitchenFeatureHelpers.getPreferredServings(
+                            this, recipe.getId(), recipe.getServings());
+                }
             }
             populateRecipeDetails(recipe);
         });

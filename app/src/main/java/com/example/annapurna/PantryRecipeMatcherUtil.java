@@ -83,20 +83,23 @@ public final class PantryRecipeMatcherUtil {
                 // Skip group headings like "For the tadka:" with no digits.
                 if (trimmed.endsWith(":") && !containsDigit(trimmed)) continue;
 
-                String normalized = OfflineMacroEstimator.stripModifiers(
-                        OfflineMacroEstimator.normalizeSpokenQuantities(trimmed)
-                                .replaceFirst("^\\d+(?:\\s+\\d+/\\d+|/\\d+|\\.\\d+)?\\s*[a-zA-Z]*\\s+", ""));
-                if (OfflineMacroEstimator.isNegligibleIngredient(normalized)) {
+                String normalized = PantryMatchIntelligenceUtil.cleanIngredientText(trimmed);
+                if (OfflineMacroEstimator.isNegligibleIngredient(normalized)
+                        || PantryMatchIntelligenceUtil.isOptionalOrGarnishLine(trimmed)) {
                     continue;
                 }
 
                 boolean found = false;
-                for (String pantryName : availableNames) {
-                    if (RecipeScalerUtil.matchesPantryItem(trimmed, pantryName)
-                            || aliasesMatch(trimmed, pantryName)) {
-                        found = true;
-                        break;
+                List<String> alternatives = PantryMatchIntelligenceUtil.splitAlternatives(trimmed);
+                for (String alt : alternatives) {
+                    for (String pantryName : availableNames) {
+                        if (PantryMatchIntelligenceUtil.ingredientsMatch(alt, pantryName, null)
+                                || aliasesMatch(trimmed, pantryName)) {
+                            found = true;
+                            break;
+                        }
                     }
+                    if (found) break;
                 }
                 if (found) {
                     matched.add(trimmed);
