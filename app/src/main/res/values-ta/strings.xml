@@ -1118,5 +1118,38 @@
     <string name="gym_phase_maintain">பராமரிப்பு</string>
     <string name="gym_phase_bulk">பல்க்</string>
     <string name="gym_phase_recomp">ரீகாம்ப்</string>
+
+    <string name="receipt_scan_btn_short">பில் ஸ்கேன்</string>
+    <string name="receipt_scan_paste_btn">ஒட்டு</string>
+    <string name="receipt_scan_reparse_btn">உரையை மீண்டும் பிரி</string>
+    <string name="receipt_scan_status_scanning">ரசீது ஆஃப்லைனில் படிக்கப்படுகிறது (சுழற்சி &amp; தெளிவு மேம்பாடு)…</string>
+    <string name="receipt_scan_status_tip">குறிப்பு: ரசீதை நல்ல வெளிச்சத்தில் நேராக வைக்கவும். கேமரா, கேலரி மற்றும் ஒட்டிய பில்கள் ஆஃப்லைனில் இயங்கும்.</string>
+    <string name="receipt_scan_meta_format">%1$d பொருட்கள் கண்டறியப்பட்டன (%2$d வரிகள்)</string>
+    <string name="receipt_scan_meta_store_format">%1$s • %2$s</string>
+    <string name="receipt_scan_meta_rotated">தானாக %1$d° சுழற்றப்பட்டது</string>
+    <string name="receipt_scan_meta_fallback">பன்முறை மாற்று ஸ்கேன் பயன்படுத்தப்பட்டது</string>
+    <string name="receipt_scan_select_all">அனைத்தும் தேர்ந்தெடு</string>
+    <string name="receipt_scan_clear_all">அனைத்தும் நீக்கு</string>
+    <string name="receipt_scan_badge_in_pantry">பேன்ட்ரியில் உள்ளது</string>
+    <string name="receipt_scan_badge_non_food">உணவு அல்ல</string>
+    <string name="receipt_scan_badge_expiry_days">காலாவதி %1$dநா</string>
+    <string name="receipt_scan_edit_btn">திருத்து</string>
+    <string name="receipt_scan_edit_item_title">ஸ்கேன் பொருளை திருத்து</string>
+    <string name="receipt_scan_hint_item_name">பொருளின் பெயர்</string>
+    <string name="receipt_scan_hint_item_qty">அளவு (எ.கா. 500 கி)</string>
+    <string name="receipt_scan_hint_expiry_days">இன்றிலிருந்து காலாவதி நாட்கள் (0 = இல்லை)</string>
+    <string name="receipt_scan_update_existing">பேன்ட்ரியில் உள்ள பொருட்களின் அளவு &amp; காலாவதியை புதுப்பி</string>
+    <string name="receipt_scan_log_spend_format">பில் மொத்தம் (₹%1$.0f) மாதாந்திர செலவில் சேர்</string>
+    <string name="receipt_scan_qr_upi_title">கட்டண QR கண்டறியப்பட்டது</string>
+    <string name="receipt_scan_qr_upi_msg">இது UPI கட்டண QR குறியீடு ஆகும்; இதில் பொருட்கள் பட்டியல் இல்லை. ரசீது புகைப்படத்தை ஸ்கேன் செய்யவும் அல்லது ஆர்டர் உரையை ஒட்டவும்.</string>
+    <string name="receipt_scan_qr_barcode_title">பொருள் பார்கோடு கண்டறியப்பட்டது</string>
+    <string name="receipt_scan_qr_barcode_msg">பார்கோடு எண் (%1$s) மட்டுமே உள்ளது. அன்னபூர்ணா ஆஃப்லைனில் இயங்குகிறது; ரசீது உரையை ஸ்கேன் செய்யவும் அல்லது பொருளின் பெயரை உள்ளிடவும்.</string>
+    <string name="receipt_scan_qr_url_title">ரசீது இணைப்பு QR கண்டறியப்பட்டது</string>
+    <string name="receipt_scan_qr_url_msg">இந்த QR ஒரு இணைய இணைப்பு (%1$s). அதை உலாவியில் திறந்து பொருட்களை நகலெடுத்து இங்கே ஒட்டவும்.</string>
+    <string name="receipt_scan_weak_quality">உரை மங்கலாக உள்ளது. கீழே திருத்தவும் அல்லது நல்ல வெளிச்சத்தில் மீண்டும் புகைப்படம் எடுக்கவும்.</string>
+    <string name="receipt_scan_retake_btn">மீண்டும் எடு</string>
+    <string name="receipt_scan_clipboard_empty">கிளிப்போர்டு காலியாக உள்ளது</string>
+    <string name="receipt_scan_updated_existing_toast">%1$d புதியவை சேர்க்கப்பட்டன, %2$d புதுப்பிக்கப்பட்டன</string>
+    <string name="receipt_scan_raw_text_label">ஸ்கேன் அல்லது ஒட்டிய பில் உரை (திருத்தலாம்):</string>
 </resources>
 
