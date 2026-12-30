@@ -3,6 +3,7 @@
 
 package com.example.annapurna;
 
+import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -22,6 +23,21 @@ public final class MealPlanWeekUtil {
         calendar.setTimeInMillis(System.currentTimeMillis());
         calendar.add(Calendar.DAY_OF_YEAR, -7);
         return getWeekStartDate(calendar.getTimeInMillis());
+    }
+
+    public static String normalizeWeekStartDate(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            return getCurrentWeekStartDate();
+        }
+        String trimmed = value.trim();
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+        format.setLenient(false);
+        ParsePosition position = new ParsePosition(0);
+        Date parsed = format.parse(trimmed, position);
+        if (parsed == null || position.getIndex() != trimmed.length()) {
+            return getCurrentWeekStartDate();
+        }
+        return getWeekStartDate(parsed.getTime());
     }
 
     static String getWeekStartDate(long timestamp) {
