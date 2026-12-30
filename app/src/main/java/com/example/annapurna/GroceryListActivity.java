@@ -47,6 +47,9 @@ import com.google.android.material.snackbar.Snackbar;
 import org.json.JSONArray;
 import org.json.JSONException;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -73,6 +76,23 @@ public class GroceryListActivity extends BaseActivity {
 
     private Runnable pendingBillAddedCallback;
     private android.net.Uri pendingReceiptCameraUri;
+
+    private final ActivityResultLauncher<String> groceryCsvLauncher =
+            registerForActivityResult(new ActivityResultContracts.CreateDocument("text/csv"), uri -> {
+                if (uri == null) return;
+                int sortMode = currentSortMode;
+                diskExecutor.execute(() -> {
+                    List<GroceryItemEntity> items = db.groceryDao().getAllGroceryItemsList();
+                    String csv = CookingCraftAndPantryUtil.toGroceryCsv(sortGroceryItems(items, sortMode));
+                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                        if (out == null) throw new IOException("Cannot open grocery export");
+                        out.write(csv.getBytes(StandardCharsets.UTF_8));
+                    } catch (IOException | SecurityException e) {
+                        runOnUiThread(() -> Toast.makeText(getApplicationContext(),
+                                R.string.toast_export_failed, Toast.LENGTH_SHORT).show());
+                    }
+                });
+            });
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
@@ -169,7 +189,7 @@ public class GroceryListActivity extends BaseActivity {
             return false;
         });
         binding.btnSortGrocery.setOnClickListener(this::showSortMenu);
-        binding.btnClearPurchased.setOnClickListener(v -> clearPurchasedItems());
+        binding.btnGroceryOverflow.setOnClickListener(this::showGroceryOverflow);
         binding.btnCopyGrocery.setOnClickListener(v -> copyGroceryList());
         binding.btnShareGrocery.setOnClickListener(v -> shareGroceryList());
         binding.btnShareGrocery.setOnLongClickListener(v -> {
@@ -277,6 +297,20 @@ public class GroceryListActivity extends BaseActivity {
                 binding.layoutGroceryEmpty.setVisibility(View.GONE);
             }
         });
+    }
+
+    private void showGroceryOverflow(View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        Menu menu = popup.getMenu();
+        menu.add(R.string.grocery_tools_opt_export_csv).setOnMenuItemClickListener(item -> {
+            groceryCsvLauncher.launch("grocery_list.csv");
+            return true;
+        });
+        menu.add(R.string.desc_clear_purchased).setOnMenuItemClickListener(item -> {
+            clearPurchasedItems();
+            return true;
+        });
+        popup.show();
     }
 
     private void showSortMenu(View anchor) {
