@@ -1012,5 +1012,44 @@
     <string name="smart_no_match">कोई आइटम नहीं पहचाना गया।</string>
     <string name="smart_unit_katori_hint">आपकी कटोरी का माप (ml या g)</string>
     <string name="smart_unit_cup_hint">आपके चाय कप का माप (ml)</string>
+
+    <string name="smart_lab_title">स्मार्ट लैब (28 फीचर)</string>
+    <string name="smart_lab_parallel_schedule">समानांतर चरण शेड्यूल</string>
+    <string name="smart_lab_env_adjust">ऊँचाई और नमी समायोजन</string>
+    <string name="smart_lab_heat_doneness">आँच और पकने के संकेत</string>
+    <string name="smart_lab_leftover_safety">बचे खाने की सुरक्षा और गर्म करना</string>
+    <string name="smart_lab_preheat_guide">बर्तन प्रीहीट और तेल गाइड</string>
+    <string name="smart_lab_satiety_gl">संतुष्टि और ग्लाइसेमिक लोड</string>
+    <string name="smart_lab_sodium_oil">सोडियम और छिपे तेल की जांच</string>
+    <string name="smart_lab_household_profiles">परिवार पसंद समायोजन</string>
+    <string name="smart_lab_prereq_outliers">छूटी सामग्री और मात्रा जांच</string>
+    <string name="smart_lab_glossary">बहुभाषी रसोई शब्दकोश</string>
+    <string name="smart_lab_auto_fill">मैक्रो बजट ऑटो फिलर</string>
+    <string name="smart_lab_zero_decision_week">7 दिन का मेन्यू बनाएं</string>
+    <string name="smart_lab_protein_diversity">साप्ताहिक प्रोटीन विविधता</string>
+    <string name="smart_lab_festival_filter">व्रत और त्योहार मेन्यू फिल्टर</string>
+    <string name="smart_lab_carryover">एक बार पकाएं, दो बार खाएं</string>
+    <string name="smart_lab_overnight_prep">रात की तैयारी रिमाइंडर</string>
+    <string name="smart_lab_hydration_cue">पानी और फाइबर संतुलन</string>
+    <string name="smart_lab_taste_drift">स्वाद विविधता रडार</string>
+    <string name="smart_lab_meal_note_log">भोजन नोट से मैक्रो गणना</string>
+    <string name="smart_lab_vault_health">रेसिपी संग्रह स्वास्थ्य जांच</string>
+    <string name="smart_lab_nl_qa">रेसिपी संग्रह से पूछें</string>
+    <string name="smart_lab_pantry_health">पैंट्री स्वास्थ्य स्कोर</string>
+    <string name="smart_lab_pack_optimizer">पैक आकार सलाहकार</string>
+    <string name="smart_lab_reorder_lead">खरीदारी दिन रीऑर्डर जांच</string>
+    <string name="smart_lab_hint_elevation">ऊँचाई मीटर में (जैसे 1500)</string>
+    <string name="smart_lab_btn_humid">नमी वाला</string>
+    <string name="smart_lab_btn_dry">सूखा</string>
+    <string name="smart_lab_profiles_ok">इस डिश के लिए किसी विशेष बदलाव की ज़रूरत नहीं।</string>
+    <string name="smart_lab_checks_clean">सभी सामग्री और मात्रा सही दिख रही हैं।</string>
+    <string name="smart_lab_none_found">अभी कोई मिलते जुलते परिणाम नहीं मिले।</string>
+    <string name="smart_lab_hint_meal_note">जैसे 2 आलू पराठा और दही</string>
+    <string name="smart_lab_hint_nl_qa">जैसे जल्दी हाई प्रोटीन पनीर</string>
+    <string name="smart_lab_cue_heat">आँच: %1$s</string>
+    <string name="smart_lab_cue_glossary">शब्दकोश: %1$s</string>
+    <string name="smart_lab_cue_chapter">अध्याय (%1$d)</string>
+    <string name="smart_lab_chapters_title">अध्याय पर जाएं</string>
+    <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 </resources>
 
