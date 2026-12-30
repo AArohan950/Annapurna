@@ -24,6 +24,7 @@ public class ThemeHelper {
     public static final String KEY_APPEARANCE = "key_appearance";
     public static final String KEY_THEME = "selected_theme";
     public static final String KEY_COOKING_MODE = "cooking_mode";
+    public static final String KEY_COOKING_KEEP_SCREEN_ON = "cooking_keep_screen_on";
     public static final String KEY_SORT_MODE = "key_sort_mode";
     public static final String KEY_TRANSLATE_IMPORTS = "translate_imports_to_english";
     public static final String KEY_PANTRY_EXPIRY_NOTIFICATIONS = "pantry_expiry_notifications";
@@ -119,6 +120,14 @@ public class ThemeHelper {
 
     public static void setCookingModeEnabled(Context context, boolean enabled) {
         getPrefs(context).edit().putBoolean(KEY_COOKING_MODE, enabled).apply();
+    }
+
+    public static boolean isCookingKeepScreenOnEnabled(Context context) {
+        return getPrefs(context).getBoolean(KEY_COOKING_KEEP_SCREEN_ON, false);
+    }
+
+    public static void setCookingKeepScreenOnEnabled(Context context, boolean enabled) {
+        getPrefs(context).edit().putBoolean(KEY_COOKING_KEEP_SCREEN_ON, enabled).apply();
     }
 
     /**

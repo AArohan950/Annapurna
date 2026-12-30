@@ -52,7 +52,6 @@ public class RecipeDetailActivity extends BaseActivity {
     // Saved-instance state for the cooking session, so activity recreation
     // (theme/language change, process death) resumes where the user left off.
     private static final String STATE_COOKING_MODE_OPEN = "state_cooking_mode_open";
-    private static final String STATE_KEEP_SCREEN_ON = "state_keep_screen_on";
     private static final String STATE_STEP_INDEX = "state_step_index";
     private static final String STATE_SERVING_COUNT = "state_serving_count";
     private static final String STATE_LAST_BASE_SERVINGS = "state_last_base_servings";
@@ -90,7 +89,6 @@ public class RecipeDetailActivity extends BaseActivity {
     private boolean askedNotificationPermissionThisSession = false;
     private int detectedStepTimerMinutes = 0;
     private boolean pendingCookingModeOpen = false;
-    private boolean pendingKeepScreenOn = true;
 
     private CookingTimerController timerController;
     private RecipeMediaController mediaController;
@@ -231,8 +229,6 @@ public class RecipeDetailActivity extends BaseActivity {
         outState.putBoolean(STATE_COOKING_MODE_OPEN,
                 binding != null
                         && binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE);
-        outState.putBoolean(STATE_KEEP_SCREEN_ON,
-                binding != null && binding.cookingMode.switchCookingKeepScreenOn.isChecked());
         outState.putInt(STATE_STEP_INDEX, currentStepIndex);
         outState.putInt(STATE_SERVING_COUNT, servingCount);
         outState.putInt(STATE_LAST_BASE_SERVINGS, lastBaseServings);
@@ -254,7 +250,6 @@ public class RecipeDetailActivity extends BaseActivity {
             return;
         }
         pendingCookingModeOpen = savedInstanceState.getBoolean(STATE_COOKING_MODE_OPEN, false);
-        pendingKeepScreenOn = savedInstanceState.getBoolean(STATE_KEEP_SCREEN_ON, true);
         currentStepIndex = Math.max(0, savedInstanceState.getInt(STATE_STEP_INDEX, 0));
         servingCount = RecipeDetailHelper.clampServingCount(savedInstanceState.getInt(
                 STATE_SERVING_COUNT, RecipeScalerUtil.DEFAULT_BASE_SERVINGS));
@@ -282,7 +277,7 @@ public class RecipeDetailActivity extends BaseActivity {
                     savedInstanceState.getLong(STATE_TIMER_LAST_TICK_MS, 0L));
         }
         if (pendingCookingModeOpen) {
-            showCookingOverlay(pendingKeepScreenOn);
+            showCookingOverlay();
         }
     }
 
@@ -337,6 +332,8 @@ public class RecipeDetailActivity extends BaseActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        // A paused window can still be visible (split screen), so release the flag here.
+        updateCookingMode(false);
         unregisterProximitySensor();
         if (mediaController != null) {
             mediaController.onPause();
@@ -553,6 +550,7 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.cookingMode.btnExitCookingMode.setOnClickListener(v -> closeCookingMode());
         binding.cookingMode.switchCookingKeepScreenOn.setOnCheckedChangeListener((btn, isChecked) -> {
             if (binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE) {
+                ThemeHelper.setCookingKeepScreenOnEnabled(this, isChecked);
                 updateCookingMode(isChecked);
             }
         });
@@ -608,10 +606,11 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private void openCookingMode() {
         renderCookingOverlayStep();
-        showCookingOverlay(true);
+        showCookingOverlay();
     }
 
-    private void showCookingOverlay(boolean keepScreenOn) {
+    private void showCookingOverlay() {
+        boolean keepScreenOn = ThemeHelper.isCookingKeepScreenOnEnabled(this);
         binding.topBar.setVisibility(View.GONE);
         binding.scrollDetailContent.setVisibility(View.GONE);
         binding.layoutStickyActionBar.setVisibility(View.GONE);

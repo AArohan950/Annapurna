@@ -442,7 +442,7 @@
     <string name="media_badge_photo">व्यंजन फ़ोटो</string>
     <string name="action_start_cooking">कुकिंग मोड</string>
     <string name="cooking_mode_title">चरण-दर-चरण कुकिंग</string>
-    <string name="action_keep_screen_on">स्क्रीन चालू रखें</string>
+    <string name="action_keep_screen_on">સ્ક્રીન ચાલુ રાખો</string>
     <string name="action_read_step">चरण पढ़ें</string>
     <string name="action_exit">बाहर निकलें</string>
     <string name="cooking_mode_no_steps">इस व्यंजन के लिए अभी कोई निर्देश नहीं जोड़े गए हैं।</string>
