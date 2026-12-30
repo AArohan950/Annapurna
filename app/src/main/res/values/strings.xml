@@ -279,6 +279,14 @@
     <string name="action_what_can_i_cook">What can I cook?</string>
     <string name="hint_pantry_item">Pantry staple (e.g. Turmeric, Salt, Rice)</string>
     <string name="pantry_dialog_hint">Items in your pantry are automatically checked off when you tap Check Pantry.</string>
+    <string name="pantry_stock_low">Low stock</string>
+    <string name="pantry_stock_summary">%1$s — %2$s</string>
+    <string name="pantry_stock_edit">Edit stock</string>
+    <string name="pantry_stock_values">Stock: %1$s · Edit limit: %2$s</string>
+    <string name="pantry_stock_quantity">Quantity (e.g. 0.5 kg)</string>
+    <string name="pantry_stock_threshold">Low stock threshold (e.g. 1)</string>
+    <string name="pantry_stock_help">Enter the limit in the same unit as the quantity, using numbers only. Leave it blank to turn off alerts.</string>
+    <string name="pantry_stock_unavailable">Out of stock</string>
     <string name="pantry_empty_hint">No pantry items saved yet.</string>
     <string name="bullet_item_format">• %1$s</string>
     <string name="toast_pantry_already_exists">Item is already in your pantry</string>
@@ -862,11 +870,4 @@
     <string name="planner_tools_ics_failed">Could not create calendar file.</string>
     <string name="planner_tools_shifted_toast">Shifted meal plan forward one day.</string>
     <string name="shortcut_tonights_dinner">Tonight Dinner</string>
-    <string name="pantry_stock_low">Low stock</string>
-    <string name="pantry_stock_summary">%1$s — %2$s</string>
-    <string name="pantry_stock_edit">Edit stock</string>
-    <string name="pantry_stock_values">Stock: %1$s · Edit limit: %2$s</string>
-    <string name="pantry_stock_quantity">Quantity (e.g. 0.5 kg)</string>
-    <string name="pantry_stock_threshold">Low stock threshold (e.g. 1)</string>
-    <string name="pantry_stock_help">Enter the limit in the same unit as the quantity, using numbers only. Leave it blank to turn off alerts.</string>
 </resources>

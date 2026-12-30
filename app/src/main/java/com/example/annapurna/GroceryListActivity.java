@@ -79,7 +79,7 @@ public class GroceryListActivity extends BaseActivity {
                 if (Boolean.TRUE.equals(isGranted) && diskExecutor != null) {
                     diskExecutor.execute(() -> {
                         PantryExpiryNotifier.checkAndNotify(getApplicationContext());
-                        List<PantryItemEntity> items = db.pantryDao().getAvailablePantryItemsList();
+                        List<PantryItemEntity> items = db.pantryDao().getAllPantryItemsList();
                         runOnUiThread(() -> items.forEach(stockAlerts::check));
                     });
                 }
@@ -495,7 +495,8 @@ public class GroceryListActivity extends BaseActivity {
         save.setOnClickListener(v -> {
             String amount = quantity.getText().toString().trim();
             String limit = threshold.getText().toString().trim();
-            if (PantryStock.parseQuantity(amount) == null) {
+            boolean changeAmount = PantryStock.changesQuantity(original, amount);
+            if (changeAmount && PantryStock.parseQuantity(amount) == null) {
                 quantity.setError(getString(R.string.pantry_stock_quantity));
                 return;
             }
@@ -505,17 +506,17 @@ public class GroceryListActivity extends BaseActivity {
             }
             save.setEnabled(false);
             diskExecutor.execute(() -> {
-                int updated = db.pantryDao().updateQuantity(item.getId(), amount);
+                if (changeAmount) db.pantryDao().updateQuantity(item.getId(), amount);
+                PantryItemEntity current = db.pantryDao().findPantryItem(item.getId());
                 runOnUiThread(() -> {
-                    if (updated != 0) {
-                        item.setQuantity(amount);
-                        stockAlerts.setThreshold(item.getId(), limit);
-                        stockAlerts.check(item);
+                    if (current != null) {
+                        stockAlerts.setThreshold(current.getId(), limit);
+                        stockAlerts.check(current);
                     }
                     if (isFinishing() || isDestroyed()) return;
                     dialog.dismiss();
                     refresh.run();
-                    if (updated != 0 && !limit.isEmpty()) requestNotificationPermissionIfNeeded();
+                    if (current != null && !limit.isEmpty()) requestNotificationPermissionIfNeeded();
                 });
             });
         });

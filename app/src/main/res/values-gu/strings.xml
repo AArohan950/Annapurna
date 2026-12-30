@@ -279,6 +279,14 @@
     <string name="action_what_can_i_cook">હું શું બનાવી શકું?</string>
     <string name="hint_pantry_item">पैंट्री वस्तु (उदा. हल्दी, नमक, चावल)</string>
     <string name="pantry_dialog_hint">पैंट्री में मौजूद वस्तुएं \'पैंट्री जांचें\' दबाने पर अपने आप टिक हो जाती हैं।</string>
+    <string name="pantry_stock_low">જથ્થો ઓછો છે</string>
+    <string name="pantry_stock_summary">%1$s — %2$s</string>
+    <string name="pantry_stock_edit">જથ્થો બદલો</string>
+    <string name="pantry_stock_values">જથ્થો: %1$s · મર્યાદા બદલો: %2$s</string>
+    <string name="pantry_stock_quantity">જથ્થો (દા.ત. 0.5 કિલો)</string>
+    <string name="pantry_stock_threshold">ઓછા જથ્થાની મર્યાદા (દા.ત. 1)</string>
+    <string name="pantry_stock_help">જથ્થાના જ એકમમાં મર્યાદા માત્ર આંકડામાં લખો. સૂચનાઓ બંધ કરવા માટે ખાલી રાખો.</string>
+    <string name="pantry_stock_unavailable">સ્ટોક ખાલી છે</string>
     <string name="pantry_empty_hint">अभी कोई पैंट्री वस्तु सहेजी नहीं गई है।</string>
     <string name="bullet_item_format">• %1$s</string>
     <string name="toast_pantry_already_exists">यह वस्तु पहले से आपकी पैंट्री में है</string>
@@ -862,11 +870,4 @@
     <string name="planner_tools_ics_failed">કેલેન્ડર ફાઈલ બનાવી શકાઈ નથી.</string>
     <string name="planner_tools_shifted_toast">યોજના એક દિવસ આગળ ખસેડાઈ.</string>
     <string name="shortcut_tonights_dinner">આજનું રાત્રી ભોજન</string>
-    <string name="pantry_stock_low">જથ્થો ઓછો છે</string>
-    <string name="pantry_stock_summary">%1$s — %2$s</string>
-    <string name="pantry_stock_edit">જથ્થો બદલો</string>
-    <string name="pantry_stock_values">જથ્થો: %1$s · મર્યાદા બદલો: %2$s</string>
-    <string name="pantry_stock_quantity">જથ્થો (દા.ત. 0.5 કિલો)</string>
-    <string name="pantry_stock_threshold">ઓછા જથ્થાની મર્યાદા (દા.ત. 1)</string>
-    <string name="pantry_stock_help">જથ્થાના જ એકમમાં મર્યાદા માત્ર આંકડામાં લખો. સૂચનાઓ બંધ કરવા માટે ખાલી રાખો.</string>
 </resources>

@@ -33,4 +33,12 @@ public class PantryStockTest {
             assertFalse(PantryStock.isLow("0", limit));
         }
     }
+
+    @Test
+    public void thresholdOnlyEditsLeaveStoredQuantitiesAlone() {
+        assertFalse(PantryStock.changesQuantity("In Stock", ""));
+        assertFalse(PantryStock.changesQuantity("2 packs", "2 packs"));
+        assertFalse(PantryStock.changesQuantity("2 x 500g", "2 x 500g"));
+        assertTrue(PantryStock.changesQuantity("2 packs", "1 pack"));
+    }
 }

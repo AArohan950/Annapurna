@@ -279,6 +279,14 @@
     <string name="action_what_can_i_cook">என்ன சமைக்கலாம்?</string>
     <string name="hint_pantry_item">पैंट्री वस्तु (उदा. हल्दी, नमक, चावल)</string>
     <string name="pantry_dialog_hint">पैंट्री में मौजूद वस्तुएं \'पैंट्री जांचें\' दबाने पर अपने आप टिक हो जाती हैं।</string>
+    <string name="pantry_stock_low">இருப்பு குறைவு</string>
+    <string name="pantry_stock_summary">%1$s — %2$s</string>
+    <string name="pantry_stock_edit">இருப்பை மாற்று</string>
+    <string name="pantry_stock_values">இருப்பு: %1$s · வரம்பை மாற்று: %2$s</string>
+    <string name="pantry_stock_quantity">அளவு (எ.கா. 0.5 கிலோ)</string>
+    <string name="pantry_stock_threshold">குறைந்த இருப்பு வரம்பு (எ.கா. 1)</string>
+    <string name="pantry_stock_help">அளவின் அதே அலகில் வரம்பை எண்களில் மட்டும் உள்ளிடவும். அறிவிப்புகளை நிறுத்தக் காலியாக விடவும்.</string>
+    <string name="pantry_stock_unavailable">கையிருப்பு இல்லை</string>
     <string name="pantry_empty_hint">अभी कोई पैंट्री वस्तु सहेजी नहीं गई है।</string>
     <string name="bullet_item_format">• %1$s</string>
     <string name="toast_pantry_already_exists">यह वस्तु पहले से आपकी पैंट्री में है</string>
@@ -862,11 +870,4 @@
     <string name="planner_tools_ics_failed">காலண்டர் கோப்பை உருவாக்க முடியவில்லை.</string>
     <string name="planner_tools_shifted_toast">திட்டம் ஒரு நாள் முன்னே நகர்த்தப்பட்டது.</string>
     <string name="shortcut_tonights_dinner">இன்றைய இரவு உணவு</string>
-    <string name="pantry_stock_low">இருப்பு குறைவு</string>
-    <string name="pantry_stock_summary">%1$s — %2$s</string>
-    <string name="pantry_stock_edit">இருப்பை மாற்று</string>
-    <string name="pantry_stock_values">இருப்பு: %1$s · வரம்பை மாற்று: %2$s</string>
-    <string name="pantry_stock_quantity">அளவு (எ.கா. 0.5 கிலோ)</string>
-    <string name="pantry_stock_threshold">குறைந்த இருப்பு வரம்பு (எ.கா. 1)</string>
-    <string name="pantry_stock_help">அளவின் அதே அலகில் வரம்பை எண்களில் மட்டும் உள்ளிடவும். அறிவிப்புகளை நிறுத்தக் காலியாக விடவும்.</string>
 </resources>

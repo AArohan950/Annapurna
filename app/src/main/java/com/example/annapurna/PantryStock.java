@@ -34,6 +34,11 @@ final class PantryStock {
         }
     }
 
+    // Blank means keep the stored quantity, including legacy free-form descriptions.
+    static boolean changesQuantity(String original, String edited) {
+        return !edited.isEmpty() && !edited.equals(original == null ? "" : original.trim());
+    }
+
     static boolean isLow(String quantity, String threshold) {
         BigDecimal amount = parseQuantity(quantity);
         BigDecimal limit = parseLimit(threshold);

@@ -86,4 +86,39 @@ public class PantryStockAlertsTest {
         alerts.check(rice);
         assertEquals(1, count());
     }
+
+    @Test
+    public void usingLastIngredientAlertsOnceUntilRestocked() {
+        rice.setQuantity("5 kg");
+        alerts.check(rice);
+        assertEquals(0, count());
+        rice.setAvailable(false);
+        alerts.check(rice);
+        assertEquals(1, count());
+        manager.cancelAll();
+        alerts.check(rice);
+        assertEquals(0, count());
+        rice.setAvailable(true);
+        alerts.check(rice);
+        rice.setAvailable(false);
+        alerts.check(rice);
+        assertEquals(1, count());
+    }
+
+    @Test
+    public void restoreDropsOrphansAndRechecksTheNewId() {
+        alerts.check(rice);
+        alerts.setThreshold(2, "4");
+        alerts.removeOrphans(java.util.Collections.singleton(2));
+        assertEquals("", alerts.threshold(1));
+        assertEquals("4", alerts.threshold(2));
+        assertEquals(0, count());
+        rice.setId(9);
+        alerts.restore(rice, "2");
+        assertEquals("2", alerts.threshold(9));
+        assertEquals(1, count());
+        alerts.restore(rice, null);
+        assertEquals("", alerts.threshold(9));
+        assertEquals(0, count());
+    }
 }

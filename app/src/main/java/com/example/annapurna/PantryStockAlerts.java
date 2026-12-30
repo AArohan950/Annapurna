@@ -16,6 +16,8 @@ import android.os.Build;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 
+import java.util.Set;
+
 final class PantryStockAlerts {
     private static final String CHANNEL = "annapurna_pantry_stock";
     private final Context context;
@@ -36,7 +38,9 @@ final class PantryStockAlerts {
     void check(PantryItemEntity item) {
         int id = item.getId();
         String key = "sent_" + id;
-        if (!PantryStock.isLow(item.getQuantity(), threshold(id))) {
+        // Marking an ingredient used leaves its previous quantity on the row.
+        String quantity = item.isAvailable() ? item.getQuantity() : "0";
+        if (!PantryStock.isLow(quantity, threshold(id))) {
             if (settings.getBoolean(key, false)) {
                 settings.edit().remove(key).apply();
                 cancel(id);
@@ -65,11 +69,32 @@ final class PantryStockAlerts {
                 .setSmallIcon(R.drawable.ic_grocery_list)
                 .setContentTitle(title)
                 .setContentText(context.getString(R.string.pantry_stock_summary,
-                        item.getName(), item.getQuantity()))
+                        item.getName(), item.isAvailable() ? quantity
+                                : context.getString(R.string.pantry_stock_unavailable)))
                 .setContentIntent(action)
                 .setAutoCancel(true)
                 .build());
         settings.edit().putBoolean(key, true).apply();
+    }
+
+    void removeOrphans(Set<Integer> liveIds) {
+        for (String key : settings.getAll().keySet()) {
+            if (!key.startsWith("limit_") && !key.startsWith("sent_")) continue;
+            try {
+                int id = Integer.parseInt(key.substring(key.indexOf('_') + 1));
+                if (!liveIds.contains(id)) forget(id);
+            } catch (NumberFormatException malformed) {
+                settings.edit().remove(key).apply();
+            }
+        }
+    }
+
+    // Delivery state belongs to this device. Never inherit it from a reused ID.
+    void restore(PantryItemEntity item, String threshold) {
+        forget(item.getId());
+        if (PantryStock.parseLimit(threshold) == null) return;
+        setThreshold(item.getId(), threshold);
+        check(item);
     }
 
     void setThreshold(int id, String value) {
