@@ -36,6 +36,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.annapurna.databinding.ActivityRecipeDetailBinding;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
@@ -1128,6 +1129,7 @@ public class RecipeDetailActivity extends BaseActivity {
 
         binding.txtDetailMeta.setText(RecipeDetailHelper.joinMetaParts(metaParts));
         binding.txtDetailMeta.setVisibility(View.VISIBLE);
+        populateDietaryBadges(recipe);
 
         binding.btnDetailFavorite.setImageResource(
                 recipe.isFavorite() ? R.drawable.ic_star_filled : R.drawable.ic_star_outline
@@ -1172,6 +1174,32 @@ public class RecipeDetailActivity extends BaseActivity {
         }
 
         mediaController.handleVideoPlayback(recipe);
+    }
+
+    private void populateDietaryBadges(RecipeEntity recipe) {
+        binding.groupDietaryBadges.removeAllViews();
+        for (String tag : DietClassifierUtil.classify(recipe)) {
+            int labelRes = dietaryBadgeLabelRes(tag);
+            if (labelRes == 0) continue;
+            Chip chip = new Chip(this);
+            chip.setText(labelRes);
+            chip.setCheckable(false);
+            chip.setClickable(false);
+            chip.setFocusable(false);
+            binding.groupDietaryBadges.addView(chip);
+        }
+        binding.groupDietaryBadges.setVisibility(
+                binding.groupDietaryBadges.getChildCount() > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private int dietaryBadgeLabelRes(String tag) {
+        if (DietClassifierUtil.TAG_VEGETARIAN.equals(tag)) return R.string.dietary_badge_vegetarian;
+        if (DietClassifierUtil.TAG_VEGAN.equals(tag)) return R.string.dietary_badge_vegan;
+        if (DietClassifierUtil.TAG_GLUTEN_FREE.equals(tag)) return R.string.dietary_badge_gluten_free;
+        if (DietClassifierUtil.TAG_DAIRY_FREE.equals(tag)) return R.string.dietary_badge_dairy_free;
+        if (DietClassifierUtil.TAG_NUT_FREE.equals(tag)) return R.string.dietary_badge_nut_free;
+        if (DietClassifierUtil.TAG_JAIN.equals(tag)) return R.string.dietary_badge_jain;
+        return 0;
     }
 
     private void populateNutrition(RecipeEntity recipe) {
