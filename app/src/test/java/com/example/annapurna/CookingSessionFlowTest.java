@@ -110,7 +110,7 @@ public class CookingSessionFlowTest {
         MainActivity activity = controller.setup().get();
         RecyclerView list = activity.findViewById(R.id.rvRecipes);
         awaitRoom(() -> list.getAdapter() != null && list.getAdapter().getItemCount() == 1);
-        return ShadowDialog.getLatestDialog();
+        ShadowLooper.idleMainLooper(); return ShadowDialog.getLatestDialog();
     }
 
     @Test
