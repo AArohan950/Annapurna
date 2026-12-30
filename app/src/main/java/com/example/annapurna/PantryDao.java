@@ -33,6 +33,11 @@ public interface PantryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insertPantryItem(PantryItemEntity item);
 
+    @Query("SELECT * FROM pantry_items WHERE id = :id")
+    PantryItemEntity findPantryItem(int id);
+
+    @Query("UPDATE pantry_items SET quantity = :quantity WHERE id = :id")
+    int updateQuantity(int id, String quantity);
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertPantryItems(List<PantryItemEntity> items);
 

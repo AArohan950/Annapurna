@@ -357,9 +357,9 @@ public class MainActivity extends BaseActivity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_K
-                && (event.hasModifiers(KeyEvent.META_CTRL_ON)
-                || event.hasModifiers(KeyEvent.META_META_ON))) {
+        if (event != null
+                && (keyCode == KeyEvent.KEYCODE_K || keyCode == KeyEvent.KEYCODE_F)
+                && (event.isCtrlPressed() || event.isMetaPressed())) {
             focusSearch();
             return true;
         }

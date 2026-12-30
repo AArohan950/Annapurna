@@ -1475,6 +1475,8 @@ public class RecipeDetailActivity extends BaseActivity {
                             }
                             int usedCount = selected.size();
                             runOnUiThread(() -> {
+                                PantryStockAlerts alerts = new PantryStockAlerts(getApplicationContext());
+                                selected.forEach(alerts::check);
                                 if (!isFinishing() && !isDestroyed()) {
                                     Toast.makeText(this,
                                             getResources().getQuantityString(

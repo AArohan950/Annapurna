@@ -55,6 +55,7 @@ public class BackupHelperTest {
                 "2026-12-21", "Monday", "Dinner", 1, "Dal Tadka"));
         bundle.groceryItems.add(new GroceryItemEntity("1 cup Toor Dal", "Dal Tadka"));
         bundle.pantryItems.add(new PantryItemEntity("Turmeric", "100g"));
+        bundle.stockThresholds.put(bundle.pantryItems.get(0), "125");
 
         String json = BackupHelper.serializeBackupBundleToJsonString(bundle);
         BackupHelper.BackupBundle restored = BackupHelper.parseBackupBundleFromJsonString(json);
@@ -84,6 +85,7 @@ public class BackupHelperTest {
         assertEquals(1, restored.pantryItems.size());
         assertEquals("Turmeric", restored.pantryItems.get(0).getName());
         assertEquals("100g", restored.pantryItems.get(0).getQuantity());
+        assertEquals("125", restored.stockThresholds.get(restored.pantryItems.get(0)));
     }
 
     @Test
