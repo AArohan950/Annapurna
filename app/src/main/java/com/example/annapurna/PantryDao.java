@@ -33,11 +33,19 @@ public interface PantryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insertPantryItem(PantryItemEntity item);
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    void insertPantryItems(List<PantryItemEntity> items);
+
     @Update
     void updatePantryItem(PantryItemEntity item);
 
     @Delete
     void deletePantryItem(PantryItemEntity item);
+
+    /** Pass the start of today, so items expiring today are kept (see {@link PantryExpiryUtil#isExpired}). */
+    @Query("DELETE FROM pantry_items "
+            + "WHERE expiryDateMillis IS NOT NULL AND expiryDateMillis < :startOfTodayMillis")
+    void deleteExpiredItems(long startOfTodayMillis);
 
     @Query("DELETE FROM pantry_items")
     void deleteAllPantryItems();

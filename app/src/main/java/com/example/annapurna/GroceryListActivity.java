@@ -333,6 +333,10 @@ public class GroceryListActivity extends BaseActivity {
             clearPurchasedItems();
             return true;
         });
+        menu.add(R.string.action_clear_expired_pantry).setOnMenuItemClickListener(item -> {
+            clearExpiredPantryItems();
+            return true;
+        });
         popup.show();
     }
 
@@ -435,6 +439,40 @@ public class GroceryListActivity extends BaseActivity {
                         .setAction(R.string.action_undo, v ->
                                 diskExecutor.execute(() ->
                                         db.groceryDao().insertGroceryItems(clearedItems)))
+                        .show();
+            });
+        });
+    }
+
+    /** Issue #223: Removes pantry items whose expiry day has passed, with Undo. */
+    private void clearExpiredPantryItems() {
+        diskExecutor.execute(() -> {
+            long now = System.currentTimeMillis();
+            List<PantryItemEntity> expiredItems = PantryExpiryUtil.selectExpiredItems(
+                    db.pantryDao().getAllPantryItemsList(), now);
+            if (!expiredItems.isEmpty()) {
+                db.pantryDao().deleteExpiredItems(PantryExpiryUtil.startOfDayMillis(now));
+            }
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (expiredItems.isEmpty()) {
+                    Toast.makeText(this, R.string.toast_no_expired_pantry_items, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                int count = expiredItems.size();
+                Snackbar.make(
+                        binding.getRoot(),
+                        getResources().getQuantityString(
+                                R.plurals.toast_cleared_expired_pantry_plurals, count, count),
+                        Snackbar.LENGTH_LONG
+                )
+                        .setAction(R.string.action_undo, v ->
+                                diskExecutor.execute(() -> {
+                                    db.pantryDao().insertPantryItems(expiredItems);
+                                    onPantryExpiryChanged();
+                                }))
                         .show();
             });
         });

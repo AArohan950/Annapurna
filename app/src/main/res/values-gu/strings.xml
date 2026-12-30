@@ -277,6 +277,12 @@
         <item quantity="one">पैंट्री से %1$d वस्तु मिल गई!</item>
         <item quantity="other">पैंट्री से %1$d वस्तुएं मिल गईं!</item>
     </plurals>
+    <string name="action_clear_expired_pantry">એક્સપાયર થયેલી પેન્ટ્રી વસ્તુઓ દૂર કરો</string>
+    <string name="toast_no_expired_pantry_items">પેન્ટ્રીમાં કોઈ એક્સપાયર થયેલી વસ્તુ નથી</string>
+    <plurals name="toast_cleared_expired_pantry_plurals">
+        <item quantity="one">પેન્ટ્રીમાંથી %1$d એક્સપાયર થયેલી વસ્તુ દૂર કરી</item>
+        <item quantity="other">પેન્ટ્રીમાંથી %1$d એક્સપાયર થયેલી વસ્તુઓ દૂર કરી</item>
+    </plurals>
     <string name="dialog_manage_pantry_title">पैंट्री सामग्री प्रबंधन</string>
     <string name="action_import_from_bill">બિલમાંથી આયાત કરો</string>
     <string name="action_what_can_i_cook">હું શું બનાવી શકું?</string>

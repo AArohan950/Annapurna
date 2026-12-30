@@ -278,6 +278,12 @@
         <item quantity="one">पैंट्री से %1$d वस्तु मिल गई!</item>
         <item quantity="other">पैंट्री से %1$d वस्तुएं मिल गईं!</item>
     </plurals>
+    <string name="action_clear_expired_pantry">காலாவதியான சரக்கறை பொருட்களை அகற்று</string>
+    <string name="toast_no_expired_pantry_items">சரக்கறையில் காலாவதியான பொருட்கள் இல்லை</string>
+    <plurals name="toast_cleared_expired_pantry_plurals">
+        <item quantity="one">சரக்கறையிலிருந்து காலாவதியான %1$d பொருள் அகற்றப்பட்டது</item>
+        <item quantity="other">சரக்கறையிலிருந்து காலாவதியான %1$d பொருட்கள் அகற்றப்பட்டன</item>
+    </plurals>
     <string name="dialog_manage_pantry_title">पैंट्री सामग्री प्रबंधन</string>
     <string name="action_import_from_bill">பில்லிலிருந்து இறக்கு</string>
     <string name="action_what_can_i_cook">என்ன சமைக்கலாம்?</string>
