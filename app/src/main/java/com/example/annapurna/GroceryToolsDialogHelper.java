@@ -29,13 +29,30 @@ public final class GroceryToolsDialogHelper {
         if (context == null) return;
         CharSequence[] options = new CharSequence[] {
                 context.getString(R.string.grocery_tools_opt_split_shop),
-                context.getString(R.string.grocery_tools_opt_bulk_calc)
+                context.getString(R.string.grocery_tools_opt_bulk_calc),
+                context.getString(R.string.grocery_tools_opt_export_csv),
+                context.getString(R.string.smart_opt_nl_command),
+                context.getString(R.string.smart_lab_title)
         };
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.grocery_tools_title)
                 .setItems(options, (d, which) -> {
-                    if (which == 0) showSplitByShopDialog(context, items);
-                    else showBulkCalculatorDialog(context);
+                    if (which == 0) {
+                        showSplitByShopDialog(context, items);
+                    } else if (which == 1) {
+                        showBulkCalculatorDialog(context);
+                    } else if (which == 2) {
+                        String csv = CookingCraftAndPantryUtil.toGroceryCsv(items);
+                        Intent share = new Intent(Intent.ACTION_SEND);
+                        share.setType("text/csv");
+                        share.putExtra(Intent.EXTRA_TEXT, csv);
+                        context.startActivity(Intent.createChooser(
+                                share, context.getString(R.string.grocery_tools_opt_export_csv)));
+                    } else if (which == 3) {
+                        SmartIntelligenceDialogHelper.showNaturalCommandDialog(context);
+                    } else {
+                        SmartLabDialogHelper.showGrocerySmartMenu(context);
+                    }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
