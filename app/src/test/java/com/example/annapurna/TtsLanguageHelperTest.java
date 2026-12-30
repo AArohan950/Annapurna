@@ -64,6 +64,41 @@ public class TtsLanguageHelperTest {
     }
 
     @Test
+    public void marathiSpeechExpandsFractionsInMixedLanguageSteps() {
+        assertEquals("अर्धा छोटा चमचा मीठ, पाव कप दूध, पाऊण कप पाणी आणि एक तृतीयांश कप साखर",
+                TtsLanguageHelper.normalizeForSpeech(
+                        "½ tsp मीठ, ¼ cup दूध, ¾ cup पाणी आणि ⅓ cup साखर",
+                        new Locale("mr", "IN")));
+    }
+
+    @Test
+    public void marathiSpeechExpandsTemperaturesAndDurations() {
+        assertEquals("180 अंश सेल्सिअस किंवा 350 अंश फॅरेनहाइट तापमानावर 5 मिनिटे बेक करा",
+                TtsLanguageHelper.normalizeForSpeech(
+                        "180°C किंवा 350 °F तापमानावर 5 minutes बेक करा", new Locale("mr")));
+        assertEquals("90 अंश", TtsLanguageHelper.normalizeForSpeech("90°", new Locale("mr")));
+    }
+
+    @Test
+    public void marathiSpeechMatchesWholeUnitsIgnoringCase() {
+        assertEquals("1 मोठा चमचा तेल, 2 किलोग्रॅम पीठ, 50 ग्रॅम साखर, 100 मिलिलिटर दूध, 2 कप पाणी",
+                TtsLanguageHelper.normalizeForSpeech(
+                        "1 Tbsp तेल, 2 kg पीठ, 50 g साखर, 100 mL दूध, 2 cups पाणी",
+                        new Locale("mr", "IN")));
+        assertEquals("Mix ginger, oil and cupcakes",
+                TtsLanguageHelper.normalizeForSpeech(
+                        "Mix ginger, oil and cupcakes", new Locale("mr", "IN")));
+    }
+
+    @Test
+    public void otherLocalesKeepFractionsUnitsAndTemperatures() {
+        String step = "Add ½ tsp salt and bake at 180°C";
+        assertEquals(step, TtsLanguageHelper.normalizeForSpeech(step, Locale.ENGLISH));
+        assertEquals(step, TtsLanguageHelper.normalizeForSpeech(step, Locale.FRENCH));
+        assertEquals(step, TtsLanguageHelper.normalizeForSpeech(step, null));
+    }
+
+    @Test
     public void hindiTextPassesThroughAndEnglishIsUntouched() {
         assertEquals("नमक डालें और 2 मिनट पकाएँ",
                 TtsLanguageHelper.normalizeForSpeech(
