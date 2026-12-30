@@ -556,6 +556,9 @@
     <string name="settings_translate_imports_summary">Titles, ingredients and steps in another language are translated into the selected app language on this device; the original text is kept in the notes. A language pack (about 30 MB) may download over Wi-Fi.</string>
     <string name="import_original_text_header">Original text (%1$s), kept for reference:</string>
     <!-- Pantry expiry notifications -->
+    <string name="settings_sharing_header">Sharing</string>
+    <string name="settings_include_source_link_label">Include source link when sharing recipes as text</string>
+    <string name="settings_include_source_link_summary">Add the original recipe URL to shared plain text when available.</string>
     <string name="settings_pantry_expiry_header">Pantry Expiry</string>
     <string name="settings_pantry_expiry_label">Expiry notifications</string>
     <string name="settings_pantry_expiry_summary">Get a daily reminder when pantry items expire within 3 days. Set an expiry date for each item under Manage Pantry.</string>
