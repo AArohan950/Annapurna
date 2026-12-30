@@ -81,6 +81,7 @@ public class GroceryListActivity extends BaseActivity {
 
     private Runnable pendingBillAddedCallback;
     private android.net.Uri pendingReceiptCameraUri;
+    private java.io.File pendingReceiptCameraFile;
 
     private final ActivityResultLauncher<String> groceryCsvLauncher =
             registerForActivityResult(new ActivityResultContracts.CreateDocument("text/csv"), uri -> {
@@ -202,11 +203,15 @@ public class GroceryListActivity extends BaseActivity {
         binding.btnCopyGrocery.setOnClickListener(v -> copyGroceryList());
         binding.btnShareGrocery.setOnClickListener(v -> shareGroceryList());
         binding.btnShareGrocery.setOnLongClickListener(v -> {
-            GroceryToolsDialogHelper.showMenu(this, currentGroceryItems);
+            GroceryToolsDialogHelper.showMenu(this, currentGroceryItems,
+                    () -> showImportBillToPantryDialog(() -> {}));
             return true;
         });
         binding.btnGroceryMore.setOnClickListener(v ->
-                GroceryToolsDialogHelper.showMenu(this, currentGroceryItems));
+                GroceryToolsDialogHelper.showMenu(this, currentGroceryItems,
+                        () -> showImportBillToPantryDialog(() -> {})));
+        binding.btnScanBillToPantry.setOnClickListener(v ->
+                showImportBillToPantryDialog(() -> {}));
         UiPolishHelper.applyHorizontalFadeEdge(binding.scrollQuickStaples);
         wireQuickStapleChip(binding.chipStapleMilk, getString(R.string.grocery_staple_milk));
         wireQuickStapleChip(binding.chipStapleOnions, getString(R.string.grocery_staple_onions));
@@ -936,59 +941,34 @@ public class GroceryListActivity extends BaseActivity {
                 .show();
     }
 
-    /** Issue #391: Parses pasted or photo scanned grocery bill text and adds selected items to pantry. */
+    /** Parses pasted, photo scanned, or QR receipt text and adds selected items to pantry. */
     private void showImportBillToPantryDialog(Runnable onAdded) {
         pendingBillAddedCallback = onAdded;
-        float density = getResources().getDisplayMetrics().density;
-        int pad = (int) (16 * density);
+        ReceiptScannerDialogHelper.showEntryDialog(
+                this, null, null, null, false, db, diskExecutor, buildScanActions(onAdded));
+    }
 
-        LinearLayout container = new LinearLayout(this);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setPadding(pad, pad / 2, pad, 0);
+    private ReceiptScannerDialogHelper.ScanActions buildScanActions(Runnable onAdded) {
+        return new ReceiptScannerDialogHelper.ScanActions() {
+            @Override
+            public void onPickPhoto() {
+                receiptPhotoPickerLauncher.launch(
+                        new androidx.activity.result.PickVisualMediaRequest.Builder()
+                                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                                .build());
+            }
 
-        LinearLayout scanRow = new LinearLayout(this);
-        scanRow.setOrientation(LinearLayout.HORIZONTAL);
-        MaterialButton btnPickPhoto = new MaterialButton(
-                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        btnPickPhoto.setText(R.string.bill_import_scan_photo);
-        btnPickPhoto.setLayoutParams(new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        MaterialButton btnTakePhoto = new MaterialButton(
-                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        btnTakePhoto.setText(R.string.bill_import_take_photo);
-        btnTakePhoto.setLayoutParams(new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        scanRow.addView(btnPickPhoto);
-        scanRow.addView(btnTakePhoto);
-        container.addView(scanRow);
+            @Override
+            public void onTakePhoto() {
+                launchReceiptCamera();
+            }
 
-        EditText billInput = new EditText(this);
-        billInput.setHint(R.string.bill_import_hint);
-        billInput.setMinLines(4);
-        container.addView(billInput);
-
-        androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.bill_import_dialog_title)
-                .setView(container)
-                .setPositiveButton(R.string.bill_import_parse_btn, (d, w) -> {
-                    String raw = billInput.getText() != null ? billInput.getText().toString() : "";
-                    showParsedBillItemsPicker(BillTextParserUtil.parseBillText(raw), onAdded);
-                })
-                .setNegativeButton(R.string.action_cancel, null)
-                .create();
-
-        btnPickPhoto.setOnClickListener(v -> {
-            dialog.dismiss();
-            receiptPhotoPickerLauncher.launch(
-                    new androidx.activity.result.PickVisualMediaRequest.Builder()
-                            .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
-                            .build());
-        });
-        btnTakePhoto.setOnClickListener(v -> {
-            dialog.dismiss();
-            launchReceiptCamera();
-        });
-        dialog.show();
+            @Override
+            public void onPantryUpdated() {
+                if (onAdded != null) onAdded.run();
+                onPantryExpiryChanged();
+            }
+        };
     }
 
     private void launchReceiptCamera() {
@@ -998,7 +978,10 @@ public class GroceryListActivity extends BaseActivity {
                 Toast.makeText(this, R.string.bill_import_ocr_failed, Toast.LENGTH_SHORT).show();
                 return;
             }
-            java.io.File photoFile = new java.io.File(dir, "receipt_scan.jpg");
+            cleanupPendingReceiptCameraFile();
+            java.io.File photoFile = new java.io.File(
+                    dir, "receipt_scan_" + System.currentTimeMillis() + ".jpg");
+            pendingReceiptCameraFile = photoFile;
             pendingReceiptCameraUri = androidx.core.content.FileProvider.getUriForFile(
                     this, getPackageName() + ".fileprovider", photoFile);
             receiptCameraLauncher.launch(pendingReceiptCameraUri);
@@ -1008,77 +991,55 @@ public class GroceryListActivity extends BaseActivity {
         }
     }
 
+    private void cleanupPendingReceiptCameraFile() {
+        if (pendingReceiptCameraFile != null && pendingReceiptCameraFile.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            pendingReceiptCameraFile.delete();
+        }
+        pendingReceiptCameraFile = null;
+    }
+
     private void runReceiptOcrOnUri(android.net.Uri uri, Runnable onAdded) {
-        Toast.makeText(this, R.string.bill_import_scanning_toast, Toast.LENGTH_SHORT).show();
+        androidx.appcompat.app.AlertDialog progressDlg =
+                ReceiptScannerDialogHelper.showScanningProgressDialog(this);
+        ReceiptScannerDialogHelper.ScanActions actions = buildScanActions(onAdded);
         ReceiptPhotoOcrHelper.recognizeTextFromUri(
                 this, uri, diskExecutor, new ReceiptPhotoOcrHelper.Callback() {
                     @Override
                     public void onTextRecognized(String rawText) {
+                        onScanCompleted(new ReceiptPhotoOcrHelper.OcrScanResult(rawText, 0, 0, false, null));
+                    }
+
+                    @Override
+                    public void onScanCompleted(ReceiptPhotoOcrHelper.OcrScanResult result) {
                         runOnUiThread(() -> {
+                            cleanupPendingReceiptCameraFile();
+                            if (progressDlg.isShowing()) {
+                                progressDlg.dismiss();
+                            }
                             if (isFinishing() || isDestroyed()) return;
-                            List<BillTextParserUtil.ParsedBillItem> parsed =
-                                    OcrImportHelper.toBillItems(rawText);
-                            showParsedBillItemsPicker(parsed, onAdded);
+                            ReceiptScannerDialogHelper.handleOcrResult(
+                                    GroceryListActivity.this, result, db, diskExecutor, actions);
                         });
                     }
 
                     @Override
                     public void onError(Exception error) {
                         runOnUiThread(() -> {
+                            cleanupPendingReceiptCameraFile();
+                            if (progressDlg.isShowing()) {
+                                progressDlg.dismiss();
+                            }
                             if (!isFinishing() && !isDestroyed()) {
                                 Toast.makeText(GroceryListActivity.this,
                                         R.string.bill_import_ocr_failed, Toast.LENGTH_SHORT).show();
+                                ReceiptScannerDialogHelper.showEntryDialog(
+                                        GroceryListActivity.this, null, null, null, true,
+                                        db, diskExecutor, actions);
                             }
                         });
                     }
                 });
-    }
-
-    private void showParsedBillItemsPicker(
-            List<BillTextParserUtil.ParsedBillItem> parsed, Runnable onAdded) {
-        if (parsed == null || parsed.isEmpty()) {
-            Toast.makeText(this, R.string.bill_import_none_found, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        String[] labels = new String[parsed.size()];
-        boolean[] checked = new boolean[parsed.size()];
-        for (int i = 0; i < parsed.size(); i++) {
-            BillTextParserUtil.ParsedBillItem item = parsed.get(i);
-            labels[i] = item.name + " (" + item.quantity + ")";
-            checked[i] = true;
-        }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.bill_import_select_title)
-                .setMultiChoiceItems(labels, checked, (dlg, idx, isChecked) -> checked[idx] = isChecked)
-                .setPositiveButton(R.string.bill_import_add_btn, (dlg, which) ->
-                        diskExecutor.execute(() -> {
-                            List<PantryItemEntity> existing = db.pantryDao().getAllPantryItemsList();
-                            int added = 0;
-                            for (int i = 0; i < parsed.size(); i++) {
-                                if (!checked[i]) continue;
-                                BillTextParserUtil.ParsedBillItem item = parsed.get(i);
-                                if (!GroceryGroupingHelper.hasPantryDuplicate(existing, item.name)) {
-                                    PantryItemEntity entity = new PantryItemEntity(item.name, item.quantity);
-                                    entity.setAvailable(true);
-                                    db.pantryDao().insertPantryItem(entity);
-                                    existing.add(entity);
-                                    added++;
-                                }
-                            }
-                            int finalAdded = added;
-                            runOnUiThread(() -> {
-                                if (!isFinishing() && !isDestroyed()) {
-                                    Toast.makeText(this,
-                                            getResources().getQuantityString(
-                                                    R.plurals.bill_import_added_plurals,
-                                                    finalAdded, finalAdded),
-                                            Toast.LENGTH_SHORT).show();
-                                    if (onAdded != null) onAdded.run();
-                                }
-                            });
-                        }))
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
     }
 
     /** Issue #392: Reverse-matches available pantry items against vault recipes. */

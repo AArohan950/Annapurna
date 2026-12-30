@@ -75,7 +75,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/grocery_tools_title"
+            android:contentDescription="@string/grocery_more_options"
             android:padding="12dp"
             android:src="@drawable/ic_grocery_overflow"
             app:tint="?attr/kitchenTextMain" />
@@ -85,7 +85,7 @@
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/grocery_more_options"
+            android:contentDescription="@string/grocery_tools_title"
             android:padding="12dp"
             android:src="@drawable/ic_more_vert"
             app:tint="?attr/kitchenTextMain" />
@@ -307,6 +307,20 @@
                 android:minHeight="40dp"
                 android:paddingHorizontal="14dp"
                 android:text="@string/action_manage_pantry"
+                android:textColor="?attr/kitchenOnPrimaryContainer"
+                android:textSize="12sp"
+                app:backgroundTint="?attr/kitchenPrimaryContainer"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnScanBillToPantry"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:minHeight="40dp"
+                android:paddingHorizontal="14dp"
+                android:text="@string/receipt_scan_btn_short"
                 android:textColor="?attr/kitchenOnPrimaryContainer"
                 android:textSize="12sp"
                 app:backgroundTint="?attr/kitchenPrimaryContainer"

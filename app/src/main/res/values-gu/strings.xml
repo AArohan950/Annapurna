@@ -1122,5 +1122,38 @@
     <string name="gym_phase_maintain">મેન્ટેન</string>
     <string name="gym_phase_bulk">બલ્ક</string>
     <string name="gym_phase_recomp">રિકોમ્પ</string>
+
+    <string name="receipt_scan_btn_short">બિલ સ્કેન</string>
+    <string name="receipt_scan_paste_btn">પેસ્ટ કરો</string>
+    <string name="receipt_scan_reparse_btn">ટેક્સ્ટ ફરીથી વાંચો</string>
+    <string name="receipt_scan_status_scanning">રસીદ ઓફલાઇન વંચાઈ રહી છે (રોટેશન અને સ્પષ્ટતા સુધારણા)…</string>
+    <string name="receipt_scan_status_tip">ટિપ: બિલને સારી લાઇટમાં સીધું રાખો. કેમેરા ફોટો, ગેલેરી અને પેસ્ટ કરેલા બિલ ઓફલાઇન ચાલે છે.</string>
+    <string name="receipt_scan_meta_format">%1$d વસ્તુઓ મળી (%2$d લાઇનો વાંચી)</string>
+    <string name="receipt_scan_meta_store_format">%1$s • %2$s</string>
+    <string name="receipt_scan_meta_rotated">આપોઆપ %1$d° ફેરવ્યું</string>
+    <string name="receipt_scan_meta_fallback">મલ્ટી પાસ વિકલ્પ સ્કેન વાપર્યો</string>
+    <string name="receipt_scan_select_all">બધું પસંદ કરો</string>
+    <string name="receipt_scan_clear_all">બધું હટાવો</string>
+    <string name="receipt_scan_badge_in_pantry">પેન્ટ્રીમાં છે</string>
+    <string name="receipt_scan_badge_non_food">ખાવા યોગ્ય નથી</string>
+    <string name="receipt_scan_badge_expiry_days">એક્સ %1$d દિ</string>
+    <string name="receipt_scan_edit_btn">બદલો</string>
+    <string name="receipt_scan_edit_item_title">સ્કેન કરેલી વસ્તુ બદલો</string>
+    <string name="receipt_scan_hint_item_name">વસ્તુનું નામ</string>
+    <string name="receipt_scan_hint_item_qty">જથ્થો (દા.ત. 500 ગ્રામ)</string>
+    <string name="receipt_scan_hint_expiry_days">આજથી એક્સપાયરી દિવસ (0 એટલે નહીં)</string>
+    <string name="receipt_scan_update_existing">પેન્ટ્રીમાં રહેલી વસ્તુનો જથ્થો અને એક્સપાયરી અપડેટ કરો</string>
+    <string name="receipt_scan_log_spend_format">બિલ કુલ (₹%1$.0f) માસિક ખર્ચમાં નોંધો</string>
+    <string name="receipt_scan_qr_upi_title">પેમેન્ટ QR મળ્યો</string>
+    <string name="receipt_scan_qr_upi_msg">આ UPI પેમેન્ટ QR કોડ છે જેમાં માત્ર ચુકવણી વિગત છે, કરિયાણાની યાદી નથી. કૃપા કરીને બિલનો ફોટો સ્કેન કરો અથવા ઓર્ડર ટેક્સ્ટ પેસ્ટ કરો.</string>
+    <string name="receipt_scan_qr_barcode_title">ઉત્પાદન બારકોડ મળ્યો</string>
+    <string name="receipt_scan_qr_barcode_msg">માત્ર બારકોડ નંબર (%1$s) મળ્યો. અન્નપૂર્ણા ઓનલાઈન બારકોડ વગર ઓફલાઈન ચાલે છે, તેથી કૃપા કરીને રસીદનો ટેક્સ્ટ સ્કેન કરો અથવા નામ લખો.</string>
+    <string name="receipt_scan_qr_url_title">ઇનવોઇસ લિંક QR મળ્યો</string>
+    <string name="receipt_scan_qr_url_msg">આ QR એક વેબ લિંક (%1$s) પર જાય છે. તેને બ્રાઉઝરમાં ખોલો, બિલ વસ્તુઓ કોપી કરો અને અહીં પેસ્ટ દબાવો.</string>
+    <string name="receipt_scan_weak_quality">ટેક્સ્ટ ઝાંખો અથવા અધૂરો લાગ્યો. નીચે ટેક્સ્ટ સુધારો અથવા સારી લાઇટમાં ફરીથી ફોટો લો.</string>
+    <string name="receipt_scan_retake_btn">ફરીથી ફોટો લો</string>
+    <string name="receipt_scan_clipboard_empty">ક્લિપબોર્ડ ખાલી છે</string>
+    <string name="receipt_scan_updated_existing_toast">%1$d નવી ઉમેરી, %2$d હાલની પેન્ટ્રી વસ્તુઓ અપડેટ કરી</string>
+    <string name="receipt_scan_raw_text_label">સ્કેન અથવા પેસ્ટ કરેલો બિલ ટેક્સ્ટ (ફેરફાર યોગ્ય):</string>
 </resources>
 

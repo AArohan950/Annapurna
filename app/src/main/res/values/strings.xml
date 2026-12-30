@@ -1121,5 +1121,38 @@
     <string name="gym_phase_maintain">Maintain</string>
     <string name="gym_phase_bulk">Bulk</string>
     <string name="gym_phase_recomp">Recomp</string>
+
+    <string name="receipt_scan_btn_short">Scan Bill</string>
+    <string name="receipt_scan_paste_btn">Paste</string>
+    <string name="receipt_scan_reparse_btn">Re-parse text</string>
+    <string name="receipt_scan_status_scanning">Reading receipt offline (auto rotating &amp; enhancing)…</string>
+    <string name="receipt_scan_status_tip">Tip: Place the bill flat in bright light. Both camera photos, gallery shots, and pasted Blinkit/Zepto bills work offline.</string>
+    <string name="receipt_scan_meta_format" tools:ignore="PluralsCandidate">Detected %1$d items (%2$d lines read)</string>
+    <string name="receipt_scan_meta_store_format">%1$s • %2$s</string>
+    <string name="receipt_scan_meta_rotated">Auto rotated %1$d°</string>
+    <string name="receipt_scan_meta_fallback">Multi pass fallback used</string>
+    <string name="receipt_scan_select_all">Select all</string>
+    <string name="receipt_scan_clear_all">Clear all</string>
+    <string name="receipt_scan_badge_in_pantry">In pantry</string>
+    <string name="receipt_scan_badge_non_food">Non food</string>
+    <string name="receipt_scan_badge_expiry_days">Exp %1$dd</string>
+    <string name="receipt_scan_edit_btn">Edit</string>
+    <string name="receipt_scan_edit_item_title">Edit scanned item</string>
+    <string name="receipt_scan_hint_item_name">Item name</string>
+    <string name="receipt_scan_hint_item_qty">Quantity (e.g. 500 g, 2x pack)</string>
+    <string name="receipt_scan_hint_expiry_days">Expiry days from today (0 for none)</string>
+    <string name="receipt_scan_update_existing">Update quantity &amp; expiry for items already in pantry</string>
+    <string name="receipt_scan_log_spend_format">Log bill total (₹%1$.0f) to monthly grocery spend</string>
+    <string name="receipt_scan_qr_upi_title">Payment QR detected</string>
+    <string name="receipt_scan_qr_upi_msg">This looks like a UPI payment QR code, which contains only payment details and no grocery item list. Scan the printed bill photo or paste the order summary text instead.</string>
+    <string name="receipt_scan_qr_barcode_title">Product barcode detected</string>
+    <string name="receipt_scan_qr_barcode_msg">Only a barcode number (%1$s) was found. Annapurna works offline without barcode databases, so please scan the receipt text or type the item name directly.</string>
+    <string name="receipt_scan_qr_url_title">Invoice link QR detected</string>
+    <string name="receipt_scan_qr_url_msg">This QR points to a web link (%1$s). Open it in your browser, copy the bill items, and tap Paste here to import them offline.</string>
+    <string name="receipt_scan_weak_quality">Text looked faint or incomplete. Try editing the text below or retake the photo in brighter light.</string>
+    <string name="receipt_scan_retake_btn">Retake photo</string>
+    <string name="receipt_scan_clipboard_empty">Clipboard is empty</string>
+    <string name="receipt_scan_updated_existing_toast" tools:ignore="PluralsCandidate">Added %1$d new, updated %2$d existing pantry items</string>
+    <string name="receipt_scan_raw_text_label">Recognized or pasted bill text (editable):</string>
 </resources>
 
