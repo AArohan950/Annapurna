@@ -114,7 +114,7 @@ public class BackupHelperTest {
 
     @Test
     public void testLegacyMealPlanBackupDefaultsToCurrentWeek() throws Exception {
-        String legacyJson = "{\"version\":3,\"mealPlans\":[{\"dayOfWeek\":\"Monday\","
+        String legacyJson = "{\"version\":3,\"recipes\":[],\"mealPlans\":[{\"dayOfWeek\":\"Monday\","
                 + "\"mealType\":\"Dinner\",\"recipeId\":1,\"recipeName\":\"Dal Tadka\"}]}";
 
         BackupHelper.BackupBundle restored = BackupHelper.parseBackupBundleFromJsonString(legacyJson);
