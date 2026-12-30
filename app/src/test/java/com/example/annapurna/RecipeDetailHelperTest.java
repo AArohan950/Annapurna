@@ -211,4 +211,14 @@ public class RecipeDetailHelperTest {
         assertEquals(28, macros[2]);
         assertArrayEquals(new int[]{0, 0, 0}, RecipeDetailHelper.calculateMacroPercentages(0f, 0f, 0f));
     }
+
+    @Test
+    public void readingTime_handlesEmptyShortAndLongText() {
+        assertEquals(0, RecipeDetailHelper.calculateEstimatedReadingTimeSeconds(null));
+        assertEquals(0, RecipeDetailHelper.calculateEstimatedReadingTimeSeconds("   "));
+        assertEquals(1, RecipeDetailHelper.calculateEstimatedReadingTimeSeconds("Boil"));
+        assertEquals(1, RecipeDetailHelper.calculateEstimatedReadingTimeSeconds("  Boil   the\nrice  "));
+        assertEquals(60, RecipeDetailHelper.calculateEstimatedReadingTimeSeconds(
+                String.join(" ", Collections.nCopies(200, "word"))));
+    }
 }

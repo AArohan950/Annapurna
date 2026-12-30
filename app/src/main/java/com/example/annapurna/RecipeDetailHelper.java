@@ -353,4 +353,20 @@ public final class RecipeDetailHelper {
         int adjusted = Math.round(baseTotal * (float) Math.sqrt(ratio));
         return Math.max(5, adjusted);
     }
+
+    /** Average adult reading speed assumed for recipe instructions. */
+    private static final int WORDS_PER_MINUTE = 200;
+
+    /**
+     * Estimates how long the instructions take to read, in seconds,
+     * rounded up. Returns 0 for null or blank text.
+     */
+    public static int calculateEstimatedReadingTimeSeconds(String instructions) {
+        if (!hasText(instructions)) {
+            return 0;
+        }
+        int wordCount = instructions.trim().split("\\s+").length;
+        return (int) Math.ceil(wordCount * 60.0 / WORDS_PER_MINUTE);
+    }
+
 }
