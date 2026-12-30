@@ -712,7 +712,7 @@ public final class KitchenToolsDialogHelper {
         String calName = activity.getString(R.string.app_name);
         ((AnnapurnaApp) activity.getApplication()).getDiskIOExecutor().execute(() -> {
             List<MealPlanEntity> plans = AppDatabase.getInstance(activity.getApplicationContext())
-                    .mealPlanDao().getMealPlansForWeekList(MealPlanWeekUtil.getCurrentWeekStartDate());
+                    .mealPlanDao().getMealPlansForWeek(MealPlanWeekUtil.getCurrentWeekStartDate());
             if (plans == null || plans.isEmpty()) {
                 activity.runOnUiThread(() -> {
                     if (!activity.isFinishing() && !activity.isDestroyed()) {
