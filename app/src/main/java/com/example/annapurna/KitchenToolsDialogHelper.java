@@ -80,7 +80,10 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_temp_chart),
                 activity.getString(R.string.kitchen_tools_opt_garnish),
                 activity.getString(R.string.kitchen_tools_opt_math_guides),
-                activity.getString(R.string.smart_hub_title)
+                activity.getString(R.string.kitchen_tools_opt_pairings),
+                activity.getString(R.string.smart_hub_title),
+                activity.getString(R.string.kitchen_tools_opt_suite_hub),
+                activity.getString(R.string.smart_lab_title)
         };
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.kitchen_tools_group_cooking)
@@ -123,15 +126,18 @@ public final class KitchenToolsDialogHelper {
                             showKitchenMathGuidesDialog(activity);
                             break;
                         case 12:
-                showPairingsDialog(activity, recipe);
-                break;
-            case 13:
+                            showPairingsDialog(activity, recipe);
+                            break;
+                        case 13:
                             SmartIntelligenceDialogHelper.showHub(activity, recipe, currentStepIndex);
                             break;
                         case 14:
-                        showKitchenSuiteHubDialog(activity, recipe);
-                        break;
-                    default:
+                            showKitchenSuiteHubDialog(activity, recipe);
+                            break;
+                        case 15:
+                            SmartLabDialogHelper.showRecipeLabMenu(activity, recipe, currentStepIndex);
+                            break;
+                        default:
                             break;
                     }
                 })

@@ -5,6 +5,9 @@
     android:id="@+id/layoutCookingOverlay"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clickable="true"
+    android:elevation="8dp"
+    android:focusable="true"
     android:orientation="vertical"
     android:padding="16dp"
     android:visibility="gone">
@@ -12,28 +15,25 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
 
         <TextView
             android:id="@+id/txtCookingModeTitle"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
             android:fontFamily="sans-serif-bold"
             android:text="@string/cooking_mode_title"
             android:textColor="?attr/kitchenTextMain"
-            android:textSize="20sp" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:textSize="19sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnCookingIngredients"
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="wrap_content"
-            android:layout_weight="1"
-            android:layout_height="36dp"
+            android:layout_height="40dp"
             android:layout_marginEnd="4dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
@@ -49,13 +49,13 @@
             android:id="@+id/btnExitCookingMode"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
+            android:layout_height="40dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
             android:minWidth="0dp"
             android:paddingHorizontal="8dp"
             android:text="@string/action_exit"
             android:textColor="?attr/kitchenAccent" />
-        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
@@ -67,11 +67,11 @@
 
         <TextView
             android:id="@+id/txtCookingStepBadge"
-            android:importantForAccessibility="no"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:fontFamily="sans-serif-bold"
+            android:importantForAccessibility="no"
             android:textColor="?attr/kitchenAccent"
             android:textSize="14sp"
             tools:text="Step 1 of 5" />
@@ -163,10 +163,27 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <HorizontalScrollView
+        android:id="@+id/scrollCookingSmartCues"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:scrollbars="none"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <LinearLayout
+            android:id="@+id/layoutCookingSmartCues"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="12dp"
         android:layout_weight="1"
         app:cardBackgroundColor="?attr/kitchenSurface"
         app:cardCornerRadius="24dp"
@@ -184,7 +201,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="vertical"
-                android:padding="24dp">
+                android:padding="22dp">
 
                 <TextView
                     android:id="@+id/txtCookingStepBody"
@@ -197,6 +214,19 @@
                     android:textColor="?attr/kitchenTextMain"
                     android:textSize="22sp"
                     tools:text="Heat ghee in a pan over medium flame and add cumin seeds." />
+
+                <TextView
+                    android:id="@+id/txtCookingStepCueNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:lineSpacingExtra="3dp"
+                    android:textColor="?attr/kitchenAccent"
+                    android:textSize="13sp"
+                    android:visibility="gone"
+                    tools:text="Doneness: Golden edges, fragrant aroma."
+                    tools:visibility="visible" />
 
                 <TextView
                     android:id="@+id/txtCookingNextStepPreview"
