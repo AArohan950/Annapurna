@@ -269,7 +269,7 @@ public final class AdaptiveCookingIntelligenceUtil {
         return new KitchenConflictReport(ovenConflict, burnerConflict, suggestions);
     }
 
-    private static int extractOvenTempC(String lowerText) {
+    static int extractOvenTempC(String lowerText) {
         Matcher cm = OVEN_TEMP_C_PATTERN.matcher(lowerText);
         if (cm.find()) {
             try {

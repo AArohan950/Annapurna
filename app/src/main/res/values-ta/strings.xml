@@ -1020,5 +1020,44 @@
     <string name="empty_source_filtered_subtitle">தற்போதைய வடிகட்டிகளுக்குப் பொருந்தும் %1$s சமையல்கள் இல்லை. வடிகட்டிகளை அழிக்கவும் அல்லது மூலத்தை மாற்றவும்.</string>
     <string name="a11y_filter_selected">தேர்ந்தெடுக்கப்பட்டது</string>
     <string name="a11y_filter_not_selected">தேர்ந்தெடுக்கப்படவில்லை</string>
+
+    <string name="smart_lab_title">ஸ்மார்ட் லேப் (28 அம்சங்கள்)</string>
+    <string name="smart_lab_parallel_schedule">இணை படி திட்டம்</string>
+    <string name="smart_lab_env_adjust">உயரம் மற்றும் ஈரப்பதம்</string>
+    <string name="smart_lab_heat_doneness">வெப்ப நிலை &amp; சமைத்த அடையாளம்</string>
+    <string name="smart_lab_leftover_safety">மீந்த உணவு பாதுகாப்பு</string>
+    <string name="smart_lab_preheat_guide">பாத்திரம் சூடேற்றும் வழிகாட்டி</string>
+    <string name="smart_lab_satiety_gl">திருப்தி &amp; கிளைசெமிக் அளவு</string>
+    <string name="smart_lab_sodium_oil">சோடியம் &amp; மறைந்த எண்ணெய்</string>
+    <string name="smart_lab_household_profiles">குடும்ப விருப்ப மாற்றங்கள்</string>
+    <string name="smart_lab_prereq_outliers">விடுபட்ட பொருட்கள் &amp; அளவு சோதனை</string>
+    <string name="smart_lab_glossary">பன்மொழி சமையல் அகராதி</string>
+    <string name="smart_lab_auto_fill">மேக்ரோ பட்ஜெட் பரிந்துரை</string>
+    <string name="smart_lab_zero_decision_week">7 நாள் மெனு உருவாக்கவும்</string>
+    <string name="smart_lab_protein_diversity">வாராந்திர புரத பன்முகத்தன்மை</string>
+    <string name="smart_lab_festival_filter">விரதம் &amp; பண்டிகை வடிகட்டி</string>
+    <string name="smart_lab_carryover">ஒரு முறை சமைத்து இருமுறை உண்ண</string>
+    <string name="smart_lab_overnight_prep">இரவு நேர தயாரிப்பு நினைவூட்டல்</string>
+    <string name="smart_lab_hydration_cue">நீர்ச்சத்து &amp; நார்ச்சத்து அளவு</string>
+    <string name="smart_lab_taste_drift">சுவை மாற்ற ரேடார்</string>
+    <string name="smart_lab_meal_note_log">உணவு குறிப்பிலிருந்து மேக்ரோ</string>
+    <string name="smart_lab_vault_health">சமையல் தொகுப்பு ஆரோக்கிய சரிபார்ப்பு</string>
+    <string name="smart_lab_nl_qa">சமையல் தொகுப்பை கேளுங்கள்</string>
+    <string name="smart_lab_pantry_health">சரக்கறை ஆரோக்கிய மதிப்பெண்</string>
+    <string name="smart_lab_pack_optimizer">பேக் அளவு பரிந்துரைப்பாளர்</string>
+    <string name="smart_lab_reorder_lead">கடை வாங்கும் நாள் சோதனை</string>
+    <string name="smart_lab_hint_elevation">உயரம் மீட்டரில் (எ.கா. 1500)</string>
+    <string name="smart_lab_btn_humid">ஈரப்பதம்</string>
+    <string name="smart_lab_btn_dry">வறண்ட</string>
+    <string name="smart_lab_profiles_ok">இந்த உணவுக்கு கூடுதல் மாற்றங்கள் தேவையில்லை.</string>
+    <string name="smart_lab_checks_clean">அனைத்து பொருட்களும் அளவுகளும் சரியாக உள்ளன.</string>
+    <string name="smart_lab_none_found">தற்போது பொருந்தும் முடிவுகள் இல்லை.</string>
+    <string name="smart_lab_hint_meal_note">எ.கா. 2 ஆலூ பராத்தா தயிர்</string>
+    <string name="smart_lab_hint_nl_qa">எ.கா. விரைவான புரத பனீர்</string>
+    <string name="smart_lab_cue_heat">வெப்பம்: %1$s</string>
+    <string name="smart_lab_cue_glossary">அகராதி: %1$s</string>
+    <string name="smart_lab_cue_chapter">அத்தியாயங்கள் (%1$d)</string>
+    <string name="smart_lab_chapters_title">அத்தியாயத்திற்கு செல்லவும்</string>
+    <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 </resources>
 

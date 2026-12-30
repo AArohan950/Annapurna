@@ -131,9 +131,10 @@ public final class UiPolishHelper {
         }
         SpannableStringBuilder ssb = new SpannableStringBuilder(rawSteps);
         Matcher matcher = STEP_HIGHLIGHT_PATTERN.matcher(rawSteps);
-        int softBg = ColorUtils.setAlphaComponent(highlightBgColor, 55);
+        int softBg = ColorUtils.setAlphaComponent(highlightBgColor, 36);
         while (matcher.find()) {
             ssb.setSpan(new BackgroundColorSpan(softBg), matcher.start(), matcher.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ssb.setSpan(new android.text.style.ForegroundColorSpan(highlightBgColor), matcher.start(), matcher.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             ssb.setSpan(new StyleSpan(Typeface.BOLD), matcher.start(), matcher.end(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         return ssb;

@@ -1018,5 +1018,44 @@
     <string name="empty_source_filtered_subtitle">%1$s मधून कोणतीही पाककृती तुमच्या सध्याच्या फिल्टरशी जुळत नाही. फिल्टर साफ करा किंवा स्रोत बदला.</string>
     <string name="a11y_filter_selected">निवडलेले</string>
     <string name="a11y_filter_not_selected">निवडलेले नाही</string>
+
+    <string name="smart_lab_title">स्मार्ट लॅब (28 वैशिष्ट्ये)</string>
+    <string name="smart_lab_parallel_schedule">समांतर टप्पा वेळापत्रक</string>
+    <string name="smart_lab_env_adjust">उंची आणि आर्द्रता समायोजन</string>
+    <string name="smart_lab_heat_doneness">आच आणि शिजण्याचे संकेत</string>
+    <string name="smart_lab_leftover_safety">उरलेल्या अन्नाची काळजी</string>
+    <string name="smart_lab_preheat_guide">भांडी प्रीहीट आणि तेल मार्गदर्शक</string>
+    <string name="smart_lab_satiety_gl">तृप्ती आणि ग्लायसेमिक लोड</string>
+    <string name="smart_lab_sodium_oil">सोडियम आणि लपलेले तेल तपासणी</string>
+    <string name="smart_lab_household_profiles">कुटुंब पसंती बदल</string>
+    <string name="smart_lab_prereq_outliers">सुटलेले साहित्य आणि प्रमाण तपासणी</string>
+    <string name="smart_lab_glossary">बहुभाषिक स्वयंपाक शब्दकोश</string>
+    <string name="smart_lab_auto_fill">मॅक्रो बजेट ऑटो फिलर</string>
+    <string name="smart_lab_zero_decision_week">7 दिवसांचा मेनू तयार करा</string>
+    <string name="smart_lab_protein_diversity">साप्ताहिक प्रथिने विविधता</string>
+    <string name="smart_lab_festival_filter">उपवास आणि सण मेनू फिल्टर</string>
+    <string name="smart_lab_carryover">एकदा शिजवा, दोनदा खा</string>
+    <string name="smart_lab_overnight_prep">रात्रीची पूर्वतयारी आठवण</string>
+    <string name="smart_lab_hydration_cue">पाणी आणि फायबर संतुलन</string>
+    <string name="smart_lab_taste_drift">चव बदल रडार</string>
+    <string name="smart_lab_meal_note_log">जेवण नोंदणीतून मॅक्रो गणना</string>
+    <string name="smart_lab_vault_health">रेसिपी संग्रह आरोग्य तपासणी</string>
+    <string name="smart_lab_nl_qa">रेसिपी संग्रहाला विचारा</string>
+    <string name="smart_lab_pantry_health">पॅन्ट्री आरोग्य गुण</string>
+    <string name="smart_lab_pack_optimizer">पॅक आकार सल्लागार</string>
+    <string name="smart_lab_reorder_lead">खरेदी दिवस रीऑर्डर तपासणी</string>
+    <string name="smart_lab_hint_elevation">उंची मीटरमध्ये (उदा. 1500)</string>
+    <string name="smart_lab_btn_humid">दमट</string>
+    <string name="smart_lab_btn_dry">कोरडे</string>
+    <string name="smart_lab_profiles_ok">या पदार्थासाठी विशेष बदलाची गरज नाही.</string>
+    <string name="smart_lab_checks_clean">सर्व साहित्य आणि प्रमाण योग्य दिसत आहेत.</string>
+    <string name="smart_lab_none_found">सध्या कोणतेही परिणाम सापडले नाहीत.</string>
+    <string name="smart_lab_hint_meal_note">उदा. 2 बटाटा पराठा आणि दही</string>
+    <string name="smart_lab_hint_nl_qa">उदा. झटपट हाय प्रोटीन पनीर</string>
+    <string name="smart_lab_cue_heat">आच: %1$s</string>
+    <string name="smart_lab_cue_glossary">शब्दकोश: %1$s</string>
+    <string name="smart_lab_cue_chapter">प्रकरणे (%1$d)</string>
+    <string name="smart_lab_chapters_title">प्रकरणावर जा</string>
+    <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 </resources>
 
