@@ -100,27 +100,41 @@ public final class AdaptiveGuidanceAndCookingEngine {
 
             int startAt;
             String lane;
+            boolean isTruePrep = containsAny(lower, Arrays.asList(
+                    "chop", "dice", "slice", "mince", "peel", "grate", "whisk", "measure", "rinse", "prep"));
             if (isPassive) {
                 startAt = Math.max(activeClock, passiveEnd);
                 passiveEnd = startAt + duration;
                 lane = "Passive (hands free)";
             } else {
-                // Allow active prep to overlap while a long passive step runs on another burner/counter.
-                if (passiveEnd > activeClock + 1) {
+                // Only overlap independent prep steps while a passive soak/simmer/bake waits.
+                if (isTruePrep && passiveEnd > activeClock + 1) {
                     startAt = activeClock;
                     lane = "Active (overlap during wait)";
                 } else {
-                    startAt = Math.max(activeClock, 0);
+                    startAt = Math.max(activeClock, passiveEnd);
                     lane = "Active";
                 }
                 activeClock = startAt + duration;
             }
             parallelMax = Math.max(parallelMax, startAt + duration);
-            String shortSummary = raw.length() > 70 ? raw.substring(0, 67).trim() + "…" : raw;
+            String stripped = stripLeadingStepNumber(raw);
+            String shortSummary = stripped.length() > 70 ? stripped.substring(0, 67).trim() + "…" : stripped;
             out.add(new ScheduledStep(i + 1, shortSummary, isPassive, startAt, duration, lane));
         }
 
         return new ParallelSchedule(out, serialTotal, parallelMax);
+    }
+
+    private static String stripLeadingStepNumber(String raw) {
+        int i = 0;
+        while (i < raw.length() && Character.isDigit(raw.charAt(i))) {
+            i++;
+        }
+        if (i > 0 && i < raw.length() && (raw.charAt(i) == '.' || raw.charAt(i) == ')')) {
+            return raw.substring(i + 1).trim();
+        }
+        return raw;
     }
 
     public static final class EnvironmentAdjustment {
