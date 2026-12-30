@@ -277,6 +277,12 @@
         <item quantity="one">Matched %1$d item from Pantry!</item>
         <item quantity="other">Matched %1$d items from Pantry!</item>
     </plurals>
+    <string name="action_clear_expired_pantry">Clear Expired Pantry Items</string>
+    <string name="toast_no_expired_pantry_items">No expired items in pantry</string>
+    <plurals name="toast_cleared_expired_pantry_plurals">
+        <item quantity="one">Cleared %1$d expired item from pantry</item>
+        <item quantity="other">Cleared %1$d expired items from pantry</item>
+    </plurals>
     <string name="dialog_manage_pantry_title">Manage Pantry Staples</string>
     <string name="action_import_from_bill">Import from bill</string>
     <string name="action_what_can_i_cook">What can I cook?</string>
