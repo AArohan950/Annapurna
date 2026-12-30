@@ -977,8 +977,8 @@ public class BackupHelper {
                     JSONObject obj = mealPlansArray.getJSONObject(i);
                     String day = obj.optString("dayOfWeek", "").trim();
                     String mealType = obj.optString("mealType", "").trim();
-                    String weekStartDate = obj.optString(
-                            "weekStartDate", MealPlanWeekUtil.getCurrentWeekStartDate()).trim();
+                    String weekStartDate = MealPlanWeekUtil.normalizeWeekStartDate(obj.optString(
+                            "weekStartDate", ""));
                     String recipeName = obj.optString("recipeName", "").trim();
                     int recipeId = obj.optInt("recipeId", 0);
                     if (!day.isEmpty() && !mealType.isEmpty() && !recipeName.isEmpty()
