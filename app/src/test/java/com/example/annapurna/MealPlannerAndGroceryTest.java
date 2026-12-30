@@ -57,6 +57,7 @@ public class MealPlannerAndGroceryTest {
     public void testMealPlanEntityCreation() {
         MealPlanEntity plan = new MealPlanEntity("Monday", "Breakfast", 10, "Poha");
         assertEquals("Monday", plan.getDayOfWeek());
+        assertEquals(MealPlanWeekUtil.getCurrentWeekStartDate(), plan.getWeekStartDate());
         assertEquals("Breakfast", plan.getMealType());
         assertEquals(10, plan.getRecipeId());
         assertEquals("Poha", plan.getRecipeName());
