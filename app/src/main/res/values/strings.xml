@@ -629,7 +629,7 @@
     <string name="share_qr_dialog_message">Scan this QR code with any phone camera to download Annapurna directly.</string>
     <string name="btn_close">Close</string>
     <string name="dialog_import_failed_title">Could Not Restore Backup</string>
-    <string name="dialog_import_failed_message">The selected file appears empty, corrupted, or in an unsupported format. Please pick a valid Annapurna JSON or ZIP backup and try again.</string>
+    <string name="dialog_import_failed_message">This backup is empty, damaged, or incomplete. Your data is unchanged. Choose a valid Annapurna JSON or ZIP backup and try again.</string>
     <string name="dialog_notification_rationale_title">Allow Notifications</string>
     <string name="dialog_notification_rationale_message">Annapurna uses notifications only for cooking timers, pantry expiry alerts, and backup reminders you choose to turn on.</string>
     <string name="action_allow">Allow</string>
