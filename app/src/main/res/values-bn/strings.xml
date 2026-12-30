@@ -1115,5 +1115,8 @@
     <string name="gym_phase_maintain">মেইনটেইন</string>
     <string name="gym_phase_bulk">বাল্ক</string>
     <string name="gym_phase_recomp">রিকম্প</string>
+    <string name="action_add_recipes">রেসিপি যোগ করুন</string>
+    <string name="empty_label_title">এখানে এখনও কোনো রেসিপি নেই</string>
+    <string name="empty_label_subtitle">রেসিপি এখানে দেখতে সেগুলো এই লেবেলে যোগ করুন।</string>
 </resources>
 

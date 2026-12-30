@@ -1114,5 +1114,8 @@
     <string name="gym_phase_maintain">મેન્ટેન</string>
     <string name="gym_phase_bulk">બલ્ક</string>
     <string name="gym_phase_recomp">રિકોમ્પ</string>
+    <string name="action_add_recipes">રેસિપી ઉમેરો</string>
+    <string name="empty_label_title">અહીં હજી કોઈ રેસિપી નથી</string>
+    <string name="empty_label_subtitle">રેસિપી અહીં જોવા માટે તેને આ લેબલમાં ઉમેરો.</string>
 </resources>
 

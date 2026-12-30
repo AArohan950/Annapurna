@@ -46,6 +46,7 @@ public class RecipeViewModel extends AndroidViewModel {
     }
     public void createLabel(String name) { repository.createLabel(name); }
     public void renameLabel(int labelId, String name) { repository.renameLabel(labelId, name); }
+    public void addRecipesToLabel(int labelId, List<Integer> recipeIds) {repository.addRecipesToLabel(labelId, recipeIds);}
     public void deleteLabel(int labelId) { repository.deleteLabel(labelId); }
     public void insertWithLabels(RecipeEntity recipe, List<String> labelNames) {
         repository.insertWithLabels(recipe, labelNames);

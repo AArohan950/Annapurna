@@ -115,6 +115,15 @@ public class RecipeRepository {
             }
         }));
     }
+    /** Assigns existing recipes to a label, keeping their other labels. */
+    public void addRecipesToLabel(int labelId, List<Integer> recipeIds) {
+        if (labelId <= 0 || recipeIds.isEmpty()) return;
+        List<RecipeLabelCrossRef> refs = new ArrayList<>();
+        for (int recipeId : recipeIds) {
+            refs.add(new RecipeLabelCrossRef(recipeId, labelId));
+        }
+        executorService.execute(() -> labelDao.insertCrossRefs(refs));
+    }
 
     /** Removes a label and its assignments; recipes themselves are kept. */
     public void deleteLabel(int labelId) {

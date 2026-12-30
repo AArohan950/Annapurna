@@ -1115,5 +1115,8 @@
     <string name="gym_phase_maintain">பராமரிப்பு</string>
     <string name="gym_phase_bulk">பல்க்</string>
     <string name="gym_phase_recomp">ரீகாம்ப்</string>
+    <string name="action_add_recipes">ரெசிபிகளைச் சேர்</string>
+    <string name="empty_label_title">இங்கே இன்னும் ரெசிபிகள் இல்லை</string>
+    <string name="empty_label_subtitle">ரெசிபிகளை இங்கே காண, அவற்றை இந்த லேபிளில் சேர்க்கவும்.</string>
 </resources>
 

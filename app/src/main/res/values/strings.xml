@@ -1113,5 +1113,8 @@
     <string name="gym_phase_maintain">Maintain</string>
     <string name="gym_phase_bulk">Bulk</string>
     <string name="gym_phase_recomp">Recomp</string>
+    <string name="action_add_recipes">Add recipes</string>
+    <string name="empty_label_title">No recipes here yet</string>
+    <string name="empty_label_subtitle">Add recipes to this label to see them here.</string>
 </resources>
 
