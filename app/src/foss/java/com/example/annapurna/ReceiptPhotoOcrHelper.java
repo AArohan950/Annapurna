@@ -4,6 +4,7 @@
 package com.example.annapurna;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.net.Uri;
 
 import java.util.concurrent.Executor;
@@ -15,9 +16,34 @@ import java.util.concurrent.Executor;
  */
 public final class ReceiptPhotoOcrHelper {
 
+    public static final class OcrScanResult {
+        public final String text;
+        public final int lineCount;
+        public final int rotationApplied;
+        public final boolean usedFallbackPass;
+        public final Bitmap previewBitmap;
+
+        public OcrScanResult(
+                String text,
+                int lineCount,
+                int rotationApplied,
+                boolean usedFallbackPass,
+                Bitmap previewBitmap) {
+            this.text = text != null ? text : "";
+            this.lineCount = lineCount;
+            this.rotationApplied = rotationApplied;
+            this.usedFallbackPass = usedFallbackPass;
+            this.previewBitmap = previewBitmap;
+        }
+    }
+
     public interface Callback {
         void onTextRecognized(String rawText);
         void onError(Exception error);
+
+        default void onScanCompleted(OcrScanResult result) {
+            onTextRecognized(result != null ? result.text : "");
+        }
     }
 
     private ReceiptPhotoOcrHelper() {

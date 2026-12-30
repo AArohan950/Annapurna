@@ -41,7 +41,7 @@
 
 <br />
 
-* **Direct Universal APK:** [Download Latest APK (v2.18.0)](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna.apk) | [Latest Release Notes](https://github.com/ShashankS1011/Annapurna/releases/latest) | [All Releases](https://github.com/ShashankS1011/Annapurna/releases)
+* **Direct Universal APK:** [Download Latest APK (v2.18.0)](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna.apk) | [Tracker Free FOSS APK](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna-foss.apk) | [Latest Release Notes](https://github.com/ShashankS1011/Annapurna/releases/latest) | [All Releases](https://github.com/ShashankS1011/Annapurna/releases)
 * **1-Tap Auto-Update with [Obtainium](https://obtainium.imranr.dev/):** Tap [Add to Obtainium](obtainium://app?r=https://github.com/ShashankS1011/Annapurna) on your phone or paste `https://github.com/ShashankS1011/Annapurna` to receive automatic release updates directly.
 
 ---
@@ -154,7 +154,9 @@ graph TD
 * **Portable ZIP & Single Recipe JSON Export:** Export and import full backups as portable `.zip` archives or lightweight single recipe `.json` files (`BackupHelper.exportSingleRecipeToJson`), plus SQLite WAL maintenance (`AppDatabase.performDatabaseMaintenance`) and `network_security_config.xml` cleartext HTTPS protection.
 * **Grouped Kitchen Tools, Hands Free Cooking & Smart Helpers:** Access grouped `Cooking and prep`, `Nutrition and wellness`, and `Share and export` tools (`KitchenToolsDialogHelper`) by long pressing the cooking mode button, including substitute lookup, pressure cooker whistle counter, tadka order guide, unit converter, balanced plate and dietary audit, portion intake calculator, hydration tracker, step appliance notes, shareable PNG recipe cards, Markdown YAML export, and mini cookbook PDF printing. Cooking Mode also supports hardware volume button step navigation and proximity wave advance.
 * **Quick Entry, Smart Shopping & Weekly Planning:** `AddRecipeActivity` includes a quick unit chips bar (`cup`, `tbsp`, `tsp`, `katori`, `g`, `ml`, `pinch`) and near duplicate warnings before saving. `GroceryListActivity` supports multi shop splitting and bulk buy price comparison (`GroceryToolsDialogHelper`), `MealPlannerActivity` supports `.ics` calendar export, weekly nutrition summaries, one day shifting, and Undo after clearing the week (`MealPlannerToolsDialogHelper`), and `MainActivity` registers dynamic `Tonight Dinner` launcher shortcuts.
-* **Localized Starter Recipes & 6 Localized Languages:** Load curated family starter recipes with duplicate protection directly from Settings in your active app language, with full **English**, **Hindi** (`values-hi`), **Marathi** (`values-mr`), **Gujarati** (`values-gu`), **Tamil** (`values-ta`), and **Bengali** (`values-bn`) UI & TTS support (`LanguageHelper`, `TtsLanguageHelper`), 433 JVM unit tests, 50 pre-commit master audit scripts, Android 12+ SplashScreen API, Edge-to-Edge insets, and 24dp Material vector icons throughout.
+* **Smart Lab (28 Offline Features):** Parallel step scheduling, altitude and humidity adjustments, heat zone and doneness cues inside Cooking Mode, leftover cooling safety, cookware preheat guides, satiety and glycemic load estimates, sodium and hidden oil detection, household preference tweaks, outlier checks, and a multilingual kitchen glossary (`SmartLabDialogHelper`).
+* **Gym & Fitness Companion (36 Offline Features):** Protein efficiency per 100 kcal ranking, Indian protein cost per 10 g, leucine trigger estimate, Cut, Maintain, Bulk, and Recomp phase targets with custom Canvas macro target rings (`MacroTargetRingsView`), training day carb cycling, pre/post/pre-bed meal finders, batch prep box labels, cooked pot weight splitting, standalone prep bowls, oil spray mode, vegetarian protein combos, 25 g swap table, homemade paneer yield calculator, supplement checklist, workout hydration, 7-day bodyweight average, adaptive TDEE estimator, and one-tap lifter grocery staples (`GymCompanionDialogHelper`).
+* **Localized Starter Recipes & 6 Localized Languages:** Load curated family starter recipes with duplicate protection directly from Settings in your active app language, with full **English**, **Hindi** (`values-hi`), **Marathi** (`values-mr`), **Gujarati** (`values-gu`), **Tamil** (`values-ta`), and **Bengali** (`values-bn`) UI & TTS support (`LanguageHelper`, `TtsLanguageHelper`), 491 JVM unit tests, 976 strings and 22 plurals synced across all 6 locales, 50 pre-commit master audit scripts, Android 12+ SplashScreen API, Edge-to-Edge insets, and 24dp Material vector icons throughout.
 
 ---
 
@@ -163,7 +165,7 @@ graph TD
 ```
 Annapurna/
 ├── app/
-│   ├── schemas/com.example.annapurna.AppDatabase/   # Exported Room schemas (v5-v9)
+│   ├── schemas/com.example.annapurna.AppDatabase/   # Exported Room schemas (v5-v12)
 │   └── src/
 │       ├── main/
 │       │   ├── java/com/example/annapurna/
@@ -221,7 +223,7 @@ Annapurna/
 │       │       ├── values-gu/                      # Gujarati translations & plurals
 │       │       ├── values-ta/                      # Tamil translations & plurals
 │       │       └── values-bn/                      # Bengali translations & plurals
-│       ├── test/                                   # Local JVM & Robolectric unit tests (460+ tests)
+│       ├── test/                                   # Local JVM & Robolectric unit tests (491 tests)
 │       └── androidTest/                            # Instrumented Room, Backup, WebParser & Espresso UI tests
 ├── docs/                                           # Demo media, HD banners, theme palette & technical notes
 ├── .github/
@@ -254,7 +256,7 @@ Annapurna/
 git clone https://github.com/ShashankS1011/Annapurna.git
 cd Annapurna
 
-# Run local JVM unit tests (460+ tests)
+# Run local JVM unit tests (491 tests)
 ./gradlew testDebugUnitTest
 
 # Run Android Lint checks
