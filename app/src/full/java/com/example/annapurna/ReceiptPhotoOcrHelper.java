@@ -8,11 +8,11 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
-import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
-import android.graphics.Matrix;
 import android.graphics.Paint;
+import android.graphics.Point;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.media.ExifInterface;
 import android.net.Uri;
 
@@ -22,23 +22,58 @@ import com.google.mlkit.vision.text.TextRecognition;
 import com.google.mlkit.vision.text.TextRecognizer;
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Fully offline receipt and bill photo OCR helper backed by bundled ML Kit
- * Text Recognition. Applies EXIF auto rotation, OOM safe downsampling up to
- * 2048 px, high contrast grayscale preprocessing, spatial row reconstruction
- * for two column receipts, and a multi pass fallback on the original rotated
- * image when the enhanced pass returns weak text.
+ * Fully offline receipt, bill, and PDF invoice OCR helper backed by bundled
+ * ML Kit Text Recognition. Supports EXIF plus manual rotation, normalized
+ * cropping, local shadow removal, contrast level presets, exposure/blur/tilt
+ * diagnostics, cancellation tokens, spatial multi column row reconstruction,
+ * persistent preview file storage, and multi page PDF rendering.
  */
 @SuppressLint("ExifInterface") // API 24+ InputStream overload; avoids adding new AndroidX dependency
 public final class ReceiptPhotoOcrHelper {
 
     private static final int MAX_DIMENSION_PX = 2048;
     private static final int MIN_DIMENSION_PX = 80;
+    private static final int MAX_PDF_PAGES = 3;
+
+    /** Configurable scan pipeline options for re scanning or crop/rotate passes. */
+    public static final class ScanOptions {
+        public final int extraRotationDegrees;
+        public final ReceiptImageProcessorUtil.ContrastPreset contrastPreset;
+        public final boolean removeShadows;
+        public final RectF cropRect;
+        public final AtomicBoolean cancelled;
+
+        public ScanOptions() {
+            this(0, ReceiptImageProcessorUtil.ContrastPreset.MEDIUM, false, null, null);
+        }
+
+        public ScanOptions(
+                int extraRotationDegrees,
+                ReceiptImageProcessorUtil.ContrastPreset contrastPreset,
+                boolean removeShadows,
+                RectF cropRect,
+                AtomicBoolean cancelled) {
+            this.extraRotationDegrees = extraRotationDegrees;
+            this.contrastPreset = contrastPreset != null
+                    ? contrastPreset : ReceiptImageProcessorUtil.ContrastPreset.MEDIUM;
+            this.removeShadows = removeShadows;
+            this.cropRect = cropRect;
+            this.cancelled = cancelled;
+        }
+
+        public boolean isCancelled() {
+            return cancelled != null && cancelled.get();
+        }
+    }
 
     /** Diagnostic metadata returned alongside recognized receipt text. */
     public static final class OcrScanResult {
@@ -47,6 +82,10 @@ public final class ReceiptPhotoOcrHelper {
         public final int rotationApplied;
         public final boolean usedFallbackPass;
         public final Bitmap previewBitmap;
+        public final String previewFilePath;
+        public final ReceiptImageProcessorUtil.ImageQualityReport qualityReport;
+        public final double tiltDegrees;
+        public final int pagesProcessed;
 
         public OcrScanResult(
                 String text,
@@ -54,11 +93,28 @@ public final class ReceiptPhotoOcrHelper {
                 int rotationApplied,
                 boolean usedFallbackPass,
                 Bitmap previewBitmap) {
+            this(text, lineCount, rotationApplied, usedFallbackPass, previewBitmap, null, null, 0.0, 1);
+        }
+
+        public OcrScanResult(
+                String text,
+                int lineCount,
+                int rotationApplied,
+                boolean usedFallbackPass,
+                Bitmap previewBitmap,
+                String previewFilePath,
+                ReceiptImageProcessorUtil.ImageQualityReport qualityReport,
+                double tiltDegrees,
+                int pagesProcessed) {
             this.text = text != null ? text : "";
             this.lineCount = lineCount;
             this.rotationApplied = rotationApplied;
             this.usedFallbackPass = usedFallbackPass;
             this.previewBitmap = previewBitmap;
+            this.previewFilePath = previewFilePath;
+            this.qualityReport = qualityReport;
+            this.tiltDegrees = tiltDegrees;
+            this.pagesProcessed = Math.max(1, pagesProcessed);
         }
     }
 
@@ -74,60 +130,172 @@ public final class ReceiptPhotoOcrHelper {
     private ReceiptPhotoOcrHelper() {
     }
 
-    /** Loads, rotates, enhances, and recognizes text from a receipt image Uri off the main thread. */
     public static void recognizeTextFromUri(
             Context context, Uri imageUri, Executor executor, Callback callback) {
+        recognizeTextFromUri(context, imageUri, new ScanOptions(), executor, callback);
+    }
+
+    /** Loads, rotates, crops, enhances, checks quality, and runs OCR off the main thread. */
+    public static void recognizeTextFromUri(
+            Context context,
+            Uri imageUri,
+            ScanOptions options,
+            Executor executor,
+            Callback callback) {
         if (context == null || imageUri == null || callback == null) return;
+        final ScanOptions opts = options != null ? options : new ScanOptions();
         Context appCtx = context.getApplicationContext();
         executor.execute(() -> {
             Bitmap original = null;
             Bitmap rotated = null;
+            Bitmap cropped = null;
             Bitmap enhanced = null;
             try {
-                int rotationDegrees = readExifRotationDegrees(appCtx, imageUri);
+                if (opts.isCancelled()) return;
+                int exifDeg = readExifRotationDegrees(appCtx, imageUri);
+                int totalDeg = (exifDeg + opts.extraRotationDegrees) % 360;
+
                 original = decodeDownsampledBitmap(appCtx, imageUri, MAX_DIMENSION_PX);
                 if (original == null) {
                     callback.onError(new IllegalStateException("Could not decode image"));
                     return;
                 }
                 if (original.getWidth() < MIN_DIMENSION_PX || original.getHeight() < MIN_DIMENSION_PX) {
-                    original.recycle();
+                    safeRecycle(original);
                     original = null;
                     callback.onError(new IllegalArgumentException("Image resolution too small for receipt OCR"));
                     return;
                 }
-
-                rotated = rotateBitmapIfNeeded(original, rotationDegrees);
-                if (rotated != original) {
-                    original.recycle();
+                if (opts.isCancelled()) {
+                    safeRecycle(original);
+                    return;
                 }
+
+                rotated = ReceiptImageProcessorUtil.rotateDegrees(original, totalDeg);
+                if (rotated != original) safeRecycle(original);
                 original = null;
 
-                enhanced = applyAdaptiveContrastFilter(rotated);
-                Bitmap previewThumb = createPreviewThumbnail(rotated, 360);
-
-                final Bitmap enhancedRef = enhanced;
-                final Bitmap rotatedRef = rotated;
-                final int appliedRotation = rotationDegrees;
-                enhanced = null;
+                cropped = opts.cropRect != null
+                        ? ReceiptImageProcessorUtil.cropNormalized(rotated, opts.cropRect)
+                        : rotated;
+                if (cropped != rotated) safeRecycle(rotated);
                 rotated = null;
 
+                ReceiptImageProcessorUtil.ImageQualityReport quality =
+                        ReceiptImageProcessorUtil.analyzeQuality(cropped);
+
+                Bitmap shadowLifted = opts.removeShadows
+                        ? ReceiptImageProcessorUtil.removeShadows(cropped)
+                        : cropped;
+                enhanced = applyContrastPreset(shadowLifted, opts.contrastPreset);
+                if (shadowLifted != cropped) safeRecycle(shadowLifted);
+
+                Bitmap previewThumb = createPreviewThumbnail(cropped, 420);
+                String previewPath = savePreviewThumbnail(appCtx, previewThumb);
+
+                if (opts.isCancelled()) {
+                    safeRecycle(cropped);
+                    safeRecycle(enhanced);
+                    safeRecycle(previewThumb);
+                    return;
+                }
+
+                final Bitmap enhancedRef = enhanced;
+                final Bitmap fallbackRef = cropped;
+                enhanced = null;
+                cropped = null;
+
                 TextRecognizer recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
-                runPass(recognizer, enhancedRef, false, appliedRotation, rotatedRef, previewThumb, callback);
+                runPass(recognizer, enhancedRef, false, totalDeg, fallbackRef,
+                        previewThumb, previewPath, quality, opts, callback);
             } catch (OutOfMemoryError oom) {
-                AppLog.warn("ReceiptOcr", "OOM while preparing receipt image, retrying smaller", oom);
+                AppLog.warn("ReceiptOcr", "OOM preparing receipt image, retrying smaller", oom);
                 safeRecycle(original);
                 safeRecycle(rotated);
+                safeRecycle(cropped);
                 safeRecycle(enhanced);
-                trySmallRetry(appCtx, imageUri, callback);
+                trySmallRetry(appCtx, imageUri, opts, callback);
             } catch (Exception e) {
                 AppLog.warn("ReceiptOcr", "Failed preparing receipt image for OCR", e);
                 safeRecycle(original);
                 safeRecycle(rotated);
+                safeRecycle(cropped);
                 safeRecycle(enhanced);
                 callback.onError(e);
             }
         });
+    }
+
+    /** #7 Renders digital PDF invoice pages via PdfRenderer and runs offline OCR across pages. */
+    public static void recognizePdfFromUri(
+            Context context,
+            Uri pdfUri,
+            ScanOptions options,
+            Executor executor,
+            Callback callback) {
+        if (context == null || pdfUri == null || callback == null) return;
+        final ScanOptions opts = options != null ? options : new ScanOptions();
+        Context appCtx = context.getApplicationContext();
+        executor.execute(() -> {
+            List<Bitmap> pages = ReceiptImageProcessorUtil.renderPdfPagesForOcr(
+                    appCtx, pdfUri, MAX_PDF_PAGES, 1800);
+            if (pages.isEmpty()) {
+                callback.onError(new IllegalStateException("Could not render PDF invoice"));
+                return;
+            }
+            if (opts.isCancelled()) {
+                for (Bitmap p : pages) safeRecycle(p);
+                return;
+            }
+            Bitmap previewThumb = createPreviewThumbnail(pages.get(0), 420);
+            String previewPath = savePreviewThumbnail(appCtx, previewThumb);
+            TextRecognizer recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
+            runPdfPageSequence(recognizer, pages, 0, new StringBuilder(), 0,
+                    previewThumb, previewPath, opts, callback);
+        });
+    }
+
+    private static void runPdfPageSequence(
+            TextRecognizer recognizer,
+            List<Bitmap> pages,
+            int index,
+            StringBuilder combinedText,
+            int totalLines,
+            Bitmap previewThumb,
+            String previewPath,
+            ScanOptions opts,
+            Callback callback) {
+        if (opts.isCancelled()) {
+            for (int i = index; i < pages.size(); i++) safeRecycle(pages.get(i));
+            safeRecycle(previewThumb);
+            recognizer.close();
+            return;
+        }
+        if (index >= pages.size()) {
+            recognizer.close();
+            callback.onScanCompleted(new OcrScanResult(
+                    combinedText.toString(), totalLines, 0, false,
+                    previewThumb, previewPath, null, 0.0, pages.size()));
+            return;
+        }
+        Bitmap pageBmp = pages.get(index);
+        recognizer.process(InputImage.fromBitmap(pageBmp, 0))
+                .addOnSuccessListener(result -> {
+                    String pageText = reconstructTextFromMlKit(result);
+                    if (combinedText.length() > 0 && !pageText.isEmpty()) {
+                        combinedText.append('\n');
+                    }
+                    combinedText.append(pageText);
+                    int nextLines = totalLines + countLines(result);
+                    safeRecycle(pageBmp);
+                    runPdfPageSequence(recognizer, pages, index + 1, combinedText, nextLines,
+                            previewThumb, previewPath, opts, callback);
+                })
+                .addOnFailureListener(err -> {
+                    safeRecycle(pageBmp);
+                    runPdfPageSequence(recognizer, pages, index + 1, combinedText, totalLines,
+                            previewThumb, previewPath, opts, callback);
+                });
     }
 
     private static void runPass(
@@ -137,18 +305,37 @@ public final class ReceiptPhotoOcrHelper {
             int rotationApplied,
             Bitmap fallbackBitmap,
             Bitmap previewThumb,
+            String previewPath,
+            ReceiptImageProcessorUtil.ImageQualityReport quality,
+            ScanOptions opts,
             Callback callback) {
+        if (opts.isCancelled()) {
+            safeRecycle(bitmap);
+            safeRecycle(fallbackBitmap);
+            safeRecycle(previewThumb);
+            recognizer.close();
+            return;
+        }
         InputImage inputImage = InputImage.fromBitmap(bitmap, 0);
         recognizer.process(inputImage)
                 .addOnSuccessListener(result -> {
+                    if (opts.isCancelled()) {
+                        safeRecycle(bitmap);
+                        safeRecycle(fallbackBitmap);
+                        safeRecycle(previewThumb);
+                        recognizer.close();
+                        return;
+                    }
                     String reconstructed = reconstructTextFromMlKit(result);
                     int lineCount = countLines(result);
+                    double tilt = estimateTiltFromMlKit(result);
                     int parsedCount = BillTextParserUtil.parseBillText(reconstructed).size();
 
                     if (!isFallback && fallbackBitmap != null
                             && ReceiptOcrEnhancerUtil.isWeakOcrText(reconstructed, parsedCount)) {
                         safeRecycle(bitmap);
-                        runPass(recognizer, fallbackBitmap, true, rotationApplied, null, previewThumb, callback);
+                        runPass(recognizer, fallbackBitmap, true, rotationApplied, null,
+                                previewThumb, previewPath, quality, opts, callback);
                         return;
                     }
 
@@ -156,13 +343,15 @@ public final class ReceiptPhotoOcrHelper {
                     safeRecycle(fallbackBitmap);
                     recognizer.close();
                     callback.onScanCompleted(new OcrScanResult(
-                            reconstructed, lineCount, rotationApplied, isFallback, previewThumb));
+                            reconstructed, lineCount, rotationApplied, isFallback,
+                            previewThumb, previewPath, quality, tilt, 1));
                 })
                 .addOnFailureListener(err -> {
-                    AppLog.warn("ReceiptOcr", "ML Kit text recognition failed (fallback=" + isFallback + ")", err);
+                    AppLog.warn("ReceiptOcr", "ML Kit recognition failed (fallback=" + isFallback + ")", err);
                     safeRecycle(bitmap);
-                    if (!isFallback && fallbackBitmap != null) {
-                        runPass(recognizer, fallbackBitmap, true, rotationApplied, null, previewThumb, callback);
+                    if (!isFallback && fallbackBitmap != null && !opts.isCancelled()) {
+                        runPass(recognizer, fallbackBitmap, true, rotationApplied, null,
+                                previewThumb, previewPath, quality, opts, callback);
                         return;
                     }
                     safeRecycle(fallbackBitmap);
@@ -172,7 +361,8 @@ public final class ReceiptPhotoOcrHelper {
                 });
     }
 
-    private static void trySmallRetry(Context context, Uri uri, Callback callback) {
+    private static void trySmallRetry(
+            Context context, Uri uri, ScanOptions opts, Callback callback) {
         Bitmap small = null;
         try {
             small = decodeDownsampledBitmap(context, uri, 1024);
@@ -181,9 +371,9 @@ public final class ReceiptPhotoOcrHelper {
                 return;
             }
             Bitmap preview = createPreviewThumbnail(small, 320);
+            String previewPath = savePreviewThumbnail(context, preview);
             TextRecognizer recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
-            runPass(recognizer, small, true, 0, null, preview, callback);
-            small = null;
+            runPass(recognizer, small, true, 0, null, preview, previewPath, null, opts, callback);
         } catch (Exception e) {
             safeRecycle(small);
             callback.onError(e);
@@ -197,17 +387,31 @@ public final class ReceiptPhotoOcrHelper {
             for (Text.Line line : block.getLines()) {
                 Rect box = line.getBoundingBox();
                 String txt = line.getText();
-                if (box != null && txt != null && !txt.trim().isEmpty()) {
+                if (box != null && !txt.trim().isEmpty()) {
                     positioned.add(new ReceiptOcrEnhancerUtil.PositionedLine(
                             txt, box.left, box.top, box.right, box.bottom));
                 }
             }
         }
         String spatial = ReceiptOcrEnhancerUtil.reconstructSpatialRows(positioned);
-        if (!spatial.isEmpty()) {
-            return spatial;
+        return !spatial.isEmpty() ? spatial : result.getText();
+    }
+
+    private static double estimateTiltFromMlKit(Text result) {
+        if (result == null) return 0.0;
+        List<double[]> angles = new ArrayList<>();
+        for (Text.TextBlock block : result.getTextBlocks()) {
+            for (Text.Line line : block.getLines()) {
+                Point[] corners = line.getCornerPoints();
+                if (corners != null && corners.length >= 2 && corners[0] != null && corners[1] != null) {
+                    angles.add(new double[] {
+                            ReceiptImageProcessorUtil.computeAngleDegrees(
+                                    corners[0].x, corners[0].y, corners[1].x, corners[1].y)
+                    });
+                }
+            }
         }
-        return result.getText() != null ? result.getText() : "";
+        return ReceiptImageProcessorUtil.estimateMedianTiltDegrees(angles);
     }
 
     private static int countLines(Text result) {
@@ -240,14 +444,6 @@ public final class ReceiptPhotoOcrHelper {
         }
     }
 
-    private static Bitmap rotateBitmapIfNeeded(Bitmap source, int degrees) {
-        if (degrees == 0) return source;
-        Matrix matrix = new Matrix();
-        matrix.postRotate(degrees);
-        return Bitmap.createBitmap(
-                source, 0, 0, source.getWidth(), source.getHeight(), matrix, true);
-    }
-
     private static Bitmap decodeDownsampledBitmap(Context context, Uri uri, int maxDim) throws Exception {
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
@@ -277,13 +473,14 @@ public final class ReceiptPhotoOcrHelper {
         return sample;
     }
 
-    private static Bitmap applyAdaptiveContrastFilter(Bitmap source) {
+    private static Bitmap applyContrastPreset(
+            Bitmap source, ReceiptImageProcessorUtil.ContrastPreset preset) {
         Bitmap out = Bitmap.createBitmap(
                 source.getWidth(), source.getHeight(), Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(out);
         Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
-        ColorMatrix base = RecipeCraftMediaAndDiffUtil.createScanContrastColorMatrix();
-        paint.setColorFilter(new ColorMatrixColorFilter(base));
+        paint.setColorFilter(new ColorMatrixColorFilter(
+                ReceiptImageProcessorUtil.createContrastMatrix(preset)));
         canvas.drawBitmap(source, 0f, 0f, paint);
         return out;
     }
@@ -299,6 +496,20 @@ public final class ReceiptPhotoOcrHelper {
         int tw = Math.max(1, Math.round(w * scale));
         int th = Math.max(1, Math.round(h * scale));
         return Bitmap.createScaledBitmap(source, tw, th, true);
+    }
+
+    private static String savePreviewThumbnail(Context context, Bitmap thumb) {
+        try {
+            File dir = new File(context.getCacheDir(), "shared_bundles");
+            if (!dir.exists() && !dir.mkdirs()) return null;
+            File out = new File(dir, "receipt_preview_last.jpg");
+            try (FileOutputStream fos = new FileOutputStream(out)) {
+                thumb.compress(Bitmap.CompressFormat.JPEG, 78, fos);
+            }
+            return out.getAbsolutePath();
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private static void safeRecycle(Bitmap bmp) {

@@ -1146,5 +1146,37 @@
     <string name="receipt_scan_clipboard_empty">क्लिपबोर्ड रिकामा आहे</string>
     <string name="receipt_scan_updated_existing_toast">%1$d नवीन जोडले, %2$d आधीच्या वस्तू अपडेट झाल्या</string>
     <string name="receipt_scan_raw_text_label">स्कॅन किंवा पेस्ट केलेला बिल मजकूर (संपादन करण्यायोग्य):</string>
+
+    <string name="receipt_scan_share_target">पावतीतून पँट्री जोडा</string>
+    <string name="receipt_pro_pick_pdf">PDF बिल</string>
+    <string name="receipt_pro_add_page">पान जोडा</string>
+    <string name="receipt_pro_rotate_90">90° फिरवा</string>
+    <string name="receipt_pro_crop">क्रॉप</string>
+    <string name="receipt_pro_contrast_format">कॉन्ट्रास्ट: %1$s</string>
+    <string name="receipt_pro_shadow_lift">सावली काढा</string>
+    <string name="receipt_pro_strip_brands">ब्रँड नावे काढा</string>
+    <string name="receipt_pro_add_item">+ वस्तू</string>
+    <string name="receipt_pro_remove">काढा</string>
+    <string name="receipt_pro_history">इतिहास</string>
+    <string name="receipt_pro_history_empty">अद्याप कोणताही मागील बिल स्कॅन नाही.</string>
+    <string name="receipt_pro_shelf_life">टिकाऊपणा</string>
+    <string name="receipt_pro_privacy_note">पूर्ण ऑफलाइन: पावतीचा फोटो फोनवरच राहतो व स्कॅननंतर हटवला जातो.</string>
+    <string name="receipt_pro_warn_dark">फोटो अंधारा दिसतोय. चांगल्या प्रकाशात घ्या.</string>
+    <string name="receipt_pro_warn_blur">फोटो थोडा धूसर आहे. प्रमाण काळजीपूर्वक तपासा.</string>
+    <string name="receipt_pro_warn_tilt">पावती तिरपी (~%1$.0f°) आहे. सरळ ठेवा.</string>
+    <string name="receipt_pro_warn_price">किंमत तपासा (₹%1$.0f)</string>
+    <string name="receipt_pro_filter_all">सर्व</string>
+    <string name="receipt_pro_filter_new">नवीन</string>
+    <string name="receipt_pro_filter_dup">पँट्रीत</string>
+    <string name="receipt_pro_filter_nonfood">अखाद्य</string>
+    <string name="receipt_pro_filter_check">तपासा</string>
+    <string name="receipt_pro_match_grocery_title">किराणा यादीतून टिक करा?</string>
+    <string name="receipt_pro_match_grocery_msg">%1$d जुळणाऱ्या किराणा वस्तू खरेदी केलेल्या चिन्हांकित करायच्या का?</string>
+    <string name="receipt_pro_undo_msg">%1$d पँट्री वस्तू जोडल्या</string>
+    <string name="receipt_pro_undo_btn">पूर्ववत</string>
+    <string name="receipt_pro_split_combo">कॉम्बो वेगळे करा</string>
+    <string name="receipt_pro_exp_detected">मुदत आढळली: %1$s</string>
+    <string name="receipt_pro_pages_format">%1$d पान(ने)</string>
+    <string name="receipt_pro_store_template">टेम्प्लेट: %1$s</string>
 </resources>
 

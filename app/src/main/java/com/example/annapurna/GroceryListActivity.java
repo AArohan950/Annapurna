@@ -74,6 +74,10 @@ public class GroceryListActivity extends BaseActivity {
     private Runnable pendingBillAddedCallback;
     private android.net.Uri pendingReceiptCameraUri;
     private java.io.File pendingReceiptCameraFile;
+    private android.net.Uri lastReceiptSourceUri;
+    private boolean pendingReceiptIsPdf = false;
+    private boolean pendingAddPageMode = false;
+    private List<BillTextParserUtil.ParsedBillItem> stitchedBillItems;
 
     private final ActivityResultLauncher<String> groceryCsvLauncher =
             registerForActivityResult(new ActivityResultContracts.CreateDocument("text/csv"), uri -> {
@@ -106,14 +110,28 @@ public class GroceryListActivity extends BaseActivity {
             receiptPhotoPickerLauncher = registerForActivityResult(
             new ActivityResultContracts.PickVisualMedia(), uri -> {
                 if (uri != null) {
-                    runReceiptOcrOnUri(uri, pendingBillAddedCallback);
+                    lastReceiptSourceUri = uri;
+                    pendingReceiptIsPdf = false;
+                    runReceiptOcrOnUri(uri, false, new ReceiptPhotoOcrHelper.ScanOptions(), pendingBillAddedCallback);
+                }
+            });
+
+    private final ActivityResultLauncher<String[]> receiptPdfPickerLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) {
+                    lastReceiptSourceUri = uri;
+                    pendingReceiptIsPdf = true;
+                    runReceiptOcrOnUri(uri, true, new ReceiptPhotoOcrHelper.ScanOptions(), pendingBillAddedCallback);
                 }
             });
 
     private final ActivityResultLauncher<android.net.Uri> receiptCameraLauncher =
             registerForActivityResult(new ActivityResultContracts.TakePicture(), success -> {
                 if (Boolean.TRUE.equals(success) && pendingReceiptCameraUri != null) {
-                    runReceiptOcrOnUri(pendingReceiptCameraUri, pendingBillAddedCallback);
+                    lastReceiptSourceUri = pendingReceiptCameraUri;
+                    pendingReceiptIsPdf = false;
+                    runReceiptOcrOnUri(pendingReceiptCameraUri, false,
+                            new ReceiptPhotoOcrHelper.ScanOptions(), pendingBillAddedCallback);
                 }
             });
 
@@ -202,6 +220,7 @@ public class GroceryListActivity extends BaseActivity {
                         () -> showImportBillToPantryDialog(() -> {})));
         binding.btnScanBillToPantry.setOnClickListener(v ->
                 showImportBillToPantryDialog(() -> {}));
+        handleIncomingReceiptShareIntent(getIntent());
         UiPolishHelper.applyHorizontalFadeEdge(binding.scrollQuickStaples);
         wireQuickStapleChip(binding.chipStapleMilk, getString(R.string.grocery_staple_milk));
         wireQuickStapleChip(binding.chipStapleOnions, getString(R.string.grocery_staple_onions));
@@ -846,11 +865,28 @@ public class GroceryListActivity extends BaseActivity {
                 .show();
     }
 
-    /** Parses pasted, photo scanned, or QR receipt text and adds selected items to pantry. */
+    /** Parses pasted, photo scanned, PDF, or QR receipt text and adds selected items to pantry. */
     private void showImportBillToPantryDialog(Runnable onAdded) {
         pendingBillAddedCallback = onAdded;
+        pendingAddPageMode = false;
+        stitchedBillItems = null;
         ReceiptScannerDialogHelper.showEntryDialog(
-                this, null, null, null, false, db, diskExecutor, buildScanActions(onAdded));
+                this, null, null, null, null, false, db, diskExecutor, buildScanActions(onAdded));
+    }
+
+    private void handleIncomingReceiptShareIntent(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
+        String mime = intent.getType();
+        if (mime == null) return;
+        android.net.Uri sharedUri = androidx.core.content.IntentCompat.getParcelableExtra(
+                intent, Intent.EXTRA_STREAM, android.net.Uri.class);
+        if (sharedUri == null) return;
+        intent.setAction(Intent.ACTION_VIEW);
+        pendingBillAddedCallback = () -> {};
+        lastReceiptSourceUri = sharedUri;
+        boolean isPdf = mime.toLowerCase(java.util.Locale.ROOT).contains("pdf");
+        pendingReceiptIsPdf = isPdf;
+        runReceiptOcrOnUri(sharedUri, isPdf, new ReceiptPhotoOcrHelper.ScanOptions(), pendingBillAddedCallback);
     }
 
     private ReceiptScannerDialogHelper.ScanActions buildScanActions(Runnable onAdded) {
@@ -866,6 +902,27 @@ public class GroceryListActivity extends BaseActivity {
             @Override
             public void onTakePhoto() {
                 launchReceiptCamera();
+            }
+
+            @Override
+            public void onPickPdf() {
+                receiptPdfPickerLauncher.launch(new String[] {"application/pdf"});
+            }
+
+            @Override
+            public void onAddPage() {
+                pendingAddPageMode = true;
+                receiptPhotoPickerLauncher.launch(
+                        new androidx.activity.result.PickVisualMediaRequest.Builder()
+                                .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                                .build());
+            }
+
+            @Override
+            public void onRescanWithOptions(ReceiptPhotoOcrHelper.ScanOptions options) {
+                if (lastReceiptSourceUri != null) {
+                    runReceiptOcrOnUri(lastReceiptSourceUri, pendingReceiptIsPdf, options, onAdded);
+                }
             }
 
             @Override
@@ -898,53 +955,81 @@ public class GroceryListActivity extends BaseActivity {
 
     private void cleanupPendingReceiptCameraFile() {
         if (pendingReceiptCameraFile != null && pendingReceiptCameraFile.exists()) {
-            //noinspection ResultOfMethodCallIgnored
-            pendingReceiptCameraFile.delete();
+            // Keep camera file while user may rotate/crop; delete old file when new scan starts.
+            if (lastReceiptSourceUri == null
+                    || !pendingReceiptCameraFile.getName().equals(lastReceiptSourceUri.getLastPathSegment())) {
+                //noinspection ResultOfMethodCallIgnored
+                pendingReceiptCameraFile.delete();
+            }
         }
-        pendingReceiptCameraFile = null;
     }
 
-    private void runReceiptOcrOnUri(android.net.Uri uri, Runnable onAdded) {
+    private void runReceiptOcrOnUri(
+            android.net.Uri uri,
+            boolean isPdf,
+            ReceiptPhotoOcrHelper.ScanOptions rawOptions,
+            Runnable onAdded) {
+        java.util.concurrent.atomic.AtomicBoolean cancelToken =
+                rawOptions != null && rawOptions.cancelled != null
+                        ? rawOptions.cancelled : new java.util.concurrent.atomic.AtomicBoolean(false);
+        ReceiptPhotoOcrHelper.ScanOptions options = new ReceiptPhotoOcrHelper.ScanOptions(
+                rawOptions != null ? rawOptions.extraRotationDegrees : 0,
+                rawOptions != null ? rawOptions.contrastPreset : ReceiptImageProcessorUtil.ContrastPreset.MEDIUM,
+                rawOptions != null && rawOptions.removeShadows,
+                rawOptions != null ? rawOptions.cropRect : null,
+                cancelToken);
+
         androidx.appcompat.app.AlertDialog progressDlg =
-                ReceiptScannerDialogHelper.showScanningProgressDialog(this);
+                ReceiptScannerDialogHelper.showScanningProgressDialog(this, cancelToken);
         ReceiptScannerDialogHelper.ScanActions actions = buildScanActions(onAdded);
-        ReceiptPhotoOcrHelper.recognizeTextFromUri(
-                this, uri, diskExecutor, new ReceiptPhotoOcrHelper.Callback() {
-                    @Override
-                    public void onTextRecognized(String rawText) {
-                        onScanCompleted(new ReceiptPhotoOcrHelper.OcrScanResult(rawText, 0, 0, false, null));
-                    }
+        ReceiptPhotoOcrHelper.Callback cb = new ReceiptPhotoOcrHelper.Callback() {
+            @Override
+            public void onTextRecognized(String rawText) {
+                onScanCompleted(new ReceiptPhotoOcrHelper.OcrScanResult(rawText, 0, 0, false, null));
+            }
 
-                    @Override
-                    public void onScanCompleted(ReceiptPhotoOcrHelper.OcrScanResult result) {
-                        runOnUiThread(() -> {
-                            cleanupPendingReceiptCameraFile();
-                            if (progressDlg.isShowing()) {
-                                progressDlg.dismiss();
-                            }
-                            if (isFinishing() || isDestroyed()) return;
-                            ReceiptScannerDialogHelper.handleOcrResult(
-                                    GroceryListActivity.this, result, db, diskExecutor, actions);
-                        });
+            @Override
+            public void onScanCompleted(ReceiptPhotoOcrHelper.OcrScanResult result) {
+                runOnUiThread(() -> {
+                    if (progressDlg.isShowing()) {
+                        progressDlg.dismiss();
                     }
+                    if (cancelToken.get() || isFinishing() || isDestroyed()) return;
+                    List<BillTextParserUtil.ParsedBillItem> base =
+                            pendingAddPageMode ? stitchedBillItems : null;
+                    pendingAddPageMode = false;
+                    List<BillTextParserUtil.ParsedBillItem> now = BillTextParserUtil.parseBillText(
+                            result.text, false, ReceiptAdvancedParserUtil.loadLearnedAliases(GroceryListActivity.this));
+                    stitchedBillItems = base != null
+                            ? ReceiptAdvancedParserUtil.mergeMultiPhotoBillItems(base, now)
+                            : now;
+                    ReceiptScannerDialogHelper.handleOcrResult(
+                            GroceryListActivity.this, result, base, db, diskExecutor, actions);
+                });
+            }
 
-                    @Override
-                    public void onError(Exception error) {
-                        runOnUiThread(() -> {
-                            cleanupPendingReceiptCameraFile();
-                            if (progressDlg.isShowing()) {
-                                progressDlg.dismiss();
-                            }
-                            if (!isFinishing() && !isDestroyed()) {
-                                Toast.makeText(GroceryListActivity.this,
-                                        R.string.bill_import_ocr_failed, Toast.LENGTH_SHORT).show();
-                                ReceiptScannerDialogHelper.showEntryDialog(
-                                        GroceryListActivity.this, null, null, null, true,
-                                        db, diskExecutor, actions);
-                            }
-                        });
+            @Override
+            public void onError(Exception error) {
+                runOnUiThread(() -> {
+                    cleanupPendingReceiptCameraFile();
+                    if (progressDlg.isShowing()) {
+                        progressDlg.dismiss();
+                    }
+                    if (!cancelToken.get() && !isFinishing() && !isDestroyed()) {
+                        Toast.makeText(GroceryListActivity.this,
+                                R.string.bill_import_ocr_failed, Toast.LENGTH_SHORT).show();
+                        ReceiptScannerDialogHelper.showEntryDialog(
+                                GroceryListActivity.this, null, null, null, null, true,
+                                db, diskExecutor, actions);
                     }
                 });
+            }
+        };
+        if (isPdf) {
+            ReceiptPhotoOcrHelper.recognizePdfFromUri(this, uri, options, diskExecutor, cb);
+        } else {
+            ReceiptPhotoOcrHelper.recognizeTextFromUri(this, uri, options, diskExecutor, cb);
+        }
     }
 
     /** Issue #392: Reverse-matches available pantry items against vault recipes. */
