@@ -291,7 +291,11 @@ public class AppDatabaseMigrationTest {
             } catch (SQLiteConstraintException expected) {
                 // The migrated composite index enforces one plan per slot.
             }
-    }    @Test    public void migrate5ToCurrentPreservesAllUserData() throws IOException {
+        }
+    }
+
+    @Test
+    public void migrate5ToCurrentPreservesAllUserData() throws IOException {
         String dbName = TEST_DB + "-5-current";
         try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 5)) {
             db.execSQL("INSERT INTO recipes (id, name, chef, category, secretTip, videoPath, videoPlaybackPosition, isFavorite, ingredients, instructions, calories, prepTimeMinutes, cookTimeMinutes) "
