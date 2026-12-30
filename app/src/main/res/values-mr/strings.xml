@@ -1124,5 +1124,38 @@
     <string name="gym_phase_maintain">मेंटेन</string>
     <string name="gym_phase_bulk">बल्क</string>
     <string name="gym_phase_recomp">रिकॉम्प</string>
+
+    <string name="receipt_scan_btn_short">बिल स्कॅन</string>
+    <string name="receipt_scan_paste_btn">पेस्ट करा</string>
+    <string name="receipt_scan_reparse_btn">मजकूर पुन्हा वाचा</string>
+    <string name="receipt_scan_status_scanning">पावती ऑफलाइन वाचत आहे (रोटेशन आणि स्पष्टता सुधारणा)…</string>
+    <string name="receipt_scan_status_tip">टीप: बिल चांगल्या प्रकाशात सरळ ठेवा. कॅमेरा फोटो, गॅलरी आणि पेस्ट केलेले बिल ऑफलाइन चालतात.</string>
+    <string name="receipt_scan_meta_format">%1$d वस्तू सापडल्या (%2$d ओळी वाचल्या)</string>
+    <string name="receipt_scan_meta_store_format">%1$s • %2$s</string>
+    <string name="receipt_scan_meta_rotated">आपोआप %1$d° फिरवले</string>
+    <string name="receipt_scan_meta_fallback">मल्टी पास पर्यायी स्कॅन वापरला</string>
+    <string name="receipt_scan_select_all">सर्व निवडा</string>
+    <string name="receipt_scan_clear_all">सर्व काढा</string>
+    <string name="receipt_scan_badge_in_pantry">पँट्रीत आहे</string>
+    <string name="receipt_scan_badge_non_food">खाण्यायोग्य नाही</string>
+    <string name="receipt_scan_badge_expiry_days">मुदत %1$d दि</string>
+    <string name="receipt_scan_edit_btn">बदला</string>
+    <string name="receipt_scan_edit_item_title">स्कॅन केलेली वस्तू बदला</string>
+    <string name="receipt_scan_hint_item_name">वस्तूचे नाव</string>
+    <string name="receipt_scan_hint_item_qty">प्रमाण (उदा. 500 ग्रॅम)</string>
+    <string name="receipt_scan_hint_expiry_days">आजपासून मुदत दिवस (0 म्हणजे नाही)</string>
+    <string name="receipt_scan_update_existing">पँट्रीतील वस्तूंचे प्रमाण आणि मुदत अपडेट करा</string>
+    <string name="receipt_scan_log_spend_format">बिल एकूण (₹%1$.0f) मासिक खर्चात नोंदवा</string>
+    <string name="receipt_scan_qr_upi_title">पेमेंट QR आढळला</string>
+    <string name="receipt_scan_qr_upi_msg">हा UPI पेमेंट QR कोड आहे ज्यात फक्त पेमेंट माहिती आहे, किराणा यादी नाही. कृपया बिलाचा फोटो स्कॅन करा किंवा ऑर्डर मजकूर पेस्ट करा.</string>
+    <string name="receipt_scan_qr_barcode_title">उत्पादनाचा बारकोड आढळला</string>
+    <string name="receipt_scan_qr_barcode_msg">फक्त बारकोड क्रमांक (%1$s) आढळला. अन्नपूर्णा ऑनलाइन बारकोडशिवाय ऑफलाइन चालते, म्हणून कृपया पावतीचा मजकूर स्कॅन करा किंवा नाव लिहा.</string>
+    <string name="receipt_scan_qr_url_title">इनव्हॉइस लिंक QR आढळला</string>
+    <string name="receipt_scan_qr_url_msg">हा QR एका वेब लिंकवर (%1$s) जातो. ती ब्राउझरमध्ये उघडा, बिल आयटम कॉपी करा आणि येथे पेस्ट दाबा.</string>
+    <string name="receipt_scan_weak_quality">मजकूर धूसर किंवा अपुरा वाटला. खाली मजकूर सुधारा किंवा चांगल्या प्रकाशात पुन्हा फोटो घ्या.</string>
+    <string name="receipt_scan_retake_btn">पुन्हा फोटो घ्या</string>
+    <string name="receipt_scan_clipboard_empty">क्लिपबोर्ड रिकामा आहे</string>
+    <string name="receipt_scan_updated_existing_toast">%1$d नवीन जोडले, %2$d आधीच्या वस्तू अपडेट झाल्या</string>
+    <string name="receipt_scan_raw_text_label">स्कॅन किंवा पेस्ट केलेला बिल मजकूर (संपादन करण्यायोग्य):</string>
 </resources>
 

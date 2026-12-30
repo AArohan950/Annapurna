@@ -22,6 +22,11 @@ import com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions;
 
 import java.util.Objects;
 
+import android.annotation.SuppressLint;
+import android.view.GestureDetector;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
+
 /**
  * Modern ListAdapter utilizing DiffUtil for asynchronous list diffing
  * and smooth item animations.
@@ -148,6 +153,10 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
         private final ImageButton btnFavorite;
         private final ImageView imgVideoBadge;
 
+        private RecipeEntity boundRecipe;
+        private OnRecipeClickListener boundListener;
+
+        @SuppressLint("ClickableViewAccessibility")
         public RecipeViewHolder(@NonNull View itemView) {
             super(itemView);
             cardItemThumb = itemView.findViewById(R.id.cardItemThumb);
@@ -163,6 +172,42 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
             txtStepsCount = itemView.findViewById(R.id.txtItemStepsCount);
             btnFavorite = itemView.findViewById(R.id.btnItemFavorite);
             imgVideoBadge = itemView.findViewById(R.id.imgItemVideoBadge);
+
+            GestureDetector gestureDetector = new GestureDetector(itemView.getContext(),
+                    new GestureDetector.SimpleOnGestureListener() {
+                        @Override
+                        public boolean onDown(@NonNull MotionEvent e) {
+                            return true;
+                        }
+
+                        @Override
+                        public boolean onSingleTapConfirmed(@NonNull MotionEvent e) {
+                            itemView.performClick();
+                            return true;
+                        }
+
+                        @Override
+                        public boolean onDoubleTap(@NonNull MotionEvent e) {
+                            if (boundListener == null || boundRecipe == null) return false;
+                            itemView.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                            itemView.animate().scaleX(0.95f).scaleY(0.95f).setDuration(100)
+                                    .withEndAction(() -> itemView.animate()
+                                            .scaleX(1f).scaleY(1f).setDuration(100));
+                            boundListener.onFavoriteToggle(boundRecipe);
+                            return true;
+                        }
+                    });
+            itemView.setOnTouchListener((v, event) -> {
+                int action = event.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN) {
+                    v.drawableHotspotChanged(event.getX(), event.getY());
+                    v.setPressed(true);
+                } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                    v.setPressed(false);
+                }
+                gestureDetector.onTouchEvent(event);
+                return true;
+            });
         }
 
         public void bind(RecipeEntity recipe, OnRecipeClickListener listener) {
@@ -170,6 +215,8 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
         }
 
         public void bind(RecipeEntity recipe, OnRecipeClickListener listener, boolean compactMode) {
+            boundRecipe = recipe;
+            boundListener = listener;
             Context ctx = itemView.getContext();
             if (cardItemThumb != null) {
                 ViewGroup.LayoutParams lp = cardItemThumb.getLayoutParams();
