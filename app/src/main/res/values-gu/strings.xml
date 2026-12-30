@@ -277,11 +277,25 @@
         <item quantity="one">पैंट्री से %1$d वस्तु मिल गई!</item>
         <item quantity="other">पैंट्री से %1$d वस्तुएं मिल गईं!</item>
     </plurals>
+    <string name="action_clear_expired_pantry">એક્સપાયર થયેલી પેન્ટ્રી વસ્તુઓ દૂર કરો</string>
+    <string name="toast_no_expired_pantry_items">પેન્ટ્રીમાં કોઈ એક્સપાયર થયેલી વસ્તુ નથી</string>
+    <plurals name="toast_cleared_expired_pantry_plurals">
+        <item quantity="one">પેન્ટ્રીમાંથી %1$d એક્સપાયર થયેલી વસ્તુ દૂર કરી</item>
+        <item quantity="other">પેન્ટ્રીમાંથી %1$d એક્સપાયર થયેલી વસ્તુઓ દૂર કરી</item>
+    </plurals>
     <string name="dialog_manage_pantry_title">पैंट्री सामग्री प्रबंधन</string>
     <string name="action_import_from_bill">બિલમાંથી આયાત કરો</string>
     <string name="action_what_can_i_cook">હું શું બનાવી શકું?</string>
     <string name="hint_pantry_item">पैंट्री वस्तु (उदा. हल्दी, नमक, चावल)</string>
     <string name="pantry_dialog_hint">पैंट्री में मौजूद वस्तुएं \'पैंट्री जांचें\' दबाने पर अपने आप टिक हो जाती हैं।</string>
+    <string name="pantry_stock_low">જથ્થો ઓછો છે</string>
+    <string name="pantry_stock_summary">%1$s — %2$s</string>
+    <string name="pantry_stock_edit">જથ્થો બદલો</string>
+    <string name="pantry_stock_values">જથ્થો: %1$s · મર્યાદા બદલો: %2$s</string>
+    <string name="pantry_stock_quantity">જથ્થો (દા.ત. 0.5 કિલો)</string>
+    <string name="pantry_stock_threshold">ઓછા જથ્થાની મર્યાદા (દા.ત. 1)</string>
+    <string name="pantry_stock_help">જથ્થાના જ એકમમાં મર્યાદા માત્ર આંકડામાં લખો. સૂચનાઓ બંધ કરવા માટે ખાલી રાખો.</string>
+    <string name="pantry_stock_unavailable">સ્ટોક ખાલી છે</string>
     <string name="pantry_empty_hint">अभी कोई पैंट्री वस्तु सहेजी नहीं गई है।</string>
     <string name="bullet_item_format">• %1$s</string>
     <string name="toast_pantry_already_exists">यह वस्तु पहले से आपकी पैंट्री में है</string>
@@ -637,7 +651,7 @@
     <string name="dialog_import_failed_title">બેકઅપ પુનઃસ્થાપિત થઈ શક્યો નથી</string>
     <string name="dialog_import_failed_message">આ બૅકઅપ ખાલી, ક્ષતિગ્રસ્ત અથવા અધૂરું છે. તમારા ડેટામાં કોઈ ફેરફાર થયો નથી. માન્ય અન્નપૂર્ણા JSON અથવા ZIP બૅકઅપ પસંદ કરીને ફરી પ્રયાસ કરો.</string>
     <string name="dialog_notification_rationale_title">સૂચનાઓની મંજૂરી આપો</string>
-    <string name="dialog_notification_rationale_message">અન્નપૂર્ણા સૂચનાઓનો ઉપયોગ ફક્ત રસોઈ ટાઈમર, પેન્ટ્રી એક્સપાયરી એલર્ટ અને તમે ચાલુ કરેલા બેકઅપ રિમાઇન્ડર માટે જ કરે છે.</string>
+    <string name="dialog_notification_rationale_message">અન્નપૂર્ણા સૂચનાઓનો ઉપયોગ ફક્ત રસોઈ ટાઈમર, પેન્ટ્રીની મુદત અને ઓછા જથ્થાની સૂચનાઓ અને તમે ચાલુ કરેલા બેકઅપ રિમાઇન્ડર માટે જ કરે છે.</string>
     <string name="action_allow">મંજૂરી આપો</string>
     <string name="action_not_now">હમણાં નહીં</string>
     <plurals name="queue_pending_banner_plurals">
@@ -670,6 +684,15 @@
     <string name="import_tools_opt_webview">મદદરૂપ WebView આયાત</string>
     <string name="import_tools_add_ingredients_first">મેક્રો અંદાજ માટે પહેલા સામગ્રી ઉમેરો.</string>
     <string name="import_tools_no_countable_ingredients">ગણી શકાય તેવી સામગ્રી મળી નથી.</string>
+    <string name="import_tools_macro_confidence_no_ingredients">ગણતરી કરી શકાય તેવી સામગ્રી મળી નથી.</string>
+    <plurals name="import_tools_macro_confidence_matched_plurals">
+        <item quantity="one">%2$d માંથી %1$d સામગ્રી મેળ ખાય છે</item>
+        <item quantity="other">%2$d માંથી %1$d સામગ્રી મેળ ખાય છે</item>
+    </plurals>
+    <plurals name="import_tools_macro_confidence_missing_plurals">
+        <item quantity="one">%2$d માંથી %1$d સામગ્રી મેળ ખાય છે; બાકી: %3$s</item>
+        <item quantity="other">%2$d માંથી %1$d સામગ્રી મેળ ખાય છે; બાકી: %3$s</item>
+    </plurals>
     <string name="import_tools_zero_cal">શૂન્ય કેલરી</string>
     <string name="import_tools_unmatched">મેળ ન ખાતી</string>
     <string name="import_tools_apply_per_serving">પ્રતિ સર્વિંગ લાગુ કરો</string>
@@ -919,6 +942,8 @@
     <string name="add_recipe_draft_discard">દૂર કરો</string>
     <string name="settings_storage_breakdown_title">સ્થાનિક સ્ટોરેજ વિગત</string>
     <string name="kitchen_tools_opt_math_guides">રસોડાનું ગણિત અને પીણાંનું માપ</string>
+    <string name="toast_translation_completed_truncated">અનુવાદ પૂર્ણ થયો (બજેટ મર્યાદાને કારણે ટૂંકો કરવામાં આવ્યો).</string>
+    <string name="toast_translation_updated">અનુવાદ અપડેટ થયો.</string>
     <string name="home_active_filter_single">1 ફિલ્ટર સક્રિય</string>
     <string name="home_active_filters_count">%d ફિલ્ટર સક્રિય</string>
     <string name="home_density_toggle_desc">સંક્ષિપ્ત સૂચિ બદલો</string>

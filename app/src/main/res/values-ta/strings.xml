@@ -278,11 +278,25 @@
         <item quantity="one">पैंट्री से %1$d वस्तु मिल गई!</item>
         <item quantity="other">पैंट्री से %1$d वस्तुएं मिल गईं!</item>
     </plurals>
+    <string name="action_clear_expired_pantry">காலாவதியான சரக்கறை பொருட்களை அகற்று</string>
+    <string name="toast_no_expired_pantry_items">சரக்கறையில் காலாவதியான பொருட்கள் இல்லை</string>
+    <plurals name="toast_cleared_expired_pantry_plurals">
+        <item quantity="one">சரக்கறையிலிருந்து காலாவதியான %1$d பொருள் அகற்றப்பட்டது</item>
+        <item quantity="other">சரக்கறையிலிருந்து காலாவதியான %1$d பொருட்கள் அகற்றப்பட்டன</item>
+    </plurals>
     <string name="dialog_manage_pantry_title">पैंट्री सामग्री प्रबंधन</string>
     <string name="action_import_from_bill">பில்லிலிருந்து இறக்கு</string>
     <string name="action_what_can_i_cook">என்ன சமைக்கலாம்?</string>
     <string name="hint_pantry_item">पैंट्री वस्तु (उदा. हल्दी, नमक, चावल)</string>
     <string name="pantry_dialog_hint">पैंट्री में मौजूद वस्तुएं \'पैंट्री जांचें\' दबाने पर अपने आप टिक हो जाती हैं।</string>
+    <string name="pantry_stock_low">இருப்பு குறைவு</string>
+    <string name="pantry_stock_summary">%1$s — %2$s</string>
+    <string name="pantry_stock_edit">இருப்பை மாற்று</string>
+    <string name="pantry_stock_values">இருப்பு: %1$s · வரம்பை மாற்று: %2$s</string>
+    <string name="pantry_stock_quantity">அளவு (எ.கா. 0.5 கிலோ)</string>
+    <string name="pantry_stock_threshold">குறைந்த இருப்பு வரம்பு (எ.கா. 1)</string>
+    <string name="pantry_stock_help">அளவின் அதே அலகில் வரம்பை எண்களில் மட்டும் உள்ளிடவும். அறிவிப்புகளை நிறுத்தக் காலியாக விடவும்.</string>
+    <string name="pantry_stock_unavailable">கையிருப்பு இல்லை</string>
     <string name="pantry_empty_hint">अभी कोई पैंट्री वस्तु सहेजी नहीं गई है।</string>
     <string name="bullet_item_format">• %1$s</string>
     <string name="toast_pantry_already_exists">यह वस्तु पहले से आपकी पैंट्री में है</string>
@@ -638,7 +652,7 @@
     <string name="dialog_import_failed_title">காப்புப் பிரதியை மீட்டெடுக்க முடியவில்லை</string>
     <string name="dialog_import_failed_message">இந்தக் காப்புப்பிரதி காலியாக உள்ளது, சேதமடைந்துள்ளது அல்லது முழுமையாக இல்லை. உங்கள் தரவில் எந்த மாற்றமும் இல்லை. சரியான அன்னபூர்ணா JSON அல்லது ZIP காப்புப்பிரதியைத் தேர்ந்தெடுத்து மீண்டும் முயலவும்.</string>
     <string name="dialog_notification_rationale_title">அறிவிப்புகளை அனுமதிக்கவும்</string>
-    <string name="dialog_notification_rationale_message">அன்னபூர்ணா நீங்கள் இயக்கும் சமையல் டைமர், பேன்ட்ரி காலாவதி எச்சரிக்கை மற்றும் காப்புப் பிரதி நினைவூட்டல்களுக்கு மட்டுமே அறிவிப்புகளைப் பயன்படுத்துகிறது.</string>
+    <string name="dialog_notification_rationale_message">அன்னபூர்ணா நீங்கள் இயக்கும் சமையல் டைமர், பேன்ட்ரி காலாவதி மற்றும் குறைந்த இருப்பு எச்சரிக்கைகள் மற்றும் காப்புப் பிரதி நினைவூட்டல்களுக்கு மட்டுமே அறிவிப்புகளைப் பயன்படுத்துகிறது.</string>
     <string name="action_allow">அனுமதி</string>
     <string name="action_not_now">இப்போது வேண்டாம்</string>
     <plurals name="queue_pending_banner_plurals">
@@ -671,6 +685,15 @@
     <string name="import_tools_opt_webview">உதவி WebView இறக்குமதி</string>
     <string name="import_tools_add_ingredients_first">மேக்ரோ கணிக்க முதலில் பொருட்களை சேர்க்கவும்.</string>
     <string name="import_tools_no_countable_ingredients">கணக்கிடக்கூடிய பொருட்கள் கிடைக்கவில்லை.</string>
+    <string name="import_tools_macro_confidence_no_ingredients">கணக்கிடக்கூடிய பொருட்கள் எதுவும் இல்லை.</string>
+    <plurals name="import_tools_macro_confidence_matched_plurals">
+        <item quantity="one">%2$d பொருளில் %1$d பொருள் பொருந்தியது</item>
+        <item quantity="other">%2$d பொருட்களில் %1$d பொருட்கள் பொருந்தின</item>
+    </plurals>
+    <plurals name="import_tools_macro_confidence_missing_plurals">
+        <item quantity="one">%2$d பொருளில் %1$d பொருள் பொருந்தியது; விடுபட்டவை: %3$s</item>
+        <item quantity="other">%2$d பொருட்களில் %1$d பொருட்கள் பொருந்தின; விடுபட்டவை: %3$s</item>
+    </plurals>
     <string name="import_tools_zero_cal">பூஜ்ஜிய கலோரி</string>
     <string name="import_tools_unmatched">பொருந்தாதது</string>
     <string name="import_tools_apply_per_serving">ஒரு பங்கிற்குப் பொருத்து</string>
@@ -920,6 +943,8 @@
     <string name="add_recipe_draft_discard">நீக்கு</string>
     <string name="settings_storage_breakdown_title">உள்ளூர் சேமிப்பக விவரம்</string>
     <string name="kitchen_tools_opt_math_guides">சமையல் கணிதம் மற்றும் பான விகிதம்</string>
+    <string name="toast_translation_completed_truncated">மொழிபெயர்ப்பு முடிந்தது (பட்ஜெட் வரம்பு காரணமாக சுருக்கப்பட்டது).</string>
+    <string name="toast_translation_updated">மொழிபெயர்ப்பு புதுப்பிக்கப்பட்டது.</string>
     <string name="home_active_filter_single">1 வடிகட்டி செயல்பாட்டில்</string>
     <string name="home_active_filters_count">%d வடிகட்டிகள் செயல்பாட்டில்</string>
     <string name="home_density_toggle_desc">சுருக்கமான பட்டியல் மாற்று</string>

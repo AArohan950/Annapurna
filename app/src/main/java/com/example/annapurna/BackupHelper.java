@@ -64,6 +64,8 @@ public class BackupHelper {
         public final List<MealPlanEntity> mealPlans = new ArrayList<>();
         public final List<GroceryItemEntity> groceryItems = new ArrayList<>();
         public final List<PantryItemEntity> pantryItems = new ArrayList<>();
+        // Imported rows have no database IDs until Room inserts them.
+        final Map<PantryItemEntity, String> stockThresholds = new java.util.IdentityHashMap<>();
         public final List<RecipeLabelEntity> labels = new ArrayList<>();
 
         boolean isEmpty() {
@@ -831,6 +833,10 @@ public class BackupHelper {
                 if (item.getExpiryDateMillis() != null) {
                     obj.put("expiryDateMillis", item.getExpiryDateMillis());
                 }
+                String threshold = bundle.stockThresholds.get(item);
+                if (PantryStock.parseLimit(threshold) != null) {
+                    obj.put("stockThreshold", threshold);
+                }
                 pantryArray.put(obj);
             }
         }
@@ -1014,6 +1020,10 @@ public class BackupHelper {
                             item.setExpiryDateMillis(expiryDateMillis);
                         }
                         bundle.pantryItems.add(item);
+                        String threshold = obj.optString("stockThreshold", "").trim();
+                        if (PantryStock.parseLimit(threshold) != null) {
+                            bundle.stockThresholds.put(item, threshold);
+                        }
                     } else {
                         throw new JSONException("Missing pantry item name");
                     }

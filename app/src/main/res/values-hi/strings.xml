@@ -278,11 +278,25 @@
         <item quantity="one">पैंट्री से %1$d वस्तु मिल गई!</item>
         <item quantity="other">पैंट्री से %1$d वस्तुएं मिल गईं!</item>
     </plurals>
+    <string name="action_clear_expired_pantry">एक्सपायर हुई पैंट्री वस्तुएं हटाएं</string>
+    <string name="toast_no_expired_pantry_items">पैंट्री में कोई एक्सपायर वस्तु नहीं है</string>
+    <plurals name="toast_cleared_expired_pantry_plurals">
+        <item quantity="one">पैंट्री से %1$d एक्सपायर वस्तु हटाई गई</item>
+        <item quantity="other">पैंट्री से %1$d एक्सपायर वस्तुएं हटाई गईं</item>
+    </plurals>
     <string name="dialog_manage_pantry_title">पैंट्री सामग्री प्रबंधन</string>
     <string name="action_import_from_bill">बिल से आयात करें</string>
     <string name="action_what_can_i_cook">मैं क्या बना सकता हूँ?</string>
     <string name="hint_pantry_item">पैंट्री वस्तु (उदा. हल्दी, नमक, चावल)</string>
     <string name="pantry_dialog_hint">पैंट्री में मौजूद वस्तुएं \'पैंट्री जांचें\' दबाने पर अपने आप टिक हो जाती हैं।</string>
+    <string name="pantry_stock_low">स्टॉक कम है</string>
+    <string name="pantry_stock_summary">%1$s — %2$s</string>
+    <string name="pantry_stock_edit">स्टॉक बदलें</string>
+    <string name="pantry_stock_values">स्टॉक: %1$s · सीमा बदलें: %2$s</string>
+    <string name="pantry_stock_quantity">मात्रा (जैसे 0.5 किलो)</string>
+    <string name="pantry_stock_threshold">कम स्टॉक की सीमा (जैसे 1)</string>
+    <string name="pantry_stock_help">मात्रा वाली इकाई में सीमा के लिए केवल संख्या दर्ज करें। अलर्ट बंद करने के लिए इसे खाली छोड़ें।</string>
+    <string name="pantry_stock_unavailable">स्टॉक खत्म</string>
     <string name="pantry_empty_hint">अभी कोई पैंट्री वस्तु सहेजी नहीं गई है।</string>
     <string name="bullet_item_format">• %1$s</string>
     <string name="toast_pantry_already_exists">यह वस्तु पहले से आपकी पैंट्री में है</string>
@@ -638,7 +652,7 @@
     <string name="dialog_import_failed_title">बैकअप पुनर्स्थापित नहीं हो सका</string>
     <string name="dialog_import_failed_message">यह बैकअप खाली, क्षतिग्रस्त या अधूरा है। आपके डेटा में कोई बदलाव नहीं हुआ है। मान्य अन्नपूर्णा JSON या ZIP बैकअप चुनकर फिर से कोशिश करें।</string>
     <string name="dialog_notification_rationale_title">सूचनाओं की अनुमति दें</string>
-    <string name="dialog_notification_rationale_message">अन्नपूर्णा सूचनाओं का उपयोग केवल कुकिंग टाइमर, पैंट्री एक्सपायरी अलर्ट और आपके द्वारा चालू किए गए बैकअप अनुस्मारक के लिए करता है।</string>
+    <string name="dialog_notification_rationale_message">अन्नपूर्णा सूचनाओं का उपयोग केवल कुकिंग टाइमर, पैंट्री की एक्सपायरी और कम स्टॉक के अलर्ट और आपके द्वारा चालू किए गए बैकअप अनुस्मारक के लिए करता है।</string>
     <string name="action_allow">अनुमति दें</string>
     <string name="action_not_now">अभी नहीं</string>
     <plurals name="queue_pending_banner_plurals">
@@ -671,6 +685,15 @@
     <string name="import_tools_opt_webview">सहायता प्राप्त WebView आयात</string>
     <string name="import_tools_add_ingredients_first">मैक्रो अनुमान के लिए पहले सामग्री जोड़ें।</string>
     <string name="import_tools_no_countable_ingredients">कोई गिनने योग्य सामग्री नहीं मिली।</string>
+    <string name="import_tools_macro_confidence_no_ingredients">गिनने योग्य सामग्री नहीं मिली।</string>
+    <plurals name="import_tools_macro_confidence_matched_plurals">
+        <item quantity="one">%2$d में से %1$d सामग्री का मिलान हुआ</item>
+        <item quantity="other">%2$d में से %1$d सामग्री का मिलान हुआ</item>
+    </plurals>
+    <plurals name="import_tools_macro_confidence_missing_plurals">
+        <item quantity="one">%2$d में से %1$d सामग्री का मिलान हुआ; अनुपलब्ध: %3$s</item>
+        <item quantity="other">%2$d में से %1$d सामग्री का मिलान हुआ; अनुपलब्ध: %3$s</item>
+    </plurals>
     <string name="import_tools_zero_cal">शून्य कैलोरी</string>
     <string name="import_tools_unmatched">अमेलित</string>
     <string name="import_tools_apply_per_serving">प्रति सर्विंग लागू करें</string>
@@ -920,6 +943,8 @@
     <string name="add_recipe_draft_discard">हटाएं</string>
     <string name="settings_storage_breakdown_title">स्थानीय स्टोरेज विवरण</string>
     <string name="kitchen_tools_opt_math_guides">रसोई गणित और पेय अनुपात</string>
+    <string name="toast_translation_completed_truncated">अनुवाद पूरा हुआ (बजट सीमा के कारण संक्षिप्त)।</string>
+    <string name="toast_translation_updated">अनुवाद अपडेट किया गया।</string>
     <string name="home_active_filter_single">1 फ़िल्टर सक्रिय</string>
     <string name="home_active_filters_count">%d फ़िल्टर सक्रिय</string>
     <string name="home_density_toggle_desc">संक्षिप्त सूची बदलें</string>
