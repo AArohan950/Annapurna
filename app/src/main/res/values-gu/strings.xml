@@ -666,12 +666,12 @@
     <string name="import_tools_no_countable_ingredients">ગણી શકાય તેવી સામગ્રી મળી નથી.</string>
     <string name="import_tools_macro_confidence_no_ingredients">ગણતરી કરી શકાય તેવી સામગ્રી મળી નથી.</string>
     <plurals name="import_tools_macro_confidence_matched_plurals">
-        <item quantity="one">%1$d માંથી %2$d સામગ્રી મેળ ખાય છે</item>
-        <item quantity="other">%1$d માંથી %2$d સામગ્રી મેળ ખાય છે</item>
+        <item quantity="one">%2$d માંથી %1$d સામગ્રી મેળ ખાય છે</item>
+        <item quantity="other">%2$d માંથી %1$d સામગ્રી મેળ ખાય છે</item>
     </plurals>
     <plurals name="import_tools_macro_confidence_missing_plurals">
-        <item quantity="one">%1$d માંથી %2$d સામગ્રી મેળ ખાય છે; બાકી: %3$s</item>
-        <item quantity="other">%1$d માંથી %2$d સામગ્રી મેળ ખાય છે; બાકી: %3$s</item>
+        <item quantity="one">%2$d માંથી %1$d સામગ્રી મેળ ખાય છે; બાકી: %3$s</item>
+        <item quantity="other">%2$d માંથી %1$d સામગ્રી મેળ ખાય છે; બાકી: %3$s</item>
     </plurals>
     <string name="import_tools_zero_cal">શૂન્ય કેલરી</string>
     <string name="import_tools_unmatched">મેળ ન ખાતી</string>
