@@ -757,7 +757,7 @@
         <item quantity="other">पैंट्री में %1$d आइटम जोड़े गए।</item>
     </plurals>
     <string name="pantry_match_none_found">आपकी पैंट्री सामग्री से मेल खाने वाली रेसिपी अभी नहीं मिली।</string>
-    <string name="pantry_match_ready_label">तैयार (100%%)</string>
+    <string name="pantry_match_ready_label">तैयार (100%)</string>
     <string name="pantry_match_dialog_title">आपकी पैंट्री से रेसिपी</string>
     <string name="pantry_match_open_recipe">रेसिपी खोलें</string>
     <string name="pantry_match_add_missing">कमी वाली सूची में जोड़ें</string>
@@ -1226,7 +1226,7 @@
     <string name="pantry_pro_unlock_title">1 चीज़ खरीदें और ज़्यादा रेसिपी पाएं:</string>
     <string name="pantry_pro_unlock_item">%1$s से %2$d रेसिपी मिलेंगी</string>
     <string name="pantry_pro_almost_ready_label">तैयार / 1 कम</string>
-    <string name="pantry_pro_home_mode_ready">होम फ़िल्टर: पैंट्री से 100%% तैयार</string>
+    <string name="pantry_pro_home_mode_ready">होम फ़िल्टर: पैंट्री से 100% तैयार</string>
     <string name="pantry_pro_home_mode_almost">होम फ़िल्टर: अधिकतम 1 सामग्री कम</string>
     <string name="pantry_pro_vault_leftovers_header">आपकी सहेजी रेसिपी:</string>
     <string name="pantry_pro_generic_ideas_header">झटपट रीमिक्स सुझाव:</string>

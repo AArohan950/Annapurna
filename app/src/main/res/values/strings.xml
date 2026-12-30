@@ -755,7 +755,7 @@
         <item quantity="other">Added %1$d items to pantry.</item>
     </plurals>
     <string name="pantry_match_none_found">No matching recipes found for your pantry items yet.</string>
-    <string name="pantry_match_ready_label">Ready (100%%)</string>
+    <string name="pantry_match_ready_label">Ready (100%)</string>
     <string name="pantry_match_dialog_title">Recipes from your pantry</string>
     <string name="pantry_match_open_recipe">Open recipe</string>
     <string name="pantry_match_add_missing">Add missing to list</string>
@@ -1224,7 +1224,7 @@
     <string name="pantry_pro_unlock_title">Buy 1 item to unlock more:</string>
     <string name="pantry_pro_unlock_item" tools:ignore="PluralsCandidate">%1$s unlocks %2$d recipe(s)</string>
     <string name="pantry_pro_almost_ready_label">Ready / Miss 1</string>
-    <string name="pantry_pro_home_mode_ready">Home filter: 100%% ready from pantry</string>
+    <string name="pantry_pro_home_mode_ready">Home filter: 100% ready from pantry</string>
     <string name="pantry_pro_home_mode_almost">Home filter: missing up to 1 item</string>
     <string name="pantry_pro_vault_leftovers_header">Your saved recipes:</string>
     <string name="pantry_pro_generic_ideas_header">Quick remix ideas:</string>

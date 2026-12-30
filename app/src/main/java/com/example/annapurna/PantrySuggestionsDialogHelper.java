@@ -7,6 +7,8 @@ import android.app.Activity;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Typeface;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -47,6 +49,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Rich interactive "What can I cook?" / "Cook with what is left" dialog helper.
@@ -122,23 +125,13 @@ public final class PantrySuggestionsDialogHelper {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(pad, Math.round(8 * d), pad, Math.round(4 * d));
 
-        // 1. Freeform leftover input bar with Speak and Paste buttons.
-        LinearLayout inputRow = new LinearLayout(activity);
-        inputRow.setOrientation(LinearLayout.HORIZONTAL);
-        inputRow.setGravity(Gravity.CENTER_VERTICAL);
-
+        // 1. Full width freeform leftover input bar so hint never clips.
         EditText freeformInput = new EditText(activity);
         freeformInput.setHint(R.string.pantry_pro_hint_leftovers);
         freeformInput.setSingleLine(true);
         freeformInput.setLayoutParams(new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        inputRow.addView(freeformInput);
-
-        MaterialButton btnSpeak = makeCompactOutlinedBtn(activity, R.string.pantry_pro_voice_btn, d);
-        MaterialButton btnPaste = makeCompactOutlinedBtn(activity, R.string.pantry_pro_paste_btn, d);
-        inputRow.addView(btnSpeak);
-        inputRow.addView(btnPaste);
-        root.addView(inputRow);
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(freeformInput);
 
         // 2. Recent ad hoc searches row.
         HorizontalScrollView recentScroll = new HorizontalScrollView(activity);
@@ -148,12 +141,16 @@ public final class PantrySuggestionsDialogHelper {
         recentScroll.addView(recentGroup);
         root.addView(recentScroll);
 
-        // 3. Tools row: Include fridge leftovers, Smart swaps, Pin must use, Synonyms.
+        // 3. Tools row: Speak, Paste, Include fridge leftovers, Smart swaps, Pin must use, Synonyms.
         HorizontalScrollView toolsScroll = new HorizontalScrollView(activity);
         toolsScroll.setHorizontalScrollBarEnabled(false);
         ChipGroup toolsGroup = new ChipGroup(activity);
         toolsGroup.setSingleLine(true);
 
+        Chip chipSpeak = new Chip(activity);
+        chipSpeak.setText(R.string.pantry_pro_voice_btn);
+        Chip chipPaste = new Chip(activity);
+        chipPaste.setText(R.string.pantry_pro_paste_btn);
         Chip chipFridge = makeToggleChip(activity, activity.getString(R.string.pantry_pro_use_fridge), true);
         Chip chipSwaps = makeToggleChip(activity, activity.getString(R.string.pantry_pro_allow_swaps), false);
         Chip chipPin = new Chip(activity);
@@ -161,6 +158,8 @@ public final class PantrySuggestionsDialogHelper {
         Chip chipSyn = new Chip(activity);
         chipSyn.setText(R.string.pantry_pro_synonyms_btn);
 
+        toolsGroup.addView(chipSpeak);
+        toolsGroup.addView(chipPaste);
         toolsGroup.addView(chipFridge);
         toolsGroup.addView(chipSwaps);
         toolsGroup.addView(chipPin);
@@ -270,96 +269,114 @@ public final class PantrySuggestionsDialogHelper {
         };
         rebuildRecent.run();
 
+        final Handler mainHandler = new Handler(Looper.getMainLooper());
+        final AtomicInteger generation = new AtomicInteger(0);
+        final Runnable[] debouncedRef = new Runnable[1];
+
         refreshRef[0] = () -> {
-            List<String> extraNames = new ArrayList<>(
-                    PantryMatchIntelligenceUtil.parseFreeformIngredientList(state.freeformText));
-            if (state.includeFridgeLeftovers) {
-                for (BudgetPlanningAndHouseholdUtil.LeftoverEntry le
-                        : BudgetPlanningAndHouseholdUtil.listLeftovers(activity)) {
-                    if (!le.dishName.isEmpty()) {
-                        extraNames.add(le.dishName);
+            final int gen = generation.incrementAndGet();
+            final String textSnapshot = state.freeformText;
+            final boolean includeFridge = state.includeFridgeLeftovers;
+            final PantryMatchIntelligenceUtil.MatchOptions optsSnapshot = copyOptions(state.options);
+
+            diskExecutor.execute(() -> {
+                List<String> extraNames = new ArrayList<>(
+                        PantryMatchIntelligenceUtil.parseFreeformIngredientList(textSnapshot));
+                if (includeFridge) {
+                    for (BudgetPlanningAndHouseholdUtil.LeftoverEntry le
+                            : BudgetPlanningAndHouseholdUtil.listLeftovers(activity)) {
+                        if (!le.dishName.isEmpty()) {
+                            extraNames.add(le.dishName);
+                        }
                     }
                 }
-            }
 
-            // Compute unbucketed list for unlock recovery suggestions.
-            PantryMatchIntelligenceUtil.MatchOptions unbucketed = copyOptions(state.options);
-            unbucketed.bucket = PantryMatchIntelligenceUtil.MissingBucket.ALL;
-            state.allUnbucketedMatches = PantryMatchIntelligenceUtil.matchAdvanced(
-                    state.recipes, state.pantry, extraNames, unbucketed);
+                PantryMatchIntelligenceUtil.MatchOptions unbucketed = copyOptions(optsSnapshot);
+                unbucketed.bucket = PantryMatchIntelligenceUtil.MissingBucket.ALL;
+                List<PantryMatchIntelligenceUtil.RichRecipeMatch> unbucketedMatches =
+                        PantryMatchIntelligenceUtil.matchAdvanced(
+                                state.recipes, state.pantry, extraNames, unbucketed);
+                List<PantryMatchIntelligenceUtil.RichRecipeMatch> bucketedMatches =
+                        PantryMatchIntelligenceUtil.matchAdvanced(
+                                state.recipes, state.pantry, extraNames, optsSnapshot);
 
-            state.lastMatches = PantryMatchIntelligenceUtil.matchAdvanced(
-                    state.recipes, state.pantry, extraNames, state.options);
-
-            adapter.submit(state.lastMatches);
-            txtSummary.setText(activity.getString(
-                    R.string.pantry_pro_count_format, state.lastMatches.size()));
-
-            // Zero or weak results unlock recovery.
-            int readyCount = 0;
-            for (PantryMatchIntelligenceUtil.RichRecipeMatch m : state.allUnbucketedMatches) {
-                if (m.isReadyToCook()) readyCount++;
-            }
-            if (state.lastMatches.isEmpty() || readyCount < 2) {
+                int readyCount = 0;
+                for (PantryMatchIntelligenceUtil.RichRecipeMatch m : unbucketedMatches) {
+                    if (m.isReadyToCook()) readyCount++;
+                }
                 List<PantryMatchIntelligenceUtil.UnlockSuggestion> unlocks =
-                        PantryMatchIntelligenceUtil.suggestTopUnlockIngredients(
-                                state.allUnbucketedMatches, 3);
-                if (!unlocks.isEmpty()) {
-                    StringBuilder sb = new StringBuilder(activity.getString(R.string.pantry_pro_unlock_title));
-                    for (PantryMatchIntelligenceUtil.UnlockSuggestion u : unlocks) {
-                        sb.append(" ").append(activity.getString(
-                                R.string.pantry_pro_unlock_item, u.ingredientName, u.unlockedCount)).append(".");
+                        (bucketedMatches.isEmpty() || readyCount < 2)
+                                ? PantryMatchIntelligenceUtil.suggestTopUnlockIngredients(unbucketedMatches, 3)
+                                : Collections.emptyList();
+
+                List<String> targets = !optsSnapshot.pinnedMustUse.isEmpty()
+                        ? new ArrayList<>(optsSnapshot.pinnedMustUse)
+                        : PantryMatchIntelligenceUtil.parseFreeformIngredientList(textSnapshot);
+                List<PantryMatchIntelligenceUtil.ComboSuggestion> combos = targets.size() >= 2
+                        ? PantryMatchIntelligenceUtil.findComboPairs(
+                                state.recipes, targets, optsSnapshot.customSynonyms)
+                        : Collections.emptyList();
+
+                activity.runOnUiThread(() -> {
+                    if (activity.isFinishing() || activity.isDestroyed() || gen != generation.get()) {
+                        return;
                     }
-                    txtRecovery.setText(sb.toString());
-                    txtRecovery.setVisibility(View.VISIBLE);
-                } else {
-                    txtRecovery.setVisibility(View.GONE);
-                }
-            } else {
-                txtRecovery.setVisibility(View.GONE);
-            }
+                    state.allUnbucketedMatches = unbucketedMatches;
+                    state.lastMatches = bucketedMatches;
+                    adapter.submit(bucketedMatches);
+                    txtSummary.setText(activity.getString(
+                            R.string.pantry_pro_count_format, bucketedMatches.size()));
 
-            // Combo meal builder when 2+ pinned or freeform leftovers exist.
-            List<String> targets = !state.options.pinnedMustUse.isEmpty()
-                    ? new ArrayList<>(state.options.pinnedMustUse)
-                    : PantryMatchIntelligenceUtil.parseFreeformIngredientList(state.freeformText);
-            if (targets.size() >= 2) {
-                List<PantryMatchIntelligenceUtil.ComboSuggestion> combos =
-                        PantryMatchIntelligenceUtil.findComboPairs(
-                                state.recipes, targets, state.options.customSynonyms);
-                if (!combos.isEmpty()) {
-                    PantryMatchIntelligenceUtil.ComboSuggestion top = combos.get(0);
-                    String comboLabel = top.first.getName() + " + " + top.second.getName();
-                    txtCombo.setText(activity.getString(
-                            R.string.receipt_scan_meta_store_format,
-                            activity.getString(R.string.pantry_pro_combo_title), comboLabel));
-                    txtCombo.setVisibility(View.VISIBLE);
-                } else {
-                    txtCombo.setVisibility(View.GONE);
-                }
-            } else {
-                txtCombo.setVisibility(View.GONE);
-            }
+                    if (!unlocks.isEmpty()) {
+                        StringBuilder sb = new StringBuilder(
+                                activity.getString(R.string.pantry_pro_unlock_title));
+                        for (PantryMatchIntelligenceUtil.UnlockSuggestion u : unlocks) {
+                            sb.append(" ").append(activity.getString(
+                                    R.string.pantry_pro_unlock_item, u.ingredientName, u.unlockedCount))
+                                    .append(".");
+                        }
+                        txtRecovery.setText(sb.toString());
+                        txtRecovery.setVisibility(View.VISIBLE);
+                    } else {
+                        txtRecovery.setVisibility(View.GONE);
+                    }
 
-            String pinText = state.options.pinnedMustUse.isEmpty()
-                    ? activity.getString(R.string.pantry_pro_pin_btn)
-                    : activity.getString(R.string.pantry_pro_pin_btn)
-                    + " (" + state.options.pinnedMustUse.size() + ")";
-            chipPin.setText(pinText);
+                    if (!combos.isEmpty()) {
+                        PantryMatchIntelligenceUtil.ComboSuggestion top = combos.get(0);
+                        String comboLabel = top.first.getName() + " + " + top.second.getName();
+                        txtCombo.setText(activity.getString(
+                                R.string.receipt_scan_meta_store_format,
+                                activity.getString(R.string.pantry_pro_combo_title), comboLabel));
+                        txtCombo.setVisibility(View.VISIBLE);
+                    } else {
+                        txtCombo.setVisibility(View.GONE);
+                    }
+
+                    String pinText = state.options.pinnedMustUse.isEmpty()
+                            ? activity.getString(R.string.pantry_pro_pin_btn)
+                            : activity.getString(R.string.pantry_pro_pin_btn)
+                            + " (" + state.options.pinnedMustUse.size() + ")";
+                    chipPin.setText(pinText);
+                });
+            });
         };
 
-        // Wire input and controls.
+        // Wire debounced input and controls so typing never blocks the UI thread.
         freeformInput.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override
             public void afterTextChanged(Editable s) {
                 state.freeformText = s != null ? s.toString() : "";
-                refreshRef[0].run();
+                if (debouncedRef[0] != null) {
+                    mainHandler.removeCallbacks(debouncedRef[0]);
+                }
+                debouncedRef[0] = () -> refreshRef[0].run();
+                mainHandler.postDelayed(debouncedRef[0], 220L);
             }
         });
 
-        btnSpeak.setOnClickListener(v -> callbacks.launchVoiceInput(spoken -> {
+        chipSpeak.setOnClickListener(v -> callbacks.launchVoiceInput(spoken -> {
             if (spoken != null && !spoken.trim().isEmpty()) {
                 freeformInput.setText(spoken.trim());
                 PantryMatchIntelligenceUtil.recordRecentCombo(activity, spoken.trim());
@@ -367,7 +384,7 @@ public final class PantrySuggestionsDialogHelper {
             }
         }));
 
-        btnPaste.setOnClickListener(v -> {
+        chipPaste.setOnClickListener(v -> {
             ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip() != null
                     && cm.getPrimaryClip().getItemCount() > 0) {
@@ -464,6 +481,10 @@ public final class PantrySuggestionsDialogHelper {
                 .setNegativeButton(R.string.action_close, null)
                 .create();
         dialog.setOnDismissListener(d2 -> {
+            generation.incrementAndGet();
+            if (debouncedRef[0] != null) {
+                mainHandler.removeCallbacks(debouncedRef[0]);
+            }
             String text = state.freeformText != null ? state.freeformText.trim() : "";
             if (!text.isEmpty()) {
                 PantryMatchIntelligenceUtil.recordRecentCombo(activity, text);
@@ -818,13 +839,19 @@ public final class PantrySuggestionsDialogHelper {
 
             LinearProgressIndicator bar = new LinearProgressIndicator(activity);
             bar.setMax(100);
-            bar.setLayoutParams(new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            bar.setTrackStopIndicatorSize(0);
+            bar.setTrackThickness(Math.round(6 * density));
+            bar.setTrackCornerRadius(Math.round(3 * density));
+            LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            barLp.topMargin = Math.round(6 * density);
+            barLp.bottomMargin = Math.round(6 * density);
+            bar.setLayoutParams(barLp);
             body.addView(bar);
 
             TextView meta = new TextView(activity);
             meta.setTextSize(12f);
-            meta.setPadding(0, Math.round(3 * density), 0, 0);
+            meta.setPadding(0, Math.round(2 * density), 0, 0);
             body.addView(meta);
 
             TextView hint = new TextView(activity);
@@ -834,10 +861,27 @@ public final class PantrySuggestionsDialogHelper {
 
             LinearLayout actions = new LinearLayout(activity);
             actions.setOrientation(LinearLayout.HORIZONTAL);
-            actions.setPadding(0, Math.round(4 * density), 0, 0);
+            actions.setGravity(Gravity.CENTER_VERTICAL);
+            actions.setPadding(0, Math.round(6 * density), 0, 0);
             MaterialButton btnCook = makeCompactOutlinedBtn(activity, R.string.pantry_pro_cook_scaled, density);
             MaterialButton btnPlan = makeCompactOutlinedBtn(activity, R.string.pantry_pro_plan_slot, density);
             MaterialButton btnLeft = makeCompactOutlinedBtn(activity, R.string.pantry_pro_log_leftover, density);
+            btnCook.setSingleLine(true);
+            btnPlan.setSingleLine(true);
+            btnLeft.setSingleLine(true);
+            btnCook.setEllipsize(TextUtils.TruncateAt.END);
+            btnLeft.setEllipsize(TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams a1 = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            LinearLayout.LayoutParams a2 = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 0.8f);
+            a2.setMarginStart(Math.round(6 * density));
+            LinearLayout.LayoutParams a3 = new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.1f);
+            a3.setMarginStart(Math.round(6 * density));
+            btnCook.setLayoutParams(a1);
+            btnPlan.setLayoutParams(a2);
+            btnLeft.setLayoutParams(a3);
             actions.addView(btnCook);
             actions.addView(btnPlan);
             actions.addView(btnLeft);

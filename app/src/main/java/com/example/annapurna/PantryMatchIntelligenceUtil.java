@@ -421,14 +421,10 @@ public final class PantryMatchIntelligenceUtil {
         String panClean = cleanIngredientText(availablePhrase);
         if (ingClean.isEmpty() || panClean.isEmpty()) return false;
 
-        if (RecipeScalerUtil.matchesPantryItem(ingredientPhrase, availablePhrase)) {
-            return true;
-        }
-        if (RecipeScalerUtil.matchesPantryItem(ingClean, panClean)
-                || RecipeScalerUtil.matchesPantryItem(panClean, ingClean)) {
-            return true;
-        }
-        if (aliasesMatch(ingredientPhrase, availablePhrase)) {
+        if (containsPhrase(ingredientPhrase.toLowerCase(Locale.ROOT),
+                availablePhrase.toLowerCase(Locale.ROOT))
+                || containsPhrase(ingClean, panClean)
+                || containsPhrase(panClean, ingClean)) {
             return true;
         }
         if (synonymsMatch(ingClean, panClean, customSynonyms)) {
@@ -437,7 +433,10 @@ public final class PantryMatchIntelligenceUtil {
         if (compoundsMatch(ingClean, panClean)) {
             return true;
         }
-        return fuzzyWordMatch(ingClean, panClean);
+        if (fuzzyWordMatch(ingClean, panClean)) {
+            return true;
+        }
+        return aliasesMatch(ingredientPhrase, availablePhrase);
     }
 
     /** Checks verified offline substitutes when substitute aware mode is turned on. */
@@ -1003,10 +1002,10 @@ public final class PantryMatchIntelligenceUtil {
         String[] ingTokens = ingClean.split("\\s+");
         String[] panTokens = panClean.split("\\s+");
         for (String pt : panTokens) {
-            if (pt.length() < 4) continue;
+            if (pt.length() < 5) continue;
             for (String it : ingTokens) {
-                if (it.length() < 4) continue;
-                int maxDist = Math.min(it.length(), pt.length()) >= 7 ? 2 : 1;
+                if (it.length() < 5) continue;
+                int maxDist = Math.min(it.length(), pt.length()) >= 8 ? 2 : 1;
                 if (Math.abs(it.length() - pt.length()) <= maxDist
                         && levenshtein(it, pt) <= maxDist) {
                     return true;

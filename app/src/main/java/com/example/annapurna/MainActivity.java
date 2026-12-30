@@ -888,8 +888,16 @@ public class MainActivity extends BaseActivity {
                     ? R.string.pantry_pro_home_mode_almost
                     : R.string.pantry_pro_home_mode_ready, Toast.LENGTH_SHORT).show();
             refreshReadyFromPantryIds();
+            binding.scrollCategoryChips.post(
+                    () -> binding.scrollCategoryChips.smoothScrollTo(
+                            binding.chipReadyPantry.getRight(), 0));
             return true;
         });
+        if (RecipeFilterHelper.CATEGORY_READY_PANTRY.equals(selectedCategory)) {
+            binding.scrollCategoryChips.post(
+                    () -> binding.scrollCategoryChips.smoothScrollTo(
+                            binding.chipReadyPantry.getRight(), 0));
+        }
     }
 
     private void refreshReadyFromPantryIds() {

@@ -757,12 +757,9 @@ public class GroceryListActivity extends BaseActivity {
                         nameRow.addView(btnRemove);
                         row.addView(nameRow);
 
-                        LinearLayout expiryItemRow = new LinearLayout(this);
-                        expiryItemRow.setOrientation(LinearLayout.HORIZONTAL);
                         TextView expiryLabel = new TextView(this);
                         expiryLabel.setTextSize(13f);
-                        expiryLabel.setLayoutParams(new LinearLayout.LayoutParams(
-                                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                        expiryLabel.setPadding(0, 0, 0, (int) (4 * density));
                         if (item.getExpiryDateMillis() == null) {
                             expiryLabel.setText(R.string.pantry_expiry_date_optional);
                         } else {
@@ -774,12 +771,20 @@ public class GroceryListActivity extends BaseActivity {
                                     DateFormat.getDateInstance(DateFormat.MEDIUM, LanguageHelper.effectiveLocale(this))
                                             .format(new Date(item.getExpiryDateMillis()))));
                         }
+                        row.addView(expiryLabel);
+
+                        LinearLayout expiryItemRow = new LinearLayout(this);
+                        expiryItemRow.setOrientation(LinearLayout.HORIZONTAL);
+                        expiryItemRow.setGravity(Gravity.CENTER_VERTICAL);
                         MaterialButton btnSetExpiry = new MaterialButton(this, null,
                                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
                         btnSetExpiry.setText(R.string.pantry_expiry_set_date);
                         btnSetExpiry.setContentDescription(
                                 getString(R.string.desc_set_pantry_expiry, item.getName()));
-                        btnSetExpiry.setMinHeight((int) (48 * density));
+                        btnSetExpiry.setMinHeight((int) (44 * density));
+                        LinearLayout.LayoutParams setLp = new LinearLayout.LayoutParams(
+                                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                        btnSetExpiry.setLayoutParams(setLp);
                         btnSetExpiry.setOnClickListener(v -> showExpiryDatePicker(
                                 item.getExpiryDateMillis(), picked -> diskExecutor.execute(() -> {
                                     item.setExpiryDateMillis(picked);
@@ -789,13 +794,16 @@ public class GroceryListActivity extends BaseActivity {
                                     });
                                     onPantryExpiryChanged();
                                 })));
-                        expiryItemRow.addView(expiryLabel);
                         expiryItemRow.addView(btnSetExpiry);
                         if (item.getExpiryDateMillis() != null) {
                             MaterialButton btnClearItemExpiry = new MaterialButton(this, null,
                                     com.google.android.material.R.attr.materialButtonOutlinedStyle);
                             btnClearItemExpiry.setText(R.string.pantry_expiry_clear_date);
-                            btnClearItemExpiry.setMinHeight((int) (48 * density));
+                            btnClearItemExpiry.setMinHeight((int) (44 * density));
+                            LinearLayout.LayoutParams clrLp = new LinearLayout.LayoutParams(
+                                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+                            clrLp.setMarginStart((int) (8 * density));
+                            btnClearItemExpiry.setLayoutParams(clrLp);
                             btnClearItemExpiry.setOnClickListener(v -> diskExecutor.execute(() -> {
                                 item.setExpiryDateMillis(null);
                                 db.pantryDao().updatePantryItem(item);
@@ -851,18 +859,30 @@ public class GroceryListActivity extends BaseActivity {
 
         LinearLayout toolsRow = new LinearLayout(this);
         toolsRow.setOrientation(LinearLayout.HORIZONTAL);
+        toolsRow.setGravity(Gravity.CENTER_VERTICAL);
+        toolsRow.setPadding(0, (int) (8 * density), 0, 0);
         MaterialButton btnImportBill = new MaterialButton(
                 this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
         btnImportBill.setText(R.string.action_import_from_bill);
         btnImportBill.setMinHeight((int) (48 * density));
+        btnImportBill.setSingleLine(true);
+        btnImportBill.setMaxLines(1);
+        btnImportBill.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
+        btnImportBill.setEllipsize(android.text.TextUtils.TruncateAt.END);
         btnImportBill.setLayoutParams(new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         MaterialButton btnWhatCanICook = new MaterialButton(
                 this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
         btnWhatCanICook.setText(R.string.action_what_can_i_cook);
         btnWhatCanICook.setMinHeight((int) (48 * density));
-        btnWhatCanICook.setLayoutParams(new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        btnWhatCanICook.setSingleLine(true);
+        btnWhatCanICook.setMaxLines(1);
+        btnWhatCanICook.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
+        btnWhatCanICook.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams cookLp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        cookLp.setMarginStart((int) (8 * density));
+        btnWhatCanICook.setLayoutParams(cookLp);
         btnImportBill.setOnClickListener(v -> showImportBillToPantryDialog(() -> refreshRef[0].run()));
         btnWhatCanICook.setOnClickListener(v -> showPantryRecipeSuggestionsDialog());
         toolsRow.addView(btnImportBill);

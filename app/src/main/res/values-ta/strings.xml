@@ -757,7 +757,7 @@
         <item quantity="other">பேன்ட்ரியில் %1$d பொருட்கள் சேர்க்கப்பட்டன.</item>
     </plurals>
     <string name="pantry_match_none_found">பேன்ட்ரி பொருட்களுடன் பொருந்தும் சமையல் இன்னும் இல்லை.</string>
-    <string name="pantry_match_ready_label">தயார் (100%%)</string>
+    <string name="pantry_match_ready_label">தயார் (100%)</string>
     <string name="pantry_match_dialog_title">பேன்ட்ரியில் இருந்து சமையல்கள்</string>
     <string name="pantry_match_open_recipe">சமையலை திற</string>
     <string name="pantry_match_add_missing">குறைந்ததை பட்டியலில் சேர்</string>
@@ -1226,7 +1226,7 @@
     <string name="pantry_pro_unlock_title">1 பொருள் வாங்கினால் மேலும் சமையல்கள்:</string>
     <string name="pantry_pro_unlock_item">%1$s மூலம் %2$d சமையல்கள் கிடைக்கும்</string>
     <string name="pantry_pro_almost_ready_label">தயார் / 1 குறை</string>
-    <string name="pantry_pro_home_mode_ready">முகப்பு வடிகட்டி: 100%% தயார்</string>
+    <string name="pantry_pro_home_mode_ready">முகப்பு வடிகட்டி: 100% தயார்</string>
     <string name="pantry_pro_home_mode_almost">முகப்பு வடிகட்டி: 1 பொருள் குறை</string>
     <string name="pantry_pro_vault_leftovers_header">உங்கள் சேமித்த சமையல்கள்:</string>
     <string name="pantry_pro_generic_ideas_header">விரைவு மாற்று யோசனைகள்:</string>

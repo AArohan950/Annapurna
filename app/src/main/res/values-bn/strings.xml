@@ -757,7 +757,7 @@
         <item quantity="other">প্যান্ট্রিতে %1$d টি আইটেম যোগ হয়েছে।</item>
     </plurals>
     <string name="pantry_match_none_found">আপনার প্যান্ট্রি উপকরণের সাথে মিলছে এমন রেসিপি পাওয়া যায়নি।</string>
-    <string name="pantry_match_ready_label">প্রস্তুত (100%%)</string>
+    <string name="pantry_match_ready_label">প্রস্তুত (100%)</string>
     <string name="pantry_match_dialog_title">আপনার প্যান্ট্রি থেকে রেসিপি</string>
     <string name="pantry_match_open_recipe">রেসিপি খুলুন</string>
     <string name="pantry_match_add_missing">অনুপস্থিতগুলো তালিকায় যোগ করুন</string>
@@ -1226,7 +1226,7 @@
     <string name="pantry_pro_unlock_title">1 টি জিনিস কিনলেই আরও রেসিপি:</string>
     <string name="pantry_pro_unlock_item">%1$s দিয়ে %2$d টি রেসিপি মিলবে</string>
     <string name="pantry_pro_almost_ready_label">তৈরি / 1 কম</string>
-    <string name="pantry_pro_home_mode_ready">হোম ফিল্টার: প্যান্ট্রি থেকে 100%% তৈরি</string>
+    <string name="pantry_pro_home_mode_ready">হোম ফিল্টার: প্যান্ট্রি থেকে 100% তৈরি</string>
     <string name="pantry_pro_home_mode_almost">হোম ফিল্টার: সর্বোচ্চ 1 টি উপকরণ কম</string>
     <string name="pantry_pro_vault_leftovers_header">আপনার সংরক্ষিত রেসিপি:</string>
     <string name="pantry_pro_generic_ideas_header">চটজলদি রিমিক্স আইডিয়া:</string>

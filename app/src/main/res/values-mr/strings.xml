@@ -755,7 +755,7 @@
         <item quantity="other">पँट्रीत %1$d आयटम जोडले.</item>
     </plurals>
     <string name="pantry_match_none_found">तुमच्या पँट्रीतील साहित्याशी जुळणारी पाककृती सापडली नाही.</string>
-    <string name="pantry_match_ready_label">तयार (100%%)</string>
+    <string name="pantry_match_ready_label">तयार (100%)</string>
     <string name="pantry_match_dialog_title">तुमच्या पँट्रीतून पाककृती</string>
     <string name="pantry_match_open_recipe">पाककृती उघडा</string>
     <string name="pantry_match_add_missing">कमी साहित्य यादीत जोडा</string>
@@ -1224,7 +1224,7 @@
     <string name="pantry_pro_unlock_title">1 वस्तू घ्या आणि अधिक पाककृती मिळवा:</string>
     <string name="pantry_pro_unlock_item">%1$s मुळे %2$d पाककृती उघडतात</string>
     <string name="pantry_pro_almost_ready_label">तयार / 1 कमी</string>
-    <string name="pantry_pro_home_mode_ready">होम फिल्टर: पँट्रीतून 100%% तयार</string>
+    <string name="pantry_pro_home_mode_ready">होम फिल्टर: पँट्रीतून 100% तयार</string>
     <string name="pantry_pro_home_mode_almost">होम फिल्टर: कमाल 1 साहित्य कमी</string>
     <string name="pantry_pro_vault_leftovers_header">तुमच्या जतन पाककृती:</string>
     <string name="pantry_pro_generic_ideas_header">झटपट रीमिक्स कल्पना:</string>
