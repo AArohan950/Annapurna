@@ -145,8 +145,8 @@ public class AppDatabaseMigrationTest {
     }
 
     @Test
-    public void migrate5To10FullChainPreservesAllData() throws IOException {
-        String dbName = TEST_DB + "-5-10";
+    public void migrate5To13FullChainPreservesAllData() throws IOException {
+        String dbName = TEST_DB + "-5-13";
         try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 5)) {
             db.execSQL("INSERT INTO recipes (name, chef, category, videoPath, prepTimeMinutes, cookTimeMinutes, isFavorite, videoPlaybackPosition) "
                     + "VALUES ('Khichdi', 'Mom', 'Main Course', '', 10, 20, 1, 0)");
@@ -158,12 +158,11 @@ public class AppDatabaseMigrationTest {
                     + "VALUES ('Turmeric', '100g', 1)");
         }
 
-        // The same migration chain AppDatabase.getInstance registers,
-        // validated against the exported v10 schema.
-        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(dbName, 10, true,
+        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(dbName, 13, true,
                 AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7,
                 AppDatabase.MIGRATION_7_8, AppDatabase.MIGRATION_8_9,
-                AppDatabase.MIGRATION_9_10)) {
+                AppDatabase.MIGRATION_9_10, AppDatabase.MIGRATION_10_11,
+                AppDatabase.MIGRATION_11_12, AppDatabase.MIGRATION_12_13)) {
             try (android.database.Cursor cursor = db.query(
                     "SELECT name, chef, isFavorite, servings FROM recipes")) {
                 assertTrue(cursor.moveToFirst());
@@ -174,7 +173,14 @@ public class AppDatabaseMigrationTest {
                 assertEquals(2, cursor.getInt(3));
             }
             assertEquals(1, countRows(db, "grocery_items"));
-            assertEquals(1, countRows(db, "meal_plans"));
+            try (android.database.Cursor cursor = db.query(
+                    "SELECT weekStartDate, dayOfWeek, mealType, recipeName FROM meal_plans")) {
+                assertTrue(cursor.moveToFirst());
+                assertEquals(MealPlanWeekUtil.getCurrentWeekStartDate(), cursor.getString(0));
+                assertEquals("Monday", cursor.getString(1));
+                assertEquals("Dinner", cursor.getString(2));
+                assertEquals("Khichdi", cursor.getString(3));
+            }
             try (android.database.Cursor cursor = db.query(
                     "SELECT name, expiryDateMillis FROM pantry_items")) {
                 assertTrue(cursor.moveToFirst());
@@ -253,6 +259,44 @@ public class AppDatabaseMigrationTest {
     }
 
     @Test
+    public void migrate12To13ScopesExistingPlansAndKeepsHighestIdForDuplicateSlots() throws IOException {
+        String dbName = TEST_DB + "-12-13";
+        try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 12)) {
+            db.execSQL("INSERT INTO meal_plans (dayOfWeek, mealType, recipeId, recipeName) "
+                    + "VALUES ('Monday', 'Breakfast', 3, 'Poha')");
+            db.execSQL("INSERT INTO meal_plans (dayOfWeek, mealType, recipeId, recipeName) "
+                    + "VALUES ('Monday', 'Breakfast', 8, 'Upma')");
+            db.execSQL("INSERT INTO meal_plans (dayOfWeek, mealType, recipeId, recipeName) "
+                    + "VALUES ('Monday', 'Lunch', 9, 'Dal')");
+        }
+
+        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(
+                dbName, 13, true, AppDatabase.MIGRATION_12_13)) {
+            try (android.database.Cursor cursor = db.query(
+                    "SELECT weekStartDate, dayOfWeek, mealType, recipeId, recipeName "
+                            + "FROM meal_plans WHERE mealType = 'Breakfast'")) {
+                assertTrue(cursor.moveToFirst());
+                assertEquals(MealPlanWeekUtil.getCurrentWeekStartDate(), cursor.getString(0));
+                assertEquals("Monday", cursor.getString(1));
+                assertEquals("Breakfast", cursor.getString(2));
+                assertEquals(8, cursor.getInt(3));
+                assertEquals("Upma", cursor.getString(4));
+                assertTrue(!cursor.moveToNext());
+            }
+            assertEquals(2, countRows(db, "meal_plans"));
+            try {
+                db.execSQL("INSERT INTO meal_plans "
+                        + "(weekStartDate, dayOfWeek, mealType, recipeId, recipeName) "
+                        + "SELECT weekStartDate, dayOfWeek, mealType, 100, 'Duplicate' "
+                        + "FROM meal_plans WHERE mealType = 'Breakfast'");
+                throw new AssertionError("Expected the week/day/meal unique index to reject a duplicate");
+            } catch (SQLiteConstraintException expected) {
+                // The migrated composite index enforces one plan per slot.
+            }
+        }
+    }
+
+    @Test
     public void migrate5ToCurrentPreservesAllUserData() throws IOException {
         String dbName = TEST_DB + "-5-current";
         try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 5)) {
@@ -294,29 +338,31 @@ public class AppDatabaseMigrationTest {
     }
 
     @Test
-    public void migrate12To13KeepsValidPlansAndCleansOnlyOrphans() throws IOException {
-        String dbName = TEST_DB + "-12-13";
-        try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 12)) {
+    public void migrate13To14KeepsValidPlansAndCleansOnlyOrphans() throws IOException {
+        String dbName = TEST_DB + "-13-14";
+        try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 13)) {
             db.execSQL("INSERT INTO recipes (id, name, chef, category, videoPath, prepTimeMinutes, "
                     + "cookTimeMinutes, videoPlaybackPosition, isFavorite, servings, introSkipSeconds, "
                     + "cookCount, lastCookedAtMillis) VALUES (7, 'Dal', 'Mom', 'Dinner', '', 1, 2, 0, 0, 2, 0, 0, 0)");
-            db.execSQL("INSERT INTO meal_plans VALUES (11, 'Monday', 'Dinner', 7, 'Dal')");
-            db.execSQL("INSERT INTO meal_plans VALUES (12, 'Tuesday', 'Lunch', 7, 'Dal')");
-            db.execSQL("INSERT INTO meal_plans VALUES (99, 'Wednesday', 'Lunch', 900, 'Missing')");
+            db.execSQL("INSERT INTO meal_plans VALUES (11, '2026-12-21', 'Monday', 'Dinner', 7, 'Dal')");
+            db.execSQL("INSERT INTO meal_plans VALUES (12, '2026-12-28', 'Tuesday', 'Lunch', 7, 'Dal')");
+            db.execSQL("INSERT INTO meal_plans VALUES (99, '2026-12-21', 'Wednesday', 'Lunch', 900, 'Missing')");
         }
-        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(dbName, 13, true,
-                AppDatabase.MIGRATION_12_13)) {
+        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(dbName, 14, true,
+                AppDatabase.MIGRATION_13_14)) {
             assertEquals(2, countRows(db, "meal_plans"));
             try (android.database.Cursor cursor = db.query(
-                    "SELECT id, dayOfWeek, mealType, recipeId, recipeName FROM meal_plans ORDER BY id")) {
+                    "SELECT id, dayOfWeek, mealType, recipeId, recipeName, weekStartDate FROM meal_plans ORDER BY id")) {
                 assertTrue(cursor.moveToFirst());
                 assertEquals(11, cursor.getInt(0));
                 assertEquals("Monday", cursor.getString(1));
                 assertEquals("Dinner", cursor.getString(2));
                 assertEquals(7, cursor.getInt(3));
                 assertEquals("Dal", cursor.getString(4));
+                assertEquals("2026-12-21", cursor.getString(5));
                 assertTrue(cursor.moveToNext());
                 assertEquals(12, cursor.getInt(0));
+                assertEquals("2026-12-28", cursor.getString(5));
                 assertFalse(cursor.moveToNext());
             }
             try (android.database.Cursor cursor = db.query("PRAGMA foreign_key_check")) {

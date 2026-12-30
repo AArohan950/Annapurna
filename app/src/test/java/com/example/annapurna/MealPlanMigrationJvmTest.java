@@ -32,13 +32,22 @@ public class MealPlanMigrationJvmTest {
 
     @Test
     public void actualRoomOpenMigratesExportedV12SchemaAndEnforcesForeignKey() throws Exception {
+        verifyMigration(12);
+    }
+
+    @Test
+    public void actualRoomOpenMigratesMasterV13AndPreservesWeekDates() throws Exception {
+        verifyMigration(13);
+    }
+
+    private void verifyMigration(int version) throws Exception {
         Context context = RuntimeEnvironment.getApplication();
-        String name = "meal-plan-v12-room-migration-test";
+        String name = "meal-plan-room-migration-test-" + version;
         context.deleteDatabase(name);
         try {
             // Seed a real file using the previously exported schema, not a copy of
-            // the new migration SQL. Opening it through Room validates schema v13.
-            Path schema = Paths.get("schemas", "com.example.annapurna.AppDatabase", "12.json");
+            // the new migration SQL. Opening it through Room validates schema v14.
+            Path schema = Paths.get("schemas", "com.example.annapurna.AppDatabase", version + ".json");
             if (!Files.exists(schema)) schema = Paths.get("app").resolve(schema);
             JSONObject database = new JSONObject(Files.readString(schema)).getJSONObject("database");
             try (SQLiteDatabase old = context.openOrCreateDatabase(name, Context.MODE_PRIVATE, null)) {
@@ -61,18 +70,30 @@ public class MealPlanMigrationJvmTest {
                 old.execSQL("INSERT INTO recipes (id, name, chef, category, videoPath, prepTimeMinutes, "
                         + "cookTimeMinutes, videoPlaybackPosition, isFavorite, servings, introSkipSeconds, "
                         + "cookCount, lastCookedAtMillis) VALUES (7, 'Dal', 'Mom', 'Dinner', '', 1, 2, 0, 0, 2, 0, 0, 0)");
-                old.execSQL("INSERT INTO meal_plans VALUES (11, 'Monday', 'Dinner', 7, 'Dal')");
-                old.execSQL("INSERT INTO meal_plans VALUES (99, 'Tuesday', 'Dinner', 999, 'Missing')");
+                if (version == 12) {
+                    old.execSQL("INSERT INTO meal_plans VALUES (11, 'Monday', 'Dinner', 7, 'Dal')");
+                    old.execSQL("INSERT INTO meal_plans VALUES (99, 'Tuesday', 'Dinner', 999, 'Missing')");
+                } else {
+                    old.execSQL("INSERT INTO meal_plans VALUES (11, '2026-12-21', 'Monday', 'Dinner', 7, 'Dal')");
+                    old.execSQL("INSERT INTO meal_plans VALUES (12, '2026-12-28', 'Monday', 'Dinner', 7, 'Dal')");
+                    old.execSQL("INSERT INTO meal_plans VALUES (99, '2026-12-21', 'Tuesday', 'Dinner', 999, 'Missing')");
+                }
             }
 
             AppDatabase migrated = Room.databaseBuilder(context, AppDatabase.class, name)
                     .addMigrations(AppDatabase.ALL_MIGRATIONS).allowMainThreadQueries().build();
             try {
                 List<MealPlanEntity> plans = migrated.mealPlanDao().getAllMealPlansList();
-                assertEquals(1, plans.size());
-                assertEquals(11, plans.get(0).getId());
-                assertEquals(7, plans.get(0).getRecipeId());
-                assertEquals("Monday", plans.get(0).getDayOfWeek());
+                assertEquals(version == 12 ? 1 : 2, plans.size());
+                String firstWeek = version == 12 ? MealPlanWeekUtil.getCurrentWeekStartDate() : "2026-12-21";
+                MealPlanEntity first = migrated.mealPlanDao().getMealPlan(firstWeek, "Monday", "Dinner");
+                assertEquals(11, first.getId());
+                assertEquals(7, first.getRecipeId());
+                assertEquals(firstWeek, first.getWeekStartDate());
+                if (version == 13) {
+                    assertEquals(12, migrated.mealPlanDao().getMealPlan(
+                            "2026-12-28", "Monday", "Dinner").getId());
+                }
                 assertFalse(migrated.mealPlanDao().insertIfRecipeExists(
                         new MealPlanEntity("Tuesday", "Dinner", 999, "Missing")));
                 long newId = migrated.mealPlanDao().insertOrUpdateMealPlan(

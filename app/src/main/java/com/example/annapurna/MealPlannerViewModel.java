@@ -26,22 +26,26 @@ public class MealPlannerViewModel extends AndroidViewModel {
     }
 
     public LiveData<List<MealPlanEntity>> getAllMealPlans() {
-        return mealPlanDao.getAllMealPlans();
+        return mealPlanDao.getMealPlansForWeekLive(MealPlanWeekUtil.getCurrentWeekStartDate());
     }
 
     public void setMealPlan(String dayOfWeek, String mealType, int recipeId, String recipeTitle) {
         executor.execute(() -> {
-            MealPlanEntity plan = new MealPlanEntity(dayOfWeek, mealType, recipeId, recipeTitle);
+            MealPlanEntity plan = new MealPlanEntity(
+                    MealPlanWeekUtil.getCurrentWeekStartDate(),
+                    dayOfWeek, mealType, recipeId, recipeTitle);
             mealPlanDao.insertIfRecipeExists(plan);
         });
     }
 
     public void removeMealPlan(String dayOfWeek, String mealType) {
-        executor.execute(() -> mealPlanDao.deleteMealPlan(dayOfWeek, mealType));
+        executor.execute(() -> mealPlanDao.deleteMealPlan(
+                MealPlanWeekUtil.getCurrentWeekStartDate(), dayOfWeek, mealType));
     }
 
     public void clearEntireWeek() {
-        executor.execute(mealPlanDao::clearAllMealPlans);
+        executor.execute(() -> mealPlanDao.deleteMealPlansForWeek(
+                MealPlanWeekUtil.getCurrentWeekStartDate()));
     }
 
     @Override

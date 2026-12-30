@@ -15,17 +15,20 @@ import java.util.List;
 @Dao
 public interface MealPlanDao {
 
-    @Query("SELECT * FROM meal_plans")
-    LiveData<List<MealPlanEntity>> getAllMealPlans();
+    @Query("SELECT * FROM meal_plans WHERE weekStartDate = :weekStartDate")
+    LiveData<List<MealPlanEntity>> getMealPlansForWeekLive(String weekStartDate);
 
     @Query("SELECT * FROM meal_plans")
     List<MealPlanEntity> getAllMealPlansList();
 
-    @Query("SELECT * FROM meal_plans WHERE dayOfWeek = :dayOfWeek")
-    List<MealPlanEntity> getMealPlansForDay(String dayOfWeek);
+    @Query("SELECT * FROM meal_plans WHERE weekStartDate = :weekStartDate")
+    List<MealPlanEntity> getMealPlansForWeek(String weekStartDate);
 
-    @Query("SELECT * FROM meal_plans WHERE dayOfWeek = :dayOfWeek AND mealType = :mealType LIMIT 1")
-    MealPlanEntity getMealPlan(String dayOfWeek, String mealType);
+    @Query("SELECT * FROM meal_plans WHERE weekStartDate = :weekStartDate AND dayOfWeek = :dayOfWeek")
+    List<MealPlanEntity> getMealPlansForDay(String weekStartDate, String dayOfWeek);
+
+    @Query("SELECT * FROM meal_plans WHERE weekStartDate = :weekStartDate AND dayOfWeek = :dayOfWeek AND mealType = :mealType LIMIT 1")
+    MealPlanEntity getMealPlan(String weekStartDate, String dayOfWeek, String mealType);
 
     @Query("SELECT * FROM meal_plans WHERE recipeId = :recipeId")
     List<MealPlanEntity> getMealPlansByRecipeId(int recipeId);
@@ -37,8 +40,8 @@ public interface MealPlanDao {
     }
 
     @Query("SELECT dayOfWeek, recipeName FROM meal_plans "
-            + "WHERE dayOfWeek IS NOT NULL AND recipeName IS NOT NULL")
-    List<DayRecipeName> getPlannedDayNames();
+            + "WHERE weekStartDate = :weekStartDate AND dayOfWeek IS NOT NULL AND recipeName IS NOT NULL")
+    List<DayRecipeName> getPlannedDayNames(String weekStartDate);
 
     @Query("SELECT EXISTS(SELECT 1 FROM recipes WHERE id = :recipeId)")
     boolean recipeExists(int recipeId);
@@ -58,14 +61,27 @@ public interface MealPlanDao {
         }
     }
 
+    /** Shift a single week atomically, skipping snapshots whose parent was deleted. */
+    @Transaction
+    default void replaceWeekWithExistingPlans(String weekStartDate, List<MealPlanEntity> plans) {
+        deleteMealPlansForWeek(weekStartDate);
+        for (MealPlanEntity plan : plans) {
+            insertIfRecipeExists(new MealPlanEntity(weekStartDate, plan.getDayOfWeek(),
+                    plan.getMealType(), plan.getRecipeId(), plan.getRecipeName()));
+        }
+    }
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insertOrUpdateMealPlan(MealPlanEntity mealPlan);
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertMealPlans(List<MealPlanEntity> mealPlans);
 
-    @Query("DELETE FROM meal_plans WHERE dayOfWeek = :dayOfWeek AND mealType = :mealType")
-    void deleteMealPlan(String dayOfWeek, String mealType);
+    @Query("DELETE FROM meal_plans WHERE weekStartDate = :weekStartDate AND dayOfWeek = :dayOfWeek AND mealType = :mealType")
+    void deleteMealPlan(String weekStartDate, String dayOfWeek, String mealType);
+
+    @Query("DELETE FROM meal_plans WHERE weekStartDate = :weekStartDate")
+    void deleteMealPlansForWeek(String weekStartDate);
 
     @Query("DELETE FROM meal_plans WHERE recipeId = :recipeId")
     void deleteMealPlansByRecipeId(int recipeId);

@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 @Database(
         entities = {RecipeEntity.class, GroceryItemEntity.class, MealPlanEntity.class, PantryItemEntity.class,
                 RecipeLabelEntity.class, RecipeLabelCrossRef.class},
-        version = 13,
+        version = 14,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -98,15 +98,28 @@ public abstract class AppDatabase extends RoomDatabase {
     public static final Migration MIGRATION_12_13 = new Migration(12, 13) {
         @Override
         public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("ALTER TABLE meal_plans ADD COLUMN weekStartDate TEXT DEFAULT '1970-01-05'");
+            database.execSQL("UPDATE meal_plans SET weekStartDate = date('now', 'localtime', '-' || "
+                    + "((CAST(strftime('%w', 'now', 'localtime') AS INTEGER) + 6) % 7) || ' days')");
+            database.execSQL("DELETE FROM meal_plans WHERE id NOT IN ("
+                    + "SELECT MAX(id) FROM meal_plans GROUP BY weekStartDate, dayOfWeek, mealType)");
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_meal_plans_weekStartDate_dayOfWeek_mealType` "
+                    + "ON `meal_plans` (`weekStartDate`, `dayOfWeek`, `mealType`)");
+        }
+    };
+
+    public static final Migration MIGRATION_13_14 = new Migration(13, 14) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
             // SQLite cannot add a foreign key with ALTER TABLE. Keep every valid row
             // and its ID; discard only rows that cannot refer to an existing recipe.
             database.execSQL("CREATE TABLE IF NOT EXISTS `meal_plans_new` ("
                     + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
-                    + "`dayOfWeek` TEXT, `mealType` TEXT, `recipeId` INTEGER NOT NULL, "
+                    + "`weekStartDate` TEXT DEFAULT '1970-01-05', `dayOfWeek` TEXT, `mealType` TEXT, `recipeId` INTEGER NOT NULL, "
                     + "`recipeName` TEXT, FOREIGN KEY(`recipeId`) REFERENCES `recipes`(`id`) "
                     + "ON UPDATE NO ACTION ON DELETE CASCADE)");
-            database.execSQL("INSERT INTO meal_plans_new (id, dayOfWeek, mealType, recipeId, recipeName) "
-                    + "SELECT m.id, m.dayOfWeek, m.mealType, m.recipeId, m.recipeName "
+            database.execSQL("INSERT INTO meal_plans_new (id, weekStartDate, dayOfWeek, mealType, recipeId, recipeName) "
+                    + "SELECT m.id, m.weekStartDate, m.dayOfWeek, m.mealType, m.recipeId, m.recipeName "
                     + "FROM meal_plans m WHERE EXISTS (SELECT 1 FROM recipes r WHERE r.id = m.recipeId)");
             // Preserve the AUTOINCREMENT high-water mark, including deleted/orphan IDs.
             database.execSQL("INSERT INTO sqlite_sequence (name, seq) "
@@ -117,6 +130,8 @@ public abstract class AppDatabase extends RoomDatabase {
                     + "WHERE name = 'meal_plans_new'");
             database.execSQL("DROP TABLE meal_plans");
             database.execSQL("ALTER TABLE meal_plans_new RENAME TO meal_plans");
+            database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_meal_plans_weekStartDate_dayOfWeek_mealType` "
+                    + "ON `meal_plans` (`weekStartDate`, `dayOfWeek`, `mealType`)");
             database.execSQL("CREATE INDEX IF NOT EXISTS `index_meal_plans_dayOfWeek` ON `meal_plans` (`dayOfWeek`)");
             database.execSQL("CREATE INDEX IF NOT EXISTS `index_meal_plans_recipeId` ON `meal_plans` (`recipeId`)");
         }
@@ -131,7 +146,8 @@ public abstract class AppDatabase extends RoomDatabase {
             MIGRATION_9_10,
             MIGRATION_10_11,
             MIGRATION_11_12,
-            MIGRATION_12_13
+            MIGRATION_12_13,
+            MIGRATION_13_14
     };
 
     private static volatile AppDatabase INSTANCE;

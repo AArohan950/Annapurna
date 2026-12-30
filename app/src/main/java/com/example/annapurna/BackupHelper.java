@@ -809,6 +809,7 @@ public class BackupHelper {
                 JSONObject obj = new JSONObject();
                 obj.put("dayOfWeek", nonNull(plan.getDayOfWeek()));
                 obj.put("mealType", nonNull(plan.getMealType()));
+                obj.put("weekStartDate", nonNull(plan.getWeekStartDate()));
                 obj.put("recipeId", plan.getRecipeId());
                 obj.put("recipeName", nonNull(plan.getRecipeName()));
                 mealPlansArray.put(obj);
@@ -981,14 +982,18 @@ public class BackupHelper {
             if (mealPlansArray != null) {
                 for (int i = 0; i < mealPlansArray.length(); i++) {
                     JSONObject obj = mealPlansArray.getJSONObject(i);
-                    String day = textField(obj, "dayOfWeek");
-                    String mealType = textField(obj, "mealType");
-                    String recipeName = textField(obj, "recipeName");
+                    String day = obj.optString("dayOfWeek", "").trim();
+                    String mealType = obj.optString("mealType", "").trim();
+                    String weekStartDate = MealPlanWeekUtil.normalizeWeekStartDate(obj.optString(
+                            "weekStartDate", ""));
+                    String recipeName = obj.optString("recipeName", "").trim();
                     int recipeId = obj.optInt("recipeId", 0);
-                    if (!day.isEmpty() && !mealType.isEmpty() && !recipeName.isEmpty()) {
-                        bundle.mealPlans.add(new MealPlanEntity(day, mealType, recipeId, recipeName));
+                    if (!day.isEmpty() && !mealType.isEmpty() && !recipeName.isEmpty()
+                            && !weekStartDate.isEmpty()) {
+                        bundle.mealPlans.add(new MealPlanEntity(
+                                weekStartDate, day, mealType, recipeId, recipeName));
                     } else {
-                        throw new JSONException("Incomplete meal plan");
+                      throw new JSONException("Incomplete meal plan");
                     }
                 }
             }
@@ -1100,7 +1105,7 @@ public class BackupHelper {
         db.runInTransaction(() -> {
             MealPlanDao dao = db.mealPlanDao();
             for (MealPlanEntity plan : bundle.mealPlans) {
-                if (dao.getMealPlan(plan.getDayOfWeek(), plan.getMealType()) != null) continue;
+                if (dao.getMealPlan(plan.getWeekStartDate(), plan.getDayOfWeek(), plan.getMealType()) != null) continue;
                 Integer targetId;
                 if (!bundle.recipesBySourceId.isEmpty()) {
                     RecipeEntity source = bundle.recipesBySourceId.get(plan.getRecipeId());
@@ -1113,7 +1118,7 @@ public class BackupHelper {
                 }
                 // Never trust a numeric ID from a different database, nor restore an orphan.
                 if (targetId != null && targetId > 0) {
-                    dao.insertIfRecipeExists(new MealPlanEntity(plan.getDayOfWeek(),
+                    dao.insertIfRecipeExists(new MealPlanEntity(plan.getWeekStartDate(), plan.getDayOfWeek(),
                             plan.getMealType(), targetId, plan.getRecipeName()));
                 }
             }

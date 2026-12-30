@@ -25,8 +25,10 @@ The script compares the exported schemas and flags version bumps whose schema di
 3. Assert the data survived: row counts match, key fields are unchanged, and new columns hold their intended defaults (not `NULL` where the entity declares non-null).
 4. Cover every supported jump users can actually take (for example, each previous released version to current), not only `n-1 -> n`.
 
-## Version 12 → 13: meal-plan integrity
+## Version 13 → 14: meal-plan integrity
 
+Version 13 retains the weekly meal planner schema and migration (12→13). Version 14
+adds the foreign key without changing week dates or the unique week/day/meal index.
 The explicit migration recreates only `meal_plans`, retains the original IDs and contents
 of rows whose recipes still exist, and discards orphan rows. The recipe ID foreign key
 uses `ON DELETE CASCADE`; recipe edits retain their child rows rather than replacing the
@@ -38,7 +40,7 @@ recipe. Legacy backups without source recipe IDs use an unambiguous name match.
 Unresolved/ambiguous references are skipped instead of attaching them to unrelated
 recipes or failing the restore; existing meal slots are not overwritten.
 
-The 12→13 migration test also covers orphan cleanup, original IDs, foreign-key rejection,
+The 13→14 migration test also covers orphan cleanup, original IDs, foreign-key rejection,
 cascade deletion and the autoincrement sequence. Room DAO tests cover filtered queries
 and backup restoration across different database IDs.
 
