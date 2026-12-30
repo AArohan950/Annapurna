@@ -288,6 +288,14 @@
     <string name="action_what_can_i_cook">मी काय बनवू शकतो?</string>
     <string name="hint_pantry_item">पँट्री वस्तू (उदा. हळद, मीठ, तांदूळ)</string>
     <string name="pantry_dialog_hint">\'पँट्री तपासा\' वर टॅप केल्यावर पँट्रीतील वस्तू आपोआप खूण केल्या जातात.</string>
+    <string name="pantry_stock_low">साठा कमी आहे</string>
+    <string name="pantry_stock_summary">%1$s — %2$s</string>
+    <string name="pantry_stock_edit">साठा बदला</string>
+    <string name="pantry_stock_values">साठा: %1$s · मर्यादा बदला: %2$s</string>
+    <string name="pantry_stock_quantity">प्रमाण (उदा. 0.5 किलो)</string>
+    <string name="pantry_stock_threshold">कमी साठ्याची मर्यादा (उदा. 1)</string>
+    <string name="pantry_stock_help">प्रमाणाच्या एककात मर्यादा फक्त अंकांत लिहा. सूचना बंद करण्यासाठी ती रिकामी ठेवा.</string>
+    <string name="pantry_stock_unavailable">साठा संपला</string>
     <string name="pantry_empty_hint">अद्याप कोणतीही पँट्री वस्तू जतन केलेली नाही.</string>
     <string name="bullet_item_format">• %1$s</string>
     <string name="toast_pantry_already_exists">ही वस्तू आधीच तुमच्या पँट्रीमध्ये आहे</string>
@@ -640,7 +648,7 @@
     <string name="dialog_import_failed_title">बॅकअप पुनर्संचयित करता आला नाही</string>
     <string name="dialog_import_failed_message">हा बॅकअप रिकामा, खराब किंवा अपूर्ण आहे. तुमच्या डेटामध्ये कोणताही बदल झालेला नाही. वैध अन्नपूर्णा JSON किंवा ZIP बॅकअप निवडून पुन्हा प्रयत्न करा.</string>
     <string name="dialog_notification_rationale_title">सूचनांना परवानगी द्या</string>
-    <string name="dialog_notification_rationale_message">अन्नपूर्णा सूचनांचा वापर फक्त कुकिंग टायमर, पँट्री एक्सपायरी अलर्ट आणि तुम्ही सुरू केलेल्या बॅकअप आठवणींसाठी करते.</string>
+    <string name="dialog_notification_rationale_message">अन्नपूर्णा सूचनांचा वापर फक्त कुकिंग टायमर, पँट्रीतील मुदत संपण्याच्या आणि कमी साठ्याच्या सूचना आणि तुम्ही सुरू केलेल्या बॅकअप आठवणींसाठी करते.</string>
     <string name="action_allow">परवानगी द्या</string>
     <string name="action_not_now">आता नाही</string>
     <plurals name="queue_pending_banner_plurals">

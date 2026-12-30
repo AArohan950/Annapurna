@@ -289,6 +289,14 @@
     <string name="action_what_can_i_cook">मैं क्या बना सकता हूँ?</string>
     <string name="hint_pantry_item">पैंट्री वस्तु (उदा. हल्दी, नमक, चावल)</string>
     <string name="pantry_dialog_hint">पैंट्री में मौजूद वस्तुएं \'पैंट्री जांचें\' दबाने पर अपने आप टिक हो जाती हैं।</string>
+    <string name="pantry_stock_low">स्टॉक कम है</string>
+    <string name="pantry_stock_summary">%1$s — %2$s</string>
+    <string name="pantry_stock_edit">स्टॉक बदलें</string>
+    <string name="pantry_stock_values">स्टॉक: %1$s · सीमा बदलें: %2$s</string>
+    <string name="pantry_stock_quantity">मात्रा (जैसे 0.5 किलो)</string>
+    <string name="pantry_stock_threshold">कम स्टॉक की सीमा (जैसे 1)</string>
+    <string name="pantry_stock_help">मात्रा वाली इकाई में सीमा के लिए केवल संख्या दर्ज करें। अलर्ट बंद करने के लिए इसे खाली छोड़ें।</string>
+    <string name="pantry_stock_unavailable">स्टॉक खत्म</string>
     <string name="pantry_empty_hint">अभी कोई पैंट्री वस्तु सहेजी नहीं गई है।</string>
     <string name="bullet_item_format">• %1$s</string>
     <string name="toast_pantry_already_exists">यह वस्तु पहले से आपकी पैंट्री में है</string>
@@ -641,7 +649,7 @@
     <string name="dialog_import_failed_title">बैकअप पुनर्स्थापित नहीं हो सका</string>
     <string name="dialog_import_failed_message">यह बैकअप खाली, क्षतिग्रस्त या अधूरा है। आपके डेटा में कोई बदलाव नहीं हुआ है। मान्य अन्नपूर्णा JSON या ZIP बैकअप चुनकर फिर से कोशिश करें।</string>
     <string name="dialog_notification_rationale_title">सूचनाओं की अनुमति दें</string>
-    <string name="dialog_notification_rationale_message">अन्नपूर्णा सूचनाओं का उपयोग केवल कुकिंग टाइमर, पैंट्री एक्सपायरी अलर्ट और आपके द्वारा चालू किए गए बैकअप अनुस्मारक के लिए करता है।</string>
+    <string name="dialog_notification_rationale_message">अन्नपूर्णा सूचनाओं का उपयोग केवल कुकिंग टाइमर, पैंट्री की एक्सपायरी और कम स्टॉक के अलर्ट और आपके द्वारा चालू किए गए बैकअप अनुस्मारक के लिए करता है।</string>
     <string name="action_allow">अनुमति दें</string>
     <string name="action_not_now">अभी नहीं</string>
     <plurals name="queue_pending_banner_plurals">

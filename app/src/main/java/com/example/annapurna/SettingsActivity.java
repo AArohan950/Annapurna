@@ -580,7 +580,12 @@ public class SettingsActivity extends BaseActivity {
             bundle.recipes.addAll(db.recipeDao().getAllRecipesList());
             bundle.mealPlans.addAll(db.mealPlanDao().getAllMealPlansList());
             bundle.groceryItems.addAll(db.groceryDao().getAllGroceryItemsList());
-            bundle.pantryItems.addAll(db.pantryDao().getAllPantryItemsList());
+            PantryStockAlerts stockAlerts = new PantryStockAlerts(this);
+            for (PantryItemEntity item : db.pantryDao().getAllPantryItemsList()) {
+                bundle.pantryItems.add(item);
+                String limit = stockAlerts.threshold(item.getId());
+                if (!limit.isEmpty()) bundle.stockThresholds.put(item, limit);
+            }
             bundle.labels.addAll(db.recipeLabelDao().getAllLabelsList());
             Map<Integer, String> labelNamesById = new HashMap<>();
             for (RecipeLabelEntity label : bundle.labels) labelNamesById.put(label.getId(), label.getName());
@@ -705,15 +710,27 @@ public class SettingsActivity extends BaseActivity {
 
             // Restore pantry items (avoid duplicates)
             Set<String> existingPantry = new HashSet<>();
+            Set<Integer> liveIds = new HashSet<>();
+            List<PantryItemEntity> insertedPantry = new ArrayList<>();
             for (PantryItemEntity p : db.pantryDao().getAllPantryItemsList()) {
+                liveIds.add(p.getId());
                 if (p.getName() != null) existingPantry.add(p.getName().trim().toLowerCase(Locale.ROOT));
             }
             for (PantryItemEntity p : bundle.pantryItems) {
                 String key = p.getName() != null ? p.getName().trim().toLowerCase(Locale.ROOT) : "";
                 if (!key.isEmpty() && existingPantry.add(key)) {
-                    db.pantryDao().insertPantryItem(p);
+                    p.setId((int) db.pantryDao().insertPantryItem(p));
+                    liveIds.add(p.getId());
+                    insertedPantry.add(p);
                 }
             }
+            runOnUiThread(() -> {
+                PantryStockAlerts alerts = new PantryStockAlerts(getApplicationContext());
+                alerts.removeOrphans(liveIds);
+                for (PantryItemEntity item : insertedPantry) {
+                    alerts.restore(item, bundle.stockThresholds.get(item));
+                }
+            });
 
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
 
