@@ -493,7 +493,7 @@ public class RecipeMediaController {
                         .error(RecipeImagePlaceholder.create(binding.imgRecipeHero))
                         .into(binding.imgRecipeHero);
             } else {
-                Glide.with(activity).load(previewSource)
+                Glide.with(activity).load(SampleRecipeImages.resolveGlideModel(previewSource))
                         .placeholder(RecipeImagePlaceholder.create(binding.imgRecipeHero))
                         .error(RecipeImagePlaceholder.create(binding.imgRecipeHero))
                         .into(binding.imgRecipeHero);
@@ -515,7 +515,7 @@ public class RecipeMediaController {
         if (thumbUrl != null && !thumbUrl.isEmpty()) {
             binding.videoContainer.setVisibility(View.VISIBLE);
             binding.imgRecipeHero.setVisibility(View.VISIBLE);
-            Glide.with(activity).load(thumbUrl)
+            Glide.with(activity).load(SampleRecipeImages.resolveGlideModel(thumbUrl))
                     .placeholder(RecipeImagePlaceholder.create(binding.imgRecipeHero))
                     .error(RecipeImagePlaceholder.create(binding.imgRecipeHero))
                     .into(binding.imgRecipeHero);
