@@ -99,6 +99,12 @@ public class SettingsActivity extends BaseActivity {
                 ThemeHelper.setTranslateImportsEnabled(this, isChecked)
         );
 
+        binding.switchIncludeSourceLink.setChecked(
+                ThemeHelper.isIncludeSourceLinkInTextShareEnabled(this));
+        binding.switchIncludeSourceLink.setOnCheckedChangeListener((btn, isChecked) ->
+                ThemeHelper.setIncludeSourceLinkInTextShareEnabled(this, isChecked));
+
+
         binding.switchPantryExpiryNotifications.setChecked(
                 ThemeHelper.isPantryExpiryNotificationsEnabled(this));
         binding.switchPantryExpiryNotifications.setOnCheckedChangeListener((btn, isChecked) -> {
@@ -608,10 +614,9 @@ public class SettingsActivity extends BaseActivity {
     private void importBackup(Uri uri) {
         diskExecutor.execute(() -> {
             BackupHelper.BackupBundle bundle = BackupHelper.importFullBackup(getApplicationContext(), uri);
-            if (bundle.recipes.isEmpty() && bundle.mealPlans.isEmpty()
-                    && bundle.groceryItems.isEmpty() && bundle.pantryItems.isEmpty()
-                    && bundle.labels.isEmpty()) {
-                MediaStorageCleanupUtil.cleanupOrphanedLocalMedia(getApplicationContext());
+            // The ZIP reader rolls back its own files. Never sweep existing
+            // media or start database writes when decoding fails.
+            if (bundle.isEmpty()) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
                         new MaterialAlertDialogBuilder(this)

@@ -278,6 +278,12 @@
         <item quantity="one">पैंट्री से %1$d वस्तु मिल गई!</item>
         <item quantity="other">पैंट्री से %1$d वस्तुएं मिल गईं!</item>
     </plurals>
+    <string name="action_clear_expired_pantry">মেয়াদোত্তীর্ণ প্যান্ট্রি আইটেম সরান</string>
+    <string name="toast_no_expired_pantry_items">প্যান্ট্রিতে কোনো মেয়াদোত্তীর্ণ আইটেম নেই</string>
+    <plurals name="toast_cleared_expired_pantry_plurals">
+        <item quantity="one">প্যান্ট্রি থেকে %1$dটি মেয়াদোত্তীর্ণ আইটেম সরানো হয়েছে</item>
+        <item quantity="other">প্যান্ট্রি থেকে %1$dটি মেয়াদোত্তীর্ণ আইটেম সরানো হয়েছে</item>
+    </plurals>
     <string name="dialog_manage_pantry_title">पैंट्री सामग्री प्रबंधन</string>
     <string name="action_import_from_bill">বিল থেকে আমদানি করুন</string>
     <string name="action_what_can_i_cook">আমি কী রান্না করতে পারি?</string>
@@ -548,6 +554,9 @@
     <string name="settings_translate_imports_summary">दूसरी भाषा के शीर्षक, सामग्री और चरण इस डिवाइस पर चुनी हुई ऐप भाषा में अनुवादित होते हैं; मूल पाठ नोट्स में रखा जाता है। भाषा पैक (लगभग 30 MB) Wi-Fi पर डाउनलोड हो सकता है।</string>
     <string name="import_original_text_header">मूल पाठ (%1$s), संदर्भ के लिए रखा गया:</string>
     <!-- Pantry expiry notifications -->
+    <string name="settings_sharing_header">শেয়ারিং</string>
+    <string name="settings_include_source_link_label">রেসিপি টেক্সট হিসেবে শেয়ার করার সময় উৎসের লিঙ্ক অন্তর্ভুক্ত করুন</string>
+    <string name="settings_include_source_link_summary">উপলভ্য থাকলে শেয়ার করা টেক্সটে মূল রেসিপির URL যোগ করুন।</string>
     <string name="settings_pantry_expiry_header">पैंट्री एक्सपायरी</string>
     <string name="settings_pantry_expiry_label">एक्सपायरी सूचनाएं</string>
     <string name="settings_pantry_expiry_summary">जब पैंट्री वस्तुएं 3 दिनों के भीतर एक्सपायर हों तो दैनिक रिमाइंडर पाएं। पैंट्री प्रबंधन में हर वस्तु की एक्सपायरी तारीख सेट करें।</string>
@@ -630,7 +639,7 @@
     <string name="share_qr_dialog_message">অন্নপূর্ণা সরাসরি ডাউনলোড করতে যেকোনো ফোন ক্যামেরা দিয়ে এই QR কোডটি স্ক্যান করুন।</string>
     <string name="btn_close">বন্ধ করুন</string>
     <string name="dialog_import_failed_title">ব্যাকআপ পুনরুদ্ধার করা যায়নি</string>
-    <string name="dialog_import_failed_message">নির্বাচিত ফাইলটি খালি, ক্ষতিগ্রস্ত বা অসমর্থিত ফরম্যাটে আছে বলে মনে হচ্ছে। অনুগ্রহ করে একটি বৈধ অন্নপূর্ণা JSON বা ZIP ব্যাকআপ বেছে নিয়ে আবার চেষ্টা করুন।</string>
+    <string name="dialog_import_failed_message">এই ব্যাকআপটি খালি, ক্ষতিগ্রস্ত বা অসম্পূর্ণ। আপনার ডেটা অপরিবর্তিত আছে। একটি বৈধ অন্নপূর্ণা JSON বা ZIP ব্যাকআপ বেছে নিয়ে আবার চেষ্টা করুন।</string>
     <string name="dialog_notification_rationale_title">বিজ্ঞপ্তির অনুমতি দিন</string>
     <string name="dialog_notification_rationale_message">অন্নপূর্ণা কেবলমাত্র রান্নার টাইমার, প্যান্ট্রি মেয়াদোত্তীর্ণ সতর্কতা এবং আপনার চালু করা ব্যাকআপ রিমাইন্ডারের জন্য বিজ্ঞপ্তি ব্যবহার করে।</string>
     <string name="action_allow">অনুমতি দিন</string>
@@ -665,6 +674,15 @@
     <string name="import_tools_opt_webview">সহায়তাপ্রাপ্ত WebView আমদানি</string>
     <string name="import_tools_add_ingredients_first">ম্যাক্রো হিসাব করতে আগে উপকরণ যোগ করুন।</string>
     <string name="import_tools_no_countable_ingredients">হিসাবযোগ্য উপকরণ পাওয়া যায়নি।</string>
+    <string name="import_tools_macro_confidence_no_ingredients">গণনা করার মতো কোনো উপকরণ পাওয়া যায়নি।</string>
+    <plurals name="import_tools_macro_confidence_matched_plurals">
+        <item quantity="one">%2$dটি উপকরণের মধ্যে %1$dটি মিলেছে</item>
+        <item quantity="other">%2$dটি উপকরণের মধ্যে %1$dটি মিলেছে</item>
+    </plurals>
+    <plurals name="import_tools_macro_confidence_missing_plurals">
+        <item quantity="one">%2$dটি উপকরণের মধ্যে %1$dটি মিলেছে; অনুপস্থিত: %3$s</item>
+        <item quantity="other">%2$dটি উপকরণের মধ্যে %1$dটি মিলেছে; অনুপস্থিত: %3$s</item>
+    </plurals>
     <string name="import_tools_zero_cal">শূন্য ক্যালোরি</string>
     <string name="import_tools_unmatched">অমিল</string>
     <string name="import_tools_apply_per_serving">প্রতি পরিবেশনে প্রয়োগ করুন</string>
@@ -914,6 +932,8 @@
     <string name="add_recipe_draft_discard">বাদ দিন</string>
     <string name="settings_storage_breakdown_title">স্থানীয় স্টোরেজ বিবরণ</string>
     <string name="kitchen_tools_opt_math_guides">রান্নার হিসাব ও পানীয়ের অনুপাত</string>
+    <string name="toast_translation_completed_truncated">অনুবাদ সম্পন্ন হয়েছে (বাজেট সীমার কারণে সংক্ষিপ্ত করা হয়েছে)।</string>
+    <string name="toast_translation_updated">অনুবাদ আপডেট করা হয়েছে।</string>
     <string name="home_active_filter_single">1 টি ফিল্টার সক্রিয়</string>
     <string name="home_active_filters_count">%d টি ফিল্টার সক্রিয়</string>
     <string name="home_density_toggle_desc">সংক্ষিপ্ত তালিকা বদলান</string>
@@ -1148,5 +1168,37 @@
     <string name="receipt_scan_clipboard_empty">ক্লিপবোর্ড খালি আছে</string>
     <string name="receipt_scan_updated_existing_toast">%1$d টি নতুন যোগ হয়েছে, %2$d টি আপডেট হয়েছে</string>
     <string name="receipt_scan_raw_text_label">স্ক্যান বা পেস্ট করা বিলের লেখা (সম্পাদনাযোগ্য):</string>
+
+    <string name="receipt_scan_share_target">রসিদ থেকে প্যান্ট্রিতে যোগ</string>
+    <string name="receipt_pro_pick_pdf">PDF বিল</string>
+    <string name="receipt_pro_add_page">পৃষ্ঠা যোগ</string>
+    <string name="receipt_pro_rotate_90">90° ঘোরান</string>
+    <string name="receipt_pro_crop">ক্রপ</string>
+    <string name="receipt_pro_contrast_format">কনট্রাস্ট: %1$s</string>
+    <string name="receipt_pro_shadow_lift">ছায়া দূর করুন</string>
+    <string name="receipt_pro_strip_brands">ব্র্যান্ড নাম বাদ দিন</string>
+    <string name="receipt_pro_add_item">+ আইটেম</string>
+    <string name="receipt_pro_remove">মুছুন</string>
+    <string name="receipt_pro_history">ইতিহাস</string>
+    <string name="receipt_pro_history_empty">এখনও কোনো পুরোনো বিল স্ক্যান নেই।</string>
+    <string name="receipt_pro_shelf_life">সংরক্ষণ মেয়াদ</string>
+    <string name="receipt_pro_privacy_note">সম্পূর্ণ অফলাইন: রসিদের ছবি ফোনেই থাকে এবং স্ক্যানের পর মুছে ফেলা হয়।</string>
+    <string name="receipt_pro_warn_dark">ছবি অন্ধকার দেখাচ্ছে। ভালো আলোতে তুলুন।</string>
+    <string name="receipt_pro_warn_blur">ছবি কিছুটা ঝাপসা। পরিমাণ ভালোভাবে দেখুন।</string>
+    <string name="receipt_pro_warn_tilt">রসিদ বাঁকা (~%1$.0f°)। সোজা করে তুলুন।</string>
+    <string name="receipt_pro_warn_price">দাম যাচাই করুন (₹%1$.0f)</string>
+    <string name="receipt_pro_filter_all">সব</string>
+    <string name="receipt_pro_filter_new">নতুন</string>
+    <string name="receipt_pro_filter_dup">প্যান্ট্রিতে</string>
+    <string name="receipt_pro_filter_nonfood">খাবার নয়</string>
+    <string name="receipt_pro_filter_check">যাচাই</string>
+    <string name="receipt_pro_match_grocery_title">বাজার তালিকা থেকে টিক দেবেন?</string>
+    <string name="receipt_pro_match_grocery_msg">%1$d টি মিল থাকা বাজার আইটেম কেনা হিসেবে চিহ্নিত করবেন?</string>
+    <string name="receipt_pro_undo_msg">%1$d টি প্যান্ট্রি আইটেম যোগ হয়েছে</string>
+    <string name="receipt_pro_undo_btn">ফিরিয়ে আনুন</string>
+    <string name="receipt_pro_split_combo">কম্বো আলাদা করুন</string>
+    <string name="receipt_pro_exp_detected">মেয়াদ পাওয়া গেছে: %1$s</string>
+    <string name="receipt_pro_pages_format">%1$d পৃষ্ঠা</string>
+    <string name="receipt_pro_store_template">টেমপ্লেট: %1$s</string>
 </resources>
 
