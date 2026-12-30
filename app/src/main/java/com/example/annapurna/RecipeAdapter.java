@@ -13,6 +13,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.VisibleForTesting;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -59,7 +60,8 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
         return compactMode;
     }
 
-    private static final DiffUtil.ItemCallback<RecipeEntity> DIFF_CALLBACK = new DiffUtil.ItemCallback<RecipeEntity>() {
+    @VisibleForTesting
+    static final DiffUtil.ItemCallback<RecipeEntity> DIFF_CALLBACK = new DiffUtil.ItemCallback<RecipeEntity>() {
         @Override
         public boolean areItemsTheSame(@NonNull RecipeEntity oldItem, @NonNull RecipeEntity newItem) {
             return oldItem.getId() == newItem.getId();
@@ -73,6 +75,7 @@ public class RecipeAdapter extends ListAdapter<RecipeEntity, RecipeAdapter.Recip
                     Objects.equals(oldItem.getCategory(), newItem.getCategory()) &&
                     oldItem.isFavorite() == newItem.isFavorite() &&
                     Objects.equals(oldItem.getVideoPath(), newItem.getVideoPath()) &&
+                    Objects.equals(oldItem.getVideoSource(), newItem.getVideoSource()) &&
                     Objects.equals(oldItem.getThumbnailUrl(), newItem.getThumbnailUrl()) &&
                     oldItem.getPrepTimeMinutes() == newItem.getPrepTimeMinutes() &&
                     oldItem.getCookTimeMinutes() == newItem.getCookTimeMinutes() &&

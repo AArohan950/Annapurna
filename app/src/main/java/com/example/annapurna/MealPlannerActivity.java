@@ -298,7 +298,7 @@ public class MealPlannerActivity extends BaseActivity {
                       .show();
               });
           });
-    }   
+    }
 
     private void openPlannedRecipe(String mealType) {
         MealPlanEntity plan = currentDayPlans.get(mealType);
