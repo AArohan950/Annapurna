@@ -100,17 +100,14 @@ public class GroceryListActivity extends BaseActivity {
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
-                if (Boolean.TRUE.equals(isGranted) && diskExecutor != null) {
+                boolean granted = Boolean.TRUE.equals(isGranted);
+                NotificationPermissionHelper.onPermissionResult(this, granted);
+                if (granted && diskExecutor != null) {
                     diskExecutor.execute(() -> {
                         PantryExpiryNotifier.checkAndNotify(getApplicationContext());
                         List<PantryItemEntity> items = db.pantryDao().getAllPantryItemsList();
                         runOnUiThread(() -> items.forEach(stockAlerts::check));
                     });
-                boolean granted = Boolean.TRUE.equals(isGranted);
-                NotificationPermissionHelper.onPermissionResult(this, granted);
-                if (granted && diskExecutor != null) {
-                    diskExecutor.execute(
-                            () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
                 }
             });
 
