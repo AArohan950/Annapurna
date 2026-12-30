@@ -1148,5 +1148,37 @@
     <string name="receipt_scan_clipboard_empty">கிளிப்போர்டு காலியாக உள்ளது</string>
     <string name="receipt_scan_updated_existing_toast">%1$d புதியவை சேர்க்கப்பட்டன, %2$d புதுப்பிக்கப்பட்டன</string>
     <string name="receipt_scan_raw_text_label">ஸ்கேன் அல்லது ஒட்டிய பில் உரை (திருத்தலாம்):</string>
+
+    <string name="receipt_scan_share_target">ரசீதை பேன்ட்ரியில் சேர்</string>
+    <string name="receipt_pro_pick_pdf">PDF பில்</string>
+    <string name="receipt_pro_add_page">பக்கம் சேர்</string>
+    <string name="receipt_pro_rotate_90">90° சுழற்று</string>
+    <string name="receipt_pro_crop">வெட்டு</string>
+    <string name="receipt_pro_contrast_format">மாறுபாடு: %1$s</string>
+    <string name="receipt_pro_shadow_lift">நிழல் நீக்கு</string>
+    <string name="receipt_pro_strip_brands">பிராண்ட் பெயர்களை நீக்கு</string>
+    <string name="receipt_pro_add_item">+ பொருள்</string>
+    <string name="receipt_pro_remove">நீக்கு</string>
+    <string name="receipt_pro_history">வரலாறு</string>
+    <string name="receipt_pro_history_empty">கடந்த பில் ஸ்கேன் எதுவும் இல்லை.</string>
+    <string name="receipt_pro_shelf_life">சேமிப்பு நாட்கள்</string>
+    <string name="receipt_pro_privacy_note">முழு ஆஃப்லைன்: ரசீது படங்கள் சாதனத்திலேயே இருந்து ஸ்கேன் பின் நீக்கப்படும்.</string>
+    <string name="receipt_pro_warn_dark">படம் இருட்டாக உள்ளது. நல்ல வெளிச்சத்தில் எடுக்கவும்.</string>
+    <string name="receipt_pro_warn_blur">படம் சற்று மங்கலாக உள்ளது. அளவை சரிபார்க்கவும்.</string>
+    <string name="receipt_pro_warn_tilt">ரசீது சாய்ந்துள்ளது (~%1$.0f°). நேராக வைக்கவும்.</string>
+    <string name="receipt_pro_warn_price">விலை சரிபார் (₹%1$.0f)</string>
+    <string name="receipt_pro_filter_all">அனைத்தும்</string>
+    <string name="receipt_pro_filter_new">புதியவை</string>
+    <string name="receipt_pro_filter_dup">பேன்ட்ரியில்</string>
+    <string name="receipt_pro_filter_nonfood">உணவு அல்ல</string>
+    <string name="receipt_pro_filter_check">சரிபார்</string>
+    <string name="receipt_pro_match_grocery_title">மளிகை பட்டியலில் குறியிடவா?</string>
+    <string name="receipt_pro_match_grocery_msg">%1$d பொருந்தும் மளிகை பொருட்களை வாங்கியதாக குறியிடவா?</string>
+    <string name="receipt_pro_undo_msg">%1$d பேன்ட்ரி பொருட்கள் சேர்க்கப்பட்டன</string>
+    <string name="receipt_pro_undo_btn">செயல் தவிர்</string>
+    <string name="receipt_pro_split_combo">கூட்டைப் பிரி</string>
+    <string name="receipt_pro_exp_detected">காலாவதி தேதி: %1$s</string>
+    <string name="receipt_pro_pages_format">%1$d பக்கம்</string>
+    <string name="receipt_pro_store_template">வடிவம்: %1$s</string>
 </resources>
 

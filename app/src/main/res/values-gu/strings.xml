@@ -1147,5 +1147,37 @@
     <string name="receipt_scan_clipboard_empty">ક્લિપબોર્ડ ખાલી છે</string>
     <string name="receipt_scan_updated_existing_toast">%1$d નવી ઉમેરી, %2$d હાલની પેન્ટ્રી વસ્તુઓ અપડેટ કરી</string>
     <string name="receipt_scan_raw_text_label">સ્કેન અથવા પેસ્ટ કરેલો બિલ ટેક્સ્ટ (ફેરફાર યોગ્ય):</string>
+
+    <string name="receipt_scan_share_target">રસીદમાંથી પેન્ટ્રી ઉમેરો</string>
+    <string name="receipt_pro_pick_pdf">PDF બિલ</string>
+    <string name="receipt_pro_add_page">પેજ ઉમેરો</string>
+    <string name="receipt_pro_rotate_90">90° ફેરવો</string>
+    <string name="receipt_pro_crop">ક્રોપ</string>
+    <string name="receipt_pro_contrast_format">કોન્ટ્રાસ્ટ: %1$s</string>
+    <string name="receipt_pro_shadow_lift">પડછાયો હટાવો</string>
+    <string name="receipt_pro_strip_brands">બ્રાન્ડ નામ હટાવો</string>
+    <string name="receipt_pro_add_item">+ વસ્તુ</string>
+    <string name="receipt_pro_remove">હટાવો</string>
+    <string name="receipt_pro_history">ઇતિહાસ</string>
+    <string name="receipt_pro_history_empty">હજુ સુધી કોઈ પાછલો બિલ સ્કેન નથી.</string>
+    <string name="receipt_pro_shelf_life">શેલ્ફ લાઇફ</string>
+    <string name="receipt_pro_privacy_note">સંપૂર્ણ ઓફલાઇન: રસીદનો ફોટો ફોનમાં જ રહે છે અને સ્કેન પછી હટી જાય છે.</string>
+    <string name="receipt_pro_warn_dark">ફોટો અંધારો લાગે છે. સારી લાઇટમાં લો.</string>
+    <string name="receipt_pro_warn_blur">ફોટો થોડો ઝાંખો છે. જથ્થો ધ્યાનથી ચકાસો.</string>
+    <string name="receipt_pro_warn_tilt">રસીદ ત્રાસી (~%1$.0f°) છે. સીધી રાખો.</string>
+    <string name="receipt_pro_warn_price">કિંમત ચકાસો (₹%1$.0f)</string>
+    <string name="receipt_pro_filter_all">બધું</string>
+    <string name="receipt_pro_filter_new">નવી</string>
+    <string name="receipt_pro_filter_dup">પેન્ટ્રીમાં</string>
+    <string name="receipt_pro_filter_nonfood">અખાદ્ય</string>
+    <string name="receipt_pro_filter_check">ચકાસો</string>
+    <string name="receipt_pro_match_grocery_title">કરિયાણાની યાદીમાં ટિક કરો?</string>
+    <string name="receipt_pro_match_grocery_msg">%1$d મેળ ખાતી કરિયાણાની વસ્તુઓને ખરીદેલી તરીકે ચિહ્નિત કરીએ?</string>
+    <string name="receipt_pro_undo_msg">%1$d પેન્ટ્રી વસ્તુઓ ઉમેરી</string>
+    <string name="receipt_pro_undo_btn">પાછું લો</string>
+    <string name="receipt_pro_split_combo">કોમ્બો અલગ કરો</string>
+    <string name="receipt_pro_exp_detected">એક્સપાયરી મળી: %1$s</string>
+    <string name="receipt_pro_pages_format">%1$d પેજ</string>
+    <string name="receipt_pro_store_template">ટેમ્પલેટ: %1$s</string>
 </resources>
 
