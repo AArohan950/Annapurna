@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -17,8 +18,7 @@ import java.util.regex.Pattern;
 /**
  * Pure offline parser extracting pantry ready items, quantities, categories,
  * non food flags, and default expiry hints from pasted or OCR scanned grocery
- * bills, receipts, JSON item lists, and order summaries (Blinkit, Zepto,
- * Instamart, BigBasket, DMart, JioMart, or WhatsApp bills).
+ * bills, weighing scale stickers, JSON item lists, and order summaries.
  */
 public final class BillTextParserUtil {
 
@@ -106,7 +106,8 @@ public final class BillTextParserUtil {
             "tip for", "surge fee", "rain fee", "late night fee",
             "discount", "savings", "you saved", "you save", "total saved", "saved rs", "save ₹", "save rs", "save inr",
             "coupon", "promo", "cashback", "wallet", "loyalty", "reward points",
-            "round off", "rounding", "invoice", "order id", "order #", "bill no",
+            "round off", "rounding", "invoice", "tax invoice", "order summary", "weigh slip",
+            "weighing slip", "weight sticker", "order id", "order #", "bill no",
             "receipt no", "transaction id", "txn id", "gstin", "fssai", "cin:", "pan:",
             "thank you", "visit again", "customer care", "helpline", "toll free",
             "paid via", "payment mode", "upi", "credit card", "debit card",
@@ -120,23 +121,46 @@ public final class BillTextParserUtil {
     private BillTextParserUtil() {
     }
 
-    /** Extracts deduplicated, merged grocery items and metadata from raw bill text. */
     @NonNull
     public static List<ParsedBillItem> parseBillText(@Nullable String rawBillText) {
+        return parseBillText(rawBillText, false, Collections.emptyMap());
+    }
+
+    /** Extracts deduplicated items with optional brand stripping and learned user aliases. */
+    @NonNull
+    public static List<ParsedBillItem> parseBillText(
+            @Nullable String rawBillText,
+            boolean stripBrands,
+            @Nullable Map<String, String> learnedAliases) {
         if (rawBillText == null || rawBillText.trim().isEmpty()) {
             return new ArrayList<>();
         }
-        String trimmedAll = rawBillText.trim();
+        String normalizedAll = ReceiptAdvancedParserUtil.normalizeRegionalDigits(rawBillText);
+        String trimmedAll = normalizedAll.trim();
         if (trimmedAll.startsWith("[") || trimmedAll.startsWith("{")) {
             List<ParsedBillItem> fromJson = parseSimpleJsonItems(trimmedAll);
             if (!fromJson.isEmpty()) return fromJson;
         }
 
+        // #22 Cut off GST summary / footer promo blocks after item rows
+        String bodyText = ReceiptAdvancedParserUtil.trimAfterFooterAnchor(normalizedAll);
+
         Map<String, ParsedBillItem> items = new LinkedHashMap<>();
-        String[] rawLines = rawBillText.replace("\r\n", "\n").replace('\r', '\n').split("\n");
+        String[] rawLines = bodyText.replace("\r\n", "\n").replace('\r', '\n').split("\n");
         List<String> mergedLines = mergeWrappedReceiptLines(rawLines);
+        Map<String, String> aliases = learnedAliases != null ? learnedAliases : Collections.emptyMap();
 
         for (String candidateLine : mergedLines) {
+            // #24 Check loose vegetable weighing scale sticker format first
+            ParsedBillItem weighed = ReceiptAdvancedParserUtil.parseWeighingScaleLine(candidateLine);
+            if (weighed != null) {
+                String wName = stripBrands
+                        ? ReceiptAdvancedParserUtil.stripBrandNoise(weighed.name) : weighed.name;
+                wName = ReceiptAdvancedParserUtil.applyLearnedAliases(aliases, wName);
+                putOrMergeItem(items, wName, weighed.quantity, 1, weighed.price);
+                continue;
+            }
+
             String line = ReceiptOcrEnhancerUtil.fixOcrConfusables(candidateLine);
             if (line.isEmpty() || line.length() < 2 || line.length() > 160) continue;
             if (isNoiseLine(line)) continue;
@@ -154,7 +178,7 @@ public final class BillTextParserUtil {
             String qtyPrefix = "";
             Matcher mult = MULTIPLIER_PREFIX_PATTERN.matcher(line);
             if (mult.matches()) {
-                prefixMult = safeParseInt(mult.group(1), 1);
+                prefixMult = safeParseInt(mult.group(1));
                 qtyPrefix = prefixMult + "x";
                 line = mult.group(2).trim();
             }
@@ -171,7 +195,7 @@ public final class BillTextParserUtil {
 
             Matcher suffMult = MULTIPLIER_SUFFIX_PATTERN.matcher(withoutPrice);
             if (suffMult.find() && qtyPrefix.isEmpty()) {
-                prefixMult = safeParseInt(suffMult.group(1), 1);
+                prefixMult = safeParseInt(suffMult.group(1));
                 qtyPrefix = prefixMult + "x";
                 withoutPrice = withoutPrice.substring(0, suffMult.start()).trim();
             }
@@ -199,34 +223,47 @@ public final class BillTextParserUtil {
             if (cleanName.length() < 2 || !containsLetter(cleanName)) continue;
             if (isNoiseLine(cleanName)) continue;
 
-            cleanName = ReceiptOcrEnhancerUtil.canonicalizeAliasIfHelpful(cleanName);
-            String combinedQty = combineQuantity(qtyPrefix, unitQty);
-            String dedupKey = cleanName.toLowerCase(Locale.ROOT);
-
-            ParsedBillItem existing = items.get(dedupKey);
-            if (existing == null) {
-                items.put(dedupKey, new ParsedBillItem(
-                        cleanName,
-                        combinedQty,
-                        ReceiptOcrEnhancerUtil.guessCategory(cleanName),
-                        ReceiptOcrEnhancerUtil.suggestDefaultExpiryDays(cleanName),
-                        ReceiptOcrEnhancerUtil.isLikelyNonFood(cleanName),
-                        prefixMult,
-                        linePrice));
-            } else {
-                int mergedCount = existing.mergedCount + prefixMult;
-                String mergedQty = buildMergedQuantityLabel(existing.quantity, combinedQty, mergedCount);
-                items.put(dedupKey, new ParsedBillItem(
-                        existing.name,
-                        mergedQty,
-                        existing.category,
-                        existing.suggestedExpiryDays,
-                        existing.nonFood,
-                        mergedCount,
-                        existing.price + linePrice));
+            if (stripBrands) {
+                cleanName = ReceiptAdvancedParserUtil.stripBrandNoise(cleanName);
             }
+            cleanName = ReceiptOcrEnhancerUtil.canonicalizeAliasIfHelpful(cleanName);
+            cleanName = ReceiptAdvancedParserUtil.applyLearnedAliases(aliases, cleanName);
+
+            String combinedQty = combineQuantity(qtyPrefix, unitQty);
+            putOrMergeItem(items, cleanName, combinedQty, prefixMult, linePrice);
         }
         return new ArrayList<>(items.values());
+    }
+
+    private static void putOrMergeItem(
+            Map<String, ParsedBillItem> items,
+            String cleanName,
+            String combinedQty,
+            int prefixMult,
+            double linePrice) {
+        String dedupKey = cleanName.toLowerCase(Locale.ROOT);
+        ParsedBillItem existing = items.get(dedupKey);
+        if (existing == null) {
+            items.put(dedupKey, new ParsedBillItem(
+                    cleanName,
+                    combinedQty,
+                    ReceiptOcrEnhancerUtil.guessCategory(cleanName),
+                    ReceiptOcrEnhancerUtil.suggestDefaultExpiryDays(cleanName),
+                    ReceiptOcrEnhancerUtil.isLikelyNonFood(cleanName),
+                    prefixMult,
+                    linePrice));
+        } else {
+            int mergedCount = existing.mergedCount + prefixMult;
+            String mergedQty = buildMergedQuantityLabel(existing.quantity, combinedQty, mergedCount);
+            items.put(dedupKey, new ParsedBillItem(
+                    existing.name,
+                    mergedQty,
+                    existing.category,
+                    existing.suggestedExpiryDays,
+                    existing.nonFood,
+                    mergedCount,
+                    existing.price + linePrice));
+        }
     }
 
     private static List<String> mergeWrappedReceiptLines(String[] rawLines) {
@@ -395,11 +432,11 @@ public final class BillTextParserUtil {
         return !s.isEmpty() && Character.isDigit(s.charAt(s.length() - 1));
     }
 
-    private static int safeParseInt(String s, int fallback) {
+    private static int safeParseInt(String s) {
         try {
             return Math.max(1, Integer.parseInt(s));
         } catch (NumberFormatException ignored) {
-            return fallback;
+            return 1;
         }
     }
 

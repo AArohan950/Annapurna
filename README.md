@@ -127,6 +127,7 @@ graph TD
 * **Extensible Web & Video Importer (Strategy Pattern):** Pasting or sharing links from **YouTube, Instagram, TikTok, Facebook, X, Pinterest**, or recipe web pages automatically extracts title, author name, thumbnail, times, servings, ingredients, steps, and notes using modular parser strategies (`YouTubeRecipeParser`, `InstagramRecipeParser`, `JsonLdRecipeParser`, `WebParserRegistry`).
 * **Optional On-Device Recipe Translation:** Automatically translates imported titles, ingredients, and steps into your selected app language (English, Hindi, Marathi, Gujarati, Tamil, or Bengali) using on-device ML Kit (`ImportTranslationUtil` & `MlKitMetadataTranslator`), while preserving the original text in recipe notes.
 * **Interactive Video Player & Hardware Acceleration:** Uploaded gallery videos are copied safely into app storage so permissions never expire, display a cover thumbnail and tap-to-play overlay in Recipe Detail, and offer inline Media3 ExoPlayer with TextureView GPU hardware acceleration and low-latency buffer control (`RecipeMediaController`).
+* **Link not importing?** See the [recipe import troubleshooting guide](docs/import-troubleshooting.md).
 
 ### 3. Hands-Free Cooking Assistant & Voice Command Parser
 * **Full-Screen Step-by-Step Cooking Mode:** Distraction-free step reader with Previous/Next step navigation, TextToSpeech (`Read Step`), wake-lock toggle, synced timer bar, step duration predictor (`RecipeDetailHelper.predictAdjustedCookTime`), and an **Ingredients** quick-view bottom sheet showing scaled & converted checklists.
