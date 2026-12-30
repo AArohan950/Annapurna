@@ -1012,5 +1012,13 @@
     <string name="smart_no_match">कोई आइटम नहीं पहचाना गया।</string>
     <string name="smart_unit_katori_hint">आपकी कटोरी का माप (ml या g)</string>
     <string name="smart_unit_cup_hint">आपके चाय कप का माप (ml)</string>
+    <string name="source_filter_all">सभी</string>
+    <string name="source_filter_youtube">YouTube</string>
+    <string name="source_filter_instagram">Instagram</string>
+    <string name="source_filter_web">वेब</string>
+    <string name="source_filter_manual">मैनुअल</string>
+    <string name="empty_source_filtered_subtitle">%1$s की कोई रेसिपी आपके वर्तमान फ़िल्टर से मेल नहीं खाती। फ़िल्टर साफ़ करें या स्रोत बदलें।</string>
+    <string name="a11y_filter_selected">चयनित</string>
+    <string name="a11y_filter_not_selected">चयनित नहीं</string>
 </resources>
 

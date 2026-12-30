@@ -1012,5 +1012,13 @@
     <string name="smart_no_match">பொருள் அடையாளம் காணப்படவில்லை.</string>
     <string name="smart_unit_katori_hint">உங்கள் கிண்ண அளவு (ml அல்லது g)</string>
     <string name="smart_unit_cup_hint">தேநீர் கோப்பை அளவு (ml)</string>
+    <string name="source_filter_all">அனைத்தும்</string>
+    <string name="source_filter_youtube">YouTube</string>
+    <string name="source_filter_instagram">Instagram</string>
+    <string name="source_filter_web">வலை</string>
+    <string name="source_filter_manual">கையேடு</string>
+    <string name="empty_source_filtered_subtitle">தற்போதைய வடிகட்டிகளுக்குப் பொருந்தும் %1$s சமையல்கள் இல்லை. வடிகட்டிகளை அழிக்கவும் அல்லது மூலத்தை மாற்றவும்.</string>
+    <string name="a11y_filter_selected">தேர்ந்தெடுக்கப்பட்டது</string>
+    <string name="a11y_filter_not_selected">தேர்ந்தெடுக்கப்படவில்லை</string>
 </resources>
 
