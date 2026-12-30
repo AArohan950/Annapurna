@@ -1115,5 +1115,38 @@
     <string name="gym_phase_maintain">মেইনটেইন</string>
     <string name="gym_phase_bulk">বাল্ক</string>
     <string name="gym_phase_recomp">রিকম্প</string>
+
+    <string name="receipt_scan_btn_short">বিল স্ক্যান</string>
+    <string name="receipt_scan_paste_btn">পেস্ট</string>
+    <string name="receipt_scan_reparse_btn">টেক্সট আবার পড়ুন</string>
+    <string name="receipt_scan_status_scanning">রসিদ অফলাইনে পড়া হচ্ছে (ঘূর্ণন ও স্পষ্টতা উন্নত করা হচ্ছে)…</string>
+    <string name="receipt_scan_status_tip">টিপস: বিল ভালো আলোতে সোজা রাখুন। ক্যামেরা, গ্যালারি এবং পেস্ট করা বিল অফলাইনে কাজ করে।</string>
+    <string name="receipt_scan_meta_format">%1$d টি আইটেম পাওয়া গেছে (%2$d লাইন পড়া হয়েছে)</string>
+    <string name="receipt_scan_meta_store_format">%1$s • %2$s</string>
+    <string name="receipt_scan_meta_rotated">স্বয়ংক্রিয়ভাবে %1$d° ঘোরানো হয়েছে</string>
+    <string name="receipt_scan_meta_fallback">মাল্টি পাস ব্যাকআপ স্ক্যান ব্যবহার হয়েছে</string>
+    <string name="receipt_scan_select_all">সব নির্বাচন করুন</string>
+    <string name="receipt_scan_clear_all">সব বাদ দিন</string>
+    <string name="receipt_scan_badge_in_pantry">প্যান্ট্রিতে আছে</string>
+    <string name="receipt_scan_badge_non_food">খাবার নয়</string>
+    <string name="receipt_scan_badge_expiry_days">মেয়াদ %1$d দি</string>
+    <string name="receipt_scan_edit_btn">সম্পাদনা</string>
+    <string name="receipt_scan_edit_item_title">স্ক্যান আইটেম সম্পাদনা করুন</string>
+    <string name="receipt_scan_hint_item_name">উপকরণের নাম</string>
+    <string name="receipt_scan_hint_item_qty">পরিমাণ (যেমন 500 গ্রাম)</string>
+    <string name="receipt_scan_hint_expiry_days">আজ থেকে মেয়াদের দিন (0 মানে নেই)</string>
+    <string name="receipt_scan_update_existing">প্যান্ট্রিতে থাকা আইটেমের পরিমাণ ও মেয়াদ আপডেট করুন</string>
+    <string name="receipt_scan_log_spend_format">মোট বিল (₹%1$.0f) মাসিক খরচে যোগ করুন</string>
+    <string name="receipt_scan_qr_upi_title">পেমেন্ট QR শনাক্ত হয়েছে</string>
+    <string name="receipt_scan_qr_upi_msg">এটি একটি UPI পেমেন্ট QR কোড যাতে কেবল পেমেন্ট তথ্য আছে, বাজারের তালিকা নেই। অনুগ্রহ করে বিলের ছবি স্ক্যান করুন বা অর্ডার টেক্সট পেস্ট করুন।</string>
+    <string name="receipt_scan_qr_barcode_title">পণ্যের বারকোড শনাক্ত হয়েছে</string>
+    <string name="receipt_scan_qr_barcode_msg">শুধু বারকোড নম্বর (%1$s) পাওয়া গেছে। অন্নপূর্ণা অফলাইনে কাজ করে, তাই অনুগ্রহ করে রসিদের লেখা স্ক্যান করুন বা নাম লিখুন।</string>
+    <string name="receipt_scan_qr_url_title">ইনভয়েস লিংক QR শনাক্ত হয়েছে</string>
+    <string name="receipt_scan_qr_url_msg">এই QR একটি ওয়েব লিংকে (%1$s) নিয়ে যায়। এটি ব্রাউজারে খুলে বিলের আইটেম কপি করে এখানে পেস্ট করুন।</string>
+    <string name="receipt_scan_weak_quality">লেখা অস্পষ্ট বা অসম্পূর্ণ মনে হচ্ছে। নিচে লেখা ঠিক করুন বা ভালো আলোতে আবার ছবি তুলুন।</string>
+    <string name="receipt_scan_retake_btn">আবার ছবি তুলুন</string>
+    <string name="receipt_scan_clipboard_empty">ক্লিপবোর্ড খালি আছে</string>
+    <string name="receipt_scan_updated_existing_toast">%1$d টি নতুন যোগ হয়েছে, %2$d টি আপডেট হয়েছে</string>
+    <string name="receipt_scan_raw_text_label">স্ক্যান বা পেস্ট করা বিলের লেখা (সম্পাদনাযোগ্য):</string>
 </resources>
 
