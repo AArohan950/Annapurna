@@ -378,7 +378,7 @@
     <string name="action_delete_selected_recipes">चयनित व्यंजन हटाएं</string>
     <string name="section_about">जानकारी</string>
     <string name="dialog_load_samples_title">स्टार्टर व्यंजन जोड़ें</string>
-    <string name="dialog_load_samples_message">क्या आप अपने वॉल्ट में 4 पारिवारिक स्टार्टर व्यंजन (दाल तड़का, मसाला चाय, कांदा पोहा और बेसन लड्डू) जोड़ना चाहते हैं? मौजूदा व्यंजन दोहराए नहीं जाएंगे।</string>
+    <string name="dialog_load_samples_message">શું તમે તમારા વૉલ્ટમાં 58 રોજિંદા ભારતીય સ્ટાર્ટર વાનગીઓ (શાકાહારી, ઇંડા, ચિકન, માછલી, પીણાં અને સાઇડ ડિશ) ફોટા સાથે ઉમેરવા માંગો છો? હાલની વાનગીઓ ફરીથી ઉમેરાશે નહીં.</string>
     <string name="action_load_recipes">व्यंजन जोड़ें</string>
     <string name="toast_sample_recipes_already_exist">स्टार्टर व्यंजन पहले से ही आपके वॉल्ट में मौजूद हैं</string>
     <plurals name="toast_sample_recipes_loaded_plurals">

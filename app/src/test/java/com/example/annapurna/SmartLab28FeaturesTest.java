@@ -59,6 +59,7 @@ public class SmartLab28FeaturesTest {
         AdaptiveGuidanceAndCookingEngine.ParallelSchedule sched =
                 AdaptiveGuidanceAndCookingEngine.buildSingleRecipeParallelSchedule(r);
         assertEquals(3, sched.entries.size());
+        assertFalse(sched.entries.get(0).summary.startsWith("1."));
         assertTrue(sched.parallelMinutes <= sched.serialMinutes);
 
         // #2 Environment adjustment
@@ -127,10 +128,13 @@ public class SmartLab28FeaturesTest {
                 new SmartMealPlanningAndPantryEngine.WeekConstraints(
                         new HashSet<>(Arrays.asList("Tuesday", "Thursday")), 35, 20, true);
         PantryItemEntity expSpinach = new PantryItemEntity("spinach", "200g", now + 86_400_000L);
+        RecipeEntity chutney = makeRecipe(4, "Coconut Chutney", "Side Dish",
+                "1 cup coconut", "Blend.", 5, 0, "80", "2", "6", "6", "2");
         List<MealPlanEntity> week = SmartMealPlanningAndPantryEngine.generateZeroDecisionWeek(
-                vault, Collections.singletonList(expSpinach), wc, now);
+                Arrays.asList(paneer, rajma, chicken, chutney), Collections.singletonList(expSpinach), wc, now);
         assertEquals(14, week.size());
         for (MealPlanEntity mp : week) {
+            assertFalse(mp.getRecipeName().toLowerCase().contains("chutney"));
             if ("Tuesday".equals(mp.getDayOfWeek()) || "Thursday".equals(mp.getDayOfWeek())) {
                 assertFalse(mp.getRecipeName().toLowerCase().contains("chicken"));
             }
