@@ -87,6 +87,7 @@ public class SettingsActivity extends BaseActivity {
         setSelectedLanguageRadio();
         setSelectedAppearanceRadio();
         setSelectedThemeRadio();
+        binding.btnChooseLanguageDialog.setOnClickListener(v -> showLanguagePickerDialog());
 
         binding.switchCookingMode.setChecked(ThemeHelper.isCookingModeEnabled(this));
         binding.switchCookingMode.setOnCheckedChangeListener((btn, isChecked) ->
@@ -315,6 +316,43 @@ public class SettingsActivity extends BaseActivity {
         else if (LanguageHelper.LANGUAGE_ENGLISH.equals(savedLanguage)) activeId = R.id.rbLanguageEnglish;
         setRadioCheckedNoAnim(binding.rgLanguage, activeId);
         binding.rgLanguage.setOnCheckedChangeListener(languageChangeListener);
+    }
+
+    private void showLanguagePickerDialog() {
+        String[] labels = new String[]{
+                getString(R.string.language_system),
+                getString(R.string.language_english),
+                getString(R.string.language_hindi),
+                getString(R.string.language_marathi),
+                getString(R.string.language_gujarati),
+                getString(R.string.language_tamil),
+                getString(R.string.language_bengali)
+        };
+        int[] radioIds = new int[]{
+                R.id.rbLanguageSystem,
+                R.id.rbLanguageEnglish,
+                R.id.rbLanguageHindi,
+                R.id.rbLanguageMarathi,
+                R.id.rbLanguageGujarati,
+                R.id.rbLanguageTamil,
+                R.id.rbLanguageBengali
+        };
+        int checkedId = binding.rgLanguage.getCheckedRadioButtonId();
+        int checkedIdx = 0;
+        for (int i = 0; i < radioIds.length; i++) {
+            if (radioIds[i] == checkedId) {
+                checkedIdx = i;
+                break;
+            }
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_choose_language)
+                .setSingleChoiceItems(labels, checkedIdx, (dialog, which) -> {
+                    dialog.dismiss();
+                    binding.rgLanguage.check(radioIds[which]);
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
     }
 
     private void setSelectedAppearanceRadio() {

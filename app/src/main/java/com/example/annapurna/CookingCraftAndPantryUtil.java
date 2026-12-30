@@ -15,6 +15,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Offline stove craft, kitchen rescue, smart pantry memory, exclusion search,
@@ -311,14 +313,34 @@ public final class CookingCraftAndPantryUtil {
         return out;
     }
 
+    // Grocery quantities are free text. Only separate recognizable amounts at either edge.
+    private static final Pattern GROCERY_AMOUNT = Pattern.compile(
+            "(?<!\\S)(?:\\d{1,9}(?:[./]\\d{1,9})?|[¼½¾])\\s{0,3}"
+                    + "(?:kg|g|mg|ml|l|cups?|tbsp|tsp|pcs?|packs?|bunch(?:es)?|dozen)(?!\\S)",
+            Pattern.CASE_INSENSITIVE);
+
     public static String toGroceryCsv(List<GroceryItemEntity> items) {
-        StringBuilder sb = new StringBuilder("Name,Source,Purchased\n");
+        StringBuilder sb = new StringBuilder("Item Name,Quantity,Category,Purchased\r\n");
         if (items != null) {
             for (GroceryItemEntity g : items) {
                 if (g == null) continue;
-                sb.append(csvCell(g.getName())).append(',')
-                        .append(csvCell(g.getSource())).append(',')
-                        .append(g.isPurchased()).append('\n');
+                String name = nonNull(g.getName()).trim();
+                String quantity = "";
+                Matcher amount = GROCERY_AMOUNT.matcher(name);
+                if (amount.find() && (amount.start() == 0 || amount.end() == name.length())
+                        && !amount.group().equals(name)) {
+                    quantity = amount.group();
+                    name = (name.substring(0, amount.start()) + name.substring(amount.end())).trim();
+                }
+                String category = GroceryGroupingHelper.classifyAisleCategory(name);
+                // Quoting alone does not stop spreadsheets from evaluating formulas.
+                if (!name.isEmpty() && "=+-@".indexOf(name.charAt(0)) >= 0) {
+                    name = "'" + name;
+                }
+                sb.append(csvCell(name)).append(',')
+                        .append(csvCell(quantity)).append(',')
+                        .append(csvCell(category)).append(',')
+                        .append(g.isPurchased()).append("\r\n");
             }
         }
         return sb.toString();
