@@ -4,10 +4,16 @@
 package com.example.annapurna;
 
 import androidx.room.Entity;
+import androidx.room.ForeignKey;
+import androidx.room.Index;
 import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
-@Entity(tableName = "meal_plans")
+@Entity(tableName = "meal_plans",
+        indices = {@Index("dayOfWeek"), @Index("recipeId")},
+        foreignKeys = @ForeignKey(entity = RecipeEntity.class,
+                parentColumns = "id", childColumns = "recipeId",
+                onDelete = ForeignKey.CASCADE))
 public class MealPlanEntity {
 
     @PrimaryKey(autoGenerate = true)

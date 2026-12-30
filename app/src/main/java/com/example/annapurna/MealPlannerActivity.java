@@ -281,7 +281,7 @@ public class MealPlannerActivity extends BaseActivity {
                                               R.string.toast_week_cleared,
                                               com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
                                               .setAction(R.string.action_undo, v -> diskExecutor.execute(() -> {
-                                                  db.mealPlanDao().insertMealPlans(backup);
+                                                  db.mealPlanDao().restoreExistingMealPlans(backup);
                                                   TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
                                                   runOnUiThread(() -> {
                                                       if (!isFinishing() && !isDestroyed()) {
@@ -314,14 +314,14 @@ public class MealPlannerActivity extends BaseActivity {
     private void loadMealPlansForDay(String day) {
         diskExecutor.execute(() -> {
             List<MealPlanEntity> plans = db.mealPlanDao().getMealPlansForDay(day);
-            List<MealPlanEntity> allWeekPlans = db.mealPlanDao().getAllMealPlansList();
+            List<MealPlanDao.DayRecipeName> allWeekPlans = db.mealPlanDao().getPlannedDayNames();
             Map<String, Integer> dayFillCounts = new HashMap<>();
             if (allWeekPlans != null) {
-                for (MealPlanEntity wp : allWeekPlans) {
-                    if (wp.getDayOfWeek() != null && wp.getRecipeName() != null && !wp.getRecipeName().trim().isEmpty()) {
-                        Integer prevObj = dayFillCounts.get(wp.getDayOfWeek());
+                for (MealPlanDao.DayRecipeName wp : allWeekPlans) {
+                    if (!wp.recipeName.trim().isEmpty()) {
+                        Integer prevObj = dayFillCounts.get(wp.dayOfWeek);
                         int prev = prevObj != null ? prevObj : 0;
-                        dayFillCounts.put(wp.getDayOfWeek(), prev + 1);
+                        dayFillCounts.put(wp.dayOfWeek, prev + 1);
                     }
                 }
             }
@@ -653,7 +653,14 @@ public class MealPlannerActivity extends BaseActivity {
     private void assignRecipeToSlot(String day, String mealType, RecipeEntity recipe) {
         diskExecutor.execute(() -> {
             MealPlanEntity plan = new MealPlanEntity(day, mealType, recipe.getId(), recipe.getName());
-            db.mealPlanDao().insertOrUpdateMealPlan(plan);
+            if (!db.mealPlanDao().insertIfRecipeExists(plan)) {
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        Toast.makeText(this, R.string.toast_recipe_not_found, Toast.LENGTH_SHORT).show();
+                    }
+                });
+                return;
+            }
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
@@ -680,7 +687,7 @@ public class MealPlannerActivity extends BaseActivity {
                                 getString(R.string.toast_meal_cleared_undo, localizeMealType(mealType), localizeDay(day)),
                                 Snackbar.LENGTH_LONG
                         ).setAction(R.string.action_undo, v -> diskExecutor.execute(() -> {
-                            db.mealPlanDao().insertOrUpdateMealPlan(removedPlan);
+                            db.mealPlanDao().insertIfRecipeExists(removedPlan);
                             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
                             runOnUiThread(() -> {
                                 if (!isFinishing() && !isDestroyed()) {
@@ -711,10 +718,8 @@ public class MealPlannerActivity extends BaseActivity {
             }
 
             Set<String> existingKeys = new HashSet<>();
-            for (GroceryItemEntity g : db.groceryDao().getAllGroceryItemsList()) {
-                if (!g.isPurchased() && g.getName() != null) {
-                    existingKeys.add(g.getName().trim().toLowerCase(Locale.ROOT));
-                }
+            for (String name : db.groceryDao().getUnpurchasedNames()) {
+                existingKeys.add(name.trim().toLowerCase(Locale.ROOT));
             }
 
             List<GroceryItemEntity> itemsToAdd = new ArrayList<>();

@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 @Database(
         entities = {RecipeEntity.class, GroceryItemEntity.class, MealPlanEntity.class, PantryItemEntity.class,
                 RecipeLabelEntity.class, RecipeLabelCrossRef.class},
-        version = 12,
+        version = 13,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -95,6 +95,33 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    public static final Migration MIGRATION_12_13 = new Migration(12, 13) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            // SQLite cannot add a foreign key with ALTER TABLE. Keep every valid row
+            // and its ID; discard only rows that cannot refer to an existing recipe.
+            database.execSQL("CREATE TABLE IF NOT EXISTS `meal_plans_new` ("
+                    + "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, "
+                    + "`dayOfWeek` TEXT, `mealType` TEXT, `recipeId` INTEGER NOT NULL, "
+                    + "`recipeName` TEXT, FOREIGN KEY(`recipeId`) REFERENCES `recipes`(`id`) "
+                    + "ON UPDATE NO ACTION ON DELETE CASCADE)");
+            database.execSQL("INSERT INTO meal_plans_new (id, dayOfWeek, mealType, recipeId, recipeName) "
+                    + "SELECT m.id, m.dayOfWeek, m.mealType, m.recipeId, m.recipeName "
+                    + "FROM meal_plans m WHERE EXISTS (SELECT 1 FROM recipes r WHERE r.id = m.recipeId)");
+            // Preserve the AUTOINCREMENT high-water mark, including deleted/orphan IDs.
+            database.execSQL("INSERT INTO sqlite_sequence (name, seq) "
+                    + "SELECT 'meal_plans_new', seq FROM sqlite_sequence WHERE name = 'meal_plans' "
+                    + "AND NOT EXISTS (SELECT 1 FROM sqlite_sequence WHERE name = 'meal_plans_new')");
+            database.execSQL("UPDATE sqlite_sequence SET seq = MAX(seq, COALESCE("
+                    + "(SELECT seq FROM sqlite_sequence WHERE name = 'meal_plans'), seq)) "
+                    + "WHERE name = 'meal_plans_new'");
+            database.execSQL("DROP TABLE meal_plans");
+            database.execSQL("ALTER TABLE meal_plans_new RENAME TO meal_plans");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_meal_plans_dayOfWeek` ON `meal_plans` (`dayOfWeek`)");
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_meal_plans_recipeId` ON `meal_plans` (`recipeId`)");
+        }
+    };
+
     /** Every migration the app registers, oldest first. The migration tests use this same list. */
     static final Migration[] ALL_MIGRATIONS = {
             MIGRATION_5_6,
@@ -103,7 +130,8 @@ public abstract class AppDatabase extends RoomDatabase {
             MIGRATION_8_9,
             MIGRATION_9_10,
             MIGRATION_10_11,
-            MIGRATION_11_12
+            MIGRATION_11_12,
+            MIGRATION_12_13
     };
 
     private static volatile AppDatabase INSTANCE;

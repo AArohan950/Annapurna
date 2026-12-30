@@ -8,6 +8,7 @@ import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Transaction;
 
 import java.util.List;
 
@@ -28,6 +29,34 @@ public interface MealPlanDao {
 
     @Query("SELECT * FROM meal_plans WHERE recipeId = :recipeId")
     List<MealPlanEntity> getMealPlansByRecipeId(int recipeId);
+
+    /** Only day and recipe name are needed for the week-strip fill counts. */
+    class DayRecipeName {
+        public String dayOfWeek;
+        public String recipeName;
+    }
+
+    @Query("SELECT dayOfWeek, recipeName FROM meal_plans "
+            + "WHERE dayOfWeek IS NOT NULL AND recipeName IS NOT NULL")
+    List<DayRecipeName> getPlannedDayNames();
+
+    @Query("SELECT EXISTS(SELECT 1 FROM recipes WHERE id = :recipeId)")
+    boolean recipeExists(int recipeId);
+
+    /** Stale picker/Undo snapshots may refer to recipes deleted since the UI read them. */
+    @Transaction
+    default boolean insertIfRecipeExists(MealPlanEntity plan) {
+        if (!recipeExists(plan.getRecipeId())) return false;
+        insertOrUpdateMealPlan(plan);
+        return true;
+    }
+
+    @Transaction
+    default void restoreExistingMealPlans(List<MealPlanEntity> plans) {
+        for (MealPlanEntity plan : plans) {
+            insertIfRecipeExists(plan);
+        }
+    }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insertOrUpdateMealPlan(MealPlanEntity mealPlan);

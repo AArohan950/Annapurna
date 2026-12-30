@@ -32,7 +32,7 @@ public class MealPlannerViewModel extends AndroidViewModel {
     public void setMealPlan(String dayOfWeek, String mealType, int recipeId, String recipeTitle) {
         executor.execute(() -> {
             MealPlanEntity plan = new MealPlanEntity(dayOfWeek, mealType, recipeId, recipeTitle);
-            mealPlanDao.insertOrUpdateMealPlan(plan);
+            mealPlanDao.insertIfRecipeExists(plan);
         });
     }
 
