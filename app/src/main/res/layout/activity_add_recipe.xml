@@ -371,6 +371,13 @@
                             android:textColor="?attr/kitchenTextMain" />
                     </com.google.android.material.textfield.TextInputLayout>
 
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnReorderIngredients"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/recipe_reorder_ingredients" />
+
                     <TextView
                         android:id="@+id/txtIngredientsCountHelper"
                         android:layout_width="wrap_content"
@@ -404,6 +411,13 @@
                             android:minLines="4"
                             android:textColor="?attr/kitchenTextMain" />
                     </com.google.android.material.textfield.TextInputLayout>
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnReorderInstructions"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/recipe_reorder_steps" />
 
                     <TextView
                         android:id="@+id/txtStepsCountHelper"

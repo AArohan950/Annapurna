@@ -1115,5 +1115,11 @@
     <string name="gym_phase_maintain">মেইনটেইন</string>
     <string name="gym_phase_bulk">বাল্ক</string>
     <string name="gym_phase_recomp">রিকম্প</string>
+    <string name="recipe_reorder_ingredients">উপকরণের ক্রম বদলান</string>
+    <string name="recipe_reorder_steps">ধাপের ক্রম বদলান</string>
+    <string name="recipe_reorder_drag_handle">ক্রম বদলাতে টেনে ধরুন</string>
+    <string name="recipe_reorder_move_up">উপরে সরান</string>
+    <string name="recipe_reorder_move_down">নিচে সরান</string>
+    <string name="recipe_reorder_row">সারি %1$d: %2$s</string>
+    <string name="action_done">সম্পন্ন</string>
 </resources>
-

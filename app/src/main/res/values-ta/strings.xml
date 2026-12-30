@@ -1115,5 +1115,11 @@
     <string name="gym_phase_maintain">பராமரிப்பு</string>
     <string name="gym_phase_bulk">பல்க்</string>
     <string name="gym_phase_recomp">ரீகாம்ப்</string>
+    <string name="recipe_reorder_ingredients">பொருட்களின் வரிசையை மாற்றவும்</string>
+    <string name="recipe_reorder_steps">படிகளின் வரிசையை மாற்றவும்</string>
+    <string name="recipe_reorder_drag_handle">வரிசையை மாற்ற இழுக்கவும்</string>
+    <string name="recipe_reorder_move_up">மேலே நகர்த்தவும்</string>
+    <string name="recipe_reorder_move_down">கீழே நகர்த்தவும்</string>
+    <string name="recipe_reorder_row">வரிசை %1$d: %2$s</string>
+    <string name="action_done">முடிந்தது</string>
 </resources>
-

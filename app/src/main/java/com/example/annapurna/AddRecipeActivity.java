@@ -191,6 +191,12 @@ public class AddRecipeActivity extends BaseActivity {
         binding.btnBack.setOnClickListener(v -> attemptExitWithUnsavedCheck());
         binding.btnSaveRecipe.setOnClickListener(v -> saveRecipe());
         binding.btnTopSaveRecipe.setOnClickListener(v -> saveRecipe());
+        binding.btnReorderIngredients.setOnClickListener(v -> RecipeLineReorderDialog.show(
+                this, getString(R.string.recipe_reorder_ingredients), safeText(binding.editIngredients),
+                reordered -> binding.editIngredients.setText(reordered)));
+        binding.btnReorderInstructions.setOnClickListener(v -> RecipeLineReorderDialog.show(
+                this, getString(R.string.recipe_reorder_steps), safeText(binding.editInstructions),
+                reordered -> binding.editInstructions.setText(reordered)));
         binding.btnToggleOptionalDetails.setOnClickListener(v -> {
             boolean show = binding.layoutOptionalDetails.getVisibility() != View.VISIBLE;
             binding.layoutOptionalDetails.setVisibility(show ? View.VISIBLE : View.GONE);

@@ -1113,5 +1113,11 @@
     <string name="gym_phase_maintain">Maintain</string>
     <string name="gym_phase_bulk">Bulk</string>
     <string name="gym_phase_recomp">Recomp</string>
+    <string name="recipe_reorder_ingredients">Reorder ingredients</string>
+    <string name="recipe_reorder_steps">Reorder steps</string>
+    <string name="recipe_reorder_drag_handle">Drag to reorder</string>
+    <string name="recipe_reorder_move_up">Move up</string>
+    <string name="recipe_reorder_move_down">Move down</string>
+    <string name="recipe_reorder_row">Row %1$d: %2$s</string>
+    <string name="action_done">Done</string>
 </resources>
-

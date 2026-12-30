@@ -1114,5 +1114,11 @@
     <string name="gym_phase_maintain">મેન્ટેન</string>
     <string name="gym_phase_bulk">બલ્ક</string>
     <string name="gym_phase_recomp">રિકોમ્પ</string>
+    <string name="recipe_reorder_ingredients">સામગ્રીનો ક્રમ બદલો</string>
+    <string name="recipe_reorder_steps">પગલાંનો ક્રમ બદલો</string>
+    <string name="recipe_reorder_drag_handle">ક્રમ બદલવા ખેંચો</string>
+    <string name="recipe_reorder_move_up">ઉપર ખસેડો</string>
+    <string name="recipe_reorder_move_down">નીચે ખસેડો</string>
+    <string name="recipe_reorder_row">હરોળ %1$d: %2$s</string>
+    <string name="action_done">પૂર્ણ</string>
 </resources>
-

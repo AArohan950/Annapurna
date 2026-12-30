@@ -1113,5 +1113,11 @@
     <string name="gym_phase_maintain">मेंटेन</string>
     <string name="gym_phase_bulk">बल्क</string>
     <string name="gym_phase_recomp">रिकॉम्प</string>
+    <string name="recipe_reorder_ingredients">साहित्याचा क्रम बदला</string>
+    <string name="recipe_reorder_steps">कृतीच्या टप्प्यांचा क्रम बदला</string>
+    <string name="recipe_reorder_drag_handle">क्रम बदलण्यासाठी ओढा</string>
+    <string name="recipe_reorder_move_up">वर हलवा</string>
+    <string name="recipe_reorder_move_down">खाली हलवा</string>
+    <string name="recipe_reorder_row">ओळ %1$d: %2$s</string>
+    <string name="action_done">पूर्ण</string>
 </resources>
-
