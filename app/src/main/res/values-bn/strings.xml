@@ -630,7 +630,7 @@
     <string name="share_qr_dialog_message">অন্নপূর্ণা সরাসরি ডাউনলোড করতে যেকোনো ফোন ক্যামেরা দিয়ে এই QR কোডটি স্ক্যান করুন।</string>
     <string name="btn_close">বন্ধ করুন</string>
     <string name="dialog_import_failed_title">ব্যাকআপ পুনরুদ্ধার করা যায়নি</string>
-    <string name="dialog_import_failed_message">নির্বাচিত ফাইলটি খালি, ক্ষতিগ্রস্ত বা অসমর্থিত ফরম্যাটে আছে বলে মনে হচ্ছে। অনুগ্রহ করে একটি বৈধ অন্নপূর্ণা JSON বা ZIP ব্যাকআপ বেছে নিয়ে আবার চেষ্টা করুন।</string>
+    <string name="dialog_import_failed_message">এই ব্যাকআপটি খালি, ক্ষতিগ্রস্ত বা অসম্পূর্ণ। আপনার ডেটা অপরিবর্তিত আছে। একটি বৈধ অন্নপূর্ণা JSON বা ZIP ব্যাকআপ বেছে নিয়ে আবার চেষ্টা করুন।</string>
     <string name="dialog_notification_rationale_title">বিজ্ঞপ্তির অনুমতি দিন</string>
     <string name="dialog_notification_rationale_message">অন্নপূর্ণা কেবলমাত্র রান্নার টাইমার, প্যান্ট্রি মেয়াদোত্তীর্ণ সতর্কতা এবং আপনার চালু করা ব্যাকআপ রিমাইন্ডারের জন্য বিজ্ঞপ্তি ব্যবহার করে।</string>
     <string name="action_allow">অনুমতি দিন</string>
