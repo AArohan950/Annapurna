@@ -757,10 +757,8 @@
     <string name="pantry_match_none_found">No matching recipes found for your pantry items yet.</string>
     <string name="pantry_match_ready_label">Ready (100%%)</string>
     <string name="pantry_match_dialog_title">Recipes from your pantry</string>
-    <string name="pantry_match_missing_header_format">Ingredients matched: %1$d / %2$d\n\nMissing:\n</string>
     <string name="pantry_match_open_recipe">Open recipe</string>
     <string name="pantry_match_add_missing">Add missing to list</string>
-    <string name="pantry_match_added_missing">Added missing ingredients to grocery list.</string>
     <string name="p2p_beam_dialog_title">Wi-Fi Direct Recipe Beam</string>
     <string name="p2p_beam_dialog_message_format">Offline Peer Discovery Active:\n%1$s</string>
     <string name="btn_mark_cooked">Mark cooked</string>
@@ -1178,5 +1176,63 @@
     <string name="receipt_pro_exp_detected">Detected expiry: %1$s</string>
     <string name="receipt_pro_pages_format" tools:ignore="PluralsCandidate">%1$d page(s)</string>
     <string name="receipt_pro_store_template">Template: %1$s</string>
-</resources>
 
+    <string name="pantry_pro_hint_leftovers">Type leftovers (e.g. onion, tomato, egg)</string>
+    <string name="pantry_pro_voice_btn">Speak</string>
+    <string name="pantry_pro_paste_btn">Paste</string>
+    <string name="pantry_pro_use_fridge">Include fridge leftovers</string>
+    <string name="pantry_pro_allow_swaps">Allow smart swaps</string>
+    <string name="pantry_pro_synonyms_btn">Synonyms</string>
+    <string name="pantry_pro_synonyms_title">Add custom ingredient synonym</string>
+    <string name="pantry_pro_synonym_alias_hint">Your word (e.g. malai)</string>
+    <string name="pantry_pro_synonym_target_hint">Matches (e.g. cream)</string>
+    <string name="pantry_pro_synonym_saved">Saved custom synonym.</string>
+    <string name="pantry_pro_pin_btn">Pin must use</string>
+    <string name="pantry_pro_pin_title">Must use ingredients (Rescue mode)</string>
+    <string name="pantry_pro_recent_label">Recent:</string>
+    <string name="pantry_pro_bucket_all">All</string>
+    <string name="pantry_pro_bucket_ready">Ready</string>
+    <string name="pantry_pro_bucket_m1">Miss 1</string>
+    <string name="pantry_pro_bucket_m2">Miss 2</string>
+    <string name="pantry_pro_bucket_m3">Miss 3+</string>
+    <string name="pantry_pro_sort_best">Best match</string>
+    <string name="pantry_pro_sort_fewest">Fewest missing</string>
+    <string name="pantry_pro_sort_expiring">Expiring first</string>
+    <string name="pantry_pro_sort_fastest">Fastest time</string>
+    <string name="pantry_pro_sort_protein">Highest protein</string>
+    <string name="pantry_pro_time_any">Any time</string>
+    <string name="pantry_pro_time_15">Under 15m</string>
+    <string name="pantry_pro_time_30">Under 30m</string>
+    <string name="pantry_pro_count_format" tools:ignore="PluralsCandidate">%1$d matching recipes</string>
+    <string name="pantry_pro_uses_expiring" tools:ignore="PluralsCandidate">Uses %1$d expiring item(s)</string>
+    <string name="pantry_pro_max_servings" tools:ignore="PluralsCandidate">Can make %1$d of %2$d servings</string>
+    <string name="pantry_pro_missing_inline">Missing: %1$s</string>
+    <string name="pantry_pro_cook_scaled" tools:ignore="PluralsCandidate">Cook %1$d serv</string>
+    <string name="pantry_pro_plan_slot">Plan</string>
+    <string name="pantry_pro_log_leftover">Save leftover</string>
+    <string name="pantry_pro_leftover_saved">Saved to fridge leftover shelf for 2 days.</string>
+    <string name="pantry_pro_planned_toast">Added to %1$s %2$s meal plan.</string>
+    <string name="pantry_pro_audit_matched">Matched from pantry:</string>
+    <string name="pantry_pro_audit_swaps">Matched via swap:</string>
+    <string name="pantry_pro_audit_shortfalls">Quantity shortfalls:</string>
+    <string name="pantry_pro_audit_optional">Skipped (optional/garnish):</string>
+    <string name="pantry_pro_audit_missing">Still needed (select to add):</string>
+    <string name="pantry_pro_skip_missing">Skip item (don\'t have)</string>
+    <string name="pantry_pro_skipped_toast">Excluded from this search.</string>
+    <string name="pantry_pro_added_dedup_toast" tools:ignore="PluralsCandidate">Added %1$d new (%2$d already on list).</string>
+    <string name="pantry_pro_combo_title">Leftover combo ideas</string>
+    <string name="pantry_pro_unlock_title">Buy 1 item to unlock more:</string>
+    <string name="pantry_pro_unlock_item" tools:ignore="PluralsCandidate">%1$s unlocks %2$d recipe(s)</string>
+    <string name="pantry_pro_almost_ready_label">Ready / Miss 1</string>
+    <string name="pantry_pro_home_mode_ready">Home filter: 100%% ready from pantry</string>
+    <string name="pantry_pro_home_mode_almost">Home filter: missing up to 1 item</string>
+    <string name="pantry_pro_vault_leftovers_header">Your saved recipes:</string>
+    <string name="pantry_pro_generic_ideas_header">Quick remix ideas:</string>
+    <string name="kitchen_tools_leftover_potato">Boiled potatoes</string>
+    <string name="kitchen_tools_leftover_rajma">Rajma / chole</string>
+    <string name="kitchen_tools_leftover_poha">Poha</string>
+    <string name="kitchen_tools_leftover_curd">Extra curd</string>
+    <string name="kitchen_tools_leftover_banana">Ripe bananas</string>
+    <string name="kitchen_tools_leftover_whey">Sour milk / whey</string>
+    <string name="kitchen_tools_leftover_sabzi">Leftover sabzi</string>
+</resources>
