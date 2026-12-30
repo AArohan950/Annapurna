@@ -45,7 +45,7 @@ public class TodayMealWidgetProvider extends AppWidgetProvider {
                 String queryDay = new SimpleDateFormat("EEEE", Locale.US).format(now);
                 String displayDay = new SimpleDateFormat("EEEE", LanguageHelper.effectiveLocale(appContext)).format(now);
 
-                AppDatabase db = AppDatabase.getInstance(appContextrawAppContext
+                AppDatabase db = AppDatabase.getInstance(rawAppContext
                 List<MealPlanEntity> plans = db.mealPlanDao().getMealPlansForDay(
                         MealPlanWeekUtil.getCurrentWeekStartDate(), queryDay);
 
