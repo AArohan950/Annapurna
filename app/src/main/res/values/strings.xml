@@ -378,7 +378,7 @@
     <string name="action_delete_selected_recipes">Delete Selected Recipes</string>
     <string name="section_about">About</string>
     <string name="dialog_load_samples_title">Load Starter Recipes</string>
-    <string name="dialog_load_samples_message">Add 4 curated family starter recipes (Dal Tadka, Masala Chai, Kanda Poha, and Besan Ladoo) to your vault? Existing recipes will not be duplicated.</string>
+    <string name="dialog_load_samples_message">Add 58 curated everyday Indian starter recipes (veg, egg, chicken, fish, beverages, and sides) with photos to your vault? Existing recipes will not be duplicated.</string>
     <string name="action_load_recipes">Load Recipes</string>
     <string name="toast_sample_recipes_already_exist">Starter recipes are already in your vault</string>
     <plurals name="toast_sample_recipes_loaded_plurals">

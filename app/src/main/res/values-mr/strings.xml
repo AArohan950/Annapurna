@@ -378,7 +378,7 @@
     <string name="action_delete_selected_recipes">निवडलेल्या पाककृती हटवा</string>
     <string name="section_about">माहिती</string>
     <string name="dialog_load_samples_title">प्रारंभिक पाककृती जोडा</string>
-    <string name="dialog_load_samples_message">तुमच्या संग्रहालयात 4 निवडक कौटुंबिक पाककृती (डाळ तडका, मसाला चहा, कांदा पोहे आणि बेसन लाडू) जोडायच्या का? आधीच असलेल्या पाककृती पुन्हा जोडल्या जाणार नाहीत.</string>
+    <string name="dialog_load_samples_message">तुमच्या संग्रहालयात 58 निवडक भारतीय पाककृती (शाकाहारी, अंडी, चिकन, मासे, पेये आणि साइड डिश) फोटोंसह जोडायच्या का? आधीच्या पाककृतींची पुनरावृत्ती होणार नाही.</string>
     <string name="action_load_recipes">पाककृती जोडा</string>
     <string name="toast_sample_recipes_already_exist">प्रारंभिक पाककृती आधीच तुमच्या संग्रहालयात आहेत</string>
     <plurals name="toast_sample_recipes_loaded_plurals">

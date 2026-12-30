@@ -211,11 +211,18 @@ public final class SmartMealPlanningAndPantryEngine {
             if (r == null) continue;
             if (vegOnly && isLikelyNonVeg(r)) continue;
             int score = 0;
+            String cat = safeLower(r.getCategory());
+            String nameLower = safeLower(r.getName());
+            if (isNonMainMeal(cat, nameLower)) {
+                score -= 100;
+            } else if (isMainMeal(cat)) {
+                score += 35;
+            }
             if (!usedRecently.contains(r.getId())) score += 40;
             int totalMins = Math.max(0, r.getPrepTimeMinutes()) + Math.max(0, r.getCookTimeMinutes());
             if (isWeeknight && totalMins > 0 && totalMins <= maxWeeknightMinutes) score += 20;
             if (proteinGoal > 0 && parseIntMetric(r.getProtein()) >= proteinGoal) score += 15;
-            if (!lastCategory.isEmpty() && !safeLower(r.getCategory()).equals(lastCategory)) score += 12;
+            if (!lastCategory.isEmpty() && !cat.equals(lastCategory)) score += 12;
             String ing = safeLower(r.getIngredients());
             for (String exp : expiringTokens) {
                 if (!exp.isEmpty() && ing.contains(exp)) {
@@ -230,6 +237,15 @@ public final class SmartMealPlanningAndPantryEngine {
             }
         }
         return best;
+    }
+
+    private static boolean isNonMainMeal(String cat, String nameLower) {
+        return containsAny(cat, Arrays.asList("beverage", "drink", "sweet", "dessert", "side dish", "chutney", "raita", "snack", "condiment", "accompaniment"))
+                || containsAny(nameLower, Arrays.asList("chutney", "raita", "papad", "ladoo", "haldi doodh", "chai", "coffee", "lassi", "shikanji", "chaas"));
+    }
+
+    private static boolean isMainMeal(String cat) {
+        return containsAny(cat, Arrays.asList("main course", "curry", "dal", "rice", "sabzi", "dinner", "lunch", "biryani", "khichdi"));
     }
 
     // ------------------------------------------------------------------
