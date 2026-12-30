@@ -21,4 +21,15 @@ public class MealPlanWeekUtilTest {
         calendar.set(2027, Calendar.JANUARY, 3, 12, 0, 0);
         assertEquals("2026-12-28", MealPlanWeekUtil.getWeekStartDate(calendar.getTimeInMillis()));
     }
+
+    @Test
+    public void normalizeWeekStartDateUsesMondayAndFallsBackForInvalidValues() {
+        assertEquals("2026-12-28", MealPlanWeekUtil.normalizeWeekStartDate("2027-01-03"));
+        assertEquals(MealPlanWeekUtil.getCurrentWeekStartDate(),
+                MealPlanWeekUtil.normalizeWeekStartDate("not a date"));
+        assertEquals(MealPlanWeekUtil.getCurrentWeekStartDate(),
+                MealPlanWeekUtil.normalizeWeekStartDate("2026-02-30"));
+        assertEquals(MealPlanWeekUtil.getCurrentWeekStartDate(),
+                MealPlanWeekUtil.normalizeWeekStartDate(null));
+    }
 }
