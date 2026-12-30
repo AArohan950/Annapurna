@@ -3,12 +3,10 @@
 
 package com.example.annapurna;
 
-import android.Manifest;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Paint;
 import android.net.Uri;
 import android.os.Build;
@@ -29,7 +27,6 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
@@ -126,6 +123,8 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                NotificationPermissionHelper.onPermissionResult(
+                        this, Boolean.TRUE.equals(isGranted));
                 // Notification permission is optional; foreground chimes and in-app dialog still work if denied.
             });
 
@@ -288,13 +287,11 @@ public class RecipeDetailActivity extends BaseActivity {
     }
 
     private void requestNotificationPermissionIfNeeded() {
-        if (askedNotificationPermissionThisSession || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        if (askedNotificationPermissionThisSession) {
             return;
         }
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
+        if (NotificationPermissionHelper.requestIfNeeded(this, notificationPermissionLauncher)) {
             askedNotificationPermissionThisSession = true;
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
         }
     }
 
@@ -551,15 +548,9 @@ public class RecipeDetailActivity extends BaseActivity {
             UiPolishHelper.performGentleHaptic(v);
             if (detectedStepTimerMinutes > 0 && timerController != null) {
                 timerController.startCountdownMinutes(detectedStepTimerMinutes);
-                binding.cookingMode.btnCookingIngredients.animate().alpha(0.6f).setDuration(200).start();
-                binding.cookingMode.switchCookingKeepScreenOn.animate().alpha(0.6f).setDuration(200).start();
             }
         });
-        binding.cookingMode.btnExitCookingMode.setOnClickListener(v -> {
-            binding.cookingMode.btnCookingIngredients.setAlpha(1f);
-            binding.cookingMode.switchCookingKeepScreenOn.setAlpha(1f);
-            closeCookingMode();
-        });
+        binding.cookingMode.btnExitCookingMode.setOnClickListener(v -> closeCookingMode());
         binding.cookingMode.switchCookingKeepScreenOn.setOnCheckedChangeListener((btn, isChecked) -> {
             if (binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE) {
                 updateCookingMode(isChecked);
@@ -768,6 +759,8 @@ public class RecipeDetailActivity extends BaseActivity {
             binding.cookingMode.btnCookingSpeak.setEnabled(false);
             binding.cookingMode.pbCookingProgress.setProgress(0);
             binding.cookingMode.txtCookingNextStepPreview.setVisibility(View.GONE);
+            binding.cookingMode.scrollCookingSmartCues.setVisibility(View.GONE);
+            binding.cookingMode.txtCookingStepCueNote.setVisibility(View.GONE);
             detectedStepTimerMinutes = 0;
             binding.cookingMode.btnCookingStepTimer.setVisibility(View.GONE);
             return;
@@ -779,13 +772,14 @@ public class RecipeDetailActivity extends BaseActivity {
                 R.string.tts_step_indicator, currentStepIndex + 1, instructionSteps.size()));
         int progressPct = Math.round(((currentStepIndex + 1) * 100f) / instructionSteps.size());
         binding.cookingMode.pbCookingProgress.setProgressCompat(progressPct, true);
-        int accent = ThemeHelper.resolveColorAttr(this, R.attr.kitchenPrimary);
+        int accent = ThemeHelper.resolveColorAttr(this, R.attr.kitchenAccent);
         binding.cookingMode.txtCookingStepBody.setText(
                 UiPolishHelper.highlightTimersAndTemps(activeStep, accent));
         binding.cookingMode.txtCookingStepBody.setContentDescription(getString(
                 R.string.desc_cooking_step,
                 binding.cookingMode.txtCookingStepBadge.getText(),
                 activeStep));
+        renderCookingSmartCues(activeStep);
         if (currentStepIndex + 1 < instructionSteps.size()) {
             String preview = UiPolishHelper.buildNextStepPreview(instructionSteps.get(currentStepIndex + 1));
             binding.cookingMode.txtCookingNextStepPreview.setText(
@@ -806,6 +800,97 @@ public class RecipeDetailActivity extends BaseActivity {
         } else {
             binding.cookingMode.btnCookingStepTimer.setVisibility(View.GONE);
         }
+    }
+
+    private void renderCookingSmartCues(String activeStep) {
+        if (binding == null) return;
+        binding.cookingMode.layoutCookingSmartCues.removeAllViews();
+        int count = 0;
+
+        AdaptiveGuidanceAndCookingEngine.HeatZoneAdvice heat =
+                AdaptiveGuidanceAndCookingEngine.suggestHeatZone(activeStep);
+        if (!"Off".equals(heat.flameLevel)) {
+            addCookingCueChip(getString(R.string.smart_lab_cue_heat, heat.shortBadge()), v ->
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                            .setTitle(R.string.smart_lab_heat_doneness)
+                            .setMessage(heat.shortBadge() + "\n\n" + heat.reason)
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show());
+            count++;
+        }
+
+        List<AdaptiveGuidanceAndCookingEngine.DonenessCue> doneness =
+                AdaptiveGuidanceAndCookingEngine.detectDonenessCues(activeStep);
+        if (!doneness.isEmpty()) {
+            AdaptiveGuidanceAndCookingEngine.DonenessCue first = doneness.get(0);
+            binding.cookingMode.txtCookingStepCueNote.setText(
+                    getString(R.string.smart_lab_doneness_format, first.cueTitle, first.visualTest));
+            binding.cookingMode.txtCookingStepCueNote.setVisibility(View.VISIBLE);
+        } else {
+            binding.cookingMode.txtCookingStepCueNote.setVisibility(View.GONE);
+        }
+
+        List<AdaptiveGuidanceAndCookingEngine.CookingChapter> chapters =
+                AdaptiveGuidanceAndCookingEngine.buildCookingModeChapters(currentRecipe, instructionSteps);
+        if (chapters.size() > 1) {
+            addCookingCueChip(getString(R.string.smart_lab_cue_chapter, chapters.size()), v -> {
+                CharSequence[] labels = new CharSequence[chapters.size()];
+                for (int i = 0; i < chapters.size(); i++) {
+                    AdaptiveGuidanceAndCookingEngine.CookingChapter ch = chapters.get(i);
+                    labels[i] = ch.timestampText + "  " + ch.label;
+                }
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.smart_lab_chapters_title)
+                        .setItems(labels, (d, idx) -> {
+                            currentStepIndex = chapters.get(idx).stepIndex;
+                            updateStepIndicator();
+                            renderCookingOverlayStep();
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            });
+            count++;
+        }
+
+        List<SmartVaultQualityAndGlossaryEngine.GlossaryEntry> glossary =
+                SmartVaultQualityAndGlossaryEngine.findGlossaryTerms(activeStep);
+        if (!glossary.isEmpty()) {
+            SmartVaultQualityAndGlossaryEngine.GlossaryEntry first = glossary.get(0);
+            String lang = getResources().getConfiguration().getLocales().get(0).getLanguage();
+            addCookingCueChip(getString(R.string.smart_lab_cue_glossary, first.labelForLocale(lang)), v ->
+                    new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                            .setTitle(R.string.smart_lab_glossary)
+                            .setMessage(first.fullCardText())
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show());
+            count++;
+        }
+
+        UiPolishHelper.applyHorizontalFadeEdge(binding.cookingMode.scrollCookingSmartCues);
+        binding.cookingMode.scrollCookingSmartCues.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private void addCookingCueChip(String text, View.OnClickListener listener) {
+        com.google.android.material.button.MaterialButton chip =
+                new com.google.android.material.button.MaterialButton(
+                        this, null, com.google.android.material.R.attr.materialButtonTonalStyle);
+        chip.setText(text);
+        chip.setTextSize(11f);
+        chip.setAllCaps(false);
+        chip.setMinHeight(0);
+        chip.setMinimumHeight(0);
+        chip.setInsetTop(0);
+        chip.setInsetBottom(0);
+        int padH = Math.round(UiPolishHelper.dpToPx(this, 10));
+        int padV = Math.round(UiPolishHelper.dpToPx(this, 6));
+        chip.setPadding(padH, padV, padH, padV);
+        chip.setCornerRadius(Math.round(UiPolishHelper.dpToPx(this, 10)));
+        chip.setOnClickListener(listener);
+        android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.setMarginEnd(Math.round(UiPolishHelper.dpToPx(this, 8)));
+        binding.cookingMode.layoutCookingSmartCues.addView(chip, lp);
     }
 
     private void initTextToSpeech() {
@@ -1582,7 +1667,8 @@ public class RecipeDetailActivity extends BaseActivity {
                 getString(R.string.share_footer));
         String shareText = RecipeDetailHelper.buildPlainTextShare(recipe, labels,
                 RecipeDetailHelper.scaledIngredientLines(
-                        recipe.getIngredients(), getBaseServings(), servingCount, useMetricUnits));
+                        recipe.getIngredients(), getBaseServings(), servingCount, useMetricUnits),
+                ThemeHelper.isIncludeSourceLinkInTextShareEnabled(this));
 
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
         shareIntent.setType(MIME_TEXT_PLAIN);

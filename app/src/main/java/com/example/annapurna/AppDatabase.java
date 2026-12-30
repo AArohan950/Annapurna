@@ -107,6 +107,17 @@ public abstract class AppDatabase extends RoomDatabase {
                     + "ON `meal_plans` (`weekStartDate`, `dayOfWeek`, `mealType`)");
         }
     };
+    /** Every migration the app registers, oldest first. The migration tests use this same list. */
+    static final Migration[] ALL_MIGRATIONS = {
+            MIGRATION_5_6,
+            MIGRATION_6_7,
+            MIGRATION_7_8,
+            MIGRATION_8_9,
+            MIGRATION_9_10,
+            MIGRATION_10_11,
+            MIGRATION_11_12,
+      MIGRATION_12_13
+    };
 
     private static volatile AppDatabase INSTANCE;
 
@@ -119,8 +130,7 @@ public abstract class AppDatabase extends RoomDatabase {
                                     AppDatabase.class,
                                     "annapurna_database"
                             )
-                            .addMigrations(MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9,
-                                    MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13)
+                            .addMigrations(ALL_MIGRATIONS)
                             // Allow destructive upgrade only from legacy dev schemas 1..4; future versions must supply explicit Migrations
                             .fallbackToDestructiveMigrationFrom(true, 1, 2, 3, 4)
                             .build();

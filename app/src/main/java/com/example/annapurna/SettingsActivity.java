@@ -3,9 +3,7 @@
 
 package com.example.annapurna;
 
-import android.Manifest;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,7 +16,6 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 
 import com.example.annapurna.databinding.ActivitySettingsBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -44,6 +41,7 @@ public class SettingsActivity extends BaseActivity {
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                NotificationPermissionHelper.onPermissionResult(this, Boolean.TRUE.equals(granted));
                 // Optional: the launch-time reminder dialog still works if denied.
             });
 
@@ -59,7 +57,9 @@ public class SettingsActivity extends BaseActivity {
 
     private final ActivityResultLauncher<String> pantryExpiryPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
-                if (Boolean.TRUE.equals(isGranted)) {
+                boolean granted = Boolean.TRUE.equals(isGranted);
+                NotificationPermissionHelper.onPermissionResult(this, granted);
+                if (granted) {
                     diskExecutor.execute(
                             () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
                 }
@@ -99,17 +99,21 @@ public class SettingsActivity extends BaseActivity {
                 ThemeHelper.setTranslateImportsEnabled(this, isChecked)
         );
 
+        binding.switchIncludeSourceLink.setChecked(
+                ThemeHelper.isIncludeSourceLinkInTextShareEnabled(this));
+        binding.switchIncludeSourceLink.setOnCheckedChangeListener((btn, isChecked) ->
+                ThemeHelper.setIncludeSourceLinkInTextShareEnabled(this, isChecked));
+
+
         binding.switchPantryExpiryNotifications.setChecked(
                 ThemeHelper.isPantryExpiryNotificationsEnabled(this));
         binding.switchPantryExpiryNotifications.setOnCheckedChangeListener((btn, isChecked) -> {
             ThemeHelper.setPantryExpiryNotificationsEnabled(this, isChecked);
             if (isChecked) {
                 PantryExpiryNotifier.schedulePeriodicCheck(this);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                        && ContextCompat.checkSelfPermission(
-                                this, Manifest.permission.POST_NOTIFICATIONS)
-                        != PackageManager.PERMISSION_GRANTED) {
-                    requestNotificationPermissionWithRationale(pantryExpiryPermissionLauncher);
+                if (!NotificationPermissionHelper.isPermissionGranted(this)) {
+                    NotificationPermissionHelper.requestIfNeeded(
+                            this, pantryExpiryPermissionLauncher);
                 } else {
                     diskExecutor.execute(
                             () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
@@ -543,26 +547,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
-            requestNotificationPermissionWithRationale(notificationPermissionLauncher);
-        }
-    }
-
-    private void requestNotificationPermissionWithRationale(ActivityResultLauncher<String> launcher) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
-        if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.dialog_notification_rationale_title)
-                    .setMessage(R.string.dialog_notification_rationale_message)
-                    .setPositiveButton(R.string.action_allow,
-                            (dialog, which) -> launcher.launch(Manifest.permission.POST_NOTIFICATIONS))
-                    .setNegativeButton(R.string.action_not_now, null)
-                    .show();
-        } else {
-            launcher.launch(Manifest.permission.POST_NOTIFICATIONS);
-        }
+        NotificationPermissionHelper.requestIfNeeded(this, notificationPermissionLauncher);
     }
 
     private void showExportFormatDialog() {
@@ -629,10 +614,9 @@ public class SettingsActivity extends BaseActivity {
     private void importBackup(Uri uri) {
         diskExecutor.execute(() -> {
             BackupHelper.BackupBundle bundle = BackupHelper.importFullBackup(getApplicationContext(), uri);
-            if (bundle.recipes.isEmpty() && bundle.mealPlans.isEmpty()
-                    && bundle.groceryItems.isEmpty() && bundle.pantryItems.isEmpty()
-                    && bundle.labels.isEmpty()) {
-                MediaStorageCleanupUtil.cleanupOrphanedLocalMedia(getApplicationContext());
+            // The ZIP reader rolls back its own files. Never sweep existing
+            // media or start database writes when decoding fails.
+            if (bundle.isEmpty()) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
                         new MaterialAlertDialogBuilder(this)
