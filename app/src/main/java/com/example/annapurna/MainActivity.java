@@ -366,6 +366,18 @@ public class MainActivity extends BaseActivity {
         return super.onKeyDown(keyCode, event);
     }
 
+    @Override
+    public boolean onKeyUp(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_F
+                && event != null
+                && (event.hasModifiers(KeyEvent.META_CTRL_ON)
+                || event.hasModifiers(KeyEvent.META_META_ON))) {
+            focusSearch();
+            return true;
+        }
+        return super.onKeyUp(keyCode, event);
+    }
+
     private void focusSearch() {
         binding.etSearch.requestFocus();
         binding.etSearch.setSelection(binding.etSearch.length());
