@@ -68,8 +68,8 @@ public class RecipeDeletionSnapshotTest {
         assertEquals(family, labels.get(0).getId());
         assertEquals(quick, labels.get(1).getId());
         assertEquals(2, db.mealPlanDao().getMealPlansByRecipeId(id).size());
-        assertEquals(id, db.mealPlanDao().getMealPlan("Monday", "Lunch").getRecipeId());
-        assertEquals(id, db.mealPlanDao().getMealPlan("Tuesday", "Dinner").getRecipeId());
+        assertEquals(id, db.mealPlanDao().getMealPlan(MealPlanWeekUtil.getCurrentWeekStartDate(), "Monday", "Lunch").getRecipeId());
+        assertEquals(id, db.mealPlanDao().getMealPlan(MealPlanWeekUtil.getCurrentWeekStartDate(), "Tuesday", "Dinner").getRecipeId());
     }
 
     @Test

@@ -52,8 +52,8 @@ cd Annapurna
    - Use 24dp Material vector drawables in `app/src/main/res/drawable/` rather than legacy `@android:drawable/` bitmaps.
    - Keep UI strings, documentation, and layouts free of emojis.
 6. **Database Migrations:**
-   - The current Room schema is **v10** (`AppDatabase`); explicit migrations exist for 5→6, 6→7, 7→8, 8→9, and 9→10 (which adds database indices on recipe name, chef, and grocery item purchase status). Destructive fallback is allowed only from legacy dev schemas 1-4.
-   - If modifying a Room `@Entity`, increment the `AppDatabase` version, write a deterministic `Migration` from the previous version, add a migration test, and commit the exported schema JSON generated under `app/schemas/` (currently `5.json` through `10.json` are committed). If your change affects backed-up data, also update `BackupHelper` export/import and its tests.
+   - The current Room schema is **v13** (`AppDatabase`); explicit migrations exist from 5→6 through 12→13. Migration 12→13 adds week-scoped meal plans, assigns existing plans to the active week, and keeps the highest-ID entry for duplicate day/meal slots. Destructive fallback is allowed only from legacy dev schemas 1-4.
+   - If modifying a Room `@Entity`, increment the `AppDatabase` version, write a deterministic `Migration` from the previous version, add a migration test, and commit the exported schema JSON generated under `app/schemas/` (the committed history currently runs from `5.json` through `13.json`). If your change affects backed-up data, also update `BackupHelper` export/import and its tests.
 7. **Recipe Import & Translation:**
    - Import parsing uses Strategy Pattern classes (`YouTubeRecipeParser`, `InstagramRecipeParser`, `JsonLdRecipeParser`, `WebParserRegistry`) and must stay linear-time and never block saving a recipe: any fetch, parse, or translation failure falls back to whatever metadata was extracted, or to manual entry.
    - Imported non-English metadata is translated to English on-device via ML Kit (`ImportTranslationUtil` + `MlKitMetadataTranslator`, controlled by the Settings toggle, on by default).
