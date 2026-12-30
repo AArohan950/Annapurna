@@ -378,7 +378,7 @@
     <string name="action_delete_selected_recipes">Delete Selected Recipes</string>
     <string name="section_about">About</string>
     <string name="dialog_load_samples_title">Load Starter Recipes</string>
-    <string name="dialog_load_samples_message">Add 4 curated family starter recipes (Dal Tadka, Masala Chai, Kanda Poha, and Besan Ladoo) to your vault? Existing recipes will not be duplicated.</string>
+    <string name="dialog_load_samples_message">Add 58 curated everyday Indian starter recipes (veg, egg, chicken, fish, beverages, and sides) with photos to your vault? Existing recipes will not be duplicated.</string>
     <string name="action_load_recipes">Load Recipes</string>
     <string name="toast_sample_recipes_already_exist">Starter recipes are already in your vault</string>
     <plurals name="toast_sample_recipes_loaded_plurals">
@@ -1013,5 +1013,44 @@
     <string name="smart_no_match">Could not recognize items. Try simple phrases.</string>
     <string name="smart_unit_katori_hint">Your katori size (ml or g)</string>
     <string name="smart_unit_cup_hint">Your chai cup size (ml)</string>
+
+    <string name="smart_lab_title">Smart Lab (28 Features)</string>
+    <string name="smart_lab_parallel_schedule">Parallel step schedule</string>
+    <string name="smart_lab_env_adjust">Altitude &amp; humidity adjuster</string>
+    <string name="smart_lab_heat_doneness">Heat zone &amp; doneness cues</string>
+    <string name="smart_lab_leftover_safety">Leftover cooling &amp; reheating</string>
+    <string name="smart_lab_preheat_guide">Cookware preheat &amp; oil guard</string>
+    <string name="smart_lab_satiety_gl">Satiety &amp; glycemic load</string>
+    <string name="smart_lab_sodium_oil">Sodium &amp; hidden oil spotter</string>
+    <string name="smart_lab_household_profiles">Household preference tweaks</string>
+    <string name="smart_lab_prereq_outliers">Missing items &amp; outlier check</string>
+    <string name="smart_lab_glossary">Multilingual kitchen glossary</string>
+    <string name="smart_lab_auto_fill">Macro budget auto filler</string>
+    <string name="smart_lab_zero_decision_week">Generate 7 day menu</string>
+    <string name="smart_lab_protein_diversity">Weekly protein diversity</string>
+    <string name="smart_lab_festival_filter">Fasting &amp; festival menu filter</string>
+    <string name="smart_lab_carryover">Cook once, eat twice plan</string>
+    <string name="smart_lab_overnight_prep">Evening overnight prep nudge</string>
+    <string name="smart_lab_hydration_cue">Hydration &amp; fiber pacing</string>
+    <string name="smart_lab_taste_drift">Taste drift &amp; craving radar</string>
+    <string name="smart_lab_meal_note_log">Freeform meal macro logger</string>
+    <string name="smart_lab_vault_health">Vault health fix queue</string>
+    <string name="smart_lab_nl_qa">Ask your recipe vault</string>
+    <string name="smart_lab_pantry_health">Pantry health &amp; waste score</string>
+    <string name="smart_lab_pack_optimizer">Package size waste optimizer</string>
+    <string name="smart_lab_reorder_lead">Shopping day reorder check</string>
+    <string name="smart_lab_hint_elevation">Elevation in meters (e.g. 1500)</string>
+    <string name="smart_lab_btn_humid">Humid</string>
+    <string name="smart_lab_btn_dry">Dry</string>
+    <string name="smart_lab_profiles_ok">No extra household tweaks needed for this dish.</string>
+    <string name="smart_lab_checks_clean">All listed ingredients and quantities look consistent.</string>
+    <string name="smart_lab_none_found">No matching items found right now.</string>
+    <string name="smart_lab_hint_meal_note">e.g. 2 aloo paratha with curd</string>
+    <string name="smart_lab_hint_nl_qa">e.g. quick high protein paneer</string>
+    <string name="smart_lab_cue_heat">Heat: %1$s</string>
+    <string name="smart_lab_cue_glossary">Glossary: %1$s</string>
+    <string name="smart_lab_cue_chapter">Chapters (%1$d)</string>
+    <string name="smart_lab_chapters_title">Jump to Chapter</string>
+    <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 </resources>
 

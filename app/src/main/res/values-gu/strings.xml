@@ -378,7 +378,7 @@
     <string name="action_delete_selected_recipes">चयनित व्यंजन हटाएं</string>
     <string name="section_about">जानकारी</string>
     <string name="dialog_load_samples_title">स्टार्टर व्यंजन जोड़ें</string>
-    <string name="dialog_load_samples_message">क्या आप अपने वॉल्ट में 4 पारिवारिक स्टार्टर व्यंजन (दाल तड़का, मसाला चाय, कांदा पोहा और बेसन लड्डू) जोड़ना चाहते हैं? मौजूदा व्यंजन दोहराए नहीं जाएंगे।</string>
+    <string name="dialog_load_samples_message">શું તમે તમારા વૉલ્ટમાં 58 રોજિંદા ભારતીય સ્ટાર્ટર વાનગીઓ (શાકાહારી, ઇંડા, ચિકન, માછલી, પીણાં અને સાઇડ ડિશ) ફોટા સાથે ઉમેરવા માંગો છો? હાલની વાનગીઓ ફરીથી ઉમેરાશે નહીં.</string>
     <string name="action_load_recipes">व्यंजन जोड़ें</string>
     <string name="toast_sample_recipes_already_exist">स्टार्टर व्यंजन पहले से ही आपके वॉल्ट में मौजूद हैं</string>
     <plurals name="toast_sample_recipes_loaded_plurals">
@@ -1014,5 +1014,44 @@
     <string name="smart_no_match">કોઈ વસ્તુ ઓળખાઈ નથી.</string>
     <string name="smart_unit_katori_hint">તમારી વાટકીનું માપ (ml કે g)</string>
     <string name="smart_unit_cup_hint">તમારા ચાના કપનું માપ (ml)</string>
+
+    <string name="smart_lab_title">સ્માર્ટ લેબ (28 સુવિધાઓ)</string>
+    <string name="smart_lab_parallel_schedule">સમાંતર પગલાંનું સમયપત્રક</string>
+    <string name="smart_lab_env_adjust">ઊંચાઈ અને ભેજ ગોઠવણ</string>
+    <string name="smart_lab_heat_doneness">આંચ અને પાકવાના સંકેતો</string>
+    <string name="smart_lab_leftover_safety">વધેલા ખોરાકની સલામતી</string>
+    <string name="smart_lab_preheat_guide">વાસણ પ્રીહીટ અને તેલ માર્ગદર્શિકા</string>
+    <string name="smart_lab_satiety_gl">તૃપ્તિ અને ગ્લાયસેમિક લોડ</string>
+    <string name="smart_lab_sodium_oil">સોડિયમ અને છુપું તેલ તપાસ</string>
+    <string name="smart_lab_household_profiles">કુટુંબ પસંદગી સૂચનો</string>
+    <string name="smart_lab_prereq_outliers">છૂટેલી સામગ્રી અને પ્રમાણ તપાસ</string>
+    <string name="smart_lab_glossary">બહુભાષી રસોઈ શબ્દકોશ</string>
+    <string name="smart_lab_auto_fill">મેક્રો બજેટ ઓટો ફિલર</string>
+    <string name="smart_lab_zero_decision_week">7 દિવસનું મેનુ બનાવો</string>
+    <string name="smart_lab_protein_diversity">સાપ્તાહિક પ્રોટીન વિવિધતા</string>
+    <string name="smart_lab_festival_filter">ઉપવાસ અને તહેવાર મેનુ ફિલ્ટર</string>
+    <string name="smart_lab_carryover">એકવાર બનાવો, બે વાર ખાઓ</string>
+    <string name="smart_lab_overnight_prep">રાત્રિની તૈયારી યાદ અપાવનાર</string>
+    <string name="smart_lab_hydration_cue">પાણી અને ફાઇબર સંતુલન</string>
+    <string name="smart_lab_taste_drift">સ્વાદ વિવિધતા રડાર</string>
+    <string name="smart_lab_meal_note_log">ભોજન નોંધમાંથી મેક્રો ગણતરી</string>
+    <string name="smart_lab_vault_health">રેસીપી સંગ્રહ આરોગ્ય તપાસ</string>
+    <string name="smart_lab_nl_qa">રેસીપી સંગ્રહને પૂછો</string>
+    <string name="smart_lab_pantry_health">પેન્ટ્રી આરોગ્ય સ્કોર</string>
+    <string name="smart_lab_pack_optimizer">પેક કદ સલાહકાર</string>
+    <string name="smart_lab_reorder_lead">ખરીદી દિવસ રીઓર્ડર તપાસ</string>
+    <string name="smart_lab_hint_elevation">ઊંચાઈ મીટરમાં (દા.ત. 1500)</string>
+    <string name="smart_lab_btn_humid">ભેજવાળું</string>
+    <string name="smart_lab_btn_dry">સૂકું</string>
+    <string name="smart_lab_profiles_ok">આ વાનગી માટે કોઈ વધારાના ફેરફારની જરૂર નથી.</string>
+    <string name="smart_lab_checks_clean">બધી સામગ્રી અને પ્રમાણ યોગ્ય લાગે છે.</string>
+    <string name="smart_lab_none_found">હાલમાં કોઈ પરિણામ મળ્યા નથી.</string>
+    <string name="smart_lab_hint_meal_note">દા.ત. 2 બટાકા પરાઠા અને દહીં</string>
+    <string name="smart_lab_hint_nl_qa">દા.ત. ઝડપી હાઈ પ્રોટીન પનીર</string>
+    <string name="smart_lab_cue_heat">આંચ: %1$s</string>
+    <string name="smart_lab_cue_glossary">શબ્દકોશ: %1$s</string>
+    <string name="smart_lab_cue_chapter">પ્રકરણો (%1$d)</string>
+    <string name="smart_lab_chapters_title">પ્રકરણ પર જાઓ</string>
+    <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 </resources>
 

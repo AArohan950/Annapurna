@@ -41,7 +41,8 @@ public final class MealPlannerToolsDialogHelper {
         CharSequence[] options = new CharSequence[] {
                 activity.getString(R.string.planner_tools_opt_ics_share),
                 activity.getString(R.string.planner_tools_opt_macros),
-                activity.getString(R.string.planner_tools_opt_shift_day)
+                activity.getString(R.string.planner_tools_opt_shift_day),
+                activity.getString(R.string.smart_lab_title)
         };
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.planner_tools_title)
@@ -61,6 +62,10 @@ public final class MealPlannerToolsDialogHelper {
                                         HouseholdPlannerAndAutomationUtil.shiftMealPlanDays(allPlans, 1);
                                 shiftCallback.onPlanShifted(shifted);
                             }
+                            break;
+                        case 3:
+                            SmartLabDialogHelper.showPlannerSmartMenu(
+                                    activity, allPlans, allRecipes, new java.util.ArrayList<>());
                             break;
                         default:
                             break;
