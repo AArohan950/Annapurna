@@ -288,4 +288,14 @@ public class RecipeDetailHelperTest {
         assertEquals(60, RecipeDetailHelper.calculateEstimatedReadingTimeSeconds(
                 String.join(" ", Collections.nCopies(200, "word"))));
     }
+
+    @Test
+    public void calculateTotalTimeMinutes_formatsMinutesHoursAndZero() {
+        assertEquals("0 mins", RecipeDetailHelper.calculateTotalTimeMinutes(0, 0));
+        assertEquals("45 mins", RecipeDetailHelper.calculateTotalTimeMinutes(15, 30));
+        assertEquals("1 hr", RecipeDetailHelper.calculateTotalTimeMinutes(20, 40));
+        assertEquals("1 hr 15 mins", RecipeDetailHelper.calculateTotalTimeMinutes(30, 45));
+        assertEquals("2 hr 5 mins", RecipeDetailHelper.calculateTotalTimeMinutes(65, 60));
+        assertEquals("10 mins", RecipeDetailHelper.calculateTotalTimeMinutes(-5, 10));
+    }
 }
