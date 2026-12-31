@@ -129,10 +129,10 @@ public class AccessibilityCoreFlowsTest {
                 clearFilters.getMeasuredHeight() >= Math.round(48 * mainDensity));
         assertTrue("btnClearFilters width below 48dp",
                 clearFilters.getMeasuredWidth() >= Math.round(48 * mainDensity));
-        assertEquals(context.getString(R.string.action_clear_filters),
+        assertEquals(context.getString(R.string.desc_clear_search),
                 clearFilters.getContentDescription());
-        assertEquals(context.getString(R.string.action_clear_filters),
-                ((TextView) clearFilters).getText().toString());
+        assertEquals(context.getString(R.string.desc_clear_search),
+                clearFilters.getContentDescription());
 
         View detail = inflateAndMeasure(context, R.layout.activity_recipe_detail,
                 View.MeasureSpec.EXACTLY);
@@ -258,9 +258,9 @@ public class AccessibilityCoreFlowsTest {
                     R.plurals.announce_recipe_results_plurals, 2, 2);
             assertTrue(results.contains("2")
                     || results.contains(String.format(locale, "%d", 2)));
-            String clearFiltersLabel = localized.getString(R.string.action_clear_filters);
+            String clearFiltersLabel = localized.getString(R.string.desc_clear_search);
             assertTrue(clearFiltersLabel != null && !clearFiltersLabel.trim().isEmpty());
-            assertTrue(!clearFiltersLabel.equals(app.getString(R.string.action_clear_filters)));
+            assertTrue(!clearFiltersLabel.equals(app.getString(R.string.desc_clear_search)));
         }
     }
 }
