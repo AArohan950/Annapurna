@@ -296,77 +296,13 @@
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 
-    <!-- Horizontal Source Platform Filter Chips -->
-    <HorizontalScrollView
-        android:id="@+id/scrollSourceChips"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/scrollCategoryChips"
-        android:layout_marginBottom="4dp"
-        android:clipToPadding="false"
-        android:fadingEdgeLength="24dp"
-        android:paddingHorizontal="16dp"
-        android:requiresFadingEdge="horizontal"
-        android:scrollbars="none">
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupSources"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:chipSpacingHorizontal="8dp"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipSourceAll"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/source_filter_all"
-                app:chipCornerRadius="12dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipSourceYouTube"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_filter_youtube"
-                app:chipCornerRadius="12dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipSourceInstagram"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_filter_instagram"
-                app:chipCornerRadius="12dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipSourceWeb"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_filter_web"
-                app:chipCornerRadius="12dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipSourceManual"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_filter_manual"
-                app:chipCornerRadius="12dp" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
 
     <!-- User-defined Label Filter Chips -->
     <LinearLayout
         android:id="@+id/layoutLabelFilters"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/scrollSourceChips"
+        android:layout_below="@id/scrollCategoryChips"
         android:layout_marginBottom="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
