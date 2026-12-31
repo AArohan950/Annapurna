@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Lint baseline ratchet (see .github/workflows/screenshot-accessibility.yml).
+  Intentionally empty: no lint errors are grandfathered, so any new
+  error/fatal issue fails CI. Regenerate only by fixing issues first, then
+  running ./gradlew :app:updateLintBaseline and reviewing the diff; the
+  baseline must only ever shrink, never grow to hide new problems.
+-->
+<issues format="6" by="lint">
+</issues>
