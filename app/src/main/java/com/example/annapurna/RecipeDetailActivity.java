@@ -1811,6 +1811,7 @@ public class RecipeDetailActivity extends BaseActivity {
     private void sharePlainTextRecipe(RecipeEntity recipe) {
         RecipeDetailHelper.ShareLabels labels = new RecipeDetailHelper.ShareLabels(
                 getString(R.string.label_chef_prefix, recipe.getChef()),
+                getString(R.string.share_video_link_label),
                 getString(R.string.label_ingredients_checklist),
                 getString(R.string.label_instructions),
                 RecipeDetailHelper.hasText(recipe.getOccasion())
