@@ -18,6 +18,8 @@
     <string name="about_license_summary">अन्नपूर्णा हे MIT परवान्याअंतर्गत प्रकाशित ओपन-सोर्स सॉफ्टवेअर आहे.\nCopyright © 2026 Shashank Singh</string>
     <string name="about_action_view_license">MIT परवाना</string>
     <string name="about_action_source_code">सोर्स कोड</string>
+    <string name="desc_about_developer_profile">GitHub वर डेव्हलपर प्रोफाइल उघडा</string>
+    <string name="desc_about_open_source_license">ओपन सोर्स परवाना पहा</string>
     <string name="toast_open_link_failed">लिंक उघडता आली नाही. ती उघडण्यासाठी कोणतेही अ‍ॅप सापडले नाही.</string>
     <string name="dialog_mit_license_title">MIT परवाना</string>
     <string name="dialog_mit_license_body">Copyright © 2026 Shashank Singh\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.</string>
@@ -1056,6 +1058,8 @@
     <string name="smart_no_match">कोणतेही साहित्य ओळखले गेले नाही.</string>
     <string name="smart_unit_katori_hint">तुमच्या वाटीचे माप (ml किंवा g)</string>
     <string name="smart_unit_cup_hint">तुमच्या चहाच्या कपाचे माप (ml)</string>
+    <string name="a11y_filter_selected">निवडलेले</string>
+    <string name="a11y_filter_not_selected">निवडलेले नाही</string>
 
     <string name="smart_lab_title">स्मार्ट लॅब (28 वैशिष्ट्ये)</string>
     <string name="smart_lab_parallel_schedule">समांतर टप्पा वेळापत्रक</string>

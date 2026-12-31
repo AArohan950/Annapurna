@@ -2,6 +2,7 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
+    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21"
     jacoco
 }
 
@@ -65,7 +66,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
+            // No package suffix in any build type: one stable applicationId so updates install over the existing app and keep its data (see docs/UPDATING.md).
             isDebuggable = true
             // JaCoCo coverage for unit tests; report via
             // createDebugUnitTestCoverageReport (uploaded as a CI
@@ -89,6 +90,7 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+        compose = true
     }
 
     sourceSets {
@@ -111,6 +113,8 @@ android {
 
     lint {
         abortOnError = true
+        warningsAsErrors = true
+        baseline = file("lint-baseline.xml")
     }
 
     bundle {
@@ -196,6 +200,15 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
 
+    // Jetpack Compose M3
+    val composeBom = platform(libs.compose.bom)
+    implementation(composeBom)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
+    implementation(libs.lifecycle.runtime.compose)
+
     // Optional on-device ML Kit translation and receipt OCR.
     // Excluded automatically when building with -Pfoss=true for F-Droid and IzzyOnDroid.
     if (!isFossBuild) {
@@ -215,6 +228,7 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.test.runner)
     androidTestImplementation(libs.room.testing)
+    androidTestImplementation(libs.fastlane.screengrab)
 }
 
 tasks.register<JacocoReport>("testDebugUnitTestCoverage") {
@@ -255,25 +269,6 @@ tasks.register<JacocoCoverageVerification>("testDebugUnitTestCoverageVerificatio
             }
         }
     }
-}
-
-
-val kotlinCoverageClasses = fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
-    exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*", "**/*Test*.*", "android/**/*")
-}
-
-tasks.named<JacocoReport>("testDebugUnitTestCoverage") {
-    sourceDirectories.from(files("$projectDir/src/main/kotlin"))
-    classDirectories.from(files(kotlinCoverageClasses))
-}
-
-tasks.named<JacocoCoverageVerification>("testDebugUnitTestCoverageVerification") {
-    sourceDirectories.from(files("$projectDir/src/main/kotlin"))
-    classDirectories.from(files(kotlinCoverageClasses))
-}
-
-dependencies {
-    androidTestImplementation(libs.fastlane.screengrab)
 }
 
 

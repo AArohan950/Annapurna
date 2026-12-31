@@ -733,12 +733,12 @@ public class MainActivity extends BaseActivity {
                 }
             }
             filtered = RecipeFilterHelper.filterRecipes(
-                    readyPool, query, RecipeFilterHelper.CATEGORY_ALL, selectedLabelId,
-                    labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
+                    readyPool, query, RecipeFilterHelper.CATEGORY_ALL, RecipeFilterHelper.SOURCE_ALL,
+                    selectedLabelId, labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
         } else {
             filtered = RecipeFilterHelper.filterRecipes(
-                    fullRecipeList, query, selectedCategory, selectedLabelId,
-                    labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
+                    fullRecipeList, query, selectedCategory, RecipeFilterHelper.SOURCE_ALL,
+                    selectedLabelId, labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
         }
         filteredRecipeList.clear();
         filteredRecipeList.addAll(filtered);
@@ -964,6 +964,11 @@ public class MainActivity extends BaseActivity {
         chip.setText(getString(R.string.cat_with_count, getString(labelRes), count));
     }
 
+    private void updateChipFilterStateDescription(Chip chip, boolean isSelected) {
+        AccessibilityUtils.setStateDescription(chip, getString(
+                isSelected ? R.string.a11y_filter_selected : R.string.a11y_filter_not_selected));
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -1036,8 +1041,11 @@ public class MainActivity extends BaseActivity {
             binding.layoutEmptyState.setVisibility(View.VISIBLE);
             boolean hasAnyRecipes = !fullRecipeList.isEmpty();
             binding.txtEmptyTitle.setText(hasAnyRecipes ? R.string.empty_filtered_title : R.string.empty_recipes_title);
-            binding.txtEmptySubtitle
-                    .setText(hasAnyRecipes ? R.string.empty_filtered_subtitle : R.string.empty_recipes_subtitle);
+            if (!hasAnyRecipes) {
+                binding.txtEmptySubtitle.setText(R.string.empty_recipes_subtitle);
+            } else {
+                binding.txtEmptySubtitle.setText(R.string.empty_filtered_subtitle);
+            }
             binding.btnEmptyAddRecipe.setVisibility(hasAnyRecipes ? View.GONE : View.VISIBLE);
             binding.btnClearFilters.setVisibility(hasAnyRecipes ? View.VISIBLE : View.GONE);
         } else {

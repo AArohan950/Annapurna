@@ -18,6 +18,8 @@
     <string name="about_license_summary">अन्नपूर्णा MIT लाइसेंस के अंतर्गत जारी एक ओपन-सोर्स सॉफ़्टवेयर है।\nCopyright © 2026 Shashank Singh</string>
     <string name="about_action_view_license">MIT लाइसेंस</string>
     <string name="about_action_source_code">सोर्स कोड</string>
+    <string name="desc_about_developer_profile">GitHub இல் டெவலப்பர் சுயவிவரத்தைத் திறக்கவும்</string>
+    <string name="desc_about_open_source_license">திறந்த மூல உரிமத்தைப் பார்க்கவும்</string>
     <string name="toast_open_link_failed">लिंक नहीं खुल सका। इसे खोलने के लिए कोई ऐप नहीं मिला।</string>
     <string name="dialog_mit_license_title">MIT लाइसेंस</string>
     <string name="dialog_mit_license_body">Copyright © 2026 Shashank Singh\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.</string>
@@ -460,7 +462,7 @@
     <string name="resume_cooking_message">%1$s · படி %2$d</string>
     <string name="action_resume_cooking">தொடர்</string>
     <string name="cooking_mode_title">चरण-दर-चरण कुकिंग</string>
-    <string name="action_keep_screen_on">स्क्रीन चालू रखें</string>
+    <string name="action_keep_screen_on">திரையை இயக்கத்தில் வை</string>
     <string name="action_read_step">चरण पढ़ें</string>
     <string name="action_exit">बाहर निकलें</string>
     <string name="cooking_mode_no_steps">इस व्यंजन के लिए अभी कोई निर्देश नहीं जोड़े गए हैं।</string>
@@ -1058,6 +1060,8 @@
     <string name="smart_no_match">பொருள் அடையாளம் காணப்படவில்லை.</string>
     <string name="smart_unit_katori_hint">உங்கள் கிண்ண அளவு (ml அல்லது g)</string>
     <string name="smart_unit_cup_hint">தேநீர் கோப்பை அளவு (ml)</string>
+    <string name="a11y_filter_selected">தேர்ந்தெடுக்கப்பட்டது</string>
+    <string name="a11y_filter_not_selected">தேர்ந்தெடுக்கப்படவில்லை</string>
 
     <string name="smart_lab_title">ஸ்மார்ட் லேப் (28 அம்சங்கள்)</string>
     <string name="smart_lab_parallel_schedule">இணை படி திட்டம்</string>
