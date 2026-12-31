@@ -114,7 +114,7 @@ jobs:
           PY
           (cd release-assets && sha256sum -c SHA256SUMS.txt)
       - name: Generate SBOM (SPDX JSON)
-        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: .
           format: spdx-json
@@ -126,7 +126,7 @@ jobs:
         with:
           subject-path: "release-assets/*.apk"
       - name: Attest SBOM
-        uses: actions/attest-sbom@bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b # v2
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
         with:
           subject-path: "release-assets/Annapurna.apk"
           sbom-path: "release-assets/annapurna-sbom.spdx.json"

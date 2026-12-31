@@ -105,6 +105,23 @@ public final class RecipeDetailHelper {
         return recipe.getPrepTimeMinutes() + recipe.getCookTimeMinutes();
     }
 
+    /**
+     * Formats prep + cook time for display, e.g. "45 mins" or "1 hr 15 mins".
+     * Negative values are treated as zero; a zero total formats as "0 mins".
+     */
+    public static String calculateTotalTimeMinutes(int prepMinutes, int cookMinutes) {
+        int total = Math.max(0, prepMinutes) + Math.max(0, cookMinutes);
+        int hours = total / 60;
+        int minutes = total % 60;
+        if (hours == 0) {
+            return minutes + " mins";
+        }
+        if (minutes == 0) {
+            return hours + " hr";
+        }
+        return hours + " hr " + minutes + " mins";
+    }
+
     public static int displayTotalMinutes(RecipeEntity recipe) {
         int total = totalTimeMinutes(recipe);
         return total > 0 ? total : FALLBACK_TOTAL_MINUTES;
@@ -143,8 +160,8 @@ public final class RecipeDetailHelper {
 
     /**
      * Field-by-field copy for the duplicate action. The copy is a new row:
-     * no id, not a favourite, playback position reset, and label assignments
-     * are not carried over, matching the previous inline copy exactly.
+     * no id, not a favourite, playback position reset. Label assignments live
+     * in another table; {@link RecipeRepository#insertDuplicate} copies them.
      */
     public static RecipeEntity duplicateOf(RecipeEntity source, String copyName) {
         if (source == null) {

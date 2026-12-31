@@ -146,6 +146,15 @@ public class RecipeRepository {
         });
     }
 
+    /** Inserts a duplicated recipe with the source's labels. Call off the main thread. */
+    static long insertDuplicate(AppDatabase db, RecipeEntity copy, int sourceId) {
+        return db.runInTransaction(() -> {
+            long newId = db.recipeDao().insertRecipe(copy);
+            db.recipeLabelDao().copyCrossRefs(sourceId, (int) newId);
+            return newId;
+        });
+    }
+
     private int ensureLabelId(String name) {
         RecipeLabelEntity existing = labelDao.getLabelByName(name);
         if (existing != null) return existing.getId();

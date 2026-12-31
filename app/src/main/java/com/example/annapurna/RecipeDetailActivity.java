@@ -601,20 +601,11 @@ public class RecipeDetailActivity extends BaseActivity {
         if (currentRecipe == null) return;
         String copyName = getString(R.string.duplicate_recipe_name_format, currentRecipe.getName());
         RecipeEntity copy = RecipeDetailHelper.duplicateOf(currentRecipe, copyName);
+        int sourceId = currentRecipe.getId();
 
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             AppDatabase database = AppDatabase.getInstance(getApplicationContext());
-            long newId = database.recipeDao().insertRecipe(copy);
-            if (newId > 0 && currentRecipe.getId() > 0) {
-                List<RecipeLabelEntity> existingLabels = database.recipeLabelDao().getLabelsForRecipeList(currentRecipe.getId());
-                if (existingLabels != null && !existingLabels.isEmpty()) {
-                    List<RecipeLabelCrossRef> refs = new ArrayList<>();
-                    for (RecipeLabelEntity l : existingLabels) {
-                        refs.add(new RecipeLabelCrossRef((int) newId, l.getId()));
-                    }
-                    database.recipeLabelDao().insertCrossRefs(refs);
-                }
-            }
+            long newId = RecipeRepository.insertDuplicate(database, copy, sourceId);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed() || newId <= 0) return;
                 recipeId = (int) newId;

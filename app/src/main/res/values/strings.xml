@@ -149,6 +149,7 @@
     <string name="label_chef_prefix">Chef: %1$s</string>
     <string name="meta_prep_mins">Prep: %1$dm</string>
     <string name="meta_cook_mins">Cook: %1$dm</string>
+    <string name="meta_total_mins">%1$dm</string>
     <string name="meta_servings">Serves %1$d</string>
     <string name="meta_occasion">Occasion: %1$s</string>
     <string name="label_moms_secret_tip">Mom\'s Secret Tip</string>
@@ -312,6 +313,7 @@
     <string name="grocery_category_spices">Spices</string>
     <string name="grocery_category_grains">Grains and pulses</string>
     <string name="grocery_category_general">General</string>
+    <string name="grocery_filter_empty">No items in this category.</string>
     <string name="grocery_category_purchased">Purchased · %1$s</string>
 
     <!-- Meal Planner & Widget -->
