@@ -125,9 +125,9 @@ public class AccessibilityCoreFlowsTest {
         assertTouchTarget(main, R.id.btnClearSearch);
         View clearFilters = main.findViewById(R.id.btnClearSearch);
         float mainDensity = main.getResources().getDisplayMetrics().density;
-        assertTrue("btnClearFilters height below 48dp",
+        assertTrue("txtActiveFilterBadge height below 48dp",
                 clearFilters.getMeasuredHeight() >= Math.round(48 * mainDensity));
-        assertTrue("btnClearFilters width below 48dp",
+        assertTrue("txtActiveFilterBadge width below 48dp",
                 clearFilters.getMeasuredWidth() >= Math.round(48 * mainDensity));
         assertEquals(context.getString(R.string.desc_clear_search),
                 clearFilters.getContentDescription());
