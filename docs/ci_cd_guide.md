@@ -220,10 +220,6 @@ It does not run the instrumented tests.
 | Released file | For |
 | --- | --- |
 | `Annapurna.apk` | All supported devices |
-| `Annapurna-arm64-v8a.apk` | Most modern phones |
-| `Annapurna-armeabi-v7a.apk` | Older 32-bit ARM devices |
-| `Annapurna-x86_64.apk`, `Annapurna-x86.apk` | x86 devices and emulators |
-| `Annapurna-foss.apk` | Tracker-free build |
 | `SHA256SUMS.txt` | Checksums for the APKs |
 
 Other workflows also react to the tag. [release-tag-guard.yml](../.github/workflows/release-tag-guard.yml) checks that the tag matches both version files. It runs separately and **does not block** `release.yml`, so check the versions before tagging.

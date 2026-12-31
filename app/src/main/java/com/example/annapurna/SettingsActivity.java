@@ -3,9 +3,9 @@
 
 package com.example.annapurna;
 
-import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,7 +18,6 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 
 import com.example.annapurna.databinding.ActivitySettingsBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -32,6 +31,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 
 public class SettingsActivity extends BaseActivity {
@@ -44,6 +44,7 @@ public class SettingsActivity extends BaseActivity {
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                NotificationPermissionHelper.onPermissionResult(this, Boolean.TRUE.equals(granted));
                 // Optional: the launch-time reminder dialog still works if denied.
             });
 
@@ -59,7 +60,9 @@ public class SettingsActivity extends BaseActivity {
 
     private final ActivityResultLauncher<String> pantryExpiryPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
-                if (Boolean.TRUE.equals(isGranted)) {
+                boolean granted = Boolean.TRUE.equals(isGranted);
+                NotificationPermissionHelper.onPermissionResult(this, granted);
+                if (granted) {
                     diskExecutor.execute(
                             () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
                 }
@@ -87,7 +90,7 @@ public class SettingsActivity extends BaseActivity {
         setSelectedLanguageRadio();
         setSelectedAppearanceRadio();
         setSelectedThemeRadio();
-        binding.btnChooseLanguageDialog.setOnClickListener(v -> showLanguagePickerDialog());
+
 
         binding.switchCookingMode.setChecked(ThemeHelper.isCookingModeEnabled(this));
         binding.switchCookingMode.setOnCheckedChangeListener((btn, isChecked) ->
@@ -99,17 +102,21 @@ public class SettingsActivity extends BaseActivity {
                 ThemeHelper.setTranslateImportsEnabled(this, isChecked)
         );
 
+        binding.switchIncludeSourceLink.setChecked(
+                ThemeHelper.isIncludeSourceLinkInTextShareEnabled(this));
+        binding.switchIncludeSourceLink.setOnCheckedChangeListener((btn, isChecked) ->
+                ThemeHelper.setIncludeSourceLinkInTextShareEnabled(this, isChecked));
+
+
         binding.switchPantryExpiryNotifications.setChecked(
                 ThemeHelper.isPantryExpiryNotificationsEnabled(this));
         binding.switchPantryExpiryNotifications.setOnCheckedChangeListener((btn, isChecked) -> {
             ThemeHelper.setPantryExpiryNotificationsEnabled(this, isChecked);
             if (isChecked) {
                 PantryExpiryNotifier.schedulePeriodicCheck(this);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                        && ContextCompat.checkSelfPermission(
-                                this, Manifest.permission.POST_NOTIFICATIONS)
-                        != PackageManager.PERMISSION_GRANTED) {
-                    requestNotificationPermissionWithRationale(pantryExpiryPermissionLauncher);
+                if (!NotificationPermissionHelper.isPermissionGranted(this)) {
+                    NotificationPermissionHelper.requestIfNeeded(
+                            this, pantryExpiryPermissionLauncher);
                 } else {
                     diskExecutor.execute(
                             () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
@@ -141,13 +148,19 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void showStorageBreakdownDialog() {
-        ReliabilityAndStorageUtil.StorageBreakdown info =
-                ReliabilityAndStorageUtil.computeStorageBreakdown(this);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.settings_storage_breakdown_title)
-                .setMessage(info.summaryText())
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
+        diskExecutor.execute(() -> {
+            ReliabilityAndStorageUtil.StorageBreakdown info =
+                    ReliabilityAndStorageUtil.computeStorageBreakdown(this);
+            runOnUiThread(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    new MaterialAlertDialogBuilder(this)
+                            .setTitle(R.string.settings_storage_breakdown_title)
+                            .setMessage(info.summaryText())
+                            .setPositiveButton(android.R.string.ok, null)
+                            .show();
+                }
+            });
+        });
     }
 
     private void performUpdateCheck() {
@@ -312,43 +325,6 @@ public class SettingsActivity extends BaseActivity {
         binding.rgLanguage.setOnCheckedChangeListener(languageChangeListener);
     }
 
-    private void showLanguagePickerDialog() {
-        String[] labels = new String[]{
-                getString(R.string.language_system),
-                getString(R.string.language_english),
-                getString(R.string.language_hindi),
-                getString(R.string.language_marathi),
-                getString(R.string.language_gujarati),
-                getString(R.string.language_tamil),
-                getString(R.string.language_bengali)
-        };
-        int[] radioIds = new int[]{
-                R.id.rbLanguageSystem,
-                R.id.rbLanguageEnglish,
-                R.id.rbLanguageHindi,
-                R.id.rbLanguageMarathi,
-                R.id.rbLanguageGujarati,
-                R.id.rbLanguageTamil,
-                R.id.rbLanguageBengali
-        };
-        int checkedId = binding.rgLanguage.getCheckedRadioButtonId();
-        int checkedIdx = 0;
-        for (int i = 0; i < radioIds.length; i++) {
-            if (radioIds[i] == checkedId) {
-                checkedIdx = i;
-                break;
-            }
-        }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.settings_choose_language)
-                .setSingleChoiceItems(labels, checkedIdx, (dialog, which) -> {
-                    dialog.dismiss();
-                    binding.rgLanguage.check(radioIds[which]);
-                })
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
-    }
-
     private void setSelectedAppearanceRadio() {
         if (rgAppearance == null) return;
         int mode = ThemeHelper.getSavedAppearance(this);
@@ -373,16 +349,20 @@ public class SettingsActivity extends BaseActivity {
         rgThemes.setOnCheckedChangeListener(themeChangeListener);
     }
 
-    private void showPeerToPeerTransferDialog() {
-        String payload = ThemeHelper.formatPeerToPeerTransferPayload("Chef Phone", "02:00:00:00:00:00", 50);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.p2p_beam_dialog_title)
-                .setMessage(getString(R.string.p2p_beam_dialog_message_format, payload))
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
+    // App-scoped peer identity: a random UUID persisted in private
+    // preferences, instead of the hardware identifier (HardwareIds).
+    // It resets on uninstall/data-clear and identifies no hardware.
+    private String getOrCreatePeerDeviceId() {
+        SharedPreferences prefs = getSharedPreferences("peer_identity", Context.MODE_PRIVATE);
+        String id = prefs.getString("peer_device_id", null);
+        if (id == null || id.trim().isEmpty()) {
+            id = UUID.randomUUID().toString();
+            prefs.edit().putString("peer_device_id", id).apply();
+        }
+        return id;
     }
 
-    private void confirmLoadSampleRecipes() {
+    private void showPeerToPeerTransferDialog() { diskExecutor.execute(() -> { int recipeCount = AppDatabase.getInstance(getApplicationContext()).recipeDao().getAllRecipesList().size(); String deviceName = Build.MODEL == null || Build.MODEL.trim().isEmpty() ? getString(R.string.app_name) : Build.MODEL.trim(); String deviceId = getOrCreatePeerDeviceId(); String payload = ThemeHelper.formatPeerToPeerTransferPayload(deviceName, deviceId == null ? "" : deviceId, recipeCount); runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return; new MaterialAlertDialogBuilder(this).setTitle(R.string.p2p_beam_dialog_title).setMessage(getString(R.string.p2p_beam_dialog_message_format, payload)).setPositiveButton(android.R.string.ok, null).show(); }); }); } private void confirmLoadSampleRecipes() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.dialog_load_samples_title)
                 .setMessage(R.string.dialog_load_samples_message)
@@ -543,26 +523,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
-            requestNotificationPermissionWithRationale(notificationPermissionLauncher);
-        }
-    }
-
-    private void requestNotificationPermissionWithRationale(ActivityResultLauncher<String> launcher) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
-        if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.dialog_notification_rationale_title)
-                    .setMessage(R.string.dialog_notification_rationale_message)
-                    .setPositiveButton(R.string.action_allow,
-                            (dialog, which) -> launcher.launch(Manifest.permission.POST_NOTIFICATIONS))
-                    .setNegativeButton(R.string.action_not_now, null)
-                    .show();
-        } else {
-            launcher.launch(Manifest.permission.POST_NOTIFICATIONS);
-        }
+        NotificationPermissionHelper.requestIfNeeded(this, notificationPermissionLauncher);
     }
 
     private void showExportFormatDialog() {
@@ -595,7 +556,12 @@ public class SettingsActivity extends BaseActivity {
             bundle.recipes.addAll(db.recipeDao().getAllRecipesList());
             bundle.mealPlans.addAll(db.mealPlanDao().getAllMealPlansList());
             bundle.groceryItems.addAll(db.groceryDao().getAllGroceryItemsList());
-            bundle.pantryItems.addAll(db.pantryDao().getAllPantryItemsList());
+            PantryStockAlerts stockAlerts = new PantryStockAlerts(this);
+            for (PantryItemEntity item : db.pantryDao().getAllPantryItemsList()) {
+                bundle.pantryItems.add(item);
+                String limit = stockAlerts.threshold(item.getId());
+                if (!limit.isEmpty()) bundle.stockThresholds.put(item, limit);
+            }
             bundle.labels.addAll(db.recipeLabelDao().getAllLabelsList());
             Map<Integer, String> labelNamesById = new HashMap<>();
             for (RecipeLabelEntity label : bundle.labels) labelNamesById.put(label.getId(), label.getName());
@@ -629,10 +595,9 @@ public class SettingsActivity extends BaseActivity {
     private void importBackup(Uri uri) {
         diskExecutor.execute(() -> {
             BackupHelper.BackupBundle bundle = BackupHelper.importFullBackup(getApplicationContext(), uri);
-            if (bundle.recipes.isEmpty() && bundle.mealPlans.isEmpty()
-                    && bundle.groceryItems.isEmpty() && bundle.pantryItems.isEmpty()
-                    && bundle.labels.isEmpty()) {
-                MediaStorageCleanupUtil.cleanupOrphanedLocalMedia(getApplicationContext());
+            // The ZIP reader rolls back its own files. Never sweep existing
+            // media or start database writes when decoding fails.
+            if (bundle.isEmpty()) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
                         new MaterialAlertDialogBuilder(this)
@@ -646,94 +611,110 @@ public class SettingsActivity extends BaseActivity {
             }
 
             AppDatabase db = AppDatabase.getInstance(getApplicationContext());
-            List<RecipeEntity> existingRecipes = db.recipeDao().getAllRecipesList();
-            List<RecipeEntity> uniqueNew = BackupHelper.deduplicateNewRecipes(existingRecipes, bundle.recipes);
-            int skippedDuplicates = bundle.recipes.size() - uniqueNew.size();
+            List<PantryItemEntity> insertedPantry = new ArrayList<>();
+            Set<Integer> liveIds = new HashSet<>();
+            int[] counts = new int[2]; // [uniqueNew, skippedDuplicates]
 
-            Map<String, Integer> recipeIdsByName = new HashMap<>();
-            for (RecipeEntity existing : existingRecipes) {
-                if (existing.getName() != null) {
-                    recipeIdsByName.put(existing.getName().trim().toLowerCase(Locale.ROOT), existing.getId());
-                }
-            }
-            for (RecipeEntity recipe : uniqueNew) {
-                long newId = db.recipeDao().insertRecipe(recipe);
-                recipe.setId((int) newId);
-                if (recipe.getName() != null) {
-                    recipeIdsByName.put(recipe.getName().trim().toLowerCase(Locale.ROOT), (int) newId);
-                }
-            }
+            db.runInTransaction(() -> {
+                List<RecipeEntity> existingRecipes = db.recipeDao().getAllRecipesList();
+                List<RecipeEntity> uniqueNew = BackupHelper.deduplicateNewRecipes(existingRecipes, bundle.recipes);
+                counts[0] = uniqueNew.size();
+                counts[1] = bundle.recipes.size() - uniqueNew.size();
 
-            // Restore labels (including unassigned ones) and assignments. Duplicate recipes
-            // that were skipped still gain any labels carried by the backup.
-            Map<String, Integer> recipeIdsByKey = new HashMap<>();
-            for (RecipeEntity existing : existingRecipes) {
-                recipeIdsByKey.put(BackupHelper.recipeDedupKeyForRestore(existing), existing.getId());
-            }
-            for (RecipeEntity recipe : uniqueNew) {
-                recipeIdsByKey.put(BackupHelper.recipeDedupKeyForRestore(recipe), recipe.getId());
-            }
-            for (RecipeLabelEntity label : bundle.labels) {
-                ensureLabel(db, label.getName());
-            }
-            for (RecipeEntity recipe : bundle.recipes) {
-                Integer targetId = recipeIdsByKey.get(BackupHelper.recipeDedupKeyForRestore(recipe));
-                if (targetId == null) continue;
-                List<RecipeLabelCrossRef> refs = new ArrayList<>();
-                for (String labelName : RecipeLabelUtil.normalizeNames(recipe.getLabelNames())) {
-                    int labelId = ensureLabel(db, labelName);
-                    if (labelId > 0) refs.add(new RecipeLabelCrossRef(targetId, labelId));
-                }
-                if (!refs.isEmpty()) db.recipeLabelDao().insertCrossRefs(refs);
-            }
-
-            // Clean up any extracted ZIP photos belonging to duplicate recipes that were skipped
-            MediaStorageCleanupUtil.cleanupOrphanedLocalMedia(getApplicationContext());
-
-            // Restore meal plans (remapping recipeId by name when present)
-            for (MealPlanEntity plan : bundle.mealPlans) {
-                MealPlanEntity existingSlot = db.mealPlanDao().getMealPlan(plan.getDayOfWeek(), plan.getMealType());
-                if (existingSlot == null) {
-                    String nameKey = plan.getRecipeName() != null ? plan.getRecipeName().trim().toLowerCase(Locale.ROOT) : "";
-                    Integer mappedId = recipeIdsByName.get(nameKey);
-                    if (mappedId != null) {
-                        plan.setRecipeId(mappedId);
+                Map<String, Integer> recipeIdsByName = new HashMap<>();
+                for (RecipeEntity existing : existingRecipes) {
+                    if (existing.getName() != null) {
+                        recipeIdsByName.put(existing.getName().trim().toLowerCase(Locale.ROOT), existing.getId());
                     }
-                    db.mealPlanDao().insertOrUpdateMealPlan(plan);
                 }
-            }
+                for (RecipeEntity recipe : uniqueNew) {
+                    long newId = db.recipeDao().insertRecipe(recipe);
+                    recipe.setId((int) newId);
+                    if (recipe.getName() != null) {
+                        recipeIdsByName.put(recipe.getName().trim().toLowerCase(Locale.ROOT), (int) newId);
+                    }
+                }
 
-            // Restore grocery items (avoid duplicates)
-            Set<String> existingGrocery = new HashSet<>();
-            for (GroceryItemEntity g : db.groceryDao().getAllGroceryItemsList()) {
-                if (g.getName() != null) existingGrocery.add(g.getName().trim().toLowerCase(Locale.ROOT));
-            }
-            List<GroceryItemEntity> newGrocery = new ArrayList<>();
-            for (GroceryItemEntity g : bundle.groceryItems) {
-                String key = g.getName() != null ? g.getName().trim().toLowerCase(Locale.ROOT) : "";
-                if (!key.isEmpty() && existingGrocery.add(key)) {
-                    newGrocery.add(g);
+                Map<String, Integer> recipeIdsByKey = new HashMap<>();
+                for (RecipeEntity existing : existingRecipes) {
+                    recipeIdsByKey.put(BackupHelper.recipeDedupKeyForRestore(existing), existing.getId());
                 }
-            }
-            if (!newGrocery.isEmpty()) {
-                db.groceryDao().insertGroceryItems(newGrocery);
-            }
+                for (RecipeEntity recipe : uniqueNew) {
+                    recipeIdsByKey.put(BackupHelper.recipeDedupKeyForRestore(recipe), recipe.getId());
+                }
+                for (RecipeLabelEntity label : bundle.labels) {
+                    ensureLabel(db, label.getName());
+                }
+                for (RecipeEntity recipe : bundle.recipes) {
+                    Integer targetId = recipeIdsByKey.get(BackupHelper.recipeDedupKeyForRestore(recipe));
+                    if (targetId == null) continue;
+                    List<RecipeLabelCrossRef> refs = new ArrayList<>();
+                    for (String labelName : RecipeLabelUtil.normalizeNames(recipe.getLabelNames())) {
+                        int labelId = ensureLabel(db, labelName);
+                        if (labelId > 0) refs.add(new RecipeLabelCrossRef(targetId, labelId));
+                    }
+                    if (!refs.isEmpty()) db.recipeLabelDao().insertCrossRefs(refs);
+                }
 
-            // Restore pantry items (avoid duplicates)
-            Set<String> existingPantry = new HashSet<>();
-            for (PantryItemEntity p : db.pantryDao().getAllPantryItemsList()) {
-                if (p.getName() != null) existingPantry.add(p.getName().trim().toLowerCase(Locale.ROOT));
-            }
-            for (PantryItemEntity p : bundle.pantryItems) {
-                String key = p.getName() != null ? p.getName().trim().toLowerCase(Locale.ROOT) : "";
-                if (!key.isEmpty() && existingPantry.add(key)) {
-                    db.pantryDao().insertPantryItem(p);
+                MediaStorageCleanupUtil.cleanupOrphanedLocalMedia(getApplicationContext());
+
+                for (MealPlanEntity plan : bundle.mealPlans) {
+                    MealPlanEntity existingSlot = db.mealPlanDao().getMealPlan(
+                            plan.getWeekStartDate(), plan.getDayOfWeek(), plan.getMealType());
+                    if (existingSlot == null) {
+                        String nameKey = plan.getRecipeName() != null ? plan.getRecipeName().trim().toLowerCase(Locale.ROOT) : "";
+                        Integer mappedId = recipeIdsByName.get(nameKey);
+                        if (mappedId != null) {
+                            plan.setRecipeId(mappedId);
+                        } else {
+                            plan.setRecipeId(0);
+                        }
+                        db.mealPlanDao().insertOrUpdateMealPlan(plan);
+                    }
                 }
-            }
+
+                Set<String> existingGrocery = new HashSet<>();
+                for (GroceryItemEntity g : db.groceryDao().getAllGroceryItemsList()) {
+                    if (g.getName() != null) existingGrocery.add(g.getName().trim().toLowerCase(Locale.ROOT));
+                }
+                List<GroceryItemEntity> newGrocery = new ArrayList<>();
+                for (GroceryItemEntity g : bundle.groceryItems) {
+                    String key = g.getName() != null ? g.getName().trim().toLowerCase(Locale.ROOT) : "";
+                    if (!key.isEmpty() && existingGrocery.add(key)) {
+                        newGrocery.add(g);
+                    }
+                }
+                if (!newGrocery.isEmpty()) {
+                    db.groceryDao().insertGroceryItems(newGrocery);
+                }
+
+                Set<String> existingPantry = new HashSet<>();
+                for (PantryItemEntity p : db.pantryDao().getAllPantryItemsList()) {
+                    liveIds.add(p.getId());
+                    if (p.getName() != null) existingPantry.add(p.getName().trim().toLowerCase(Locale.ROOT));
+                }
+                for (PantryItemEntity p : bundle.pantryItems) {
+                    String key = p.getName() != null ? p.getName().trim().toLowerCase(Locale.ROOT) : "";
+                    if (!key.isEmpty() && existingPantry.add(key)) {
+                        p.setId((int) db.pantryDao().insertPantryItem(p));
+                        liveIds.add(p.getId());
+                        insertedPantry.add(p);
+                    }
+                }
+            });
+
+            runOnUiThread(() -> {
+                PantryStockAlerts alerts = new PantryStockAlerts(getApplicationContext());
+                alerts.removeOrphans(liveIds);
+                for (PantryItemEntity item : insertedPantry) {
+                    alerts.restore(item, bundle.stockThresholds.get(item));
+                }
+            });
 
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
 
-            final int importedCount = uniqueNew.size();
+            final int importedCount = counts[0];
+            final int skippedDuplicates = counts[1];
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
                     String msg = getResources().getQuantityString(

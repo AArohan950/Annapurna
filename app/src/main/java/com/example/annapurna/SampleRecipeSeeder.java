@@ -106,7 +106,6 @@ public final class SampleRecipeSeeder {
                 "रोस्टेड मसाला पापड़", "त्योहारी बेसन लड्डू"
         };
         applyDevanagariHeader(starters, localizedNames, "दादी", "नानी", "मम्मी",
-                "सामग्री: मूल मात्रा के अनुसार तैयार रखें।\n", "विधि: चरणों के अनुसार मध्यम आंच पर पकाएं।\n",
                 "रोजमर्रा का घर का खाना");
     }
 
@@ -120,7 +119,7 @@ public final class SampleRecipeSeeder {
                 "वाफवलेला बासमती भात", "सुगंधी जिरा राइस", "व्हेज पुलाव", "लेमन राइस",
                 "थंड दही भात", "मऊ इडली आणि सांबार", "कुरकुरीत मसाला डोसा", "रवा उपमा",
                 "क्लासिक मसाला ऑम्लेट", "पालक चीज ऑम्लेट", "घरगुती अंडा करी", "स्ट्रीट स्टाइल एग भुर्जी",
-                "एग फ्राइड राइस", "घरगुती चिकन करी", "क्लासिक बटर चिकन", "चिकन दम बिर्याणी",
+                "एग फ्राइड राইস", "घरगुती चिकन करी", "क्लासिक बटर चिकन", "चिकन दम बिर्याणी",
                 "पेपर चिकन ड्राय फ्राय", "पालक चिकन", "चिकन कीमा मटार", "घरगुती रोहू माशाचे कालवण",
                 "गोवन नारळ फिश करी", "कुरकुरीत तवा फिश फ्राय", "मसाला कोळंबी करी", "घरगुती मटण रस्सा",
                 "कडक मसाला चहा", "आले वेलची चहा", "साउथ इंडियन फिल्टर कॉफी", "क्लासिक कोल्ड कॉफी",
@@ -129,7 +128,6 @@ public final class SampleRecipeSeeder {
                 "भाजलेला मसाला पापड", "सणासुदीचे बेसन लाडू"
         };
         applyDevanagariHeader(starters, localizedNames, "आजी", "आजी", "आई",
-                "साहित्य: दिलेल्या प्रमाणानुसार तयार ठेवा.\n", "कृती: क्रमानुसार मध्यम आचेवर शिजवा.\n",
                 "रोजचे घरगुती जेवण");
     }
 
@@ -199,14 +197,12 @@ public final class SampleRecipeSeeder {
     private static void applyDevanagariHeader(
             List<RecipeEntity> starters, String[] names,
             String dadi, String nani, String mom,
-            String ingPrefix, String stepPrefix, String defaultOccasion) {
+            String defaultOccasion) {
         for (int i = 0; i < starters.size() && i < names.length; i++) {
             RecipeEntity r = starters.get(i);
             r.setOriginalName(r.getName());
             r.setName(names[i]);
             r.setOccasion(defaultOccasion);
-            r.setIngredients(ingPrefix + r.getIngredients());
-            r.setInstructions(stepPrefix + r.getInstructions());
             if ("Dadi".equals(r.getChef())) r.setChef(dadi);
             else if ("Nani".equals(r.getChef())) r.setChef(nani);
             else if ("Mom".equals(r.getChef())) r.setChef(mom);

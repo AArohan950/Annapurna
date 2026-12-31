@@ -52,10 +52,10 @@ public final class UpdateChecker {
 
     /** ABI suffixes used by the per-ABI split APKs published with a release. */
     private static final String[] ABI_SUFFIXES = {
-            "-arm64-v8a.apk",
-            "-armeabi-v7a.apk",
-            "-x86_64.apk",
-            "-x86.apk"
+            "-arm64-v8a",
+            "-armeabi-v7a",
+            "-x86_64",
+            "-x86"
     };
 
     public interface UpdateCheckCallback {
@@ -220,7 +220,7 @@ public final class UpdateChecker {
         if (assets == null) {
             return null;
         }
-        String firstApkUrl = null;
+        String firstApkUrl = null; String universalUrl = null;
         for (int i = 0; i < assets.length(); i++) {
             JSONObject asset = assets.optJSONObject(i);
             if (asset == null) {
@@ -231,14 +231,12 @@ public final class UpdateChecker {
             if (!name.toLowerCase(Locale.US).endsWith(".apk") || !isAllowedUrl(url)) {
                 continue;
             }
-            if (isUniversalApkName(name)) {
-                return url;
-            }
+            if (name.equalsIgnoreCase("Annapurna.apk")) { return url; } if (isUniversalApkName(name) && universalUrl == null) { universalUrl = url; }
             if (firstApkUrl == null) {
                 firstApkUrl = url;
             }
         }
-        return firstApkUrl;
+        return universalUrl != null ? universalUrl : firstApkUrl;
     }
 
     static boolean isUniversalApkName(String name) {
@@ -253,7 +251,7 @@ public final class UpdateChecker {
             return true;
         }
         for (String suffix : ABI_SUFFIXES) {
-            if (lower.endsWith(suffix)) {
+            if (lower.contains(suffix)) {
                 return false;
             }
         }

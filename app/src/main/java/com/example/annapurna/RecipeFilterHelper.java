@@ -26,6 +26,12 @@ public final class RecipeFilterHelper {
     public static final String CATEGORY_BEVERAGES = "Beverages";
     public static final String CATEGORY_SIDE_DISH = "Side Dish";
 
+    public static final String SOURCE_ALL = "ALL";
+    public static final String SOURCE_YOUTUBE = "YOUTUBE";
+    public static final String SOURCE_INSTAGRAM = "INSTAGRAM";
+    public static final String SOURCE_WEB = "WEB";
+    public static final String SOURCE_MANUAL = "MANUAL";
+
     /** Older stored spellings that still count towards their chip. */
     static final String LEGACY_CATEGORY_DESSERT = "Dessert";
     static final String LEGACY_CATEGORY_BEVERAGE = "Beverage";
@@ -92,11 +98,17 @@ public final class RecipeFilterHelper {
 
     private static double parseLeadingDouble(String raw) {
         if (raw == null || raw.trim().isEmpty()) return 0.0;
-        try {
-            return Double.parseDouble(raw.trim());
-        } catch (NumberFormatException e) {
-            return 0.0;
+        String normalized = ExtractionAccuracyUtil.normalizeIndicDigits(raw.trim());
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+(?:\\.\\d+)?)").matcher(normalized);
+        if (m.find()) {
+            String val = m.group(1);
+            if (val != null) {
+                try {
+                    return Double.parseDouble(val);
+                } catch (NumberFormatException ignored) {}
+            }
         }
+        return 0.0;
     }
 
     public static int countForCategory(List<RecipeEntity> recipes, String category) {
@@ -113,6 +125,64 @@ public final class RecipeFilterHelper {
     }
 
     /**
+     * Resolves a recipe's source platform filter bucket from its saved URL
+     * and stored videoSource metadata. Recipes without a web URL count as
+     * Manual; unknown web domains count as Web.
+     */
+    public static String resolveSourcePlatform(RecipeEntity recipe) {
+        if (recipe == null) {
+            return SOURCE_MANUAL;
+        }
+        String videoPath = recipe.getVideoPath() != null ? recipe.getVideoPath().trim() : "";
+        String videoSource = recipe.getVideoSource() != null ? recipe.getVideoSource().trim() : "";
+        String detectedFromUrl = LinkParserUtil.detectSource(videoPath);
+
+        if (LinkParserUtil.SOURCE_YOUTUBE.equals(detectedFromUrl)
+                || LinkParserUtil.SOURCE_YOUTUBE.equalsIgnoreCase(videoSource)) {
+            return SOURCE_YOUTUBE;
+        }
+        if (LinkParserUtil.SOURCE_INSTAGRAM.equals(detectedFromUrl)
+                || LinkParserUtil.SOURCE_INSTAGRAM.equalsIgnoreCase(videoSource)) {
+            return SOURCE_INSTAGRAM;
+        }
+        if (isWebUrl(videoPath)) {
+            return SOURCE_WEB;
+        }
+        return SOURCE_MANUAL;
+    }
+
+    private static boolean isWebUrl(String rawUrl) {
+        if (rawUrl == null || rawUrl.isEmpty()) {
+            return false;
+        }
+        String lower = rawUrl.toLowerCase(Locale.ROOT);
+        return lower.startsWith("http://") || lower.startsWith("https://");
+    }
+
+    public static boolean matchesSourceFilter(RecipeEntity recipe, String sourceFilter) {
+        if (recipe == null || sourceFilter == null) {
+            return false;
+        }
+        if (SOURCE_ALL.equals(sourceFilter)) {
+            return true;
+        }
+        return sourceFilter.equals(resolveSourcePlatform(recipe));
+    }
+
+    public static int countForSource(List<RecipeEntity> recipes, String sourceFilter) {
+        if (recipes == null || sourceFilter == null) {
+            return 0;
+        }
+        int count = 0;
+        for (RecipeEntity recipe : recipes) {
+            if (matchesSourceFilter(recipe, sourceFilter)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
      * Category chip, label chip, and search text applied together, then
      * sorted. Returns a new list; the input order is left untouched.
      */
@@ -120,11 +190,27 @@ public final class RecipeFilterHelper {
             List<RecipeEntity> recipes, String query, String selectedCategory,
             int selectedLabelId, List<RecipeLabelCrossRef> labelCrossRefs,
             List<RecipeLabelEntity> allLabels, int sortMode, Locale locale) {
+        return filterRecipes(
+                recipes, query, selectedCategory, SOURCE_ALL, selectedLabelId,
+                labelCrossRefs, allLabels, sortMode, locale);
+    }
+
+    /**
+     * Category chip, source platform chip, label chip, and search text applied
+     * together, then sorted. Returns a new list; the input order is left untouched.
+     */
+    public static List<RecipeEntity> filterRecipes(
+            List<RecipeEntity> recipes, String query, String selectedCategory,
+            String selectedSource, int selectedLabelId,
+            List<RecipeLabelCrossRef> labelCrossRefs,
+            List<RecipeLabelEntity> allLabels, int sortMode, Locale locale) {
         String lowerQuery = query != null ? query.toLowerCase(locale).trim() : "";
+        String activeSource = selectedSource != null ? selectedSource : SOURCE_ALL;
         List<RecipeEntity> filtered = new ArrayList<>();
         if (recipes != null) {
             for (RecipeEntity recipe : recipes) {
                 boolean matchesCategory = matchesCategory(recipe, selectedCategory)
+                        && matchesSourceFilter(recipe, activeSource)
                         && RecipeLabelUtil.recipeHasLabel(
                                 recipe.getId(), selectedLabelId, labelCrossRefs);
                 boolean matchesSearch = lowerQuery.isEmpty()

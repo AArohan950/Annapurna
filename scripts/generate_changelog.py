@@ -20,3 +20,14 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def changelog_target() -> str:
+    """Parse versionCode from Gradle; target the en-US changelogs directory."""
+    import pathlib
+    import re
+
+    gradle = pathlib.Path("app/build.gradle.kts").read_text(encoding="utf-8")
+    match = re.search(r"versionCode\s*=\s*(\d+)", gradle)
+    version_code = match.group(1) if match else "unknown"
+    return f"fastlane/metadata/android/en-US/changelogs/{version_code}.txt"

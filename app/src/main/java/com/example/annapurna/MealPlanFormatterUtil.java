@@ -37,10 +37,14 @@ public final class MealPlanFormatterUtil {
             return "";
         }
 
-        Map<String, String> mealsByType = new HashMap<>();
+        Map<String, List<String>> mealsByType = new HashMap<>();
         for (MealPlanEntity plan : dayPlans) {
             if (plan != null && plan.getMealType() != null && plan.getRecipeName() != null) {
-                mealsByType.put(plan.getMealType().trim().toLowerCase(Locale.ROOT), plan.getRecipeName().trim());
+                String recipeName = plan.getRecipeName().trim();
+                if (!recipeName.isEmpty()) {
+                    String mealKey = plan.getMealType().trim().toLowerCase(Locale.ROOT);
+                    mealsByType.computeIfAbsent(mealKey, k -> new ArrayList<>()).add(recipeName);
+                }
             }
         }
 
@@ -49,8 +53,8 @@ public final class MealPlanFormatterUtil {
 
         for (String mealType : CANONICAL_MEAL_TYPES) {
             String mealLabel = localizer != null ? localizer.localizeMealType(mealType) : mealType;
-            String plannedName = mealsByType.get(mealType.toLowerCase(Locale.ROOT));
-            String value = (plannedName != null && !plannedName.isEmpty()) ? plannedName : safe(flexibleRestLabel);
+            List<String> plannedNames = mealsByType.get(mealType.toLowerCase(Locale.ROOT));
+            String value = plannedNames != null ? String.join(", ", plannedNames) : safe(flexibleRestLabel);
             sb.append(" • ").append(mealLabel).append(": ").append(value).append("\n");
         }
 

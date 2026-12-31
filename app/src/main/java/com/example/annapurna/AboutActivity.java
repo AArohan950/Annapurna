@@ -9,6 +9,8 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.widget.Toast;
 
+import androidx.compose.ui.platform.ComposeView;
+
 import com.example.annapurna.databinding.ActivityAboutBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
@@ -24,20 +26,37 @@ public class AboutActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         binding = ActivityAboutBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
-
-        binding.btnAboutBack.setOnClickListener(v -> finish());
         binding.txtAboutVersion.setText(getString(R.string.version_label, BuildConfig.VERSION_NAME));
-
-        binding.cardDeveloperProfile.setOnClickListener(v -> openUrl(GITHUB_PROFILE));
         binding.txtCreatorCredit.setOnClickListener(v -> openUrl(GITHUB_PROFILE));
         binding.cardOpenSourceLicense.setOnClickListener(v -> showMitLicenseDialog());
+        binding.btnAboutBack.setOnClickListener(v -> finish());
         binding.btnViewLicense.setOnClickListener(v -> showMitLicenseDialog());
         binding.btnViewSourceRepo.setOnClickListener(v -> openUrl(GITHUB_REPO));
+
+        ComposeView composeView = new ComposeView(this);
+        AboutActivityHelper.setupComposeView(
+                composeView,
+                BuildConfig.VERSION_NAME,
+                this::finish,
+                this::showMitLicenseDialog,
+                () -> openUrl(GITHUB_REPO),
+                () -> openUrl(GITHUB_PROFILE)
+        );
+        setContentView(composeView);
     }
 
-    private void showMitLicenseDialog() {
+    @Override
+    public <T extends android.view.View> T findViewById(int id) {
+        T view = super.findViewById(id);
+        if (view == null && binding != null) {
+            view = binding.getRoot().findViewById(id);
+        }
+        return view;
+    }
+
+    void showMitLicenseDialog() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.dialog_mit_license_title)
                 .setMessage(R.string.dialog_mit_license_body)

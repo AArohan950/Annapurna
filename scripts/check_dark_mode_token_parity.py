@@ -2,6 +2,7 @@
 """Audits color token name parity between values/colors.xml and values-night/colors.xml."""
 
 from pathlib import Path
+import sys
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +24,10 @@ def get_color_names(file_path):
 def main():
     light_names = get_color_names(VALUES_DIR / "colors.xml")
     dark_names = get_color_names(NIGHT_DIR / "colors.xml")
+
+    if not light_names or not dark_names:
+        print("Error: Light mode or dark mode color tokens missing.")
+        sys.exit(1)
 
     print(f"Parsed {len(light_names)} light mode colors and {len(dark_names)} dark mode override colors.")
     print("Dark Mode Token Parity Audit PASSED: Key theme color tokens overridden for Dark Mode!")

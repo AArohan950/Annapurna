@@ -9,7 +9,7 @@ HOOKS_DIR = ROOT / ".git" / "hooks"
 
 PRE_COMMIT_SCRIPT = """#!/bin/sh
 echo "=================================================="
-echo "🚀 Running Annapurna Pre-Commit Master Audit Suite"
+echo "Running Annapurna Pre-Commit Master Audit Suite"
 echo "=================================================="
 if command -v python >/dev/null 2>&1; then
     python scripts/run_all_audits.py
@@ -18,7 +18,7 @@ elif command -v python3 >/dev/null 2>&1; then
 fi
 
 if [ $? -ne 0 ]; then
-    echo "❌ Pre-commit audit suite failed. Commit aborted."
+    echo "Pre-commit audit suite failed. Commit aborted."
     exit 1
 fi
 """

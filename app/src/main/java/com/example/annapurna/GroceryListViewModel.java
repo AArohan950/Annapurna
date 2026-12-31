@@ -31,6 +31,10 @@ public class GroceryListViewModel extends AndroidViewModel {
         return groceryDao.getAllGroceryItems();
     }
 
+    public kotlinx.coroutines.flow.StateFlow<List<GroceryItemEntity>> getGroceryStateFlow() {
+        return ViewModelCoroutinesExtensionsKt.toStateFlow(getAllGroceryItems(), this, java.util.Collections.emptyList());
+    }
+
     public LiveData<List<PantryItemEntity>> getAllPantryItems() {
         return pantryDao.getAllPantryItems();
     }

@@ -3,6 +3,7 @@
 
 from pathlib import Path
 import re
+import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +18,10 @@ def main():
         text = test_file.read_text(encoding="utf-8")
         matches = re.findall(r'@Test', text)
         total_test_methods += len(matches)
+
+    if not test_files or total_test_methods == 0:
+        print("Error: No test suite files or test methods found.")
+        sys.exit(1)
 
     elapsed = time.time() - start_time
     print(f"Audited {len(test_files)} test suite files ({total_test_methods} @Test methods found).")
