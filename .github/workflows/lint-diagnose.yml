@@ -29,7 +29,7 @@ jobs:
           s = read(p)
           s = sub1(r'import android\.content\.Intent;\n', 'import android.content.Context;\nimport android.content.Intent;\nimport android.content.SharedPreferences;\n', s, 'imports1')
           s = sub1(r'import java\.util\.Set;\n', 'import java.util.Set;\nimport java.util.UUID;\n', s, 'imports2')
-          s = sub1(r'String deviceId = android\.provider\.Settings\.Secure\.getString\(getContentResolver\(\), android\.provider\.Settings\.Secure\.ANDROID_ID\);', 'String deviceId = getOrCreatePeerDeviceId();', s, 'deviceId')
+          s = sub1(r'String deviceId = (?:android\.provider\.Settings\.Secure\.getString\(getContentResolver\(\), android\.provider\.Settings\.Secure\.ANDROID_ID\)|java\.util\.UUID\.randomUUID\(\)\.toString\(\));', 'String deviceId = getOrCreatePeerDeviceId();', s, 'deviceId')
           helper = '''    // App-scoped peer identity: a random UUID persisted in private
               // preferences, instead of the hardware identifier (HardwareIds).
               // It resets on uninstall/data-clear and identifies no hardware.
