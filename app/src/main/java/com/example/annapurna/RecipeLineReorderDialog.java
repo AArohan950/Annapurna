@@ -24,7 +24,7 @@ import java.util.function.Consumer;
 
 /** A transactional editor for reordering the newline-delimited recipe rows. */
 final class RecipeLineReorderDialog {
-    private RecipeLineReorderDialog() {}
+    private RecipeLineReorderDialog() {} static final class DragHandleView extends AppCompatImageView { DragHandleView(Context context) { super(context); } @Override public boolean performClick() { return super.performClick(); } }
 
     static void show(Context context, String title, String text, Consumer<String> onDone) {
         List<String> lines = RecipeLineOrder.parse(text);
@@ -95,14 +95,14 @@ final class RecipeLineReorderDialog {
     }
 
     private static final class LineHolder extends RecyclerView.ViewHolder {
-        final AppCompatImageView handle;
+        final DragHandleView handle;
         final TextView text;
         final MaterialButton up;
         final MaterialButton down;
 
         LineHolder(
                 View itemView,
-                AppCompatImageView handle,
+                DragHandleView handle,
                 TextView text,
                 MaterialButton up,
                 MaterialButton down) {
@@ -136,7 +136,7 @@ final class RecipeLineReorderDialog {
             int pad = (int) (12 * context.getResources().getDisplayMetrics().density);
             row.setPadding(pad, pad / 2, pad, pad / 2);
 
-            AppCompatImageView handle = new AppCompatImageView(context) {
+            DragHandleView handle = new DragHandleView(context) {
                 @Override public boolean performClick() { return super.performClick(); }
             };
             handle.setImageResource(R.drawable.ic_drag_handle);
