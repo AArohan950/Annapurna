@@ -3,6 +3,7 @@ package com.example.annapurna;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -79,11 +80,30 @@ public class ScreenshotAccessibilityTest {
                 base.createConfigurationContext(config), R.style.Theme_Annapurna);
     }
 
+    @Test
+    public void homeScreenEnglishLightRenders() throws Exception {
+        // Home content (chips, recipes) is populated at runtime, so this
+        // asserts the static shell renders non-blank with its search and
+        // category filter row; the label scan covers the About screen.
+        View root = renderLayout(R.layout.activity_main, "home-en-light",
+                Locale.ENGLISH, View.LAYOUT_DIRECTION_LTR, 1f, false);
+        assertNotNull(root.findViewById(R.id.cardSearch));
+        assertNotNull(root.findViewById(R.id.chipGroupCategories));
+        assertEquals(View.VISIBLE,
+                root.findViewById(R.id.chipGroupCategories).getVisibility());
+    }
+
     private Context render(String tag, Locale locale, int direction, float fontScale)
             throws Exception {
+        return renderLayout(R.layout.activity_about, "about-" + tag, locale,
+                direction, fontScale, true).getContext();
+    }
+
+    private View renderLayout(int layout, String tag, Locale locale, int direction,
+            float fontScale, boolean checkLabels) throws Exception {
         Context context = localizedContext(locale, fontScale);
         View root = LayoutInflater.from(context)
-                .inflate(R.layout.activity_about, null, false);
+                .inflate(layout, null, false);
         root.setLayoutDirection(direction);
         int width = View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY);
         int height = View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY);
@@ -106,7 +126,7 @@ public class ScreenshotAccessibilityTest {
 
         File dir = new File("build/screenshot-accessibility");
         assertTrue(dir.mkdirs() || dir.isDirectory());
-        File png = new File(dir, "about-" + tag + ".png");
+        File png = new File(dir, tag + ".png");
         try (FileOutputStream out = new FileOutputStream(png)) {
             assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out));
         }
@@ -117,8 +137,8 @@ public class ScreenshotAccessibilityTest {
         collect(root, texts, unlabelled);
         assertFalse(tag + " rendered no text", texts.isEmpty());
         assertTrue(tag + " has unlabelled clickable views: " + unlabelled,
-                unlabelled.isEmpty());
-        return context;
+                !checkLabels || unlabelled.isEmpty());
+        return root;
     }
 
     private void collect(View view, List<String> texts, List<String> unlabelled) {
