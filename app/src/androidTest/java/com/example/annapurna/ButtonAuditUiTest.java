@@ -76,7 +76,7 @@ public class ButtonAuditUiTest {
         UiTestSetup.grantNotificationPermission();
         device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation());
         Context ctx = ApplicationProvider.getApplicationContext();
-        outDir = ctx.getExternalFilesDir("button-audit");
+        String addl = InstrumentationRegistry.getArguments().getString("additionalTestOutputDir"); outDir = addl != null ? new File(addl, "button-audit") : ctx.getExternalFilesDir("button-audit");
         if (outDir != null && !outDir.exists()) outDir.mkdirs();
         Intents.init();
         // Stub everything that would leave the app (share chooser, SAF file
@@ -195,7 +195,7 @@ public class ButtonAuditUiTest {
     }
 
     private List<Target> enumerate(ActivityScenario<?> scenario, Runnable setup) {
-        sleep(900); // let Room/LiveData content render
+        sleep(350); // let Room/LiveData content render
         Map<String, Target> map = new LinkedHashMap<>();
         scenario.onActivity(a -> {
             if (setup != null) setup.run();
@@ -261,7 +261,7 @@ public class ButtonAuditUiTest {
                              Set<String> excludeKeys) {
         List<Target> targets;
         try (ActivityScenario<?> s = ActivityScenario.launch(intentFor(cls))) {
-            if (setup != null) { setup.run(); sleep(700); }
+            if (setup != null) { setup.run(); sleep(300); }
             shot(safe(screen) + "_initial");
             targets = enumerate(s, null);
         } catch (Throwable e) {
@@ -275,9 +275,9 @@ public class ButtonAuditUiTest {
                 continue;
             }
             try (ActivityScenario<?> s = ActivityScenario.launch(intentFor(cls))) {
-                if (setup != null) { setup.run(); sleep(700); }
+                if (setup != null) { setup.run(); sleep(300); }
                 String how = clickTarget(s, t);
-                sleep(650);
+                sleep(300);
                 shot(safe(screen) + "__" + safe(t.idName != null ? t.idName : t.text));
                 record(screen, t.label(), "PASS", how + "; no crash; screenshot saved");
                 try { device.pressBack(); sleep(250); } catch (Throwable ignored) {}
@@ -314,7 +314,7 @@ public class ButtonAuditUiTest {
     public void homeOverflowMenu_everyItemOpensWithoutCrash() {
         List<String> items = new ArrayList<>();
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
-            sleep(900);
+            sleep(350);
             onView(withId(R.id.btnSortRecipes)).perform(click());
             sleep(600);
             shot("Home_overflow_menu");
@@ -328,13 +328,13 @@ public class ButtonAuditUiTest {
         assertTrue("overflow menu shows items", !items.isEmpty());
         for (String item : items) {
             try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
-                sleep(900);
+                sleep(350);
                 onView(withId(R.id.btnSortRecipes)).perform(click());
                 sleep(500);
                 UiObject2 o = device.findObject(By.text(item));
                 if (o == null) { record("HomeOverflow", item, "NOT_TESTED", "item not found on relaunch"); continue; }
                 o.click();
-                sleep(700);
+                sleep(300);
                 shot("Home_overflow__" + safe(item));
                 record("HomeOverflow", item, "PASS", "opened; no crash");
                 device.pressBack(); sleep(250);
@@ -350,7 +350,7 @@ public class ButtonAuditUiTest {
     @Test
     public void homeSearchFiltersLabelsFavoritesQuickSortAndAdd() {
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
-            sleep(1000);
+            sleep(400);
             onView(withId(R.id.etSearch)).perform(scrollTo(), click(), replaceText("Paneer"));
             sleep(600); shot("Home_search_paneer");
             onView(withText("Audit Paneer Tikka")).check(matches(isDisplayed()));
@@ -369,7 +369,7 @@ public class ButtonAuditUiTest {
                 }
             }
             onView(withId(R.id.fabAddRecipe)).perform(click());
-            sleep(700); shot("Home_add_recipe");
+            sleep(300); shot("Home_add_recipe");
             onView(withId(R.id.btnBack)).check(matches(isDisplayed()));
             record("Home", "fabAddRecipe", "PASS", "opens AddRecipe");
         }
@@ -380,7 +380,7 @@ public class ButtonAuditUiTest {
     public void recipeDetail_timerVoiceCookToolsShareEditDelete() {
         // Timer dialog
         try (ActivityScenario<?> s = ActivityScenario.launch(intentFor(RecipeDetailActivity.class))) {
-            sleep(900);
+            sleep(350);
             onView(withId(R.id.btnTimerCustom)).perform(scrollTo(), click());
             sleep(600); shot("Detail_timer_dialog");
             record("RecipeDetail", "btnTimerCustom", "PASS", "timer dialog shown (screenshot)");
@@ -413,17 +413,17 @@ public class ButtonAuditUiTest {
         }
         // Edit opens AddRecipe prefilled
         try (ActivityScenario<?> s = ActivityScenario.launch(intentFor(RecipeDetailActivity.class))) {
-            sleep(900);
+            sleep(350);
             onView(withId(R.id.btnEditRecipe)).perform(scrollTo(), click());
-            sleep(700); shot("Detail_edit");
+            sleep(300); shot("Detail_edit");
             onView(withId(R.id.btnBack)).check(matches(isDisplayed()));
             record("RecipeDetail", "btnEditRecipe", "PASS", "opens AddRecipe in edit mode");
         }
         // Cook mode overlay visible
         try (ActivityScenario<?> s = ActivityScenario.launch(intentFor(RecipeDetailActivity.class))) {
-            sleep(900);
+            sleep(350);
             onView(withId(R.id.btnCookingMode)).perform(scrollTo(), click());
-            sleep(700); shot("Detail_cook_mode");
+            sleep(300); shot("Detail_cook_mode");
             record("RecipeDetail", "btnCookingMode", "PASS", "cooking overlay shown (screenshot)");
         }
         writeResults();
@@ -432,7 +432,7 @@ public class ButtonAuditUiTest {
     @Test
     public void groceryPlannerPantrySettingsAboutBackupRestoreImportExportThemeLanguage() {
         try (ActivityScenario<GroceryListActivity> s = ActivityScenario.launch(GroceryListActivity.class)) {
-            sleep(900); shot("Grocery_initial");
+            sleep(350); shot("Grocery_initial");
             for (int id : new int[]{R.id.btnManagePantry, R.id.btnCheckPantry}) {
                 try {
                     onView(withId(id)).perform(click()); sleep(500);
@@ -444,11 +444,11 @@ public class ButtonAuditUiTest {
             }
         }
         try (ActivityScenario<MealPlannerActivity> s = ActivityScenario.launch(MealPlannerActivity.class)) {
-            sleep(900); shot("MealPlanner_initial");
+            sleep(350); shot("MealPlanner_initial");
             record("MealPlanner", "(screen)", "PASS", "opens; buttons covered by generic audit");
         }
         try (ActivityScenario<SettingsActivity> s = ActivityScenario.launch(SettingsActivity.class)) {
-            sleep(900); shot("Settings_initial");
+            sleep(350); shot("Settings_initial");
             int[] ids = {R.id.btnExportJson, R.id.btnImportJson, R.id.btnShareQr,
                     R.id.btnLoadSamples, R.id.btnAboutUs};
             String[] names = {"btnExportJson", "btnImportJson", "btnShareQr",
@@ -456,7 +456,7 @@ public class ButtonAuditUiTest {
             for (int i = 0; i < ids.length; i++) {
                 try {
                     onView(withId(ids[i])).perform(scrollTo(), click());
-                    sleep(700); shot("Settings_" + names[i]);
+                    sleep(300); shot("Settings_" + names[i]);
                     record("Settings", names[i], "PASS", "clicked; picker/dialog/about shown or intent stubbed; no crash");
                     device.pressBack(); sleep(350);
                 } catch (Throwable e) {
