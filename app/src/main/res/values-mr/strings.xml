@@ -1224,4 +1224,23 @@
     <string name="kitchen_tools_leftover_banana">पिकलेली केळी</string>
     <string name="kitchen_tools_leftover_whey">आंबट दूध / पाणी</string>
     <string name="kitchen_tools_leftover_sabzi">उरलेली भाजी</string>
+
+    <string name="action_paste_recipe_text">रेसिपीचा मजकूर पेस्ट करा</string>
+    <string name="paste_recipe_text_helper">संपूर्ण रेसिपीचा मजकूर पेस्ट करा. त्याचे ऑफलाइन विश्लेषण होईल.</string>
+    <string name="hint_paste_recipe_text">रेसिपीचा मजकूर पेस्ट करा</string>
+    <string name="dialog_paste_recipe_text_title">रेसिपीचा मजकूर</string>
+    <string name="action_parse_recipe_text">रेसिपी पार्स करा</string>
+    <string name="action_clear_pasted_recipe_text">मजकूर पुसा</string>
+    <string name="dialog_recipe_text_preview_title">रेसिपी पूर्वावलोकन</string>
+    <string name="paste_recipe_preview_helper">प्रत्येक भाग तपासा आणि संपादित करा. फॉर्ममध्ये सेव्ह करेपर्यंत काहीही सेव्ह होणार नाही.</string>
+    <string name="paste_recipe_title_field">रेसिपीचे नाव</string>
+    <string name="paste_recipe_ingredients_field">साहित्य</string>
+    <string name="paste_recipe_instructions_field">कृती</string>
+    <string name="paste_recipe_leftovers_field">ओळखता न आलेला मजकूर</string>
+    <string name="action_paste_move_to_ingredients">उरलेला मजकूर साहित्यात जोडा</string>
+    <string name="action_paste_move_to_instructions">उरलेला मजकूर सूचनांमध्ये जोडा</string>
+    <string name="action_paste_clear_leftovers">उरलेला मजकूर पुसा</string>
+    <string name="action_paste_use_in_form">रेसिपी फॉर्ममध्ये वापरा</string>
+    <string name="toast_paste_recipe_text_empty">आधी रेसिपीचा मजकूर पेस्ट करा किंवा लिहा.</string>
+    <string name="toast_paste_review_leftovers">पुढे जाण्यापूर्वी न ओळखलेला मजकूर हलवा, पुसा किंवा संपादित करा.</string>
 </resources>

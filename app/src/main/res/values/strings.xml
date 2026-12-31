@@ -1228,4 +1228,23 @@
     <string name="kitchen_tools_leftover_banana">Ripe bananas</string>
     <string name="kitchen_tools_leftover_whey">Sour milk / whey</string>
     <string name="kitchen_tools_leftover_sabzi">Leftover sabzi</string>
+
+    <string name="action_paste_recipe_text">Paste Recipe Text</string>
+    <string name="paste_recipe_text_helper">Paste the complete recipe text below. Parsing works offline.</string>
+    <string name="hint_paste_recipe_text">Paste recipe text</string>
+    <string name="dialog_paste_recipe_text_title">Recipe text</string>
+    <string name="action_parse_recipe_text">Parse Recipe</string>
+    <string name="action_clear_pasted_recipe_text">Clear text</string>
+    <string name="dialog_recipe_text_preview_title">Recipe preview</string>
+    <string name="paste_recipe_preview_helper">Review and edit every field. Nothing is saved until you use Save in the recipe form.</string>
+    <string name="paste_recipe_title_field">Recipe title</string>
+    <string name="paste_recipe_ingredients_field">Ingredients</string>
+    <string name="paste_recipe_instructions_field">Cooking instructions</string>
+    <string name="paste_recipe_leftovers_field">Unrecognized text</string>
+    <string name="action_paste_move_to_ingredients">Move leftover text to ingredients</string>
+    <string name="action_paste_move_to_instructions">Move leftover text to instructions</string>
+    <string name="action_paste_clear_leftovers">Clear leftover text</string>
+    <string name="action_paste_use_in_form">Use in recipe form</string>
+    <string name="toast_paste_recipe_text_empty">Paste or type recipe text first.</string>
+    <string name="toast_paste_review_leftovers">Move, discard, or edit the unrecognized text before continuing.</string>
 </resources>

@@ -172,10 +172,17 @@ public class AddRecipeActivity extends BaseActivity {
         }
 
         if (recipeId != -1) {
+            binding.btnPasteRecipeText.setVisibility(View.GONE);
             binding.txtAddRecipeTitle.setText(R.string.title_edit_recipe);
             binding.btnSaveRecipe.setText(R.string.action_update_recipe);
             loadExistingRecipe(recipeId);
         } else {
+            binding.btnPasteRecipeText.setOnClickListener(v ->
+                    RecipeTextImportDialogHelper.showInputDialog(this, (title, ingredients, instructions) -> {
+                        binding.editRecipeName.setText(title);
+                        binding.editIngredients.setText(ingredients);
+                        binding.editInstructions.setText(instructions);
+                    }));
             binding.editServings.setText(String.valueOf(RecipeScalerUtil.DEFAULT_BASE_SERVINGS));
             handleIncomingSharedText(getIntent());
             maybeOfferDraftRecovery(getIntent());

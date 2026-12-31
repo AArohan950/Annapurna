@@ -1225,4 +1225,23 @@
     <string name="kitchen_tools_leftover_banana">પાકા કેળા</string>
     <string name="kitchen_tools_leftover_whey">ખાટું દૂધ / પાણી</string>
     <string name="kitchen_tools_leftover_sabzi">બાકી શાક</string>
+
+    <string name="action_paste_recipe_text">રેસિપીનું લખાણ પેસ્ટ કરો</string>
+    <string name="paste_recipe_text_helper">સંપૂર્ણ રેસિપીનું લખાણ પેસ્ટ કરો. તેનું ઑફલાઇન વિશ્લેષણ થશે.</string>
+    <string name="hint_paste_recipe_text">રેસિપીનું લખાણ પેસ્ટ કરો</string>
+    <string name="dialog_paste_recipe_text_title">રેસિપીનું લખાણ</string>
+    <string name="action_parse_recipe_text">રેસિપી પાર્સ કરો</string>
+    <string name="action_clear_pasted_recipe_text">લખાણ સાફ કરો</string>
+    <string name="dialog_recipe_text_preview_title">રેસિપી પૂર્વાવલોકન</string>
+    <string name="paste_recipe_preview_helper">દરેક ક્ષેત્ર તપાસો અને સંપાદિત કરો. ફોર્મમાં સાચવો ત્યાં સુધી કંઈ સાચવાશે નહીં.</string>
+    <string name="paste_recipe_title_field">રેસિપીનું નામ</string>
+    <string name="paste_recipe_ingredients_field">સામગ્રી</string>
+    <string name="paste_recipe_instructions_field">બનાવવાની રીત</string>
+    <string name="paste_recipe_leftovers_field">ઓળખી ન શકાયેલું લખાણ</string>
+    <string name="action_paste_move_to_ingredients">બાકી લખાણ સામગ્રીમાં ઉમેરો</string>
+    <string name="action_paste_move_to_instructions">બાકી લખાણ સૂચનાઓમાં ઉમેરો</string>
+    <string name="action_paste_clear_leftovers">બાકી લખાણ સાફ કરો</string>
+    <string name="action_paste_use_in_form">રેસિપી ફોર્મમાં વાપરો</string>
+    <string name="toast_paste_recipe_text_empty">પહેલાં રેસિપીનું લખાણ પેસ્ટ કરો અથવા લખો.</string>
+    <string name="toast_paste_review_leftovers">આગળ વધતાં પહેલાં ઓળખી ન શકાયેલું લખાણ ખસેડો, કાઢી નાખો અથવા સંપાદિત કરો.</string>
 </resources>
