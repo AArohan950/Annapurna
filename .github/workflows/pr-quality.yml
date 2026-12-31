@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Validate Gradle Wrapper
         uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
@@ -40,6 +42,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Verify Room Schema, Version Sync, Emoji Policy & Tracked Secrets
         run: |
@@ -129,3 +133,12 @@ jobs:
       - name: Run Master Audit Suite
         run: |
           python3 scripts/run_all_audits.py
+
+      - name: Verify Version Metadata Consistency
+        run: python3 scripts/check_version_consistency.py
+      - name: Verify Room Schema Guard
+        run: python3 scripts/check_room_schema.py
+
+
+
+

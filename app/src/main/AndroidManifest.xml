@@ -66,9 +66,20 @@
         <activity
             android:label="@string/title_grocery_list"
             android:name=".GroceryListActivity"
-            android:exported="false"
+            android:exported="true"
             android:parentActivityName=".MainActivity"
-            android:windowSoftInputMode="adjustResize" />
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter android:label="@string/receipt_scan_share_target">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter android:label="@string/receipt_scan_share_target">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+        </activity>
 
         <!-- Weekly Meal Planner Activity -->
         <activity
@@ -134,6 +145,15 @@
         <receiver
             android:name=".BackupReminderReceiver"
             android:exported="false" />
+
+        <!-- AppFunctions Voice & Assistant Action Service -->
+        <service
+            android:name=".AnnapurnaAppFunctionService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.example.annapurna.action.EXECUTE_APP_FUNCTION" />
+            </intent-filter>
+        </service>
 
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"

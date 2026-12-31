@@ -215,4 +215,89 @@ public class RecipeFilterHelperTest {
         assertNull(RecipeFilterHelper.findRecipeById(recipes, 99));
         assertNull(RecipeFilterHelper.findRecipeById(null, 1));
     }
+
+    @Test
+    public void resolveSourcePlatform_classifiesUrlsAndManualRecipes() {
+        RecipeEntity ytWatch = recipe(1, "YT Watch", "Main Course");
+        ytWatch.setVideoPath("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+        ytWatch.setVideoSource(LinkParserUtil.SOURCE_YOUTUBE);
+
+        RecipeEntity ytShort = recipe(2, "YT Short", "Snacks");
+        ytShort.setVideoPath("https://youtu.be/dQw4w9WgXcQ");
+
+        RecipeEntity igReel = recipe(3, "IG Reel", "Snacks");
+        igReel.setVideoPath("https://www.instagram.com/reel/ABC123def/");
+
+        RecipeEntity blog = recipe(4, "Blog Curry", "Main Course");
+        blog.setVideoPath("https://unknown-cooking-blog.example/recipes/curry");
+
+        RecipeEntity manualEmpty = recipe(5, "Dadi Dal", "Main Course");
+        manualEmpty.setVideoPath("");
+
+        RecipeEntity manualNull = recipe(6, "Nani Kheer", "Sweets");
+        manualNull.setVideoPath(null);
+
+        RecipeEntity manualLocalFile = recipe(7, "Phone Video", "Breakfast");
+        manualLocalFile.setVideoPath("content://media/external/video/media/42");
+
+        assertEquals(RecipeFilterHelper.SOURCE_YOUTUBE,
+                RecipeFilterHelper.resolveSourcePlatform(ytWatch));
+        assertEquals(RecipeFilterHelper.SOURCE_YOUTUBE,
+                RecipeFilterHelper.resolveSourcePlatform(ytShort));
+        assertEquals(RecipeFilterHelper.SOURCE_INSTAGRAM,
+                RecipeFilterHelper.resolveSourcePlatform(igReel));
+        assertEquals(RecipeFilterHelper.SOURCE_WEB,
+                RecipeFilterHelper.resolveSourcePlatform(blog));
+        assertEquals(RecipeFilterHelper.SOURCE_MANUAL,
+                RecipeFilterHelper.resolveSourcePlatform(manualEmpty));
+        assertEquals(RecipeFilterHelper.SOURCE_MANUAL,
+                RecipeFilterHelper.resolveSourcePlatform(manualNull));
+        assertEquals(RecipeFilterHelper.SOURCE_MANUAL,
+                RecipeFilterHelper.resolveSourcePlatform(manualLocalFile));
+        assertEquals(RecipeFilterHelper.SOURCE_MANUAL,
+                RecipeFilterHelper.resolveSourcePlatform(null));
+    }
+
+    @Test
+    public void filterRecipes_combinesSourceFilterWithSearchAndCounts() {
+        RecipeEntity ytPaneer = recipe(1, "Paneer Tikka", "Snacks");
+        ytPaneer.setVideoPath("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+
+        RecipeEntity igPaneer = recipe(2, "Paneer Reel", "Snacks");
+        igPaneer.setVideoPath("https://www.instagram.com/reel/ABC123def/");
+
+        RecipeEntity webDal = recipe(3, "Dal Makhani", "Main Course");
+        webDal.setVideoPath("https://some-food-site.org/dal");
+
+        RecipeEntity manualPaneer = recipe(4, "Family Paneer", "Main Course");
+        manualPaneer.setVideoPath("");
+
+        List<RecipeEntity> all = Arrays.asList(ytPaneer, igPaneer, webDal, manualPaneer);
+
+        assertEquals(4, RecipeFilterHelper.countForSource(all, RecipeFilterHelper.SOURCE_ALL));
+        assertEquals(1, RecipeFilterHelper.countForSource(all, RecipeFilterHelper.SOURCE_YOUTUBE));
+        assertEquals(1, RecipeFilterHelper.countForSource(all, RecipeFilterHelper.SOURCE_INSTAGRAM));
+        assertEquals(1, RecipeFilterHelper.countForSource(all, RecipeFilterHelper.SOURCE_WEB));
+        assertEquals(1, RecipeFilterHelper.countForSource(all, RecipeFilterHelper.SOURCE_MANUAL));
+
+        assertEquals(Collections.singletonList("Paneer Tikka"),
+                names(RecipeFilterHelper.filterRecipes(
+                        all, "paneer", RecipeFilterHelper.CATEGORY_ALL,
+                        RecipeFilterHelper.SOURCE_YOUTUBE, 0,
+                        Collections.emptyList(), Collections.emptyList(),
+                        RecipeFilterHelper.SORT_NEWEST, Locale.ROOT)));
+
+        assertEquals(Collections.singletonList("Family Paneer"),
+                names(RecipeFilterHelper.filterRecipes(
+                        all, "paneer", RecipeFilterHelper.CATEGORY_ALL,
+                        RecipeFilterHelper.SOURCE_MANUAL, 0,
+                        Collections.emptyList(), Collections.emptyList(),
+                        RecipeFilterHelper.SORT_NEWEST, Locale.ROOT)));
+
+        assertTrue(RecipeFilterHelper.filterRecipes(
+                all, "paneer", RecipeFilterHelper.CATEGORY_ALL,
+                RecipeFilterHelper.SOURCE_WEB, 0,
+                Collections.emptyList(), Collections.emptyList(),
+                RecipeFilterHelper.SORT_NEWEST, Locale.ROOT).isEmpty());
+    }
 }

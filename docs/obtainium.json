@@ -5,5 +5,5 @@
   "author": "Shashank Singh",
   "description": "Family Cookbook, Meal Planner & Kitchen Assistant",
   "provider": "GitHub",
-  "apkFilter": "Annapurna-v.*\\.apk"
+  "apkFilter": "Annapurna.*\\.apk"
 }

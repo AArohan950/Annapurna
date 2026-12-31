@@ -20,5 +20,20 @@ public class PantryExpiryBootReceiver extends BroadcastReceiver {
             PantryExpiryNotifier.schedulePeriodicCheck(context);
             BackupReminderReceiver.schedule(context);
         }
+        if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
+            CookingSessionStore.Session session = CookingSessionStore.load(context);
+            if (session != null && session.timer.isRunning() && session.timer.isCountdownMode()) {
+                long remainingSec = session.timer.getCountdownRemainingSeconds();
+                if (remainingSec <= 0) {
+                    Intent alertIntent = new Intent(context, TimerAlertReceiver.class);
+                    alertIntent.putExtra(TimerAlertReceiver.EXTRA_RECIPE_ID, session.recipeId);
+                    alertIntent.putExtra(TimerAlertReceiver.EXTRA_RECIPE_NAME, session.recipeName);
+                    context.sendBroadcast(alertIntent);
+                } else {
+                    long triggerMs = android.os.SystemClock.elapsedRealtime() + (remainingSec * 1000L);
+                    TimerAlertReceiver.scheduleCountdownAlert(context, triggerMs, session.recipeId, session.recipeName);
+                }
+            }
+        }
     }
 }

@@ -118,44 +118,56 @@ public final class TtsLanguageHelper {
                 && setLanguageResult != TextToSpeech.LANG_NOT_SUPPORTED;
     }
 
-    /**
-     * Makes a cooking step sound natural in Hindi. English unit words and
-     * symbols that a Hindi voice would mangle are expanded, fractions are
-     * spoken as words, and plain digits are left for the Hindi voice, which
-     * reads them in Hindi. Text already in Hindi passes through unchanged
-     * apart from the same unit expansion.
-     */
+    // Each row contains the input, its Hindi reading and its Marathi reading.
+    // Match temperatures before the standalone degree symbol.
+    private static final String[][] SPEECH_SYMBOLS = {
+            {"½", "आधा", "अर्धा"},
+            {"¼", "एक चौथाई", "पाव"},
+            {"¾", "तीन चौथाई", "पाऊण"},
+            {"⅓", "एक तिहाई", "एक तृतीयांश"},
+            {"°C", " डिग्री सेल्सियस", " अंश सेल्सिअस"},
+            {"°F", " डिग्री फ़ारेनहाइट", " अंश फॅरेनहाइट"},
+            {"°", " डिग्री", " अंश"},
+    };
+
+    private static final String[][] SPEECH_UNITS = {
+            {"tablespoons", "बड़े चम्मच", "मोठे चमचे"},
+            {"tablespoon|tbsp", "बड़ा चम्मच", "मोठा चमचा"},
+            {"teaspoons", "छोटे चम्मच", "छोटे चमचे"},
+            {"teaspoon|tsp", "छोटा चम्मच", "छोटा चमचा"},
+            {"kilograms?|kg", "किलोग्राम", "किलोग्रॅम"},
+            {"grams?|gm|g", "ग्राम", "ग्रॅम"},
+            {"millilitres|milliliters|ml", "मिलीलीटर", "मिलिलिटर"},
+            {"litres|liters|l", "लीटर", "लिटर"},
+            {"minutes", "मिनट", "मिनिटे"},
+            {"minute", "मिनट", "मिनिट"},
+            {"seconds?", "सेकंड", "सेकंद"},
+            {"hours", "घंटे", "तास"},
+            {"hour", "घंटा", "तास"},
+            {"cups?", "कप", "कप"},
+    };
+
+    /** Expand cooking symbols and English units, leaving digits for the selected voice. */
     public static String normalizeForSpeech(String text, Locale locale) {
         if (text == null) return "";
         String out = text.trim();
-        if (locale == null || !"hi".equals(locale.getLanguage())) {
-            return out;
+        if (locale == null) return out;
+        int column;
+        switch (locale.getLanguage()) {
+            case LANGUAGE_HINDI:
+                column = 1;
+                break;
+            case LANGUAGE_MARATHI:
+                column = 2;
+                break;
+            default:
+                return out;
         }
-        out = out.replace("½", "आधा")
-                .replace("¼", "एक चौथाई")
-                .replace("¾", "तीन चौथाई")
-                .replace("⅓", "एक तिहाई")
-                .replace("°C", " डिग्री सेल्सियस")
-                .replace("°F", " डिग्री फ़ारेनहाइट")
-                .replace("°", " डिग्री");
-        // Whole word unit expansion, longest forms first.
-        String[][] units = {
-                {"tablespoons", "बड़े चम्मच"}, {"tablespoon", "बड़ा चम्मच"},
-                {"teaspoons", "छोटे चम्मच"}, {"teaspoon", "छोटा चम्मच"},
-                {"tbsp", "बड़ा चम्मच"}, {"tsp", "छोटा चम्मच"},
-                {"kilograms", "किलोग्राम"}, {"kilogram", "किलोग्राम"},
-                {"grams", "ग्राम"}, {"gram", "ग्राम"},
-                {"millilitres", "मिलीलीटर"}, {"milliliters", "मिलीलीटर"},
-                {"litres", "लीटर"}, {"liters", "लीटर"},
-                {"minutes", "मिनट"}, {"minute", "मिनट"},
-                {"seconds", "सेकंड"}, {"second", "सेकंड"},
-                {"hours", "घंटे"}, {"hour", "घंटा"},
-                {"cups", "कप"}, {"cup", "कप"},
-                {"kg", "किलोग्राम"}, {"ml", "मिलीलीटर"},
-                {"gm", "ग्राम"}, {"g", "ग्राम"}, {"l", "लीटर"},
-        };
-        for (String[] unit : units) {
-            out = out.replaceAll("(?i)(?<![A-Za-z])" + unit[0] + "(?![A-Za-z])", unit[1]);
+        for (String[] symbol : SPEECH_SYMBOLS) {
+            out = out.replace(symbol[0], symbol[column]);
+        }
+        for (String[] unit : SPEECH_UNITS) {
+            out = out.replaceAll("(?i)(?<![A-Za-z])(?:" + unit[0] + ")(?![A-Za-z])", unit[column]);
         }
         return out.replaceAll("\\s+", " ").trim();
     }

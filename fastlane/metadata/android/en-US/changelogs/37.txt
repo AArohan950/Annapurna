@@ -1,0 +1,5 @@
+Annapurna v3.0.0
+* Major offline Receipt, Bill, PDF Invoice, and Photo Scanner with crop, rotate, shadow lift, regional digits, history, and Undo
+* Upgraded What Can I Cook and leftover matcher with 36 smart features, quantity shortfalls, swaps, pins, combos, and rich cards
+* Week scoped Meal Planner with previous week copy, preview, Undo, and Room schema v14 migration
+* Resume interrupted cooking sessions, low stock pantry alerts, bulk clear expired items, and stricter backup validation

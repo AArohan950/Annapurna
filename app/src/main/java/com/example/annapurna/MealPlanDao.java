@@ -14,17 +14,20 @@ import java.util.List;
 @Dao
 public interface MealPlanDao {
 
-    @Query("SELECT * FROM meal_plans")
-    LiveData<List<MealPlanEntity>> getAllMealPlans();
+    @Query("SELECT * FROM meal_plans WHERE weekStartDate = :weekStartDate")
+    LiveData<List<MealPlanEntity>> getMealPlansForWeekLive(String weekStartDate);
 
     @Query("SELECT * FROM meal_plans")
     List<MealPlanEntity> getAllMealPlansList();
 
-    @Query("SELECT * FROM meal_plans WHERE dayOfWeek = :dayOfWeek")
-    List<MealPlanEntity> getMealPlansForDay(String dayOfWeek);
+    @Query("SELECT * FROM meal_plans WHERE weekStartDate = :weekStartDate")
+    List<MealPlanEntity> getMealPlansForWeek(String weekStartDate);
 
-    @Query("SELECT * FROM meal_plans WHERE dayOfWeek = :dayOfWeek AND mealType = :mealType LIMIT 1")
-    MealPlanEntity getMealPlan(String dayOfWeek, String mealType);
+    @Query("SELECT * FROM meal_plans WHERE weekStartDate = :weekStartDate AND dayOfWeek = :dayOfWeek")
+    List<MealPlanEntity> getMealPlansForDay(String weekStartDate, String dayOfWeek);
+
+    @Query("SELECT * FROM meal_plans WHERE weekStartDate = :weekStartDate AND dayOfWeek = :dayOfWeek AND mealType = :mealType LIMIT 1")
+    MealPlanEntity getMealPlan(String weekStartDate, String dayOfWeek, String mealType);
 
     @Query("SELECT * FROM meal_plans WHERE recipeId = :recipeId")
     List<MealPlanEntity> getMealPlansByRecipeId(int recipeId);
@@ -35,8 +38,11 @@ public interface MealPlanDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertMealPlans(List<MealPlanEntity> mealPlans);
 
-    @Query("DELETE FROM meal_plans WHERE dayOfWeek = :dayOfWeek AND mealType = :mealType")
-    void deleteMealPlan(String dayOfWeek, String mealType);
+    @Query("DELETE FROM meal_plans WHERE weekStartDate = :weekStartDate AND dayOfWeek = :dayOfWeek AND mealType = :mealType")
+    void deleteMealPlan(String weekStartDate, String dayOfWeek, String mealType);
+
+    @Query("DELETE FROM meal_plans WHERE weekStartDate = :weekStartDate")
+    void deleteMealPlansForWeek(String weekStartDate);
 
     @Query("DELETE FROM meal_plans WHERE recipeId = :recipeId")
     void deleteMealPlansByRecipeId(int recipeId);
