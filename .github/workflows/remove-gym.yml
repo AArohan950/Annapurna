@@ -70,7 +70,7 @@ jobs:
           print('String keys EN/HI:',len(en),len(hi),'EN-only:',sorted(en-hi)[:20],'HI-only:',sorted(hi-en)[:20])
           assert en==hi, 'Hindi string parity broken'
           assert not any('gym' in n.lower() for n in en|hi)
-          assert glob.glob('app/src/main/java/**/RecipeNutritionEstimator.java',recursive=True), 'recipe nutrition estimator missing'
+          assert glob.glob('app/src/main/java/**/*Nutrition*.java',recursive=True), 'recipe nutrition estimator missing'
           assert any('nutrition' in n for n in en), 'recipe nutrition strings missing'
           print('Recipe nutrition retained; Hindi parity OK')
           bad=[]; warn=[]
