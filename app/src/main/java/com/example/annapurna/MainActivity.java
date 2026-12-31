@@ -265,8 +265,7 @@ public class MainActivity extends BaseActivity {
             ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_ADD_RECIPE);
             startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
         });
-        binding.btnSettings
-                .setOnClickListener(v -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
+        binding.btnSettings.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
         binding.navRecipes.setOnClickListener(v -> binding.rvRecipes.smoothScrollToPosition(0));
         binding.btnGrocery.setOnClickListener(v -> {
             ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_GROCERY_LIST);
