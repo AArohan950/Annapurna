@@ -98,11 +98,17 @@ public final class RecipeFilterHelper {
 
     private static double parseLeadingDouble(String raw) {
         if (raw == null || raw.trim().isEmpty()) return 0.0;
-        try {
-            return Double.parseDouble(raw.trim());
-        } catch (NumberFormatException e) {
-            return 0.0;
+        String normalized = ExtractionAccuracyUtil.normalizeIndicDigits(raw.trim());
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+(?:\\.\\d+)?)").matcher(normalized);
+        if (m.find()) {
+            String val = m.group(1);
+            if (val != null) {
+                try {
+                    return Double.parseDouble(val);
+                } catch (NumberFormatException ignored) {}
+            }
         }
+        return 0.0;
     }
 
     public static int countForCategory(List<RecipeEntity> recipes, String category) {

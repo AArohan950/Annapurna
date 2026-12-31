@@ -23,5 +23,5 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Audit Repository Permissions & Metadata
-        run: python3 scripts/check_fastlane_metadata.py
+      - name: Audit CODEOWNERS Mapping
+        run: python3 scripts/check_codeowners.py

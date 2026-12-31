@@ -452,11 +452,22 @@ public class MealPlannerActivity extends BaseActivity {
         Integer countObj = dayFillCounts.get(dayKey);
         int count = countObj != null ? countObj : 0;
         String dots = UiPolishHelper.formatDayFillDots(count);
-        String shortLabel = localizeDay(dayKey);
-        if (shortLabel.length() > 3) {
-            shortLabel = shortLabel.substring(0, 3);
-        }
+        String shortLabel = truncateToGraphemes(localizeDay(dayKey), 3);
         chip.setText(dots.isEmpty() ? shortLabel : shortLabel + " " + dots);
+    }
+
+    private String truncateToGraphemes(String text, int maxGraphemes) {
+        if (text == null || text.isEmpty()) return "";
+        java.text.BreakIterator it = java.text.BreakIterator.getCharacterInstance(Locale.getDefault());
+        it.setText(text);
+        int count = 0;
+        int end = 0;
+        while (it.next() != java.text.BreakIterator.DONE) {
+            count++;
+            end = it.current();
+            if (count == maxGraphemes) break;
+        }
+        return text.substring(0, end);
     }
 
     private void updateSlotUI(String mealType, View card,
@@ -626,22 +637,26 @@ public class MealPlannerActivity extends BaseActivity {
 
     private void copyDayMealsToTarget(String sourceDay, String targetDay) {
         diskExecutor.execute(() -> {
-            List<MealPlanEntity> sourcePlans = db.mealPlanDao().getMealPlansForDay(weekStartDate, sourceDay);
-            String[] canonicalMeals = new String[]{"Breakfast", "Lunch", "Snacks", "Dinner"};
-            Map<String, MealPlanEntity> byMeal = new HashMap<>();
-            for (MealPlanEntity plan : sourcePlans) {
-                if (plan.getMealType() != null) {
-                    byMeal.put(plan.getMealType().toLowerCase(Locale.ROOT), plan);
+            db.runInTransaction(() -> {
+                List<MealPlanEntity> sourcePlans = db.mealPlanDao().getMealPlansForDay(weekStartDate, sourceDay);
+                String[] canonicalMeals = new String[]{"Breakfast", "Lunch", "Snacks", "Dinner"};
+                Map<String, MealPlanEntity> byMeal = new HashMap<>();
+                for (MealPlanEntity plan : sourcePlans) {
+                    if (plan.getMealType() != null) {
+                        byMeal.put(plan.getMealType().toLowerCase(Locale.ROOT), plan);
+                    }
                 }
-            }
-            for (String mealType : canonicalMeals) {
-                MealPlanEntity sourcePlan = byMeal.get(mealType.toLowerCase(Locale.ROOT));
-                if (sourcePlan == null) { db.mealPlanDao().deleteMealPlan(weekStartDate, targetDay, mealType); } else {
-                    db.mealPlanDao().insertOrUpdateMealPlan(new MealPlanEntity(
-                            weekStartDate, targetDay, mealType,
-                            sourcePlan.getRecipeId(), sourcePlan.getRecipeName()));
+                for (String mealType : canonicalMeals) {
+                    MealPlanEntity sourcePlan = byMeal.get(mealType.toLowerCase(Locale.ROOT));
+                    if (sourcePlan == null) {
+                        db.mealPlanDao().deleteMealPlan(weekStartDate, targetDay, mealType);
+                    } else {
+                        db.mealPlanDao().insertOrUpdateMealPlan(new MealPlanEntity(
+                                weekStartDate, targetDay, mealType,
+                                sourcePlan.getRecipeId(), sourcePlan.getRecipeName()));
+                    }
                 }
-            }
+            });
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {

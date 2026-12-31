@@ -167,6 +167,16 @@ public class GroceryListActivity extends BaseActivity {
         if (currentSortMode != SORT_AZ && currentSortMode != SORT_CATEGORY) {
             currentSortMode = SORT_DEFAULT;
         }
+        if (savedInstanceState != null) {
+            String uriStr = savedInstanceState.getString("PENDING_CAMERA_URI", null);
+            if (uriStr != null) {
+                pendingReceiptCameraUri = android.net.Uri.parse(uriStr);
+            }
+            String fileStr = savedInstanceState.getString("PENDING_CAMERA_FILE", null);
+            if (fileStr != null) {
+                pendingReceiptCameraFile = new java.io.File(fileStr);
+            }
+        }
         binding = ActivityGroceryListBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
@@ -265,17 +275,43 @@ public class GroceryListActivity extends BaseActivity {
     }
 
     @Override
-    protected void onSaveInstanceState(@NonNull Bundle outState) {
+    protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_SORT_MODE, currentSortMode);
+        if (pendingReceiptCameraUri != null) {
+            outState.putString("PENDING_CAMERA_URI", pendingReceiptCameraUri.toString());
+        }
+        if (pendingReceiptCameraFile != null) {
+            outState.putString("PENDING_CAMERA_FILE", pendingReceiptCameraFile.getAbsolutePath());
+        }
     }
 
     private void wireQuickStapleChip(com.google.android.material.chip.Chip chip, String label) {
         chip.setOnClickListener(v -> {
-            GroceryItemEntity item = new GroceryItemEntity(label, "Manual");
-            diskExecutor.execute(() -> db.groceryDao().insertGroceryItem(item));
+            diskExecutor.execute(() -> {
+                List<GroceryItemEntity> existing = db.groceryDao().getAllGroceryItemsList();
+                java.util.Set<String> keys = RecipeDetailHelper.unpurchasedGroceryKeys(existing);
+                if (!keys.contains(label.trim().toLowerCase(java.util.Locale.ROOT))) {
+                    GroceryItemEntity item = new GroceryItemEntity(label, getString(R.string.source_manual_add));
+                    db.groceryDao().insertGroceryItem(item);
+                } else {
+                    runOnUiThread(() -> android.widget.Toast.makeText(this, R.string.toast_item_already_in_list, android.widget.Toast.LENGTH_SHORT).show());
+                }
+            });
             UiPolishHelper.performGentleHaptic(v);
         });
+    }
+
+    private String getLocalizedAisleCategory(String category) {
+        if (category == null || category.trim().isEmpty()) return "";
+        switch (category.trim()) {
+            case "Dairy": return getString(R.string.grocery_category_dairy);
+            case "Produce": return getString(R.string.grocery_category_produce);
+            case "Spices": return getString(R.string.grocery_category_spices);
+            case "Grains & Pulses":
+            case "Grains": return getString(R.string.grocery_category_grains);
+            default: return getString(R.string.grocery_category_general);
+        }
     }
 
     private void updateStickyAisleHeader() {
@@ -288,11 +324,12 @@ public class GroceryListActivity extends BaseActivity {
         List<GroceryGroupingHelper.Row> rows = groceryAdapter.getCurrentList();
         if (first >= 0 && first < rows.size() && currentSortMode == SORT_CATEGORY) {
             GroceryGroupingHelper.Row row = rows.get(first);
-            String header = row.heading != null
+            String rawHeader = row.heading != null
                     ? row.heading
                     : (row.item != null ? GroceryGroupingHelper.classifyAisleCategory(row.item.getName()) : "");
-            if (!header.trim().isEmpty()) {
-                binding.txtStickyAisleHeader.setText(header.trim());
+            String localizedHeader = getLocalizedAisleCategory(rawHeader);
+            if (!localizedHeader.trim().isEmpty()) {
+                binding.txtStickyAisleHeader.setText(localizedHeader.trim());
                 binding.txtStickyAisleHeader.setVisibility(View.VISIBLE);
                 return;
             }
@@ -1177,6 +1214,8 @@ public class GroceryListActivity extends BaseActivity {
             @Override
             public void onError(Exception error) {
                 runOnUiThread(() -> {
+                    pendingAddPageMode = false;
+                    stitchedBillItems = null;
                     cleanupPendingReceiptCameraFile();
                     if (progressDlg.isShowing()) {
                         progressDlg.dismiss();

@@ -20,5 +20,5 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Run Secret & Credentials Hygiene Check
-        run: python3 scripts/check_manifest_permissions.py
+      - name: Run Manifest Security Check
+        run: python3 scripts/check_manifest_security.py
