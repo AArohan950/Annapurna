@@ -43,7 +43,6 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.pull_request.base.sha }}
           path: base
-          persist-credentials: false
       - name: Base coverage
         working-directory: base
         run: |
