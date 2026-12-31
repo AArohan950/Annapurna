@@ -161,6 +161,9 @@ jobs:
           arch: x86_64
           profile: Nexus 6
           disable-animations: true
+          emulator-boot-timeout: 900
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -camera-back none
           script: ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.annapurna.AppDatabaseMigrationTest,com.example.annapurna.ButtonAuditUiTest,com.example.annapurna.AnnapurnaUiTest,com.example.annapurna.CoreFlowsUiTest --stacktrace; status=$?; mkdir -p button-audit; adb pull /sdcard/Android/data/io.github.shashanks1011.annapurna/files/button-audit button-audit/ || true; find app/build/outputs -name button-audit-results.txt -exec cat {} \; ; grep -R -A 5 -E '<failure|<error' app/build/outputs/androidTest-results/connected/debug/*.xml || true; exit $status
       - name: Upload Instrumented Test Reports
         if: always()
