@@ -1098,6 +1098,11 @@
     <string name="smart_lab_chapters_title">प्रकरणावर जा</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
+    <string name="action_clear_day">दिवस साफ करा</string>
+    <string name="dialog_clear_day_message">%1$s साठी नियोजित सर्व जेवण काढायचे?</string>
+    <string name="toast_day_cleared">%1$s चे सर्व जेवण काढले</string>
+    <string name="toast_no_meals_planned_day">%1$s साठी कोणतेही जेवण नियोजित नाही</string>
+    <string name="desc_day_options">दिवसाचे पर्याय</string>
 
     <string name="receipt_scan_btn_short">बिल स्कॅन</string>
     <string name="receipt_scan_paste_btn">पेस्ट करा</string>
