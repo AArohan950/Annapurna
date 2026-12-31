@@ -1224,5 +1224,7 @@
     <string name="kitchen_tools_leftover_curd">বেশি দই</string>
     <string name="kitchen_tools_leftover_banana">পাকা কলা</string>
     <string name="kitchen_tools_leftover_whey">টক দুধ / ছানার জল</string>
+    
     <string name="kitchen_tools_leftover_sabzi">বেঁচে যাওয়া সবজি</string>
+    <string name="action_clear_day">দিন খালি করুন</string>
 </resources>
