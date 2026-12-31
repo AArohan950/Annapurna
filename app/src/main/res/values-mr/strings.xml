@@ -148,6 +148,7 @@
     <string name="label_chef_prefix">शेफ: %1$s</string>
     <string name="meta_prep_mins">तयारी: %1$dमि</string>
     <string name="meta_cook_mins">शिजवणे: %1$dमि</string>
+    <string name="meta_total_mins">%1$dमि</string>
     <string name="meta_servings">%1$d सर्व्हिंग्ज</string>
     <string name="meta_occasion">प्रसंग: %1$s</string>
     <string name="label_moms_secret_tip">आईची खास टीप</string>

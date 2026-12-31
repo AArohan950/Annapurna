@@ -149,6 +149,7 @@
     <string name="label_chef_prefix">शेफ: %1$s</string>
     <string name="meta_prep_mins">तैयारी: %1$dमि</string>
     <string name="meta_cook_mins">पकाना: %1$dमि</string>
+    <string name="meta_total_mins">%1$dநி</string>
     <string name="meta_servings">%1$d सर्विंग्स</string>
     <string name="meta_occasion">अवसर: %1$s</string>
     <string name="label_moms_secret_tip">मम्मी का सीक्रेट नुस्खा</string>
