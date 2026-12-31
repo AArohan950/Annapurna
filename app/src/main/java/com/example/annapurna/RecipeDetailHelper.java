@@ -105,6 +105,23 @@ public final class RecipeDetailHelper {
         return recipe.getPrepTimeMinutes() + recipe.getCookTimeMinutes();
     }
 
+    /**
+     * Formats prep + cook time for display, e.g. "45 mins" or "1 hr 15 mins".
+     * Negative values are treated as zero; a zero total formats as "0 mins".
+     */
+    public static String calculateTotalTimeMinutes(int prepMinutes, int cookMinutes) {
+        int total = Math.max(0, prepMinutes) + Math.max(0, cookMinutes);
+        int hours = total / 60;
+        int minutes = total % 60;
+        if (hours == 0) {
+            return minutes + " mins";
+        }
+        if (minutes == 0) {
+            return hours + " hr";
+        }
+        return hours + " hr " + minutes + " mins";
+    }
+
     public static int displayTotalMinutes(RecipeEntity recipe) {
         int total = totalTimeMinutes(recipe);
         return total > 0 ? total : FALLBACK_TOTAL_MINUTES;
@@ -276,6 +293,14 @@ public final class RecipeDetailHelper {
         return keys;
     }
 
+    static Set<String> groceryNameKeys(List<String> names) {
+        Set<String> keys = new HashSet<>();
+        for (String name : names) {
+            if (name != null) keys.add(name.trim().toLowerCase(Locale.ROOT));
+        }
+        return keys;
+    }
+
     public enum GroceryCandidateState {
         NEW, ON_LIST, IN_PANTRY
     }
@@ -287,6 +312,17 @@ public final class RecipeDetailHelper {
     public static List<GroceryCandidateState> classifyGroceryCandidates(
             List<String> candidateNames, Set<String> existingKeys,
             List<PantryItemEntity> pantryItems) {
+        List<String> pantryNames = new ArrayList<>();
+        if (pantryItems != null) {
+            for (PantryItemEntity item : pantryItems) {
+                if (item != null) pantryNames.add(item.getName());
+            }
+        }
+        return classifyGroceryCandidatesByPantryNames(candidateNames, existingKeys, pantryNames);
+    }
+
+    static List<GroceryCandidateState> classifyGroceryCandidatesByPantryNames(
+            List<String> candidateNames, Set<String> existingKeys, List<String> pantryNames) {
         List<GroceryCandidateState> states = new ArrayList<>();
         if (candidateNames == null) {
             return states;
@@ -295,10 +331,9 @@ public final class RecipeDetailHelper {
             boolean onList = existingKeys != null
                     && existingKeys.contains(candidate.trim().toLowerCase(Locale.ROOT));
             boolean inPantry = false;
-            if (pantryItems != null) {
-                for (PantryItemEntity pantryItem : pantryItems) {
-                    if (pantryItem != null
-                            && RecipeScalerUtil.matchesPantryItem(candidate, pantryItem.getName())) {
+            if (pantryNames != null) {
+                for (String pantryName : pantryNames) {
+                    if (RecipeScalerUtil.matchesPantryItem(candidate, pantryName)) {
                         inPantry = true;
                         break;
                     }

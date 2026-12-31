@@ -374,10 +374,10 @@ public class SettingsActivity extends BaseActivity {
     private void loadSampleRecipes() {
         diskExecutor.execute(() -> {
             AppDatabase db = AppDatabase.getInstance(getApplicationContext());
-            List<RecipeEntity> existing = db.recipeDao().getAllRecipesList();
+            List<RecipeDao.RecipeIdentity> existing = db.recipeDao().getRecipeIdentities();
             List<RecipeEntity> starters = SampleRecipeSeeder.createStarterRecipes(
                     LanguageHelper.effectiveAppLanguageCode(this));
-            List<RecipeEntity> unique = BackupHelper.deduplicateNewRecipes(existing, starters);
+            List<RecipeEntity> unique = BackupHelper.deduplicateByIdentity(existing, starters);
 
             for (RecipeEntity recipe : unique) {
                 db.recipeDao().insertRecipe(recipe);
@@ -666,14 +666,11 @@ public class SettingsActivity extends BaseActivity {
                         Integer mappedId = recipeIdsByName.get(nameKey);
                         if (mappedId != null) {
                             plan.setRecipeId(mappedId);
-                        } else {
-                            plan.setRecipeId(0);
-                        }
                         db.mealPlanDao().insertOrUpdateMealPlan(plan);
                     }
                 }
 
-                Set<String> existingGrocery = new HashSet<>();
+                }        Set<String> existingGrocery = new HashSet<>();
                 for (GroceryItemEntity g : db.groceryDao().getAllGroceryItemsList()) {
                     if (g.getName() != null) existingGrocery.add(g.getName().trim().toLowerCase(Locale.ROOT));
                 }
@@ -688,19 +685,20 @@ public class SettingsActivity extends BaseActivity {
                     db.groceryDao().insertGroceryItems(newGrocery);
                 }
 
-                Set<String> existingPantry = new HashSet<>();
-                for (PantryItemEntity p : db.pantryDao().getAllPantryItemsList()) {
-                    liveIds.add(p.getId());
-                    if (p.getName() != null) existingPantry.add(p.getName().trim().toLowerCase(Locale.ROOT));
-                }
-                for (PantryItemEntity p : bundle.pantryItems) {
+            // Restore pantry items (avoid duplicates)
+            Set<String> existingPantry = new HashSet<>();
+            liveIds.addAll(db.pantryDao().getIds());
+            for (String name : db.pantryDao().getNames()) {
+                existingPantry.add(name.trim().toLowerCase(Locale.ROOT));
+            }
+                    for (PantryItemEntity p : bundle.pantryItems) {
                     String key = p.getName() != null ? p.getName().trim().toLowerCase(Locale.ROOT) : "";
                     if (!key.isEmpty() && existingPantry.add(key)) {
                         p.setId((int) db.pantryDao().insertPantryItem(p));
                         liveIds.add(p.getId());
                         insertedPantry.add(p);
                     }
-                }
+                    }
             });
 
             runOnUiThread(() -> {
