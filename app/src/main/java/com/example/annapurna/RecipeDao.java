@@ -9,6 +9,7 @@ import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Transaction;
 import androidx.room.Update;
 
 import java.util.List;
@@ -19,8 +20,18 @@ import java.util.List;
 @Dao
 public interface RecipeDao {
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    long insertRecipe(RecipeEntity recipe);
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    long insertNewRecipe(RecipeEntity recipe);
+
+    // REPLACE deletes the old parent row before inserting, which would cascade
+    // to its label assignments and meal plans even when the recipe is only edited.
+    @Transaction
+    default long insertRecipe(RecipeEntity recipe) {
+        long insertedId = insertNewRecipe(recipe);
+        if (insertedId != -1L) return insertedId;
+        updateRecipe(recipe);
+        return recipe.getId();
+    }
 
     @Update
     void updateRecipe(RecipeEntity recipe);
@@ -34,6 +45,16 @@ public interface RecipeDao {
 
     @Query("SELECT * FROM recipes ORDER BY id DESC")
     List<RecipeEntity> getAllRecipesList();
+
+    /** Only the identity is needed for duplicate checks during sample/backup import. */
+    class RecipeIdentity {
+        public int id;
+        public String name;
+        public String chef;
+    }
+
+    @Query("SELECT id, name, chef FROM recipes ORDER BY id DESC")
+    List<RecipeIdentity> getRecipeIdentities();
 
     @Query("SELECT * FROM recipes WHERE name LIKE '%' || :query || '%' OR ingredients LIKE '%' || :query || '%' OR instructions LIKE '%' || :query || '%' ORDER BY id DESC")
     List<RecipeEntity> searchRecipesFts(String query);
