@@ -39,6 +39,7 @@ jobs:
           REPO: ${{ github.repository }}
           OWNER: ${{ github.repository_owner }}
         run: |
+          # shellcheck disable=SC1039,SC1072,SC1073 -- YAML block indentation indents the heredoc terminator
           python3 - <<'PY'
           import json, os, urllib.request, urllib.error
           from datetime import datetime, timezone, timedelta
