@@ -11,7 +11,7 @@
 
 **Annapurna** is an offline-first, zero-tracker native Android app built to preserve generational family recipes, organize 7-day meal schedules, manage grocery and pantry lists, and assist hands-free cooking in the kitchen. The cookbook, planner, grocery/pantry lists, and cooking tools all work with no connection at all; the network is used only when you explicitly ask for it - importing a recipe link, streaming a linked video, checking for an app update, or downloading an on-device translation language pack. Built with Java 11, Room Persistence Library (Schema v15), MVVM architecture with ViewModels, Material Components, and Jetpack Media3 ExoPlayer.
 
-![Annapurna Showcase Banner](docs/social-preview-m3.png)
+![Annapurna Showcase Banner](docs/annapurna-banner-2560x1280.png)
 
 ---
 
