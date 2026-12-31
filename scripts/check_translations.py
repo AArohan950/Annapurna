@@ -28,7 +28,7 @@ RES_DIR = ROOT / "app" / "src" / "main" / "res"
 REQUIRED_LOCALES = ["values-hi", "values-mr", "values-gu", "values-ta", "values-bn"]
 WARNING_MISSING = {"values-bn"}  # see severity policy above
 QUANTITIES = {"zero", "one", "two", "few", "many", "other"}
-FORMAT_RE = re.compile(r"%(?:(\d+)\$)?[-#+ 0,(]*\d*(?:\.\d+)?([a-zA-Z%])")
+FORMAT_RE = re.compile(r"%(?:(\d+)\$)?[-#+0,(]*\d*(?:\.\d+)?([a-zA-Z%])")
 RAW_STRING_RE = re.compile(r'<string\b[^>]*\bname="([^"]+)"[^>]*>(.*?)</string>', re.S)
 RAW_ITEM_RE = re.compile(r"<item\b[^>]*>(.*?)</item>", re.S)
 
