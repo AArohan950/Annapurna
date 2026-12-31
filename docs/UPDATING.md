@@ -15,11 +15,8 @@ certificate SHA-256 fingerprint.
 
 ## Which file to download
 
-Download **`Annapurna-universal.apk`** from the latest GitHub Release. It works
-on every phone. The per-architecture files (`Annapurna-arm64-v8a.apk`,
-`Annapurna-armeabi-v7a.apk`, `Annapurna-x86_64.apk`, `Annapurna-x86.apk`) are
-the same app for specific CPUs; you do not need more than one of them, and
-installing a second one updates the same app rather than adding another.
+Download **`Annapurna.apk`** from the latest GitHub Release. It works
+on every phone. It is the only APK in the release — do not download a second copy.
 Do not install debug artifacts from GitHub Actions as your everyday app:
 they are signed with a debug key, so they cannot update the release app.
 
@@ -35,7 +32,7 @@ it deletes its data. Instead:
 2. Go to **Settings** and use the backup export (**Export full backup**) to
    save the backup ZIP/JSON file somewhere you can find it (for example
    Downloads). If both apps hold recipes, export from each one.
-3. Install `Annapurna-universal.apk` from the latest release. If it asks to
+3. Install `Annapurna.apk` from the latest release. If it asks to
    update the existing app, accept — that keeps that app's data.
 4. Open the updated Annapurna, go to **Settings**, and restore/import the
    backup file you exported in step 2.
