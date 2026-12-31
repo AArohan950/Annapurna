@@ -136,7 +136,9 @@ final class RecipeLineReorderDialog {
             int pad = (int) (12 * context.getResources().getDisplayMetrics().density);
             row.setPadding(pad, pad / 2, pad, pad / 2);
 
-            ImageView handle = new ImageView(context);
+            ImageView handle = new ImageView(context) {
+                @Override public boolean performClick() { return super.performClick(); }
+            };
             handle.setImageResource(R.drawable.ic_drag_handle);
             handle.setPadding(pad, pad, pad, pad);
             handle.setContentDescription(
