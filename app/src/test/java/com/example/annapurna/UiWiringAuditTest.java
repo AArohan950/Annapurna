@@ -142,7 +142,7 @@ public class UiWiringAuditTest {
         Set<String> en = stringNames(new File(main, "res/values/strings.xml"), true);
         Set<String> hi = stringNames(new File(main, "res/values-hi/strings.xml"), false);
         for (String s : en) if (!hi.contains(s)) problems.add("Hindi parity missing string: " + s);
-        if (!problems.isEmpty()) fail("UI wiring audit (" + problems.size() + "):\n" + String.join("\n", problems));
+        if (!problems.isEmpty()) { problems.forEach(p -> System.out.println("UI_AUDIT: " + p)); fail("UI wiring audit (" + problems.size() + "):\n" + String.join("\n", problems));
     }
     private static Set<String> stringNames(File f, boolean skipUntranslatable) throws Exception {
         Set<String> out = new HashSet<>();
