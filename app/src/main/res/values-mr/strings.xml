@@ -1094,7 +1094,6 @@
     <string name="smart_lab_chapters_title">प्रकरणावर जा</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
-    <string name="gym_phase_recomp">रिकॉम्प</string>
     <string name="recipe_reorder_ingredients">साहित्याचा क्रम बदला</string>
     <string name="recipe_reorder_steps">कृतीच्या टप्प्यांचा क्रम बदला</string>
     <string name="recipe_reorder_drag_handle">क्रम बदलण्यासाठी ओढा</string>
