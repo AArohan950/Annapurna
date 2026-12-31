@@ -97,7 +97,7 @@ jobs:
             if [ -f "$s" ]; then echo "Running $s"; python3 "$s" || echo "::warning::$s reported issues"; else echo "Skipping absent $s"; fi
           done
       - name: Run Unit Tests with Coverage Gate
-        run: ./gradlew testDebugUnitTest testDebugUnitTestCoverage testDebugUnitTestCoverageVerification jacocoTestReport
+        run: ./gradlew testDebugUnitTest testDebugUnitTestCoverage testDebugUnitTestCoverageVerification :app:testDebugUnitTestCoverage
       - name: Upload Unit Test Coverage Report
         if: always()
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
