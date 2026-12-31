@@ -18,6 +18,7 @@ import org.junit.runner.RunWith;
 import java.io.IOException;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(AndroidJUnit4.class)
@@ -257,7 +258,7 @@ public class AppDatabaseMigrationTest {
     }
 
     @Test
-    public void migrate12To13ScopesExistingPlansAndKeepsHighestIdForDuplicateSlots() throws IOException {
+    public void migrate12To13KeepsLatestIdForEachConflictingSlot() throws IOException {
         String dbName = TEST_DB + "-12-13";
         try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 12)) {
             db.execSQL("INSERT INTO meal_plans (dayOfWeek, mealType, recipeId, recipeName) "
@@ -266,22 +267,34 @@ public class AppDatabaseMigrationTest {
                     + "VALUES ('Monday', 'Breakfast', 8, 'Upma')");
             db.execSQL("INSERT INTO meal_plans (dayOfWeek, mealType, recipeId, recipeName) "
                     + "VALUES ('Monday', 'Lunch', 9, 'Dal')");
+            db.execSQL("INSERT INTO meal_plans (dayOfWeek, mealType, recipeId, recipeName) "
+                    + "VALUES ('Thursday', 'Dinner', 4, 'Older dinner')");
+            db.execSQL("INSERT INTO meal_plans (dayOfWeek, mealType, recipeId, recipeName) "
+                    + "VALUES ('Thursday', 'Dinner', 6, 'Latest dinner')");
         }
 
         try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(
                 dbName, 13, true, AppDatabase.MIGRATION_12_13)) {
             try (android.database.Cursor cursor = db.query(
                     "SELECT weekStartDate, dayOfWeek, mealType, recipeId, recipeName "
-                            + "FROM meal_plans WHERE mealType = 'Breakfast'")) {
+                            + "FROM meal_plans WHERE dayOfWeek = 'Monday' AND mealType = 'Breakfast'")) {
                 assertTrue(cursor.moveToFirst());
                 assertEquals(MealPlanWeekUtil.getCurrentWeekStartDate(), cursor.getString(0));
                 assertEquals("Monday", cursor.getString(1));
                 assertEquals("Breakfast", cursor.getString(2));
                 assertEquals(8, cursor.getInt(3));
                 assertEquals("Upma", cursor.getString(4));
-                assertTrue(!cursor.moveToNext());
+                assertFalse(cursor.moveToNext());
             }
-            assertEquals(2, countRows(db, "meal_plans"));
+            try (android.database.Cursor cursor = db.query(
+                    "SELECT recipeId, recipeName FROM meal_plans "
+                            + "WHERE dayOfWeek = 'Thursday' AND mealType = 'Dinner'")) {
+                assertTrue(cursor.moveToFirst());
+                assertEquals(6, cursor.getInt(0));
+                assertEquals("Latest dinner", cursor.getString(1));
+                assertFalse(cursor.moveToNext());
+            }
+            assertEquals(3, countRows(db, "meal_plans"));
             try {
                 db.execSQL("INSERT INTO meal_plans "
                         + "(weekStartDate, dayOfWeek, mealType, recipeId, recipeName) "
@@ -386,6 +399,24 @@ public class AppDatabaseMigrationTest {
             assertEquals("Dinner", cursor.getString(1));
             assertEquals("Khichdi", cursor.getString(2));
             assertEquals("Khichdi", cursor.getString(3));
+        }
+    }
+
+    @Test
+    public void migrate14To15RepairsMissingPantryExpiryIndex() throws IOException {
+        String dbName = TEST_DB + "-14-15-missing-index";
+        try (SupportSQLiteDatabase db = helper.createDatabase(dbName, 14)) {
+            db.execSQL("DROP INDEX IF EXISTS `index_pantry_items_expiryDateMillis`");
+        }
+
+        try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(
+                dbName, 15, true, AppDatabase.MIGRATION_14_15)) {
+            try (android.database.Cursor cursor = db.query(
+                    "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' "
+                            + "AND name = 'index_pantry_items_expiryDateMillis'")) {
+                assertTrue(cursor.moveToFirst());
+                assertEquals(1, cursor.getInt(0));
+            }
         }
     }
 
