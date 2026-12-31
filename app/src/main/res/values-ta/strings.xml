@@ -175,6 +175,11 @@
     <string name="action_pause">रोकें</string>
     <string name="action_reset">रीसेट</string>
     <string name="label_serving_size">सर्विंग आकार:</string>
+    <string name="portion_multiplier_half">0.5x</string>
+    <string name="portion_multiplier_1x">1x</string>
+    <string name="portion_multiplier_2x">2x</string>
+    <string name="portion_multiplier_3x">3x</string>
+    <string name="desc_portion_multiplier">பங்கு அளவு: %1$s</string>
     <string name="symbol_minus">-</string>
     <string name="symbol_plus">+</string>
     <plurals name="servings_count_plurals">

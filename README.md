@@ -132,7 +132,7 @@ graph TD
 ### 3. Hands-Free Cooking Assistant & Voice Command Parser
 * **Full-Screen Step-by-Step Cooking Mode:** Distraction-free step reader with Previous/Next step navigation, TextToSpeech (`Read Step`), wake-lock toggle, synced timer bar, step duration predictor (`RecipeDetailHelper.predictAdjustedCookTime`), and an **Ingredients** quick-view bottom sheet showing scaled & converted checklists.
 * **Hands-Free Speech Command Parser:** Voice recognition listener parsing commands ("next", "previous", "start", "pause", "reset") in English, Hindi, and Marathi (`CookingTimerController.parseVoiceCommand`).
-* **Dynamic Serving Size Scaler & Unit Converter:** Adjust servings on the fly and toggle ingredients between original kitchen units (cups, tbsp, tsp, fl oz, oz, lb) and metric equivalents (`ml`, `g`) in `RecipeDetailActivity`, sending only missing ingredients to your grocery list.
+* **Dynamic Serving Size Scaler & Unit Converter:** Adjust servings on the fly, or scale the whole recipe with one-tap portion chips (0.5x, 1x, 2x, 3x), and toggle ingredients between original kitchen units (cups, tbsp, tsp, fl oz, oz, lb) and metric equivalents (`ml`, `g`) in `RecipeDetailActivity`, sending only missing ingredients to your grocery list.
 * **Markdown, Printable HTML & Recipe Bundle Export:** Share any scaled recipe as plain text, Markdown, or a standalone `.zip` recipe bundle (with local media), or export styled `.md` / `.html` files via Android Storage Access Framework.
 * **Background-Safe Countdown & Stopwatch Timers:** Built-in timer supporting `elapsedRealtime` accuracy, quick countdown presets (`5m`, `10m`, `15m`, or custom duration), foreground alarm chime, and `TimerAlertReceiver` completion notifications when backgrounded.
 

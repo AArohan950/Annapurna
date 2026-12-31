@@ -414,6 +414,7 @@ public class RecipeDetailActivity extends BaseActivity {
                 getResources().getQuantityString(R.plurals.desc_timer_preset_plurals, 10, 10));
         binding.btnTimer15m.setContentDescription(
                 getResources().getQuantityString(R.plurals.desc_timer_preset_plurals, 15, 15));
+        addPortionChips();
         updateServingDisplay();
         mediaController.setupWebView();
         initTextToSpeech();
@@ -424,9 +425,32 @@ public class RecipeDetailActivity extends BaseActivity {
         return currentRecipe != null ? currentRecipe.getServings() : RecipeScalerUtil.DEFAULT_BASE_SERVINGS;
     }
 
+    /** Adds one chip per portion size; a tap sets the servings, which rescales the ingredients. */
+    private void addPortionChips() {
+        int[] labels = {R.string.portion_multiplier_half, R.string.portion_multiplier_1x,
+                R.string.portion_multiplier_2x, R.string.portion_multiplier_3x};
+        for (int i = 0; i < labels.length; i++) {
+            double multiplier = RecipeDetailHelper.PORTION_MULTIPLIERS[i];
+            Chip chip = new Chip(this);
+            chip.setText(labels[i]);
+            chip.setContentDescription(
+                    getString(R.string.desc_portion_multiplier, getString(labels[i])));
+            chip.setCheckable(true);
+            chip.setOnClickListener(v -> {
+                servingCount = RecipeDetailHelper.servingsForMultiplier(getBaseServings(), multiplier);
+                updateServingDisplay();
+            });
+            binding.chipGroupPortions.addView(chip);
+        }
+    }
+
     private void updateServingDisplay() {
         binding.txtServingCount.setText(getResources().getQuantityString(
                 R.plurals.servings_count_plurals, servingCount, servingCount));
+        int selected = RecipeDetailHelper.selectedPortionIndex(getBaseServings(), servingCount);
+        for (int i = 0; i < binding.chipGroupPortions.getChildCount(); i++) {
+            ((Chip) binding.chipGroupPortions.getChildAt(i)).setChecked(i == selected);
+        }
         if (currentRecipe != null) {
             KitchenFeatureHelpers.savePreferredServings(this, currentRecipe.getId(), servingCount);
             populateNutrition(currentRecipe);
