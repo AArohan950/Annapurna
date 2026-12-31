@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 @Database(
         entities = {RecipeEntity.class, GroceryItemEntity.class, MealPlanEntity.class, PantryItemEntity.class,
                 RecipeLabelEntity.class, RecipeLabelCrossRef.class},
-        version = 15,
+        version = 16,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -118,7 +118,7 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
-    public static final Migration MIGRATION_14_15 = new Migration(14, 15) {         @Override         public void migrate(@NonNull SupportSQLiteDatabase database) {             database.execSQL("CREATE TABLE IF NOT EXISTS `meal_plans_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `weekStartDate` TEXT NOT NULL DEFAULT '1970-01-05', `dayOfWeek` TEXT NOT NULL, `mealType` TEXT NOT NULL, `recipeId` INTEGER NOT NULL, `recipeName` TEXT NOT NULL, FOREIGN KEY(`recipeId`) REFERENCES `recipes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"); database.execSQL("INSERT INTO `meal_plans_new` (`id`, `weekStartDate`, `dayOfWeek`, `mealType`, `recipeId`, `recipeName`) SELECT `id`, `weekStartDate`, `dayOfWeek`, `mealType`, `recipeId`, `recipeName` FROM `meal_plans` WHERE `recipeId` IN (SELECT `id` FROM `recipes`)"); database.execSQL("DROP TABLE `meal_plans`"); database.execSQL("ALTER TABLE `meal_plans_new` RENAME TO `meal_plans`"); database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_meal_plans_weekStartDate_dayOfWeek_mealType` ON `meal_plans` (`weekStartDate`, `dayOfWeek`, `mealType`)"); database.execSQL("CREATE INDEX IF NOT EXISTS `index_meal_plans_dayOfWeek` ON `meal_plans` (`dayOfWeek`)");             database.execSQL("CREATE INDEX IF NOT EXISTS `index_meal_plans_recipeId` ON `meal_plans` (`recipeId`)");         }     };      /** Every migration the app registers, oldest first. The migration tests use this same list. */
+    public static final Migration MIGRATION_15_16 = new Migration(15, 16) {         @Override         public void migrate(@NonNull SupportSQLiteDatabase database) {             database.execSQL("CREATE TABLE IF NOT EXISTS `meal_plans_new` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `weekStartDate` TEXT NOT NULL DEFAULT '1970-01-05', `dayOfWeek` TEXT NOT NULL, `mealType` TEXT NOT NULL, `recipeId` INTEGER NOT NULL, `recipeName` TEXT NOT NULL, FOREIGN KEY(`recipeId`) REFERENCES `recipes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"); database.execSQL("INSERT INTO `meal_plans_new` (`id`, `weekStartDate`, `dayOfWeek`, `mealType`, `recipeId`, `recipeName`) SELECT `id`, `weekStartDate`, `dayOfWeek`, `mealType`, `recipeId`, `recipeName` FROM `meal_plans` WHERE `recipeId` IN (SELECT `id` FROM `recipes`)"); database.execSQL("DROP TABLE `meal_plans`"); database.execSQL("ALTER TABLE `meal_plans_new` RENAME TO `meal_plans`"); database.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_meal_plans_weekStartDate_dayOfWeek_mealType` ON `meal_plans` (`weekStartDate`, `dayOfWeek`, `mealType`)"); database.execSQL("CREATE INDEX IF NOT EXISTS `index_meal_plans_dayOfWeek` ON `meal_plans` (`dayOfWeek`)");             database.execSQL("CREATE INDEX IF NOT EXISTS `index_meal_plans_recipeId` ON `meal_plans` (`recipeId`)");         }     };      /** Every migration the app registers, oldest first. The migration tests use this same list. */
     /** Repairs databases that reached v14 without the pantry expiry index. */
     public static final Migration MIGRATION_14_15 = new Migration(14, 15) {
         @Override
@@ -137,7 +137,7 @@ public abstract class AppDatabase extends RoomDatabase {
             MIGRATION_10_11,
             MIGRATION_11_12,
             MIGRATION_12_13,
-            MIGRATION_13_14,
+            MIGRATION_13_14, MIGRATION_15_16,
             MIGRATION_14_15
     };
 
