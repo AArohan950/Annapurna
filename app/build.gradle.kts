@@ -65,7 +65,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix = ".debug"
+            // No package suffix in any build type: one stable applicationId so updates install over the existing app and keep its data (see docs/UPDATING.md).
             isDebuggable = true
             // JaCoCo coverage for unit tests; report via
             // createDebugUnitTestCoverageReport (uploaded as a CI
