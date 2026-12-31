@@ -72,9 +72,9 @@ jobs:
       - name: Prepare Release Assets
         run: |
           set -euo pipefail
+          rm -rf release-assets
           mkdir -p release-assets
           cp app/build/outputs/apk/release/app-universal-release.apk release-assets/Annapurna-universal.apk
-        
           cp app/build/outputs/apk/release/app-arm64-v8a-release.apk release-assets/Annapurna-arm64-v8a.apk
           cp app/build/outputs/apk/release/app-armeabi-v7a-release.apk release-assets/Annapurna-armeabi-v7a.apk
           cp app/build/outputs/apk/release/app-x86_64-release.apk release-assets/Annapurna-x86_64.apk
