@@ -8,18 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: master
           fetch-depth: 0
       - name: Pull latest master
         run: git pull --ff-only origin master && git log -1 --oneline
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '17'
           cache: gradle
-      - uses: android-actions/setup-android@v3
       - name: Remove Gym feature
         run: |
           python3 - <<'PY'
@@ -53,7 +52,6 @@ jobs:
               s=read(p)
               if 'Gym Meals' in s: write(p,s.replace('Gym Meals','High Protein Meals')); print('Renamed test preset',p)
           for root,dirs,files in os.walk('.'):
-              if '.git' in root.split(os.sep): continue
               dirs[:]=[d for d in dirs if d not in ('.git','.gradle','build')]
               for fn in files:
                   if not fn.lower().endswith(('.md','.txt','.html')): continue
@@ -67,7 +65,6 @@ jobs:
                   if s!=orig: write(p,s); print('Edited docs',p)
           if os.path.exists('.github/workflows/remove-gym.yml'):
               os.remove('.github/workflows/remove-gym.yml'); print('Removed one-off workflow')
-          # Hindi parity and recipe-nutrition retention
           def names(p): return set(re.findall(r'<string name="([^"]+)"', read(p)))
           en=names('app/src/main/res/values/strings.xml'); hi=names('app/src/main/res/values-hi/strings.xml')
           print('String keys EN/HI:',len(en),len(hi),'EN-only:',sorted(en-hi)[:20],'HI-only:',sorted(hi-en)[:20])
