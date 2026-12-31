@@ -460,7 +460,7 @@
     <string name="resume_cooking_message">%1$s · ধাপ %2$d</string>
     <string name="action_resume_cooking">চালিয়ে যান</string>
     <string name="cooking_mode_title">चरण-दर-चरण कुकिंग</string>
-    <string name="action_keep_screen_on">स्क्रीन चालू रखें</string>
+    <string name="action_keep_screen_on">স্ক্রিন চালু রাখুন</string>
     <string name="action_read_step">चरण पढ़ें</string>
     <string name="action_exit">बाहर निकलें</string>
     <string name="cooking_mode_no_steps">इस व्यंजन के लिए अभी कोई निर्देश नहीं जोड़े गए हैं।</string>
