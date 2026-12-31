@@ -4,7 +4,7 @@ name: Duplicate PR Detection
 # that reference the same issue, or overlap heavily in changed files and title.
 # pull_request_target is safe here because no PR code is checked out or run.
 on:
-  pull_request_target:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] -- no PR code is checked out or run; API-only, see header
     types: [opened, reopened, ready_for_review]
   workflow_dispatch:
     inputs:

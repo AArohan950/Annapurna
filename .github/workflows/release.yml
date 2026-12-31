@@ -31,7 +31,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-          cache: 'gradle'
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
       # Fail closed: a release must be signed with the real release key.
@@ -133,7 +132,7 @@ jobs:
           subject-path: "release-assets/Annapurna-universal.apk"
           sbom-path: "release-assets/annapurna-sbom.spdx.json"
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@e598afbe1493e6dc5b1b5b7d1c74a5761f4d3495 # v3.0.1
+        uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b # v3.0.1
         with:
           files: |
             release-assets/Annapurna-foss.apk
