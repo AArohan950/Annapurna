@@ -98,19 +98,19 @@ public class ButtonAuditUiTest {
         AtomicLong id = new AtomicLong(-1);
         Thread t = new Thread(() -> {
             AppDatabase db = AppDatabase.getInstance(ctx);
-            db.recipeDao().deleteAll();
+            db.recipeDao().deleteAllRecipes();
             RecipeEntity r = new RecipeEntity();
-            r.name = "Audit Paneer Tikka";
-            r.description = "Seeded recipe for the button audit";
-            r.ingredients = "200 g paneer\n1 tsp chilli powder\nSalt to taste";
-            r.instructions = "Marinate the paneer for 10 minutes.\nGrill for 5 minutes.\nServe hot.";
-            r.labels = "Dinner,Spicy";
-            r.sourceUrl = "https://example.com/paneer-tikka";
-            r.isFavorite = true;
-            r.servings = 4;
-            r.cookTimeMinutes = 25;
-            r.createdAt = System.currentTimeMillis();
-            id.set(db.recipeDao().insert(r));
+            r.setName("Audit Paneer Tikka");
+            r.setCategory("Dinner");
+            r.setIngredients("200 g paneer\n1 tsp chilli powder\nSalt to taste");
+            r.setInstructions("Marinate the paneer for 10 minutes.\nGrill for 5 minutes.\nServe hot.");
+            r.setLabelNames(java.util.Arrays.asList("Dinner", "Spicy"));
+            r.setVideoPath("https://example.com/paneer-tikka");
+            r.setFavorite(true);
+            r.setServings(4);
+            r.setCookTimeMinutes(25);
+            r.setCookCount(0);
+            id.set(db.recipeDao().insertRecipe(r));
         });
         t.start(); t.join(15000);
         assertTrue("seed recipe inserted", id.get() > 0);
@@ -120,8 +120,8 @@ public class ButtonAuditUiTest {
     private Intent intentFor(Class<? extends Activity> cls) {
         Context ctx = ApplicationProvider.getApplicationContext();
         Intent i = new Intent(ctx, cls);
-        if (cls == RecipeDetailActivity.class) i.putExtra("EXTRA_RECIPE_ID", recipeId);
-        if (cls == AddRecipeActivity.class) i.putExtra("EXTRA_RECIPE_ID", recipeId);
+        if (cls == RecipeDetailActivity.class) i.putExtra("RECIPE_ID", (int) recipeId);
+        if (cls == AddRecipeActivity.class) i.putExtra("RECIPE_ID", (int) recipeId);
         return i;
     }
 
@@ -296,7 +296,7 @@ public class ButtonAuditUiTest {
         auditScreen("RecipeDetail", RecipeDetailActivity.class, null, null);
         // Cooking-mode overlay buttons only exist after entering cook mode.
         auditScreen("CookingMode", RecipeDetailActivity.class, () -> {
-            try { onView(withId(R.id.btnStartCookingMode)).perform(scrollTo(), click()); }
+            try { onView(withId(R.id.btnCookingMode)).perform(scrollTo(), click()); }
             catch (Throwable e) { throw new AssertionError(e); }
         }, null);
         auditScreen("AddRecipe(edit)", AddRecipeActivity.class, null, null);
@@ -315,7 +315,7 @@ public class ButtonAuditUiTest {
         List<String> items = new ArrayList<>();
         try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
             sleep(900);
-            onView(withId(R.id.btnOverflowMenu)).perform(click());
+            onView(withId(R.id.btnSortRecipes)).perform(click());
             sleep(600);
             shot("Home_overflow_menu");
             for (UiObject2 o : device.findObjects(By.clickable(true))) {
@@ -329,7 +329,7 @@ public class ButtonAuditUiTest {
         for (String item : items) {
             try (ActivityScenario<MainActivity> s = ActivityScenario.launch(MainActivity.class)) {
                 sleep(900);
-                onView(withId(R.id.btnOverflowMenu)).perform(click());
+                onView(withId(R.id.btnSortRecipes)).perform(click());
                 sleep(500);
                 UiObject2 o = device.findObject(By.text(item));
                 if (o == null) { record("HomeOverflow", item, "NOT_TESTED", "item not found on relaunch"); continue; }
@@ -381,30 +381,30 @@ public class ButtonAuditUiTest {
         // Timer dialog
         try (ActivityScenario<?> s = ActivityScenario.launch(intentFor(RecipeDetailActivity.class))) {
             sleep(900);
-            onView(withId(R.id.btnTimer)).perform(scrollTo(), click());
+            onView(withId(R.id.btnTimerCustom)).perform(scrollTo(), click());
             sleep(600); shot("Detail_timer_dialog");
-            record("RecipeDetail", "btnTimer", "PASS", "timer dialog shown (screenshot)");
+            record("RecipeDetail", "btnTimerCustom", "PASS", "timer dialog shown (screenshot)");
             device.pressBack(); sleep(300);
             // Tools sheet/dialog
-            onView(withId(R.id.btnTools)).perform(scrollTo(), click());
+            onView(withId(R.id.btnToggleUnits)).perform(scrollTo(), click());
             sleep(600); shot("Detail_tools");
-            record("RecipeDetail", "btnTools", "PASS", "tools shown (screenshot)");
+            record("RecipeDetail", "btnToggleUnits", "PASS", "tools shown (screenshot)");
             device.pressBack(); sleep(300);
             // Voice guide + voice command (recognizer intent stubbed)
-            onView(withId(R.id.btnVoiceGuide)).perform(scrollTo(), click());
+            onView(withId(R.id.btnSpeakInstructions)).perform(scrollTo(), click());
             sleep(600); shot("Detail_voice_guide");
-            record("RecipeDetail", "btnVoiceGuide", "PASS", "toggled; no crash");
+            record("RecipeDetail", "btnSpeakInstructions", "PASS", "toggled; no crash");
             try {
-                onView(withId(R.id.btnVoiceGuide)).perform(scrollTo(), click());
+                onView(withId(R.id.btnSpeakInstructions)).perform(scrollTo(), click());
                 sleep(600); shot("Detail_voice_command");
-                record("RecipeDetail", "btnVoiceGuide", "PASS", "recognizer intent stubbed; no crash");
+                record("RecipeDetail", "btnSpeakInstructions", "PASS", "recognizer intent stubbed; no crash");
             } catch (Throwable e) {
-                record("RecipeDetail", "btnVoiceGuide", "NOT_TESTED", String.valueOf(e.getClass().getSimpleName()));
+                record("RecipeDetail", "btnSpeakInstructions", "NOT_TESTED", String.valueOf(e.getClass().getSimpleName()));
             }
             // Share (chooser intent stubbed)
-            onView(withId(R.id.btnShareRecipe)).perform(scrollTo(), click());
+            onView(withId(R.id.btnDetailShare)).perform(scrollTo(), click());
             sleep(600); shot("Detail_share");
-            record("RecipeDetail", "btnShareRecipe", "PASS", "share intent fired (stubbed chooser)");
+            record("RecipeDetail", "btnDetailShare", "PASS", "share intent fired (stubbed chooser)");
             // Delete -> dialog -> cancel (recipe must survive)
             onView(withId(R.id.btnDeleteRecipe)).perform(scrollTo(), click());
             sleep(600); shot("Detail_delete_dialog");
@@ -422,9 +422,9 @@ public class ButtonAuditUiTest {
         // Cook mode overlay visible
         try (ActivityScenario<?> s = ActivityScenario.launch(intentFor(RecipeDetailActivity.class))) {
             sleep(900);
-            onView(withId(R.id.btnStartCookingMode)).perform(scrollTo(), click());
+            onView(withId(R.id.btnCookingMode)).perform(scrollTo(), click());
             sleep(700); shot("Detail_cook_mode");
-            record("RecipeDetail", "btnStartCookingMode", "PASS", "cooking overlay shown (screenshot)");
+            record("RecipeDetail", "btnCookingMode", "PASS", "cooking overlay shown (screenshot)");
         }
         writeResults();
     }
@@ -449,10 +449,10 @@ public class ButtonAuditUiTest {
         }
         try (ActivityScenario<SettingsActivity> s = ActivityScenario.launch(SettingsActivity.class)) {
             sleep(900); shot("Settings_initial");
-            int[] ids = {R.id.btnBackupNow, R.id.btnRestoreBackup, R.id.btnExportRecipes,
-                    R.id.btnImportRecipes, R.id.btnAbout};
-            String[] names = {"btnBackupNow", "btnRestoreBackup", "btnExportRecipes",
-                    "btnImportRecipes", "btnAbout"};
+            int[] ids = {R.id.btnExportJson, R.id.btnImportJson, R.id.btnShareQr,
+                    R.id.btnLoadSamples, R.id.btnAboutUs};
+            String[] names = {"btnExportJson", "btnImportJson", "btnShareQr",
+                    "btnLoadSamples", "btnAboutUs"};
             for (int i = 0; i < ids.length; i++) {
                 try {
                     onView(withId(ids[i])).perform(scrollTo(), click());
