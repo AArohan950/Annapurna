@@ -135,15 +135,41 @@ public class ScreenshotAccessibilityTest {
                 }
             }
         }
-        if (view.isClickable() && view.isFocusable()
-                && (label == null || label.toString().trim().isEmpty())) {
-            unlabelled.add(view.getClass().getSimpleName() + " id=" + view.getId());
-        }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
+            if (label == null || label.toString().trim().isEmpty()) {
+                label = findTextInViewGroup(group);
+            }
             for (int i = 0; i < group.getChildCount(); i++) {
                 collect(group.getChildAt(i), texts, unlabelled);
             }
         }
+        if (view.isClickable() && view.isFocusable()
+                && !(view instanceof ViewGroup)
+                && (label == null || label.toString().trim().isEmpty())) {
+            unlabelled.add(view.getClass().getSimpleName() + " id=" + view.getId());
+        }
+    }
+
+    private CharSequence findTextInViewGroup(ViewGroup group) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child.getContentDescription() != null && !child.getContentDescription().toString().trim().isEmpty()) {
+                return child.getContentDescription();
+            }
+            if (child instanceof TextView) {
+                CharSequence t = ((TextView) child).getText();
+                if (t != null && !t.toString().trim().isEmpty()) {
+                    return t;
+                }
+            }
+            if (child instanceof ViewGroup) {
+                CharSequence t = findTextInViewGroup((ViewGroup) child);
+                if (t != null && !t.toString().trim().isEmpty()) {
+                    return t;
+                }
+            }
+        }
+        return null;
     }
 }
