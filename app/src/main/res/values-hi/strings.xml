@@ -1096,7 +1096,8 @@
     <string name="smart_lab_chapters_title">अध्याय पर जाएं</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
-    <string name="recipe_reorder_ingredients">सामग्री का क्रम बदलें</string> <string name="recipe_reorder_steps">चरणों का क्रम बदलें</string>
+    <string name="recipe_reorder_ingredients">सामग्री का क्रम बदलें</string>   
+    <string name="recipe_reorder_steps">चरणों का क्रम बदलें</string>
     <string name="recipe_reorder_drag_handle">क्रम बदलने के लिए खींचें</string>
     <string name="recipe_reorder_move_up">ऊपर ले जाएँ</string>
     <string name="recipe_reorder_move_down">नीचे ले जाएँ</string>
