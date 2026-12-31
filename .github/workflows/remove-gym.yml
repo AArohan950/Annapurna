@@ -48,9 +48,9 @@ jobs:
               s=re.sub(r'[ \t]*<plurals name="[^"]*gym[^"]*"[^>]*>.*?</plurals>\n?', '', s, flags=re.S|re.I)
               s=re.sub(r'[ \t]*<!--[^>]*[Gg]ym[^>]*-->\n?', '', s)
               if s!=orig: write(p,s); print('Edited strings',p)
-          for p in glob.glob('app/src/test/**/*.java', recursive=True)+glob.glob('app/src/androidTest/**/*.java', recursive=True):
+          for p in glob.glob('app/src/test/**/*.java', recursive=True)+glob.glob('app/src/androidTest/**/*.java', recursive=True)+[base+'SmartLabDialogHelper.java']:
               s=read(p)
-              if 'Gym Meals' in s: write(p,s.replace('Gym Meals','High Protein Meals')); print('Renamed test preset',p)
+              if 'Gym' in s: write(p,s.replace('Gym Meals','High Protein Meals').replace('MemberProfile("Gym"','MemberProfile("High protein"')); print('Renamed gym preset',p)
           for root,dirs,files in os.walk('.'):
               dirs[:]=[d for d in dirs if d not in ('.git','.gradle','build')]
               for fn in files:
@@ -60,7 +60,7 @@ jobs:
                   s=read(p); orig=s
                   s=re.sub(r'<li[^>]*>(?:(?!</li>).)*?(?:gym|TDEE|lifter)(?:(?!</li>).)*?</li>\s*', '', s, flags=re.S|re.I)
                   s=re.sub(r'<p[^>]*>(?:(?!</p>).)*?(?:gym|TDEE|lifter)(?:(?!</p>).)*?</p>\s*', '', s, flags=re.S|re.I)
-                  s='\n'.join(l for l in s.split('\n') if not re.search(r'gym|TDEE|lifter', l, re.I))
+                  s='\n'.join(l for l in s.split('\n') if not re.search(r'gym|TDEE|lifter|जिम', l, re.I))
                   s=re.sub(r'<div class="feature[^"]*">\s*(?:<div class="feature-icon">[^<]*</div>)?\s*</div>\s*', '', s)
                   if s!=orig: write(p,s); print('Edited docs',p)
           if os.path.exists('.github/workflows/remove-gym.yml'):
