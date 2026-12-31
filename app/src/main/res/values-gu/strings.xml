@@ -1059,12 +1059,6 @@
     <string name="smart_no_match">કોઈ વસ્તુ ઓળખાઈ નથી.</string>
     <string name="smart_unit_katori_hint">તમારી વાટકીનું માપ (ml કે g)</string>
     <string name="smart_unit_cup_hint">તમારા ચાના કપનું માપ (ml)</string>
-    <string name="source_filter_all">બધી</string>
-    <string name="source_filter_youtube">YouTube</string>
-    <string name="source_filter_instagram">Instagram</string>
-    <string name="source_filter_web">વેબ</string>
-    <string name="source_filter_manual">મેન્યુઅલ</string>
-    <string name="empty_source_filtered_subtitle">%1$s ની કોઈ રેસીપી તમારા હાલના ફિલ્ટર સાથે મેળ ખાતી નથી. ફિલ્ટર સાફ કરો અથવા સ્રોત બદલો.</string>
     <string name="a11y_filter_selected">પસંદ કરેલ</string>
     <string name="a11y_filter_not_selected">પસંદ કરેલ નથી</string>
 
