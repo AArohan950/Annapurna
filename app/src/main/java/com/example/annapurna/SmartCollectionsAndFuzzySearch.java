@@ -49,7 +49,7 @@ public final class SmartCollectionsAndFuzzySearch {
         if (c.contains(q)) return true;
         if (q.length() < 3) return false;
         int maxDist = q.length() <= 4 ? 1 : 2;
-        for (String word : c.split("[^\\p{L}\\p{N}]+")) {
+        for (String word : c.split("[^\\p{L}\\p{M}\\p{N}]+")) {
             if (word.isEmpty()) continue;
             if (Math.abs(word.length() - q.length()) > maxDist) continue;
             if (levenshteinDistance(word, q) <= maxDist) return true;

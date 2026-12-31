@@ -343,10 +343,23 @@ public class RecipeScalerUtil {
         if (rawIngredients == null || rawIngredients.trim().isEmpty()) {
             return result;
         }
-        for (String part : rawIngredients.split("\\r?\\n|,")) {
-            String clean = stripLeadingBullet(part);
-            if (!clean.isEmpty()) {
-                result.add(clean);
+        String[] lines = rawIngredients.split("\\r?\\n");
+        for (String line : lines) {
+            String trimmed = line.trim();
+            if (trimmed.isEmpty()) continue;
+            if (lines.length == 1 && trimmed.contains(",")) {
+                String[] parts = trimmed.split("(?<!\\d),(?!\\d)");
+                for (String part : parts) {
+                    String clean = stripLeadingBullet(part);
+                    if (!clean.isEmpty()) {
+                        result.add(clean);
+                    }
+                }
+            } else {
+                String clean = stripLeadingBullet(trimmed);
+                if (!clean.isEmpty()) {
+                    result.add(clean);
+                }
             }
         }
         return result;
@@ -547,7 +560,11 @@ public class RecipeScalerUtil {
         boolean lastWasUnderscore = false;
         for (int i = 0; i < raw.length(); i++) {
             char c = raw.charAt(i);
-            if (Character.isLetterOrDigit(c)) {
+            int type = Character.getType(c);
+            if (Character.isLetterOrDigit(c)
+                    || type == Character.NON_SPACING_MARK
+                    || type == Character.COMBINING_SPACING_MARK
+                    || type == Character.ENCLOSING_MARK) {
                 sb.append(c);
                 lastWasUnderscore = false;
             } else if ((Character.isWhitespace(c) || c == '-' || c == '_') && !lastWasUnderscore && sb.length() > 0) {

@@ -39,6 +39,14 @@ public final class SharedFileImportHelper {
 
     public static SharedFileResult parseSharedFile(Context context, Uri streamUri, String mimeType) {
         if (context == null || streamUri == null) return new SharedFileResult("", null);
+        String scheme = streamUri.getScheme();
+        if ("file".equalsIgnoreCase(scheme)) {
+            String path = streamUri.getPath();
+            String dataDir = context.getApplicationContext().getApplicationInfo().dataDir;
+            if (path == null || path.contains("..") || (dataDir != null && path.startsWith(dataDir))) {
+                return new SharedFileResult("", null);
+            }
+        }
         try (InputStream in = context.getContentResolver().openInputStream(streamUri)) {
             if (in == null) return new SharedFileResult("", null);
             String text = readBoundedUtf8(in, MAX_SHARED_FILE_BYTES);

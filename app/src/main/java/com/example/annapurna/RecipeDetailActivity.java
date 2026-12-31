@@ -607,6 +607,16 @@ public class RecipeDetailActivity extends BaseActivity {
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             AppDatabase database = AppDatabase.getInstance(getApplicationContext());
             long newId = database.recipeDao().insertRecipe(copy);
+            if (newId > 0 && currentRecipe.getId() > 0) {
+                List<RecipeLabelEntity> existingLabels = database.recipeLabelDao().getLabelsForRecipeList(currentRecipe.getId());
+                if (existingLabels != null && !existingLabels.isEmpty()) {
+                    List<RecipeLabelCrossRef> refs = new ArrayList<>();
+                    for (RecipeLabelEntity l : existingLabels) {
+                        refs.add(new RecipeLabelCrossRef((int) newId, l.getId()));
+                    }
+                    database.recipeLabelDao().insertCrossRefs(refs);
+                }
+            }
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed() || newId <= 0) return;
                 recipeId = (int) newId;
@@ -1518,11 +1528,11 @@ public class RecipeDetailActivity extends BaseActivity {
             });
             binding.txtDetailNutrition.setOnClickListener(v ->
                     RecipeDetailDialogHelper.showOriginalTranslationDialogIfAvailable(this, recipe));
-            updateCookLogUi(recipe);
         } else {
             binding.macroRadarChart.setVisibility(View.GONE);
             binding.cardNutrition.setVisibility(View.GONE);
         }
+        updateCookLogUi(recipe);
     }
 
     private void updateCookLogUi(RecipeEntity recipe) {
@@ -1842,6 +1852,12 @@ public class RecipeDetailActivity extends BaseActivity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (event != null && event.getRepeatCount() > 0) {
+            return super.onKeyDown(keyCode, event);
+        }
+        if (textToSpeech != null && textToSpeech.isSpeaking()) {
+            return super.onKeyDown(keyCode, event);
+        }
         boolean cookingOpen = binding != null
                 && binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE;
         KitchenSensorsAndMotionUtil.VolumeStepAction action =
