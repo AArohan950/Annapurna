@@ -193,6 +193,7 @@ final class RecipeLineReorderDialog {
                                     holder.getBindingAdapterPosition() + 1));
             holder.handle.setOnTouchListener(
                     (v, event) -> {
+                        if (event.getActionMasked() == MotionEvent.ACTION_UP) { v.performClick(); }
                         if (event.getActionMasked() == MotionEvent.ACTION_DOWN
                                 && dragStarter != null) dragStarter.start(holder);
                         return true;
