@@ -430,12 +430,9 @@
                         android:layout_marginTop="6dp"
                         android:fontFamily="sans-serif"
                         android:gravity="center"
-                        android:text="@string/empty_recipes_subtitle"
-                        android:textColor="?attr/kitchenTextSecondary"
-                        android:textSize="13sp" />
+                        android:text="@string/empty_recipes_subtitle" android:textColor="?attr/kitchenTextSecondary" android:textSize="13sp"/> <com.google.android.material.button.MaterialButton android:id="@+id/btnEmptyAddRecipe" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:minHeight="48dp" android:text="@string/action_add_first_recipe"/> <com.google.android.material.button.MaterialButton android:id="@+id/btnClearFilters" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:minHeight="48dp" android:text="@string/action_clear_filters" android:visibility="gone"/>
 
 
-                    
                 </LinearLayout>
             </ScrollView>
 
