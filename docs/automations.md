@@ -61,7 +61,7 @@ This document summarizes all automated auditing, quality verification, and relea
 
 ## 3. Repository Automations (12)
 
-Status as of 2026-12-31. Ten of the twelve planned automations have landed on `master`; the remaining two are marked pending until their batch lands, and this table should be updated in the same commit that adds them.
+Status as of 2026-12-31. All of the twelve planned automations have landed on `master`.
 
 | # | Automation | Workflow | What it does | Status |
 | :--- | :--- | :--- | :--- | :--- |
@@ -75,5 +75,5 @@ Status as of 2026-12-31. Ten of the twelve planned automations have landed on `m
 | 8 | Duplicate PR detection | `.github/workflows/duplicate-detection.yml` | On PR open/reopen/ready: comments (updating its own earlier comment) when another open PR references the same issue or overlaps heavily in files and title. Comment-only: it never closes, labels, or blocks a PR, and checks out no PR code. | Landed (batch C) |
 | 9 | Screenshot accessibility regression | `.github/workflows/screenshot-accessibility.yml` + `ScreenshotAccessibilityTest.java` | Robolectric native-graphics renders of the About screen in English, Hindi, RTL (Arabic locale, mirrored layout), and large text; asserts non-blank output and labelled clickable views, and uploads PNGs as a CI artifact for review. No new dependencies; promote a reviewed PNG to a golden image before enabling pixel-diff assertions. | Landed (batch C) |
 | 10 | Lint baseline ratchet | `.github/workflows/screenshot-accessibility.yml` + `app/lint-baseline.xml` | Runs `lintDebug` and fails if error/fatal counts exceed the (currently empty) baseline, or if a baselined warning count grows. The baseline must only shrink: fix issues, then regenerate with `./gradlew :app:updateLintBaseline` and review the diff. | Landed (batch C) |
-| 11 | Planned automation (other batch) | - | Not yet on `master` at the time of writing. | Pending |
-| 12 | Planned automation (other batch) | - | Not yet on `master` at the time of writing. | Pending |
+| 11 | Version metadata drift guard | `.github/workflows/pr-quality.yml` + `scripts/check_version_consistency.py` | Verifies versionName/versionCode agree across Gradle, Fastlane metadata and changelogs; also run by `scripts/run_all_audits.py`. Translation (Bengali) format validation and the Fastlane Hindi changelog landed with this batch. | Landed |
+| 12 | Room schema guard | `.github/workflows/pr-quality.yml` + `scripts/check_room_schema.py` | Verifies the exported Room schema matches the database version and migration coverage; also run by `scripts/run_all_audits.py`. | Landed |
