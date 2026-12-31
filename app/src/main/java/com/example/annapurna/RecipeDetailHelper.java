@@ -143,8 +143,8 @@ public final class RecipeDetailHelper {
 
     /**
      * Field-by-field copy for the duplicate action. The copy is a new row:
-     * no id, not a favourite, playback position reset, and label assignments
-     * are not carried over, matching the previous inline copy exactly.
+     * no id, not a favourite, playback position reset. Label assignments live
+     * in another table; {@link RecipeRepository#insertDuplicate} copies them.
      */
     public static RecipeEntity duplicateOf(RecipeEntity source, String copyName) {
         if (source == null) {
