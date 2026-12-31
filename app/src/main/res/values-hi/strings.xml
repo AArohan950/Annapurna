@@ -1115,5 +1115,10 @@
     <string name="gym_phase_maintain">मेंटेन</string>
     <string name="gym_phase_bulk">बल्क</string>
     <string name="gym_phase_recomp">रिकॉम्प</string>
+    <string name="action_clear_day">दिन साफ करें</string>
+    <string name="dialog_clear_day_message">क्या %1$s के सभी नियोजित भोजन हटाने हैं?</string>
+    <string name="toast_day_cleared">%1$s के सभी भोजन हटा दिए गए</string>
+    <string name="toast_no_meals_planned_day">%1$s के लिए कोई भोजन नियोजित नहीं है</string>
+    <string name="desc_day_options">दिन के विकल्प</string>
 </resources>
 

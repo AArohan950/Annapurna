@@ -11,6 +11,7 @@ import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -105,6 +106,7 @@ public class MealPlannerActivity extends BaseActivity {
         });
         binding.btnCopyDay.setOnClickListener(v -> openCopyDayDialog());
         binding.btnClearWeek.setOnClickListener(v -> confirmClearWeek());
+        binding.btnDayOverflow.setOnClickListener(this::showDayOverflowMenu);
     }
 
     @Override
@@ -299,6 +301,69 @@ public class MealPlannerActivity extends BaseActivity {
               });
           });
     }   
+
+    private void showDayOverflowMenu(View anchor) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(R.string.action_clear_day);
+        menu.setOnMenuItemClickListener(item -> {
+            confirmClearDay(currentDay);
+            return true;
+        });
+        menu.show();
+    }
+
+    private void confirmClearDay(String day) {
+        diskExecutor.execute(() -> {
+            List<MealPlanEntity> toClear = MealPlanFormatterUtil.getPlansToClear(
+                    db.mealPlanDao().getAllMealPlansList(), day);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (toClear.isEmpty()) {
+                    Toast.makeText(this, getString(R.string.toast_no_meals_planned_day, localizeDay(day)),
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.action_clear_day)
+                        .setMessage(getString(R.string.dialog_clear_day_message, localizeDay(day)))
+                        .setPositiveButton(R.string.action_clear_day, (d, w) -> clearDay(day, toClear))
+                        .setNegativeButton(R.string.action_cancel, null)
+                        .show();
+            });
+        });
+    }
+
+    private void clearDay(String day, List<MealPlanEntity> removedPlans) {
+        diskExecutor.execute(() -> {
+            db.runInTransaction(() -> {
+                for (MealPlanEntity plan : removedPlans) {
+                    db.mealPlanDao().deleteMealPlan(plan.getDayOfWeek(), plan.getMealType());
+                }
+            });
+            TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                loadMealPlansForDay(currentDay);
+                Snackbar.make(binding.getRoot(),
+                                getString(R.string.toast_day_cleared, localizeDay(day)),
+                                Snackbar.LENGTH_LONG)
+                        .setAction(R.string.action_undo, v -> restorePlans(removedPlans))
+                        .show();
+            });
+        });
+    }
+
+    private void restorePlans(List<MealPlanEntity> plans) {
+        diskExecutor.execute(() -> {
+            db.mealPlanDao().insertMealPlans(plans);
+            TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+            runOnUiThread(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    loadMealPlansForDay(currentDay);
+                }
+            });
+        });
+    }
 
     private void openPlannedRecipe(String mealType) {
         MealPlanEntity plan = currentDayPlans.get(mealType);

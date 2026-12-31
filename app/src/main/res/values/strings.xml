@@ -1113,5 +1113,10 @@
     <string name="gym_phase_maintain">Maintain</string>
     <string name="gym_phase_bulk">Bulk</string>
     <string name="gym_phase_recomp">Recomp</string>
+    <string name="action_clear_day">Clear Day</string>
+    <string name="dialog_clear_day_message">Remove all planned meals for %1$s?</string>
+    <string name="toast_day_cleared">Cleared all meals for %1$s</string>
+    <string name="toast_no_meals_planned_day">No meals planned for %1$s</string>
+    <string name="desc_day_options">Day options</string>
 </resources>
 
