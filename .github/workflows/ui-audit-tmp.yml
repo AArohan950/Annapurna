@@ -10,18 +10,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Static duplicate scan
         run: |
-          echo '===LAYOUTS==='; ls app/src/main/res/layout app/src/main/res/menu 2>/dev/null
-          echo '===SAVE==='; grep -RInE 'btnSave|Save|save' app/src/main/res/layout app/src/main/java | head -n 300
-          echo '===ABOUT PROFILE==='; grep -RInE 'About|profile|Profile' app/src/main/res/layout app/src/main/res/menu app/src/main/java | head -n 300
-          echo '===FAB EMPTY==='; grep -RInE 'fab|Fab|FAB|btnEmpty|empty' app/src/main/res/layout/activity_main.xml app/src/main/java/com/example/annapurna/MainActivity.java | head -n 200
-          echo '===MENU ITEMS==='; grep -RInE 'android:id|android:title' app/src/main/res/menu || true
+          set +e
+          echo '===IDS PER LAYOUT==='; for f in app/src/main/res/layout/*.xml; do echo "-- $f"; grep -oE '@\+id/[A-Za-z0-9_]+' "$f" | sort | uniq -c | sort -rn; done
+          echo '===SAVE BUTTONS==='; grep -RInE 'btnSave|btn.*Save|Save.*btn|android:text="[^"]*[Ss]ave' app/src/main/res/layout app/src/main/java
+          echo '===ABOUT==='; cat app/src/main/res/layout/activity_about.xml
+          echo '===PROFILE REFS==='; grep -RInE 'profile|Profile|about|About' app/src/main/res/layout app/src/main/java | head -n 200
+          echo '===MAIN FAB EMPTY==='; grep -nE 'fab|Fab|btnEmpty|empty|Empty' app/src/main/res/layout/activity_main.xml app/src/main/java/com/example/annapurna/MainActivity.java
+          echo '===STATIC ITEMS==='; grep -RInE 'setOnClickListener|OnClickListener|android:onClick' app/src/main/java app/src/main/res/layout | head -n 300
+          true
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '17'
       - name: Run audit tests
         run: |
+          set +e
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest --tests '*UiWiringAuditTest*' --tests '*MainActivityClearFiltersTest*' --console=plain 2>&1 | tee /tmp/test.log; echo EXIT:${PIPESTATUS[0]}
           echo '===UI_AUDIT GREP==='; grep -RIn 'UI_AUDIT' app/build /tmp/test.log 2>/dev/null | head -n 500
-          echo '===FAILURES==='; find app/build -path '*test-results*' -name '*.txt' -exec cat {} \; 2>/dev/null | head -n 500
+          echo '===FAILURES==='; find app/build -path '*test-results*' -name '*.txt' -exec cat {} \; 2>/dev/null | head -n 800
+          true
