@@ -883,6 +883,12 @@
     <string name="kitchen_tools_opt_duplicate_check">Check near duplicate recipes</string>
     <string name="kitchen_tools_dietary_pass">PASS</string>
     <string name="kitchen_tools_dietary_fail">CHECK</string>
+    <string name="dietary_badge_vegetarian">Vegetarian</string>
+    <string name="dietary_badge_vegan">Vegan</string>
+    <string name="dietary_badge_gluten_free">Gluten-Free</string>
+    <string name="dietary_badge_dairy_free">Dairy-Free</string>
+    <string name="dietary_badge_nut_free">Nut-Free</string>
+    <string name="dietary_badge_jain">Jain</string>
     <string name="kitchen_tools_portion_title">Pick portion size</string>
     <string name="kitchen_tools_portion_result_format">Calories: %1$.0f kcal\nProtein: %2$.1f g\nCarbs: %3$.1f g\nFats: %4$.1f g\nFiber: %5$.1f g</string>
     <string name="kitchen_tools_time_format">Prep minutes: %1$d\nActive cooking minutes: %2$d\nPassive soak or rest minutes: %3$d\nTotal minutes: %4$d</string>

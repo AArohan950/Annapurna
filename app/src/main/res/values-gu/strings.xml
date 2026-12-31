@@ -880,6 +880,12 @@
     <string name="kitchen_tools_opt_duplicate_check">મળતી રેસીપી તપાસો</string>
     <string name="kitchen_tools_dietary_pass">યોગ્ય</string>
     <string name="kitchen_tools_dietary_fail">તપાસો</string>
+    <string name="dietary_badge_vegetarian">શાકાહારી</string>
+    <string name="dietary_badge_vegan">વેગન</string>
+    <string name="dietary_badge_gluten_free">ગ્લૂટેન-મુક્ત</string>
+    <string name="dietary_badge_dairy_free">ડેરી-મુક્ત</string>
+    <string name="dietary_badge_nut_free">સૂકા મેવા-મુક્ત</string>
+    <string name="dietary_badge_jain">જૈન</string>
     <string name="kitchen_tools_portion_title">ભાગનું માપ પસંદ કરો</string>
     <string name="kitchen_tools_portion_result_format">કેલરી: %1$.0f kcal\nપ્રોટીન: %2$.1f g\nકાર્બ્સ: %3$.1f g\nચરબી: %4$.1f g\nફાઇબર: %5$.1f g</string>
     <string name="kitchen_tools_time_format">તૈયારી મિનિટ: %1$d\nસક્રિય રસોઈ મિનિટ: %2$d\nપલાળવા અથવા વિરામ મિનિટ: %3$d\nકુલ મિનિટ: %4$d</string>

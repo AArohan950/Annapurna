@@ -879,6 +879,12 @@
     <string name="kitchen_tools_opt_duplicate_check">सारख्या पाककृती तपासा</string>
     <string name="kitchen_tools_dietary_pass">योग्य</string>
     <string name="kitchen_tools_dietary_fail">तपासा</string>
+    <string name="dietary_badge_vegetarian">शाकाहारी</string>
+    <string name="dietary_badge_vegan">व्हेगन</string>
+    <string name="dietary_badge_gluten_free">ग्लूटेन-मुक्त</string>
+    <string name="dietary_badge_dairy_free">दुग्ध-मुक्त</string>
+    <string name="dietary_badge_nut_free">सुका मेवा-मुक्त</string>
+    <string name="dietary_badge_jain">जैन</string>
     <string name="kitchen_tools_portion_title">वाढपाचा आकार निवडा</string>
     <string name="kitchen_tools_portion_result_format">कॅलरी: %1$.0f kcal\nप्रोटीन: %2$.1f g\nकार्ब्स: %3$.1f g\nफॅट्स: %4$.1f g\nफायबर: %5$.1f g</string>
     <string name="kitchen_tools_time_format">तयारी मिनिटे: %1$d\nसक्रिय स्वयंपाक मिनिटे: %2$d\nभिजवणे किंवा विश्रांती मिनिटे: %3$d\nएकूण मिनिटे: %4$d</string>
