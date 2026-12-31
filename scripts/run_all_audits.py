@@ -11,6 +11,8 @@ SCRIPTS_DIR = ROOT / "scripts"
 
 AUDIT_SCRIPTS = [
     "check_translations.py",
+    "check_version_consistency.py",
+    "check_room_schema.py",
     "validate_format_specifiers.py",
     "validate_vector_tints.py",
     "verify_room_migration_diff.py",
@@ -99,3 +101,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    "check_version_consistency.py",    
+    
