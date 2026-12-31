@@ -190,7 +190,7 @@ public class AddRecipeActivity extends BaseActivity {
         });
         binding.btnBack.setOnClickListener(v -> attemptExitWithUnsavedCheck());
         binding.btnSaveRecipe.setOnClickListener(v -> saveRecipe());
-        binding.btnTopSaveRecipe.setOnClickListener(v -> saveRecipe());
+        
         binding.btnReorderIngredients.setOnClickListener(v -> RecipeLineReorderDialog.show(
                 this, getString(R.string.recipe_reorder_ingredients), safeText(binding.editIngredients),
                 reordered -> binding.editIngredients.setText(reordered)));
