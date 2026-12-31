@@ -75,7 +75,7 @@ public class MainActivityClearFiltersTest {
             MainActivity activity = controller.setup().get();
             View emptyState = activity.findViewById(R.id.layoutEmptyState);
             View btnAdd = activity.findViewById(R.id.btnEmptyAddRecipe);
-            View btnClear = activity.findViewById(R.id.btnClearFilters);
+            View btnClear = activity.findViewById(R.id.txtActiveFilterBadge);
             TextView title = activity.findViewById(R.id.txtEmptyTitle);
 
             awaitCondition(
@@ -103,7 +103,7 @@ public class MainActivityClearFiltersTest {
             RecyclerView rvRecipes = activity.findViewById(R.id.rvRecipes);
             View emptyState = activity.findViewById(R.id.layoutEmptyState);
             View btnAdd = activity.findViewById(R.id.btnEmptyAddRecipe);
-            View btnClear = activity.findViewById(R.id.btnClearFilters);
+            View btnClear = activity.findViewById(R.id.txtActiveFilterBadge);
             EditText etSearch = activity.findViewById(R.id.etSearch);
             ChipGroup chipGroupCategories = activity.findViewById(R.id.chipGroupCategories);
             ChipGroup chipGroupLabels = activity.findViewById(R.id.chipGroupLabels);
