@@ -1,0 +1,27 @@
+name: UI Audit Tmp
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static duplicate scan
+        run: |
+          echo '===LAYOUTS==='; ls app/src/main/res/layout app/src/main/res/menu 2>/dev/null
+          echo '===SAVE==='; grep -RInE 'btnSave|Save|save' app/src/main/res/layout app/src/main/java | head -n 300
+          echo '===ABOUT PROFILE==='; grep -RInE 'About|profile|Profile' app/src/main/res/layout app/src/main/res/menu app/src/main/java | head -n 300
+          echo '===FAB EMPTY==='; grep -RInE 'fab|Fab|FAB|btnEmpty|empty' app/src/main/res/layout/activity_main.xml app/src/main/java/com/example/annapurna/MainActivity.java | head -n 200
+          echo '===MENU ITEMS==='; grep -RInE 'android:id|android:title' app/src/main/res/menu || true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Run audit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest --tests '*UiWiringAuditTest*' --tests '*MainActivityClearFiltersTest*' --console=plain 2>&1 | tee /tmp/test.log; echo EXIT:${PIPESTATUS[0]}
+          echo '===UI_AUDIT GREP==='; grep -RIn 'UI_AUDIT' app/build /tmp/test.log 2>/dev/null | head -n 500
+          echo '===FAILURES==='; find app/build -path '*test-results*' -name '*.txt' -exec cat {} \; 2>/dev/null | head -n 500
