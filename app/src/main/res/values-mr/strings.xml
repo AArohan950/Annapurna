@@ -232,6 +232,7 @@
     <string name="toast_recipe_deleted">पाककृती हटवली</string>
     <string name="toast_local_video_access_error">स्थानिक व्हिडिओ फाइल उघडता आली नाही.</string>
     <string name="toast_local_video_load_error">स्थानिक व्हिडिओ फाइल लोड करण्यात अयशस्वी</string>
+    <string name="share_video_link_label">व्हिडिओ / लिंक</string>
     <string name="share_footer">अन्नपूर्णा ॲपद्वारे शेअर केले</string>
     <string name="share_recipe_chooser">पाककृती शेअर करा</string>
     <string name="unit_toggle_original">एकक: मूळ</string>

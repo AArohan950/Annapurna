@@ -233,6 +233,7 @@
     <string name="toast_recipe_deleted">Recipe deleted</string>
     <string name="toast_local_video_access_error">Cannot access local video file.</string>
     <string name="toast_local_video_load_error">Failed to load local video file</string>
+    <string name="share_video_link_label">Video / Link</string>
     <string name="share_footer">Shared via Annapurna</string>
     <string name="share_recipe_chooser">Share Recipe via</string>
     <string name="unit_toggle_original">Units: Original</string>
