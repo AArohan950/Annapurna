@@ -52,7 +52,7 @@
     <string name="empty_recipes_subtitle">आपकी रसोई की किताब खाली है। अपना पहला पारिवारिक व्यंजन सहेजने के लिए नीचे टैप करें!</string>
     <string name="empty_filtered_title">कोई मेल खाने वाला व्यंजन नहीं</string>
     <string name="empty_filtered_subtitle">कृपया अपनी खोज या श्रेणी फ़िल्टर साफ़ करें।</string>
-    <string name="action_clear_filters">फ़िल्टर साफ़ करें</string>
+    <string name="action_add_first_recipe">আপনার প্রথম রেসিপি যোগ করুন</string> <string name="action_add_recipes">রেসিপি যোগ করুন</string> <string name="empty_label_title">এখানে এখনও কোনো রেসিপি নেই</string> <string name="empty_label_subtitle">এখানে দেখতে এই লেবেলে রেসিপি যোগ করুন।</string> <string name="action_clear_filters">फ़िल्टर साफ़ करें</string>
     <string name="label_by_chef">द्वारा: %1$s</string>
     <string name="desc_sort_recipes">व्यंजन क्रमबद्ध करें</string>
     <string name="desc_surprise_me">रैंडम व्यंजन चुनें</string>
