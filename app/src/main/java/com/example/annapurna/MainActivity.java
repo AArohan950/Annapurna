@@ -257,7 +257,7 @@ public class MainActivity extends BaseActivity {
             ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_ADD_RECIPE);
             startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
         });
-        binding.btnEmptyAddRecipe.setOnClickListener(v -> {
+        binding.btnClearFilters.setOnClickListener(v -> { binding.etSearch.setText(""); selectedCategory = RecipeFilterHelper.CATEGORY_ALL; selectCategoryChip(selectedCategory); selectedLabelId = 0; filterRecipes(""); }); binding.btnEmptyAddRecipe.setOnClickListener(v -> {
             if (!fullRecipeList.isEmpty() && isSelectedLabelEmpty()) {
                 showAddRecipesToLabelDialog();
                 return;
