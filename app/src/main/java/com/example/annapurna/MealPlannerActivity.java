@@ -319,7 +319,7 @@ public class MealPlannerActivity extends BaseActivity {
     private void confirmClearDay(String day) {
         diskExecutor.execute(() -> {
             List<MealPlanEntity> toClear = MealPlanFormatterUtil.getPlansToClear(
-                    db.mealPlanDao().getAllMealPlansList(), day);
+                    db.mealPlanDao().getMealPlansForWeek(weekStartDate), day);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 if (toClear.isEmpty()) {
