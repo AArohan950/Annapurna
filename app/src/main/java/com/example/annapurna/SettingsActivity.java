@@ -615,7 +615,7 @@ public class SettingsActivity extends BaseActivity {
             Set<Integer> liveIds = new HashSet<>();
             int[] counts = new int[2]; // [uniqueNew, skippedDuplicates]
 
-            Set<Integer> liveIds = new HashSet<>(); List<PantryItemEntity> insertedPantry = new ArrayList<>(); db.runInTransaction(() -> {(() -> {
+            db.runInTransaction(() -> {
                 List<RecipeEntity> existingRecipes = db.recipeDao().getAllRecipesList();
                 List<RecipeEntity> uniqueNew = BackupHelper.deduplicateNewRecipes(existingRecipes, bundle.recipes);
                 counts[0] = uniqueNew.size();
@@ -670,7 +670,7 @@ public class SettingsActivity extends BaseActivity {
                     }
                 }
 
-                Set<String> existingGrocery = new HashSet<>();
+                }        Set<String> existingGrocery = new HashSet<>();
                 for (GroceryItemEntity g : db.groceryDao().getAllGroceryItemsList()) {
                     if (g.getName() != null) existingGrocery.add(g.getName().trim().toLowerCase(Locale.ROOT));
                 }
