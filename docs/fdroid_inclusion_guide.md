@@ -6,7 +6,7 @@ This document contains ready-to-use submission templates for adding Annapurna to
 
 ## 1. IzzyOnDroid Submission Template
 
-Create a new issue on the [IzzyOnDroid Submission Repository](https://gitlab.com/IzzyOnDroid/repo/-/issues/new):
+Create a new issue on the [IzzyOnDroid Submission Repository](https://codeberg.org/IzzyOnDroid/repodata/issues/new):
 
 ### Issue Title
 ```text
