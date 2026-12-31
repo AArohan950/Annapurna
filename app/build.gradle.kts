@@ -67,10 +67,8 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             isDebuggable = true
-            // JaCoCo coverage for unit tests; report via
-            // createDebugUnitTestCoverageReport (uploaded as a CI
-            // artifact). No coverage threshold gate yet: establish a
-            // baseline first, then ratchet.
+            // JaCoCo coverage for JVM tests. The verification task below
+            // enforces the measured baseline; CI uploads the report.
             enableUnitTestCoverage = true
         }
         release {
@@ -217,59 +215,71 @@ dependencies {
     androidTestImplementation(libs.room.testing)
 }
 
-tasks.register<JacocoReport>("testDebugUnitTestCoverage") {
+// Use the same execution data and class filters for the report and gate.
+val debugCoverageExcludes = listOf(
+    "**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*",
+    "**/*Test*.*", "android/**/*"
+)
+val debugCoverageClasses = files(
+    fileTree(layout.buildDirectory.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes")) {
+        exclude(debugCoverageExcludes)
+    },
+    fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
+        exclude(debugCoverageExcludes)
+    }
+)
+val debugCoverageSources = files("src/main/java", "src/main/kotlin")
+val debugCoverageData = layout.buildDirectory.file(
+    "outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec"
+)
+
+// JaCoCo tasks can skip when execution data is absent. Validate the actual
+// input first so a missing file or empty class set cannot silently pass CI.
+val validateDebugUnitTestCoverageInputs = tasks.register("validateDebugUnitTestCoverageInputs") {
     dependsOn("testDebugUnitTest")
-    reports {
-        xml.required.set(true)
-        html.required.set(true)
-    }
-    val fileFilter = listOf(
-        "**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*",
-        "**/*Test*.*", "android/**/*"
-    )
-    val javaClasses = fileTree(layout.buildDirectory.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes")) {
-        exclude(fileFilter)
-    }
-    sourceDirectories.setFrom(files("$projectDir/src/main/java"))
-    classDirectories.setFrom(files(javaClasses))
-    executionData.setFrom(files(layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.ec")))
-}
-
-tasks.register<JacocoCoverageVerification>("testDebugUnitTestCoverageVerification") {
-    dependsOn("testDebugUnitTestCoverage")
-    val fileFilter = listOf(
-        "**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*",
-        "**/*Test*.*", "android/**/*"
-    )
-    val javaClasses = fileTree(layout.buildDirectory.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes")) {
-        exclude(fileFilter)
-    }
-    sourceDirectories.setFrom(files("$projectDir/src/main/java"))
-    classDirectories.setFrom(files(javaClasses))
-    executionData.setFrom(files(layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.ec")))
-
-    violationRules {
-        rule {
-            limit {
-                minimum = "0.75".toBigDecimal()
-            }
+    val executionFile = debugCoverageData
+    val classFiles = debugCoverageClasses
+    inputs.file(executionFile)
+    inputs.files(classFiles)
+    doLast {
+        check(executionFile.get().asFile.length() > 0L) {
+            "Missing or empty debug unit-test JaCoCo execution data."
+        }
+        check(classFiles.files.any { it.isFile && it.extension == "class" }) {
+            "No compiled debug classes found for coverage verification."
         }
     }
 }
 
-
-val kotlinCoverageClasses = fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
-    exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*", "**/*Test*.*", "android/**/*")
+val testDebugUnitTestCoverage = tasks.register<JacocoReport>("testDebugUnitTestCoverage") {
+    dependsOn(validateDebugUnitTestCoverageInputs)
+    sourceDirectories.setFrom(debugCoverageSources)
+    classDirectories.setFrom(debugCoverageClasses)
+    executionData.setFrom(debugCoverageData)
+    reports {
+        xml.required.set(true)
+        xml.outputLocation.set(layout.buildDirectory.file("reports/coverage/debugUnitTest/gate/jacoco.xml"))
+        html.required.set(true)
+        html.outputLocation.set(layout.buildDirectory.dir("reports/coverage/debugUnitTest/gate/html"))
+    }
 }
 
-tasks.named<JacocoReport>("testDebugUnitTestCoverage") {
-    sourceDirectories.from(files("$projectDir/src/main/kotlin"))
-    classDirectories.from(files(kotlinCoverageClasses))
-}
-
-tasks.named<JacocoCoverageVerification>("testDebugUnitTestCoverageVerification") {
-    sourceDirectories.from(files("$projectDir/src/main/kotlin"))
-    classDirectories.from(files(kotlinCoverageClasses))
+tasks.register<JacocoCoverageVerification>("testDebugUnitTestCoverageVerification") {
+    dependsOn(testDebugUnitTestCoverage)
+    sourceDirectories.setFrom(debugCoverageSources)
+    classDirectories.setFrom(debugCoverageClasses)
+    executionData.setFrom(debugCoverageData)
+    violationRules {
+        rule {
+            // Baseline at upstream 8d5bcc2: 24.79% instructions covered,
+            // measured with all 570 unit tests passing. Ratchet upward as tests grow.
+            limit {
+                counter = "INSTRUCTION"
+                value = "COVEREDRATIO"
+                minimum = "0.24".toBigDecimal()
+            }
+        }
+    }
 }
 
 dependencies {

@@ -36,7 +36,7 @@ jobs:
         run: python3 scripts/check_translations.py
 
       - name: Run Unit Tests with Coverage Gate
-        run: ./gradlew testDebugUnitTest testDebugUnitTestCoverage testDebugUnitTestCoverageVerification
+        run: ./gradlew testDebugUnitTest createDebugUnitTestCoverageReport testDebugUnitTestCoverageVerification
 
       - name: Upload Unit Test Coverage Report
         if: always()
@@ -45,8 +45,8 @@ jobs:
           name: unit-test-coverage
           path: |
             app/build/reports/coverage/**
-            app/build/outputs/code-coverage/**
-          if-no-files-found: ignore
+            app/build/outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec
+          if-no-files-found: warn
           retention-days: 14
 
       - name: Run Android Lint
