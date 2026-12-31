@@ -28,6 +28,8 @@ import androidx.core.splashscreen.SplashScreen;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.lifecycle.Observer;
+import androidx.lifecycle.LiveData;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -73,6 +75,7 @@ public class MainActivity extends BaseActivity {
     private boolean pantryAlmostReadyMode = false;
     private int currentSortMode = SORT_NEWEST;
     private int selectedRecipeId = -1;
+    private static final int UNDO_DELETE_DURATION_MS = 6000;
     private boolean twoPane;
     private boolean checkedCookingSession;
     private boolean suppressCategoryAnnouncement;
@@ -375,8 +378,24 @@ public class MainActivity extends BaseActivity {
         if (deletedId <= 0 || recipeViewModel == null)
             return;
         RecipeEntity recipe = RecipeFilterHelper.findRecipeById(fullRecipeList, deletedId);
-        if (recipe == null)
+        if (recipe != null) {
+            deleteRecipeWithUndo(recipe);
             return;
+        }
+        // The list may not have reloaded yet, for example after a rotation on the detail screen.
+        LiveData<RecipeEntity> pending = recipeViewModel.getRecipeById(deletedId);
+        pending.observe(this, new Observer<RecipeEntity>() {
+            @Override
+            public void onChanged(RecipeEntity loaded) {
+                pending.removeObserver(this);
+                if (loaded != null) {
+                    deleteRecipeWithUndo(loaded);
+                }
+            }
+        });
+    }
+
+    private void deleteRecipeWithUndo(RecipeEntity recipe) {
         recipeViewModel.deleteRecipeWithSnapshot(recipe, snapshot -> {
             if (isFinishing() || isDestroyed()) {
                 recipeViewModel.cleanupOrphanedMedia();
@@ -386,13 +405,17 @@ public class MainActivity extends BaseActivity {
                     binding.getRoot(),
                     getString(R.string.toast_recipe_deleted_undo, recipe.getName()),
                     Snackbar.LENGTH_LONG)
+                    .setDuration(UNDO_DELETE_DURATION_MS)
                     .setAnchorView(binding.fabAddRecipe)
                     .setAction(R.string.action_undo,
                             v -> recipeViewModel.restoreDeletedRecipe(snapshot))
                     .addCallback(new Snackbar.Callback() {
                         @Override
                         public void onDismissed(Snackbar transientBottomBar, int event) {
-                            if (event != DISMISS_EVENT_ACTION && recipeViewModel != null) {
+                            // A newer deletion replaced this Snackbar. Cleaning up now would
+                            // remove the newer recipe's media while it can still be undone.
+                            if (event != DISMISS_EVENT_ACTION && event != DISMISS_EVENT_CONSECUTIVE
+                                    && recipeViewModel != null) {
                                 recipeViewModel.cleanupOrphanedMedia();
                             }
                         }
