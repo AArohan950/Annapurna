@@ -56,3 +56,24 @@ This document summarizes all automated auditing, quality verification, and relea
 | `scripts/check_translations.py` | Audits string resource key parity across all 6 supported locales. |
 | `scripts/generate_hd_banners.py` | Renders 2x HD showcase banners and spice themes palette graphics. |
 | `scripts/generate_download_qr.py` | Generates a high-res scannable QR code PNG for direct release APK download. |
+
+---
+
+## 3. Repository Automations (12)
+
+Status as of 2026-12-31. Ten of the twelve planned automations have landed on `master`; the remaining two are marked pending until their batch lands, and this table should be updated in the same commit that adds them.
+
+| # | Automation | Workflow | What it does | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | Path-filtered Android CI | `.github/workflows/android.yml` | Runs Android checks only for relevant paths, with timeouts, APK artifact, and a CI OK aggregator job. | Landed |
+| 2 | Nightly instrumented tests | `.github/workflows/instrumented-nightly.yml` | Nightly Room migration emulator tests (API 26/35, database paths). | Landed |
+| 3 | Coverage delta comment | `.github/workflows/coverage-delta.yml` | Posts a coverage-delta comment on pull requests. | Landed |
+| 4 | Workflow security scan | `.github/workflows/workflow-security.yml` | Scans workflow files for security issues. | Landed |
+| 5 | Gradle dependency submission | `.github/workflows/gradle-dependencies.yml` | Submits the Gradle dependency graph and generates verification metadata. | Landed |
+| 6 | Release verification / SBOM | `.github/workflows/release-verification.yml` | Verifies release APK/AAB checksums and generates an SBOM. | Landed |
+| 7 | WOCS assignment expiry | `.github/workflows/assignment-expiry.yml` | Daily: warns assignees of `wocs` issues after 10 days without assignee activity (assignment, comment, or linked PR), then unassigns only after a further 3-day grace period. A warning always precedes unassignment. Manual runs default to dry-run. | Landed (batch C) |
+| 8 | Duplicate PR detection | `.github/workflows/duplicate-detection.yml` | On PR open/reopen/ready: comments (updating its own earlier comment) when another open PR references the same issue or overlaps heavily in files and title. Comment-only: it never closes, labels, or blocks a PR, and checks out no PR code. | Landed (batch C) |
+| 9 | Screenshot accessibility regression | `.github/workflows/screenshot-accessibility.yml` + `ScreenshotAccessibilityTest.java` | Robolectric native-graphics renders of the About screen in English, Hindi, RTL (Arabic locale, mirrored layout), and large text; asserts non-blank output and labelled clickable views, and uploads PNGs as a CI artifact for review. No new dependencies; promote a reviewed PNG to a golden image before enabling pixel-diff assertions. | Landed (batch C) |
+| 10 | Lint baseline ratchet | `.github/workflows/screenshot-accessibility.yml` + `app/lint-baseline.xml` | Runs `lintDebug` and fails if error/fatal counts exceed the (currently empty) baseline, or if a baselined warning count grows. The baseline must only shrink: fix issues, then regenerate with `./gradlew :app:updateLintBaseline` and review the diff. | Landed (batch C) |
+| 11 | Planned automation (other batch) | - | Not yet on `master` at the time of writing. | Pending |
+| 12 | Planned automation (other batch) | - | Not yet on `master` at the time of writing. | Pending |
