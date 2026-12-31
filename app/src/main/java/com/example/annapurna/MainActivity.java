@@ -61,6 +61,7 @@ public class MainActivity extends BaseActivity {
     private List<RecipeEntity> fullRecipeList = new ArrayList<>();
     private final List<RecipeEntity> filteredRecipeList = new ArrayList<>();
     private final Random randomPicker = new Random();
+    public static final String EXTRA_SEARCH_QUERY = "searchQuery";
     private static final String STATE_SELECTED_CATEGORY = "selected_category";
     private static final String STATE_SEARCH_QUERY = "search_query";
     private static final String STATE_SELECTED_RECIPE_ID = "selected_recipe_id";
@@ -121,6 +122,8 @@ public class MainActivity extends BaseActivity {
                 binding.etSearch.setText(savedQuery);
                 binding.etSearch.setSelection(savedQuery.length());
             }
+        } else {
+            applySearchQueryFromIntent(getIntent());
         }
         selectCategoryChip(selectedCategory);
 
@@ -940,10 +943,21 @@ public class MainActivity extends BaseActivity {
     }
 
     @Override
-    protected void onNewIntent(Intent intent) {
+    protected void onNewIntent(@NonNull Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        applySearchQueryFromIntent(intent);
         handleShortcutIntent(intent);
+    }
+
+    private void applySearchQueryFromIntent(Intent intent) {
+        if (intent == null || !intent.hasExtra(EXTRA_SEARCH_QUERY)) {
+            return;
+        }
+        String query = AppFunctionDispatcher.normalizeSearchQuery(
+                intent.getStringExtra(EXTRA_SEARCH_QUERY));
+        binding.etSearch.setText(query);
+        binding.etSearch.setSelection(query.length());
     }
 
     /**

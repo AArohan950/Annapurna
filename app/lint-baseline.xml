@@ -23,15 +23,5 @@
             column="76"/>
     </issue>
 
-    <issue
-        id="TooManyViews"
-        message="`activity_main.xml` has more than 80 views, bad for performance"
-        errorLine1="            &lt;TextView"
-        errorLine2="             ~~~~~~~~">
-        <location
-            file="src/main/res/layout/activity_main.xml"
-            line="815"
-            column="14"/>
-    </issue>
 
 </issues>
