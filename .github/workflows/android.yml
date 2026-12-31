@@ -161,12 +161,7 @@ jobs:
           arch: x86_64
           profile: Nexus 6
           disable-animations: true
-          script: |
-            ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.annapurna.AppDatabaseMigrationTest,com.example.annapurna.ButtonAuditUiTest,com.example.annapurna.AnnapurnaUiTest,com.example.annapurna.CoreFlowsUiTest --stacktrace; status=$?
-            mkdir -p button-audit
-            adb pull /sdcard/Android/data/io.github.shashanks1011.annapurna/files/button-audit button-audit/ || true
-            cat button-audit/button-audit/button-audit-results.txt || true
-            exit $status
+          script: ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.annapurna.AppDatabaseMigrationTest,com.example.annapurna.ButtonAuditUiTest,com.example.annapurna.AnnapurnaUiTest,com.example.annapurna.CoreFlowsUiTest --stacktrace; status=$?; mkdir -p button-audit; adb pull /sdcard/Android/data/io.github.shashanks1011.annapurna/files/button-audit button-audit/ || true; cat button-audit/button-audit/button-audit-results.txt || true; exit $status
       - name: Upload Instrumented Test Reports
         if: always()
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
