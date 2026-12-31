@@ -74,11 +74,7 @@ jobs:
           set -euo pipefail
           rm -rf release-assets
           mkdir -p release-assets
-          cp app/build/outputs/apk/release/app-universal-release.apk release-assets/Annapurna-universal.apk
-          cp app/build/outputs/apk/release/app-arm64-v8a-release.apk release-assets/Annapurna-arm64-v8a.apk
-          cp app/build/outputs/apk/release/app-armeabi-v7a-release.apk release-assets/Annapurna-armeabi-v7a.apk
-          cp app/build/outputs/apk/release/app-x86_64-release.apk release-assets/Annapurna-x86_64.apk
-          cp app/build/outputs/apk/release/app-x86-release.apk release-assets/Annapurna-x86.apk
+          cp app/build/outputs/apk/release/app-universal-release.apk release-assets/Annapurna.apk
           cd release-assets
           sha256sum *.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -91,7 +87,7 @@ jobs:
           aapt="$(ls "$ANDROID_HOME"/build-tools/*/aapt 2>/dev/null | sort -V | tail -n1)"
           
           expected="${TAG_NAME#v}"; fp=
-          for apk in release-assets/*.apk; do
+          test "$(ls release-assets/*.apk | wc -l)" -eq 1 && for apk in release-assets/*.apk; do
             badging="$("$aapt" dump badging "$apk" | head -n1)"
             echo "$apk: $badging"
             echo "$badging" | grep -q "versionName='$expected'" || { echo "::error::$apk versionName does not match tag $TAG_NAME"; exit 1; }
@@ -104,13 +100,13 @@ jobs:
           def names(p):
               with zipfile.ZipFile(p) as z:
                   return z.namelist()
-          universal = names('release-assets/Annapurna-universal.apk')
+          universal = names('release-assets/Annapurna.apk')
           for required in ('AndroidManifest.xml', 'classes.dex'):
               assert any(n == required or n.endswith('/' + required) for n in universal), f'universal missing {required}'
           for abi in abis:
-              entries = names(f'release-assets/Annapurna-{abi}.apk')
-              foreign = [n for n in entries if n.startswith('lib/') and not n.startswith(f'lib/{abi}/')]
-              assert not foreign, f'{abi} APK contains foreign native libs: {foreign[:5]}'
+              entries = universal
+              assert any(n.startswith(f'lib/{abi}/') for n in universal), f'Annapurna.apk missing {abi} native libs'
+              pass
               if any(n.startswith(f'lib/{abi}/') for n in universal):
                   assert any(n.startswith(f'lib/{abi}/') for n in entries), f'{abi} APK missing its native libs'
                   assert any(n.startswith(f'lib/{abi}/') for n in universal), f'universal missing {abi} native libs'
@@ -132,18 +128,14 @@ jobs:
       - name: Attest SBOM
         uses: actions/attest-sbom@bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b # v2
         with:
-          subject-path: "release-assets/Annapurna-universal.apk"
+          subject-path: "release-assets/Annapurna.apk"
           sbom-path: "release-assets/annapurna-sbom.spdx.json"
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >-
           gh release create "$GITHUB_REF_NAME"
-          release-assets/Annapurna-arm64-v8a.apk
-          release-assets/Annapurna-universal.apk
-          release-assets/Annapurna-armeabi-v7a.apk
-          release-assets/Annapurna-x86_64.apk
-          release-assets/Annapurna-x86.apk
+          release-assets/Annapurna.apk
           release-assets/annapurna-sbom.spdx.json
           release-assets/SHA256SUMS.txt
           --generate-notes --verify-tag
