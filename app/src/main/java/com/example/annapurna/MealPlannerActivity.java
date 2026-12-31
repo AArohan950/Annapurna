@@ -341,7 +341,7 @@ public class MealPlannerActivity extends BaseActivity {
         diskExecutor.execute(() -> {
             db.runInTransaction(() -> {
                 for (MealPlanEntity plan : removedPlans) {
-                    db.mealPlanDao().deleteMealPlan(plan.getDayOfWeek(), plan.getMealType());
+                    db.mealPlanDao().deleteMealPlan(plan.getWeekStartDate(), plan.getDayOfWeek(), plan.getMealType());
                 }
             });
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
