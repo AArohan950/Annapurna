@@ -90,4 +90,4 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -A
           git commit -m 'fix(lint): resolve HardwareIds, unused resources and useless parent' -m 'Replace ANDROID_ID in the peer-transfer dialog with an app-scoped persisted UUID. Remove 6 unused strings from every locale (Hindi parity kept) and the unused ic_theme_mode drawable. Flatten the useless header parent in activity_main keeping the same padding and look. Drop the now-fixed GradleDependency entry from the lint baseline. Remove the temporary lint diagnostic workflow.'
-          git push origin HEAD:master
+          git push origin HEAD:refs/heads/fix/lint-hardwareids-unused-useless-parent
