@@ -1060,12 +1060,6 @@
     <string name="smart_no_match">কোনো উপকরণ চেনা যায়নি।</string>
     <string name="smart_unit_katori_hint">আপনার বাটির মাপ (ml বা g)</string>
     <string name="smart_unit_cup_hint">আপনার চায়ের কাপের মাপ (ml)</string>
-    <string name="source_filter_all">সব</string>
-    <string name="source_filter_youtube">YouTube</string>
-    <string name="source_filter_instagram">Instagram</string>
-    <string name="source_filter_web">ওয়েব</string>
-    <string name="source_filter_manual">ম্যানুয়াল</string>
-    <string name="empty_source_filtered_subtitle">আপনার বর্তমান ফিল্টারের সাথে মেলে এমন কোনো %1$s রেসিপি নেই। ফিল্টার মুছুন বা উৎস পরিবর্তন করুন।</string>
     <string name="a11y_filter_selected">নির্বাচিত</string>
     <string name="a11y_filter_not_selected">নির্বাচিত নয়</string>
 
