@@ -233,6 +233,7 @@
     <string name="toast_recipe_deleted">व्यंजन हटा दिया गया</string>
     <string name="toast_local_video_access_error">लोकल वीडियो फ़ाइल तक पहुँच नहीं हो सकी।</string>
     <string name="toast_local_video_load_error">लोकल वीडियो फ़ाइल लोड नहीं हो सकी</string>
+    <string name="share_video_link_label">வீடியோ / இணைப்பு</string>
     <string name="share_footer">अन्नपूर्णा ऐप के माध्यम से साझा किया गया</string>
     <string name="share_recipe_chooser">व्यंजन साझा करें</string>
     <string name="unit_toggle_original">इकाई: मूल</string>
@@ -1096,6 +1097,11 @@
     <string name="smart_lab_chapters_title">அத்தியாயத்திற்கு செல்லவும்</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
+    <string name="action_clear_day">நாளை அழி</string>
+    <string name="dialog_clear_day_message">%1$s நாளுக்குத் திட்டமிட்ட அனைத்து உணவுகளையும் நீக்கவா?</string>
+    <string name="toast_day_cleared">%1$s நாளின் அனைத்து உணவுகளும் நீக்கப்பட்டன</string>
+    <string name="toast_no_meals_planned_day">%1$s நாளுக்கு உணவு எதுவும் திட்டமிடப்படவில்லை</string>
+    <string name="desc_day_options">நாள் விருப்பங்கள்</string>
 
     <string name="receipt_scan_btn_short">பில் ஸ்கேன்</string>
     <string name="receipt_scan_paste_btn">ஒட்டு</string>

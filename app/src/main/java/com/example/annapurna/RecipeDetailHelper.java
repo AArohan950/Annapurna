@@ -143,8 +143,8 @@ public final class RecipeDetailHelper {
 
     /**
      * Field-by-field copy for the duplicate action. The copy is a new row:
-     * no id, not a favourite, playback position reset, and label assignments
-     * are not carried over, matching the previous inline copy exactly.
+     * no id, not a favourite, playback position reset. Label assignments live
+     * in another table; {@link RecipeRepository#insertDuplicate} copies them.
      */
     public static RecipeEntity duplicateOf(RecipeEntity source, String copyName) {
         if (source == null) {
@@ -200,6 +200,7 @@ public final class RecipeDetailHelper {
     /** Already-localised labels for {@link #buildPlainTextShare}. */
     public static final class ShareLabels {
         public final String chefLabel;
+        public final String videoLinkLabel;
         public final String ingredientsHeader;
         public final String instructionsLabel;
         /** Formatted occasion line, or null when the recipe has no occasion. */
@@ -208,10 +209,11 @@ public final class RecipeDetailHelper {
         public final String notesLabel;
         public final String footer;
 
-        public ShareLabels(String chefLabel, String ingredientsHeader, String instructionsLabel,
-                           String occasionLabel, String secretTipLabel, String notesLabel,
-                           String footer) {
+        public ShareLabels(String chefLabel, String videoLinkLabel, String ingredientsHeader,
+                           String instructionsLabel, String occasionLabel, String secretTipLabel,
+                           String notesLabel, String footer) {
             this.chefLabel = chefLabel;
+            this.videoLinkLabel = videoLinkLabel;
             this.ingredientsHeader = ingredientsHeader;
             this.instructionsLabel = instructionsLabel;
             this.occasionLabel = occasionLabel;
@@ -232,7 +234,7 @@ public final class RecipeDetailHelper {
         String sourceUrl = includeSourceLink
                 ? getShareableSourceUrl(recipe.getVideoPath()) : null;
         if (sourceUrl != null) {
-            shareText.append("Video / Link: ").append(sourceUrl).append("\n\n");
+            shareText.append(labels.videoLinkLabel).append(": ").append(sourceUrl).append("\n\n");
         }
         if (scaledIngredients != null && !scaledIngredients.isEmpty()) {
             shareText.append("*").append(labels.ingredientsHeader).append(":*\n");

@@ -233,6 +233,7 @@
     <string name="toast_recipe_deleted">व्यंजन हटा दिया गया</string>
     <string name="toast_local_video_access_error">लोकल वीडियो फ़ाइल तक पहुँच नहीं हो सकी।</string>
     <string name="toast_local_video_load_error">लोकल वीडियो फ़ाइल लोड नहीं हो सकी</string>
+    <string name="share_video_link_label">ভিডিও / লিঙ্ক</string>
     <string name="share_footer">अन्नपूर्णा ऐप के माध्यम से साझा किया गया</string>
     <string name="share_recipe_chooser">व्यंजन साझा करें</string>
     <string name="unit_toggle_original">इकाई: मूल</string>
@@ -1097,6 +1098,11 @@
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
 
+    <string name="dialog_clear_day_message">%1$s-এর পরিকল্পিত সব খাবার সরাবেন?</string>
+    <string name="toast_day_cleared">%1$s-এর সব খাবার সরানো হয়েছে</string>
+    <string name="toast_no_meals_planned_day">%1$s-এর জন্য কোনো খাবার পরিকল্পনা করা নেই</string>
+    <string name="desc_day_options">দিনের বিকল্প</string>
+
     <string name="receipt_scan_btn_short">বিল স্ক্যান</string>
     <string name="receipt_scan_paste_btn">পেস্ট</string>
     <string name="receipt_scan_reparse_btn">টেক্সট আবার পড়ুন</string>
@@ -1219,8 +1225,10 @@
     <string name="kitchen_tools_leftover_curd">বেশি দই</string>
     <string name="kitchen_tools_leftover_banana">পাকা কলা</string>
     <string name="kitchen_tools_leftover_whey">টক দুধ / ছানার জল</string>
+    
     <string name="kitchen_tools_leftover_sabzi">বেঁচে যাওয়া সবজি</string>
     <string name="action_add_recipes">রেসিপি যোগ করুন</string>
     <string name="empty_label_title">এখানে এখনও কোনো রেসিপি নেই</string>
     <string name="empty_label_subtitle">রেসিপি এখানে দেখতে সেগুলো এই লেবেলে যোগ করুন।</string>
+    <string name="action_clear_day">দিন খালি করুন</string>
 </resources>
