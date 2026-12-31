@@ -2,6 +2,7 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
+    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21"
     jacoco
 }
 
@@ -89,6 +90,7 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+        compose = true
     }
 
     sourceSets {
@@ -197,6 +199,15 @@ dependencies {
     // Media3 ExoPlayer for video streaming and local video playback
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
+
+    // Jetpack Compose M3
+    val composeBom = platform(libs.compose.bom)
+    implementation(composeBom)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
+    implementation(libs.lifecycle.runtime.compose)
 
     // Optional on-device ML Kit translation and receipt OCR.
     // Excluded automatically when building with -Pfoss=true for F-Droid and IzzyOnDroid.
