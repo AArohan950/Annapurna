@@ -76,7 +76,7 @@ jobs:
           mkdir -p release-assets
           cp app/build/outputs/apk/release/app-universal-release.apk release-assets/Annapurna.apk
           cd release-assets
-          sha256sum *.apk > SHA256SUMS.txt
+          sha256sum -- *.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
       - name: Verify release artifacts (version, ABI, universal contents)
         env:
@@ -84,14 +84,14 @@ jobs:
         run: |
           set -euo pipefail
           if [ -f scripts/verify_release_artifacts.py ]; then python3 scripts/verify_release_artifacts.py || echo "::warning::verify_release_artifacts.py reported issues"; else echo "Skipping absent scripts/verify_release_artifacts.py"; fi
-          aapt="$(ls "$ANDROID_HOME"/build-tools/*/aapt 2>/dev/null | sort -V | tail -n1)"
+          aapt="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name aapt -type f 2>/dev/null | sort -V | tail -n1)"
           
           expected="${TAG_NAME#v}"; fp=
-          test "$(ls release-assets/*.apk | wc -l)" -eq 1 && for apk in release-assets/*.apk; do
+          test "$(find release-assets -maxdepth 1 -name '*.apk' | wc -l)" -eq 1 && for apk in release-assets/*.apk; do
             badging="$("$aapt" dump badging "$apk" | head -n1)"
             echo "$apk: $badging"
-            echo "$badging" | grep -q "versionName='$expected'" || { echo "::error::$apk versionName does not match tag $TAG_NAME"; exit 1; }
-              echo "$badging" | grep -q "name='io.github.shashanks1011.annapurna'" || exit 1
+            grep -q "versionName='$expected'" <<<"$badging" || { echo "::error::$apk versionName does not match tag $TAG_NAME"; exit 1; }
+              grep -q "name='io.github.shashanks1011.annapurna'" <<<"$badging" || exit 1
                       c=$("${aapt%/*}/apksigner" verify --print-certs "$apk" | grep -i SHA-256); echo "$c"; [ -z "$fp" ] && fp="$c"; [ "$fp" = "$c" ] || exit 1
           done
           python3 - <<'PY'
@@ -122,7 +122,7 @@ jobs:
           upload-artifact: false
           upload-release-assets: false
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: "release-assets/*.apk"
       - name: Attest SBOM
