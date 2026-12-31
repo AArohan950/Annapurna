@@ -3,9 +3,7 @@
 
 package com.example.annapurna;
 
-import android.Manifest;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -18,7 +16,6 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 
 import com.example.annapurna.databinding.ActivitySettingsBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -44,6 +41,7 @@ public class SettingsActivity extends BaseActivity {
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                NotificationPermissionHelper.onPermissionResult(this, Boolean.TRUE.equals(granted));
                 // Optional: the launch-time reminder dialog still works if denied.
             });
 
@@ -59,7 +57,9 @@ public class SettingsActivity extends BaseActivity {
 
     private final ActivityResultLauncher<String> pantryExpiryPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
-                if (Boolean.TRUE.equals(isGranted)) {
+                boolean granted = Boolean.TRUE.equals(isGranted);
+                NotificationPermissionHelper.onPermissionResult(this, granted);
+                if (granted) {
                     diskExecutor.execute(
                             () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
                 }
@@ -99,17 +99,21 @@ public class SettingsActivity extends BaseActivity {
                 ThemeHelper.setTranslateImportsEnabled(this, isChecked)
         );
 
+        binding.switchIncludeSourceLink.setChecked(
+                ThemeHelper.isIncludeSourceLinkInTextShareEnabled(this));
+        binding.switchIncludeSourceLink.setOnCheckedChangeListener((btn, isChecked) ->
+                ThemeHelper.setIncludeSourceLinkInTextShareEnabled(this, isChecked));
+
+
         binding.switchPantryExpiryNotifications.setChecked(
                 ThemeHelper.isPantryExpiryNotificationsEnabled(this));
         binding.switchPantryExpiryNotifications.setOnCheckedChangeListener((btn, isChecked) -> {
             ThemeHelper.setPantryExpiryNotificationsEnabled(this, isChecked);
             if (isChecked) {
                 PantryExpiryNotifier.schedulePeriodicCheck(this);
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                        && ContextCompat.checkSelfPermission(
-                                this, Manifest.permission.POST_NOTIFICATIONS)
-                        != PackageManager.PERMISSION_GRANTED) {
-                    requestNotificationPermissionWithRationale(pantryExpiryPermissionLauncher);
+                if (!NotificationPermissionHelper.isPermissionGranted(this)) {
+                    NotificationPermissionHelper.requestIfNeeded(
+                            this, pantryExpiryPermissionLauncher);
                 } else {
                     diskExecutor.execute(
                             () -> PantryExpiryNotifier.checkAndNotify(getApplicationContext()));
@@ -543,26 +547,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
-            requestNotificationPermissionWithRationale(notificationPermissionLauncher);
-        }
-    }
-
-    private void requestNotificationPermissionWithRationale(ActivityResultLauncher<String> launcher) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return;
-        if (shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-            new MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.dialog_notification_rationale_title)
-                    .setMessage(R.string.dialog_notification_rationale_message)
-                    .setPositiveButton(R.string.action_allow,
-                            (dialog, which) -> launcher.launch(Manifest.permission.POST_NOTIFICATIONS))
-                    .setNegativeButton(R.string.action_not_now, null)
-                    .show();
-        } else {
-            launcher.launch(Manifest.permission.POST_NOTIFICATIONS);
-        }
+        NotificationPermissionHelper.requestIfNeeded(this, notificationPermissionLauncher);
     }
 
     private void showExportFormatDialog() {
@@ -595,7 +580,12 @@ public class SettingsActivity extends BaseActivity {
             bundle.recipes.addAll(db.recipeDao().getAllRecipesList());
             bundle.mealPlans.addAll(db.mealPlanDao().getAllMealPlansList());
             bundle.groceryItems.addAll(db.groceryDao().getAllGroceryItemsList());
-            bundle.pantryItems.addAll(db.pantryDao().getAllPantryItemsList());
+            PantryStockAlerts stockAlerts = new PantryStockAlerts(this);
+            for (PantryItemEntity item : db.pantryDao().getAllPantryItemsList()) {
+                bundle.pantryItems.add(item);
+                String limit = stockAlerts.threshold(item.getId());
+                if (!limit.isEmpty()) bundle.stockThresholds.put(item, limit);
+            }
             bundle.labels.addAll(db.recipeLabelDao().getAllLabelsList());
             Map<Integer, String> labelNamesById = new HashMap<>();
             for (RecipeLabelEntity label : bundle.labels) labelNamesById.put(label.getId(), label.getName());
@@ -629,10 +619,9 @@ public class SettingsActivity extends BaseActivity {
     private void importBackup(Uri uri) {
         diskExecutor.execute(() -> {
             BackupHelper.BackupBundle bundle = BackupHelper.importFullBackup(getApplicationContext(), uri);
-            if (bundle.recipes.isEmpty() && bundle.mealPlans.isEmpty()
-                    && bundle.groceryItems.isEmpty() && bundle.pantryItems.isEmpty()
-                    && bundle.labels.isEmpty()) {
-                MediaStorageCleanupUtil.cleanupOrphanedLocalMedia(getApplicationContext());
+            // The ZIP reader rolls back its own files. Never sweep existing
+            // media or start database writes when decoding fails.
+            if (bundle.isEmpty()) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
                         new MaterialAlertDialogBuilder(this)
@@ -692,7 +681,8 @@ public class SettingsActivity extends BaseActivity {
 
             // Restore meal plans (remapping recipeId by name when present)
             for (MealPlanEntity plan : bundle.mealPlans) {
-                MealPlanEntity existingSlot = db.mealPlanDao().getMealPlan(plan.getDayOfWeek(), plan.getMealType());
+                MealPlanEntity existingSlot = db.mealPlanDao().getMealPlan(
+                        plan.getWeekStartDate(), plan.getDayOfWeek(), plan.getMealType());
                 if (existingSlot == null) {
                     String nameKey = plan.getRecipeName() != null ? plan.getRecipeName().trim().toLowerCase(Locale.ROOT) : "";
                     Integer mappedId = recipeIdsByName.get(nameKey);
@@ -721,15 +711,27 @@ public class SettingsActivity extends BaseActivity {
 
             // Restore pantry items (avoid duplicates)
             Set<String> existingPantry = new HashSet<>();
+            Set<Integer> liveIds = new HashSet<>();
+            List<PantryItemEntity> insertedPantry = new ArrayList<>();
             for (PantryItemEntity p : db.pantryDao().getAllPantryItemsList()) {
+                liveIds.add(p.getId());
                 if (p.getName() != null) existingPantry.add(p.getName().trim().toLowerCase(Locale.ROOT));
             }
             for (PantryItemEntity p : bundle.pantryItems) {
                 String key = p.getName() != null ? p.getName().trim().toLowerCase(Locale.ROOT) : "";
                 if (!key.isEmpty() && existingPantry.add(key)) {
-                    db.pantryDao().insertPantryItem(p);
+                    p.setId((int) db.pantryDao().insertPantryItem(p));
+                    liveIds.add(p.getId());
+                    insertedPantry.add(p);
                 }
             }
+            runOnUiThread(() -> {
+                PantryStockAlerts alerts = new PantryStockAlerts(getApplicationContext());
+                alerts.removeOrphans(liveIds);
+                for (PantryItemEntity item : insertedPantry) {
+                    alerts.restore(item, bundle.stockThresholds.get(item));
+                }
+            });
 
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
 

@@ -70,9 +70,11 @@ public class MainActivity extends BaseActivity {
     private List<RecipeLabelEntity> allLabels = new ArrayList<>();
     private List<RecipeLabelCrossRef> labelCrossRefs = new ArrayList<>();
     private final java.util.Set<Integer> readyFromPantryIds = new java.util.HashSet<>();
+    private boolean pantryAlmostReadyMode = false;
     private int currentSortMode = SORT_NEWEST;
     private int selectedRecipeId = -1;
     private boolean twoPane;
+    private boolean checkedCookingSession;
     private boolean suppressCategoryAnnouncement;
     private boolean suppressFilterUpdates;
 
@@ -210,6 +212,7 @@ public class MainActivity extends BaseActivity {
         recipeViewModel = new ViewModelProvider(this).get(RecipeViewModel.class);
         recipeViewModel.getAllRecipes().observe(this, recipes -> {
             fullRecipeList = recipes != null ? recipes : new ArrayList<>();
+            if (recipes != null) offerCookingSession();
             updateCategoryChipCounts();
             rebuildLabelChips();
             filterRecipes(binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "");
@@ -361,9 +364,9 @@ public class MainActivity extends BaseActivity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_K
-                && (event.hasModifiers(KeyEvent.META_CTRL_ON)
-                || event.hasModifiers(KeyEvent.META_META_ON))) {
+        if (event != null
+                && (keyCode == KeyEvent.KEYCODE_K || keyCode == KeyEvent.KEYCODE_F)
+                && (event.isCtrlPressed() || event.isMetaPressed())) {
             focusSearch();
             return true;
         }
@@ -406,7 +409,7 @@ public class MainActivity extends BaseActivity {
         RecipeEntity recipe = RecipeFilterHelper.findRecipeById(fullRecipeList, deletedId);
         if (recipe == null)
             return;
-        recipeViewModel.deleteRecipeWithMealPlanSnapshot(recipe, affectedMealPlans -> {
+        recipeViewModel.deleteRecipeWithSnapshot(recipe, snapshot -> {
             if (isFinishing() || isDestroyed()) {
                 recipeViewModel.cleanupOrphanedMedia();
                 return;
@@ -417,7 +420,7 @@ public class MainActivity extends BaseActivity {
                     Snackbar.LENGTH_LONG)
                     .setAnchorView(binding.fabAddRecipe)
                     .setAction(R.string.action_undo,
-                            v -> recipeViewModel.restoreRecipeWithMealPlans(recipe, affectedMealPlans))
+                            v -> recipeViewModel.restoreDeletedRecipe(snapshot))
                     .addCallback(new Snackbar.Callback() {
                         @Override
                         public void onDismissed(Snackbar transientBottomBar, int event) {
@@ -477,6 +480,36 @@ public class MainActivity extends BaseActivity {
         } else {
             launchRecipeDetail(recipe.getId());
         }
+    }
+
+    private void offerCookingSession() {
+        if (checkedCookingSession || isFinishing() || isDestroyed()) return;
+        checkedCookingSession = true;
+        CookingSessionStore.Session session = CookingSessionStore.load(this);
+        if (session == null) return;
+        for (RecipeEntity recipe : fullRecipeList) {
+            if (!session.matches(recipe)) continue;
+            String message = getString(R.string.resume_cooking_message, recipe.getName(), session.step + 1);
+            if (session.timer.isFinished()) {
+                message += "\n\n" + getString(R.string.timer_finished_title);
+            }
+            new MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.resume_cooking_title)
+                    .setMessage(message)
+                    .setPositiveButton(R.string.action_resume_cooking, (dialog, which) -> {
+                        Intent intent = new Intent(this, RecipeDetailActivity.class);
+                        intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, session.recipeId);
+                        intent.putExtra(RecipeDetailActivity.EXTRA_COOKING_SESSION, session.id);
+                        recipeDetailLauncher.launch(intent);
+                    })
+                    .setNegativeButton(R.string.action_discard,
+                            (dialog, which) -> CookingSessionStore.clear(this, session.id))
+                    .setCancelable(false)
+                    .show();
+            return;
+        }
+        // A deleted or replaced Room row must not reopen unrelated instructions.
+        CookingSessionStore.clear(this, session.id);
     }
 
     private void launchRecipeDetail(int recipeId) {
@@ -880,20 +913,41 @@ public class MainActivity extends BaseActivity {
         updateCategoryChipLabel(binding.chipSideDish, RecipeFilterHelper.CATEGORY_SIDE_DISH, R.string.cat_side_dish);
         updateCategoryChipLabel(binding.chipHighProtein, RecipeFilterHelper.CATEGORY_HIGH_PROTEIN, R.string.cat_high_protein);
         updateCategoryChipLabel(binding.chipUnder400, RecipeFilterHelper.CATEGORY_UNDER_400, R.string.cat_under_400);
+        String pantryLabel = getString(pantryAlmostReadyMode
+                ? R.string.pantry_pro_almost_ready_label
+                : R.string.cat_ready_pantry);
         binding.chipReadyPantry.setText(getString(R.string.cat_with_count,
-                getString(R.string.cat_ready_pantry), readyFromPantryIds.size()));
+                pantryLabel, readyFromPantryIds.size()));
+        binding.chipReadyPantry.setOnLongClickListener(v -> {
+            pantryAlmostReadyMode = !pantryAlmostReadyMode;
+            Toast.makeText(this, pantryAlmostReadyMode
+                    ? R.string.pantry_pro_home_mode_almost
+                    : R.string.pantry_pro_home_mode_ready, Toast.LENGTH_SHORT).show();
+            refreshReadyFromPantryIds();
+            binding.scrollCategoryChips.post(
+                    () -> binding.scrollCategoryChips.smoothScrollTo(
+                            binding.chipReadyPantry.getRight(), 0));
+            return true;
+        });
+        if (RecipeFilterHelper.CATEGORY_READY_PANTRY.equals(selectedCategory)) {
+            binding.scrollCategoryChips.post(
+                    () -> binding.scrollCategoryChips.smoothScrollTo(
+                            binding.chipReadyPantry.getRight(), 0));
+        }
     }
 
     private void refreshReadyFromPantryIds() {
         if (!(getApplication() instanceof AnnapurnaApp)) return;
+        final boolean almostReady = pantryAlmostReadyMode;
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             List<PantryItemEntity> pantry = AppDatabase.getInstance(getApplicationContext())
                     .pantryDao().getAvailablePantryItemsList();
-            List<PantryRecipeMatcherUtil.RecipeMatch> matches =
-                    PantryRecipeMatcherUtil.matchRecipes(fullRecipeList, pantry);
+            PantryMatchIntelligenceUtil.MatchOptions opts = new PantryMatchIntelligenceUtil.MatchOptions();
+            List<PantryMatchIntelligenceUtil.RichRecipeMatch> matches =
+                    PantryMatchIntelligenceUtil.matchAdvanced(fullRecipeList, pantry, null, opts);
             java.util.Set<Integer> ready = new java.util.HashSet<>();
-            for (PantryRecipeMatcherUtil.RecipeMatch m : matches) {
-                if (m.isReadyToCook()) {
+            for (PantryMatchIntelligenceUtil.RichRecipeMatch m : matches) {
+                if (m.isReadyToCook() || (almostReady && m.missingIngredients.size() <= 1)) {
                     ready.add(m.recipe.getId());
                 }
             }
@@ -929,7 +983,7 @@ public class MainActivity extends BaseActivity {
     private void checkBackupReminderOnLaunch() {
         long now = System.currentTimeMillis();
         BackupReminderHelper.ensureBaseline(this, now);
-        if (BackupReminderHelper.shouldShowNow(this, now)) {
+        if (BackupReminderHelper.shouldShowNow(this, now) && CookingSessionStore.load(this) == null) {
             BackupReminderHelper.markShown(this, now);
             BackupReminderReceiver.schedule(this);
             new MaterialAlertDialogBuilder(this)
@@ -1018,7 +1072,9 @@ public class MainActivity extends BaseActivity {
             binding.btnEmptyAddRecipe.setVisibility(hasAnyRecipes ? View.GONE : View.VISIBLE);
             binding.btnClearFilters.setVisibility(hasAnyRecipes ? View.VISIBLE : View.GONE);
 
-            boolean emptyLabel = hasAnyRecipes && isSelectedLabelEmpty();
+           boolean emptyLabel = hasAnyRecipes && isSelectedLabelEmpty()
+                && currentSearchQuery().trim().isEmpty()
+                && RecipeFilterHelper.CATEGORY_ALL.equals(selectedCategory);
             binding.btnEmptyAddRecipe.setText(emptyLabel
                     ? R.string.action_add_recipes : R.string.action_add_first_recipe);
             if (emptyLabel) {

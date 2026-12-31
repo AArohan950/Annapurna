@@ -3,6 +3,8 @@
 
 package com.example.annapurna;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -35,6 +37,27 @@ public final class RecipeDetailHelper {
 
     public static boolean hasText(String value) {
         return value != null && !value.trim().isEmpty();
+    }
+
+    /** Returns a shareable external HTTP(S) URL, never a local media URI or path. */
+    private static String getShareableSourceUrl(String rawUrl) {
+        if (!hasText(rawUrl)) {
+            return null;
+        }
+
+        String candidate = rawUrl.trim();
+        try {
+            URI uri = new URI(candidate);
+            String scheme = uri.getScheme();
+            if (uri.getHost() == null || uri.getHost().trim().isEmpty()
+                    || (!"http".equalsIgnoreCase(scheme)
+                    && !"https".equalsIgnoreCase(scheme))) {
+                return null;
+            }
+            return candidate;
+        } catch (URISyntaxException e) {
+            return null;
+        }
     }
 
     public static int clampServingCount(int servingCount) {
@@ -186,13 +209,16 @@ public final class RecipeDetailHelper {
 
     /** Plain-text share body; scaled ingredient lines are supplied by the caller. */
     public static String buildPlainTextShare(
-            RecipeEntity recipe, ShareLabels labels, List<String> scaledIngredients) {
+            RecipeEntity recipe, ShareLabels labels, List<String> scaledIngredients,
+            boolean includeSourceLink) {
         StringBuilder shareText = new StringBuilder();
         shareText.append("*").append(recipe.getName()).append("*\n");
         shareText.append(labels.chefLabel).append("\n\n");
 
-        if (recipe.getVideoPath() != null && !recipe.getVideoPath().isEmpty()) {
-            shareText.append("Video / Link: ").append(recipe.getVideoPath()).append("\n\n");
+        String sourceUrl = includeSourceLink
+                ? getShareableSourceUrl(recipe.getVideoPath()) : null;
+        if (sourceUrl != null) {
+            shareText.append("Video / Link: ").append(sourceUrl).append("\n\n");
         }
         if (scaledIngredients != null && !scaledIngredients.isEmpty()) {
             shareText.append("*").append(labels.ingredientsHeader).append(":*\n");
@@ -353,4 +379,20 @@ public final class RecipeDetailHelper {
         int adjusted = Math.round(baseTotal * (float) Math.sqrt(ratio));
         return Math.max(5, adjusted);
     }
+
+    /** Average adult reading speed assumed for recipe instructions. */
+    private static final int WORDS_PER_MINUTE = 200;
+
+    /**
+     * Estimates how long the instructions take to read, in seconds,
+     * rounded up. Returns 0 for null or blank text.
+     */
+    public static int calculateEstimatedReadingTimeSeconds(String instructions) {
+        if (!hasText(instructions)) {
+            return 0;
+        }
+        int wordCount = instructions.trim().split("\\s+").length;
+        return (int) Math.ceil(wordCount * 60.0 / WORDS_PER_MINUTE);
+    }
+
 }

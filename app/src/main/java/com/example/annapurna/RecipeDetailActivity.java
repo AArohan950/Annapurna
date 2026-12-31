@@ -3,12 +3,10 @@
 
 package com.example.annapurna;
 
-import android.Manifest;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.graphics.Paint;
 import android.net.Uri;
 import android.os.Build;
@@ -29,13 +27,13 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.annapurna.databinding.ActivityRecipeDetailBinding;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
@@ -49,11 +47,13 @@ import java.util.Set;
 public class RecipeDetailActivity extends BaseActivity {
 
     public static final String EXTRA_RECIPE_ID = "RECIPE_ID";
+    public static final String EXTRA_INITIAL_SERVINGS = "INITIAL_SERVINGS";
     public static final int RESULT_RECIPE_DELETED = 2001;
     private static final String TAG = "RecipeDetail";
 
     // Saved-instance state for the cooking session, so activity recreation
     // (theme/language change, process death) resumes where the user left off.
+    static final String EXTRA_COOKING_SESSION = "cooking_session";
     private static final String STATE_COOKING_MODE_OPEN = "state_cooking_mode_open";
     private static final String STATE_KEEP_SCREEN_ON = "state_keep_screen_on";
     private static final String STATE_STEP_INDEX = "state_step_index";
@@ -89,11 +89,14 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private int servingCount = RecipeScalerUtil.DEFAULT_BASE_SERVINGS;
     private int lastBaseServings = -1;
+    private int pendingInitialServings = -1;
     private boolean useMetricUnits = false;
     private boolean askedNotificationPermissionThisSession = false;
     private int detectedStepTimerMinutes = 0;
     private boolean pendingCookingModeOpen = false;
     private boolean pendingKeepScreenOn = true;
+    private String sessionId;
+    private String pendingSessionId;
 
     private CookingTimerController timerController;
     private RecipeMediaController mediaController;
@@ -126,6 +129,8 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
+                NotificationPermissionHelper.onPermissionResult(
+                        this, Boolean.TRUE.equals(isGranted));
                 // Notification permission is optional; foreground chimes and in-app dialog still work if denied.
             });
 
@@ -155,6 +160,9 @@ public class RecipeDetailActivity extends BaseActivity {
             recipeId = getIntent().getIntExtra(EXTRA_RECIPE_ID, -1);
             if (recipeId == -1) {
                 recipeId = getIntent().getIntExtra(EXTRA_RECIPE_ID_LEGACY, -1);
+            }
+            if (savedInstanceState == null) {
+                pendingInitialServings = getIntent().getIntExtra(EXTRA_INITIAL_SERVINGS, -1);
             }
         }
 
@@ -186,6 +194,11 @@ public class RecipeDetailActivity extends BaseActivity {
                     @Override
                     public void onRequestNotificationPermissionIfNeeded() {
                         requestNotificationPermissionIfNeeded();
+                    }
+
+                    @Override
+                    public void onTimerChanged() {
+                        saveCookingProgress();
                     }
 
                     @Override
@@ -229,6 +242,8 @@ public class RecipeDetailActivity extends BaseActivity {
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
+        outState.putString(EXTRA_COOKING_SESSION, sessionId != null ? sessionId : pendingSessionId);
+        outState.putInt(EXTRA_RECIPE_ID, recipeId);
         outState.putBoolean(STATE_COOKING_MODE_OPEN,
                 binding != null
                         && binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE);
@@ -252,10 +267,17 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private void restoreSessionFields(Bundle savedInstanceState) {
         if (savedInstanceState == null) {
+            pendingSessionId = getIntent().getStringExtra(EXTRA_COOKING_SESSION);
             return;
         }
+        recipeId = savedInstanceState.getInt(EXTRA_RECIPE_ID, recipeId);
+        pendingSessionId = savedInstanceState.getString(EXTRA_COOKING_SESSION);
         pendingCookingModeOpen = savedInstanceState.getBoolean(STATE_COOKING_MODE_OPEN, false);
         pendingKeepScreenOn = savedInstanceState.getBoolean(STATE_KEEP_SCREEN_ON, true);
+        // Never let a stale Bundle recreate a discarded session or reset a deadline.
+        askedNotificationPermissionThisSession = savedInstanceState.getBoolean(
+                STATE_ASKED_NOTIFICATION_PERMISSION, false);
+        if (pendingSessionId != null) return;
         currentStepIndex = Math.max(0, savedInstanceState.getInt(STATE_STEP_INDEX, 0));
         servingCount = RecipeDetailHelper.clampServingCount(savedInstanceState.getInt(
                 STATE_SERVING_COUNT, RecipeScalerUtil.DEFAULT_BASE_SERVINGS));
@@ -263,15 +285,11 @@ public class RecipeDetailActivity extends BaseActivity {
         // the restored serving count with the recipe's default on first load.
         lastBaseServings = savedInstanceState.getInt(STATE_LAST_BASE_SERVINGS, -1);
         useMetricUnits = savedInstanceState.getBoolean(STATE_USE_METRIC_UNITS, false);
-        askedNotificationPermissionThisSession = savedInstanceState.getBoolean(
-                STATE_ASKED_NOTIFICATION_PERMISSION, false);
     }
 
     private void applyRestoredSessionState(Bundle savedInstanceState) {
         updateUnitToggleLabel();
-        if (savedInstanceState == null) {
-            return;
-        }
+        if (savedInstanceState == null || pendingSessionId != null) return;
         if (timerController != null && savedInstanceState.containsKey(STATE_TIMER_RUNNING)) {
             // Restores mode/running state against the original timer anchor;
             // the pending background alert is left exactly as scheduled.
@@ -288,13 +306,11 @@ public class RecipeDetailActivity extends BaseActivity {
     }
 
     private void requestNotificationPermissionIfNeeded() {
-        if (askedNotificationPermissionThisSession || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        if (askedNotificationPermissionThisSession) {
             return;
         }
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED) {
+        if (NotificationPermissionHelper.requestIfNeeded(this, notificationPermissionLauncher)) {
             askedNotificationPermissionThisSession = true;
-            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
         }
     }
 
@@ -557,6 +573,7 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.cookingMode.switchCookingKeepScreenOn.setOnCheckedChangeListener((btn, isChecked) -> {
             if (binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE) {
                 updateCookingMode(isChecked);
+                saveCookingProgress();
             }
         });
         binding.cookingMode.btnCookingPrev.setOnClickListener(v -> {
@@ -612,6 +629,31 @@ public class RecipeDetailActivity extends BaseActivity {
     private void openCookingMode() {
         renderCookingOverlayStep();
         showCookingOverlay(true);
+        writeCookingSession();
+    }
+
+    private void saveCookingProgress() {
+        if (sessionId != null) writeCookingSession();
+    }
+
+    private void writeCookingSession() {
+        if (currentRecipe == null || isFinishing() || isDestroyed()) return;
+        sessionId = CookingSessionStore.save(this, sessionId, currentRecipe, currentStepIndex,
+                servingCount, useMetricUnits, binding.cookingMode.switchCookingKeepScreenOn.isChecked(),
+                KitchenFeatureHelpers.loadCheckedIngredients(this, recipeId),
+                timerController.state(), CookingSessionStore.Time.now(this));
+    }
+
+    private void resumeCooking(CookingSessionStore.Session session) {
+        sessionId = session.id;
+        currentStepIndex = session.step;
+        servingCount = session.servings;
+        lastBaseServings = currentRecipe.getServings();
+        useMetricUnits = session.metric;
+        updateUnitToggleLabel();
+        KitchenFeatureHelpers.saveCheckedIngredients(this, recipeId, session.checked);
+        timerController.restoreSession(session.timer);
+        showCookingOverlay(session.keepScreenOn);
     }
 
     private void showCookingOverlay(boolean keepScreenOn) {
@@ -628,8 +670,11 @@ public class RecipeDetailActivity extends BaseActivity {
     }
 
     private void closeCookingMode() {
+        CookingSessionStore.clearPreservingTimer(this, sessionId);
+        sessionId = null;
         unregisterProximitySensor();
         binding.cookingMode.layoutCookingOverlay.setVisibility(View.GONE);
+        if (currentRecipe != null) populateIngredientsChecklist(currentRecipe.getIngredients());
         binding.topBar.setVisibility(View.VISIBLE);
         binding.scrollDetailContent.setVisibility(View.VISIBLE);
         binding.layoutStickyActionBar.setVisibility(View.VISIBLE);
@@ -714,8 +759,10 @@ public class RecipeDetailActivity extends BaseActivity {
         listLayout.setOrientation(LinearLayout.VERTICAL);
 
         List<String> lines = RecipeScalerUtil.parseIngredientLines(currentRecipe.getIngredients());
+        Set<Integer> checks = KitchenFeatureHelpers.loadCheckedIngredients(this, recipeId);
         int mainColor = ThemeHelper.resolveColorAttr(this, R.attr.kitchenTextMain);
         int secondaryColor = ThemeHelper.resolveColorAttr(this, R.attr.kitchenTextSecondary);
+        Runnable updateProgress = () -> updateIngredientProgress(lines, checks);
         if (lines.isEmpty()) {
             TextView empty = new TextView(this);
             empty.setText(R.string.cooking_ingredients_empty);
@@ -724,7 +771,12 @@ public class RecipeDetailActivity extends BaseActivity {
             listLayout.addView(empty);
         } else {
             int baseServings = getBaseServings();
-            for (String line : lines) {
+            for (int i = 0; i < lines.size(); i++) {
+                String line = lines.get(i);
+                if (UiPolishHelper.isIngredientGroupHeading(line)) {
+                    addIngredientGroupHeader(listLayout, line, i, density);
+                    continue;
+                }
                 String scaled = RecipeScalerUtil.scaleAndConvertIngredientLine(
                         line, baseServings, servingCount, useMetricUnits);
                 CheckBox cb = new CheckBox(this);
@@ -733,16 +785,11 @@ public class RecipeDetailActivity extends BaseActivity {
                 cb.setTextColor(mainColor);
                 cb.setPadding(8, 12, 8, 12);
                 cb.setMinHeight((int) (48 * density));
-                cb.setOnCheckedChangeListener((btn, isChecked) -> {
-                    if (isChecked) {
-                        cb.setPaintFlags(cb.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-                    } else {
-                        cb.setPaintFlags(cb.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
-                    }
-                });
+                bindIngredientCheck(cb, checks, i, updateProgress);
                 listLayout.addView(cb);
             }
         }
+        updateProgress.run();
 
         scrollView.addView(listLayout);
         container.addView(scrollView);
@@ -988,6 +1035,7 @@ public class RecipeDetailActivity extends BaseActivity {
                     binding.txtTtsStepIndicator.getText(),
                     instructionSteps.get(currentStepIndex)));
         }
+        saveCookingProgress();
     }
 
     private void speakStepAt(int index) {
@@ -1187,7 +1235,8 @@ public class RecipeDetailActivity extends BaseActivity {
         final String rName = currentRecipe.getName();
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             AppDatabase database = AppDatabase.getInstance(getApplicationContext());
-            MealPlanEntity plan = new MealPlanEntity(day, mealType, rId, rName);
+            MealPlanEntity plan = new MealPlanEntity(
+                    MealPlanWeekUtil.getCurrentWeekStartDate(), day, mealType, rId, rName);
             database.mealPlanDao().insertOrUpdateMealPlan(plan);
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {
@@ -1231,15 +1280,37 @@ public class RecipeDetailActivity extends BaseActivity {
         }
         observedRecipeLiveData = recipeViewModel.getRecipeById(recipeId);
         observedRecipeLiveData.observe(this, recipe -> {
-            if (recipe != null) {
-                currentRecipe = recipe;
-                if (recipe.getServings() != lastBaseServings) {
-                    lastBaseServings = recipe.getServings();
+            if (recipe == null) {
+                if (pendingSessionId != null || sessionId != null) {
+                    CookingSessionStore.clear(this, pendingSessionId != null ? pendingSessionId : sessionId);
+                    Toast.makeText(this, R.string.toast_recipe_not_found, Toast.LENGTH_SHORT).show();
+                    finish();
+                }
+                return;
+            }
+            currentRecipe = recipe;
+            if (pendingSessionId != null) {
+                CookingSessionStore.Session saved = CookingSessionStore.load(this);
+                if (saved != null && pendingSessionId.equals(saved.id)) {
+                    if (saved.matches(recipe)) {
+                        resumeCooking(saved);
+                    } else {
+                        CookingSessionStore.clear(this, saved.id);
+                    }
+                }
+                pendingSessionId = null;
+            }
+            if (recipe.getServings() != lastBaseServings) {
+                lastBaseServings = recipe.getServings();
+                if (pendingInitialServings > 0) {
+                    servingCount = RecipeDetailHelper.clampServingCount(pendingInitialServings);
+                    pendingInitialServings = -1;
+                } else {
                     servingCount = KitchenFeatureHelpers.getPreferredServings(
                             this, recipe.getId(), recipe.getServings());
                 }
-                populateRecipeDetails(recipe);
             }
+            populateRecipeDetails(recipe);
         });
     }
 
@@ -1274,6 +1345,7 @@ public class RecipeDetailActivity extends BaseActivity {
 
         binding.txtDetailMeta.setText(RecipeDetailHelper.joinMetaParts(metaParts));
         binding.txtDetailMeta.setVisibility(View.VISIBLE);
+        populateDietaryBadges(recipe);
 
         binding.btnDetailFavorite.setImageResource(
                 recipe.isFavorite() ? R.drawable.ic_star_filled : R.drawable.ic_star_outline
@@ -1328,6 +1400,32 @@ public class RecipeDetailActivity extends BaseActivity {
         }
 
         mediaController.handleVideoPlayback(recipe);
+    }
+
+    private void populateDietaryBadges(RecipeEntity recipe) {
+        binding.groupDietaryBadges.removeAllViews();
+        for (String tag : DietClassifierUtil.classify(recipe)) {
+            int labelRes = dietaryBadgeLabelRes(tag);
+            if (labelRes == 0) continue;
+            Chip chip = new Chip(this);
+            chip.setText(labelRes);
+            chip.setCheckable(false);
+            chip.setClickable(false);
+            chip.setFocusable(false);
+            binding.groupDietaryBadges.addView(chip);
+        }
+        binding.groupDietaryBadges.setVisibility(
+                binding.groupDietaryBadges.getChildCount() > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private int dietaryBadgeLabelRes(String tag) {
+        if (DietClassifierUtil.TAG_VEGETARIAN.equals(tag)) return R.string.dietary_badge_vegetarian;
+        if (DietClassifierUtil.TAG_VEGAN.equals(tag)) return R.string.dietary_badge_vegan;
+        if (DietClassifierUtil.TAG_GLUTEN_FREE.equals(tag)) return R.string.dietary_badge_gluten_free;
+        if (DietClassifierUtil.TAG_DAIRY_FREE.equals(tag)) return R.string.dietary_badge_dairy_free;
+        if (DietClassifierUtil.TAG_NUT_FREE.equals(tag)) return R.string.dietary_badge_nut_free;
+        if (DietClassifierUtil.TAG_JAIN.equals(tag)) return R.string.dietary_badge_jain;
+        return 0;
     }
 
     private void populateNutrition(RecipeEntity recipe) {
@@ -1441,6 +1539,10 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private void markRecipeCookedAndOfferPantryUpdate(RecipeEntity recipe) {
         if (recipe == null) return;
+        CookingSessionStore.Session active = CookingSessionStore.load(this);
+        if (active != null && active.recipeId == recipe.getId()) {
+            CookingSessionStore.clear(this, active.id);
+        }
         int nextCount = recipe.getCookCount() + 1;
         long now = System.currentTimeMillis();
         recipe.setCookCount(nextCount);
@@ -1477,6 +1579,8 @@ public class RecipeDetailActivity extends BaseActivity {
                             }
                             int usedCount = selected.size();
                             runOnUiThread(() -> {
+                                PantryStockAlerts alerts = new PantryStockAlerts(getApplicationContext());
+                                selected.forEach(alerts::check);
                                 if (!isFinishing() && !isDestroyed()) {
                                     Toast.makeText(this,
                                             getResources().getQuantityString(
@@ -1517,8 +1621,7 @@ public class RecipeDetailActivity extends BaseActivity {
         }
 
         int baseServings = getBaseServings();
-        int recipeId = currentRecipe != null ? currentRecipe.getId() : -1;
-        java.util.Set<Integer> savedChecks = KitchenFeatureHelpers.loadCheckedIngredients(this, recipeId);
+        Set<Integer> savedChecks = KitchenFeatureHelpers.loadCheckedIngredients(this, recipeId);
         List<String> items = RecipeScalerUtil.parseIngredientLines(rawIngredients);
         int checkableTotal = 0;
         for (String line : items) {
@@ -1575,27 +1678,64 @@ public class RecipeDetailActivity extends BaseActivity {
             checkBox.setPadding(8, 8, 8, 8);
             checkBox.setMinHeight((int) (48 * density));
 
-            boolean initiallyChecked = savedChecks.contains(index);
-            checkBox.setChecked(initiallyChecked);
-            if (initiallyChecked) {
-                checkBox.setPaintFlags(checkBox.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-            }
-
-            checkBox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                if (isChecked) {
-                    checkBox.setPaintFlags(checkBox.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
-                    savedChecks.add(index);
-                } else {
-                    checkBox.setPaintFlags(checkBox.getPaintFlags() & (~Paint.STRIKE_THRU_TEXT_FLAG));
-                    savedChecks.remove(index);
-                }
-                KitchenFeatureHelpers.saveCheckedIngredients(this, recipeId, savedChecks);
-                updateProgress.run();
-            });
-
+            bindIngredientCheck(checkBox, savedChecks, index, updateProgress);
             binding.layoutIngredientsContainer.addView(checkBox);
         }
         updateProgress.run();
+    }
+
+    private void updateIngredientProgress(List<String> items, Set<Integer> savedChecks) {
+        int total = 0;
+        int done = 0;
+        for (int i = 0; i < items.size(); i++) {
+            if (UiPolishHelper.isIngredientGroupHeading(items.get(i))) continue;
+            total++;
+            if (savedChecks.contains(i)) done++;
+        }
+        if (total == 0) {
+            binding.layoutIngredientsProgress.setVisibility(View.GONE);
+            return;
+        }
+        binding.layoutIngredientsProgress.setVisibility(View.VISIBLE);
+        binding.pbIngredientsProgress.setProgressCompat(Math.round((done * 100f) / total), true);
+        binding.txtIngredientsProgress.setText(UiPolishHelper.formatChecklistProgress(this, done, total));
+    }
+
+    private void addIngredientGroupHeader(LinearLayout container, String heading, int index, float density) {
+        TextView headerPill = new TextView(this);
+        headerPill.setText(UiPolishHelper.formatIngredientGroupHeader(heading));
+        headerPill.setTextSize(12f);
+        headerPill.setTypeface(headerPill.getTypeface(), android.graphics.Typeface.BOLD);
+        headerPill.setTextColor(ThemeHelper.resolveColorAttr(this, R.attr.kitchenOnPrimaryContainer));
+        headerPill.setBackgroundResource(R.drawable.bg_pill);
+        headerPill.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                ThemeHelper.resolveColorAttr(this, R.attr.kitchenPrimaryContainer)));
+        int ph = Math.round(12 * density);
+        int pv = Math.round(4 * density);
+        headerPill.setPadding(ph, pv, ph, pv);
+        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        hp.topMargin = Math.round((index == 0 ? 4 : 12) * density);
+        hp.bottomMargin = Math.round(4 * density);
+        headerPill.setLayoutParams(hp);
+        container.addView(headerPill);
+    }
+
+    private void bindIngredientCheck(CheckBox box, Set<Integer> checks, int index, Runnable updateProgress) {
+        box.setChecked(checks.contains(index));
+        if (box.isChecked()) box.setPaintFlags(box.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+        box.setOnCheckedChangeListener((button, checked) -> {
+            if (checked) {
+                box.setPaintFlags(box.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+                checks.add(index);
+            } else {
+                box.setPaintFlags(box.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
+                checks.remove(index);
+            }
+            KitchenFeatureHelpers.saveCheckedIngredients(this, recipeId, checks);
+            saveCookingProgress();
+            updateProgress.run();
+        });
     }
 
     private void shareRecipe(RecipeEntity recipe) {
@@ -1669,7 +1809,8 @@ public class RecipeDetailActivity extends BaseActivity {
                 getString(R.string.share_footer));
         String shareText = RecipeDetailHelper.buildPlainTextShare(recipe, labels,
                 RecipeDetailHelper.scaledIngredientLines(
-                        recipe.getIngredients(), getBaseServings(), servingCount, useMetricUnits));
+                        recipe.getIngredients(), getBaseServings(), servingCount, useMetricUnits),
+                ThemeHelper.isIncludeSourceLinkInTextShareEnabled(this));
 
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
         shareIntent.setType(MIME_TEXT_PLAIN);
@@ -1725,6 +1866,8 @@ public class RecipeDetailActivity extends BaseActivity {
 
     @Override
     protected void onStop() {
+        saveCookingProgress();
+        if (timerController != null) timerController.onStop();
         super.onStop();
         if (mediaController != null) {
             mediaController.onStop(currentRecipe);
