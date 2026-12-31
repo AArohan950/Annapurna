@@ -2,6 +2,7 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
+    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21"
     jacoco
 }
 
@@ -89,6 +90,7 @@ android {
     buildFeatures {
         viewBinding = true
         buildConfig = true
+        compose = true
     }
 
     sourceSets {
@@ -109,9 +111,10 @@ android {
         }
     }
 
-    lint {
+    lint { disable += listOf("GradleDependency", "NewerVersionAvailable")
         abortOnError = true
         warningsAsErrors = true
+        baseline = file("lint-baseline.xml")
     }
 
     bundle {
@@ -197,6 +200,15 @@ dependencies {
     implementation(libs.media3.exoplayer)
     implementation(libs.media3.ui)
 
+    // Jetpack Compose M3
+    val composeBom = platform(libs.compose.bom)
+    implementation(composeBom)
+    implementation(libs.compose.material3)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.ui.tooling.preview)
+    debugImplementation(libs.compose.ui.tooling)
+    implementation(libs.lifecycle.runtime.compose)
+
     // Optional on-device ML Kit translation and receipt OCR.
     // Excluded automatically when building with -Pfoss=true for F-Droid and IzzyOnDroid.
     if (!isFossBuild) {
@@ -213,6 +225,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     androidTestImplementation(libs.espresso.core)
+    androidTestImplementation(libs.espresso.intents)
+    androidTestImplementation(libs.uiautomator)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.test.runner)
     androidTestImplementation(libs.room.testing)

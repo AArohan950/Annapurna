@@ -146,6 +146,15 @@
             android:name=".BackupReminderReceiver"
             android:exported="false" />
 
+        <!-- AppFunctions Voice & Assistant Action Service -->
+        <service
+            android:name=".AnnapurnaAppFunctionService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.example.annapurna.action.EXECUTE_APP_FUNCTION" />
+            </intent-filter>
+        </service>
+
         <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false"

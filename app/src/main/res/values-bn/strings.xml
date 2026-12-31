@@ -18,6 +18,7 @@
     <string name="about_license_summary">अन्नपूर्णा MIT लाइसेंस के अंतर्गत जारी एक ओपन-सोर्स सॉफ़्टवेयर है।\nCopyright © 2026 Shashank Singh</string>
     <string name="about_action_view_license">MIT लाइसेंस</string>
     <string name="about_action_source_code">सोर्स कोड</string>
+    <string name="desc_about_open_source_license">ওপেন সোর্স লাইসেন্স দেখুন</string>
     <string name="toast_open_link_failed">लिंक नहीं खुल सका। इसे खोलने के लिए कोई ऐप नहीं मिला।</string>
     <string name="dialog_mit_license_title">MIT लाइसेंस</string>
     <string name="dialog_mit_license_body">Copyright © 2026 Shashank Singh\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.</string>
@@ -51,7 +52,6 @@
     <string name="empty_recipes_subtitle">आपकी रसोई की किताब खाली है। अपना पहला पारिवारिक व्यंजन सहेजने के लिए नीचे टैप करें!</string>
     <string name="empty_filtered_title">कोई मेल खाने वाला व्यंजन नहीं</string>
     <string name="empty_filtered_subtitle">कृपया अपनी खोज या श्रेणी फ़िल्टर साफ़ करें।</string>
-    <string name="action_add_first_recipe">+ पहला व्यंजन जोड़ें</string>
     <string name="action_clear_filters">फ़िल्टर साफ़ करें</string>
     <string name="label_by_chef">द्वारा: %1$s</string>
     <string name="desc_sort_recipes">व्यंजन क्रमबद्ध करें</string>
@@ -69,7 +69,6 @@
     <string name="theme_mode_light">लाइट मोड</string>
     <string name="theme_mode_dark">डार्क मोड</string>
     <string name="theme_mode_system">सिस्टम थीम</string>
-    <string name="toast_switched_theme">%1$s पर बदला गया</string>
 
     <!-- New / Edit Recipe Screen -->
     <string name="title_new_recipe">नया व्यंजन</string>
@@ -421,7 +420,6 @@
     <string name="desc_back">वापस</string>
     <string name="desc_favorite">पसंदीदा बदलें</string>
     <string name="desc_share">व्यंजन साझा करें</string>
-    <string name="desc_toggle_theme">थीम बदलें</string>
     <string name="desc_meal_planner">भोजन योजनाकार</string>
     <string name="desc_grocery_list">किराना सूची</string>
     <string name="desc_share_grocery">किराना सूची साझा करें</string>
@@ -517,7 +515,6 @@
     <string name="dialog_delete_label_message">\"%1$s\" लेबल हटाएं? इस लेबल वाली रेसिपी बनी रहेंगी।</string>
     <string name="toast_label_name_required">लेबल का नाम दर्ज करें।</string>
     <!-- Accessibility: core flows -->
-    <string name="desc_theme_current">थीम: %1$s। थीम बदलें</string>
     <string name="desc_sort_recipes_current">व्यंजन क्रमबद्ध करें। वर्तमान: %1$s</string>
     <string name="desc_sort_grocery_current">किराना सूची क्रमबद्ध करें। वर्तमान: %1$s</string>
     <string name="announce_sort_changed">%1$s के अनुसार क्रमबद्ध किया गया</string>
@@ -987,7 +984,6 @@
     <string name="grocery_more_options">আরও বিকল্প</string>
     <string name="meal_plan_empty_prompt">খাবার যোগ করতে + ট্যাপ করুন</string>
     <string name="meal_plan_kcal_badge">%d kcal</string>
-    <string name="settings_choose_language">ভাষা নির্বাচন করুন</string>
     <string name="settings_group_personalization">ব্যক্তিগতকরণ</string>
     <string name="settings_group_kitchen">রান্নাঘর ও সতর্কতা</string>
     <string name="import_tools_opt_bookmarks">বুকমার্ক HTML আমদানি করুন</string>
@@ -1058,12 +1054,6 @@
     <string name="smart_no_match">কোনো উপকরণ চেনা যায়নি।</string>
     <string name="smart_unit_katori_hint">আপনার বাটির মাপ (ml বা g)</string>
     <string name="smart_unit_cup_hint">আপনার চায়ের কাপের মাপ (ml)</string>
-    <string name="source_filter_all">সব</string>
-    <string name="source_filter_youtube">YouTube</string>
-    <string name="source_filter_instagram">Instagram</string>
-    <string name="source_filter_web">ওয়েব</string>
-    <string name="source_filter_manual">ম্যানুয়াল</string>
-    <string name="empty_source_filtered_subtitle">আপনার বর্তমান ফিল্টারের সাথে মেলে এমন কোনো %1$s রেসিপি নেই। ফিল্টার মুছুন বা উৎস পরিবর্তন করুন।</string>
     <string name="a11y_filter_selected">নির্বাচিত</string>
     <string name="a11y_filter_not_selected">নির্বাচিত নয়</string>
 
@@ -1106,69 +1096,11 @@
     <string name="smart_lab_chapters_title">অধ্যায়ে যান</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
-    <string name="gym_hub_title">জিম ও ফিটনেস সঙ্গী</string>
-    <string name="gym_rings_content_desc">প্রোটিন %1$d%%, কার্বস %2$d%%, ফ্যাট %3$d%%</string>
-    <string name="gym_opt_protein_efficiency">প্রোটিন দক্ষতা ও লিউসিন</string>
-    <string name="gym_opt_protein_upgrades">প্রোটিন বাড়ানোর উপায়</string>
-    <string name="gym_opt_raw_cooked">কাঁচা বনাম রান্না ওজন রূপান্তর</string>
-    <string name="gym_opt_brand_presets">কাস্টম ব্র্যান্ড স্কুপ প্রিসেট</string>
-    <string name="gym_opt_oil_spray">অয়েল স্প্রে মোড ক্যালকুলেটর</string>
-    <string name="gym_opt_batch_prep">ব্যাচ প্রেপ বক্স ও লেবেল</string>
-    <string name="gym_opt_pot_split">রান্না পাত্রের ওজন ভাগ</string>
-    <string name="gym_opt_workout_windows">ওয়ার্কআউট আগে, পরে ও রাতের খাবার</string>
-    <string name="gym_opt_high_vol_reheat">হাই ভলিউম ও রিহিট উপযোগী খাবার</string>
-    <string name="gym_opt_veg_combo">নিরামিষ সম্পূর্ণ প্রোটিন কম্বো</string>
-    <string name="gym_opt_protein_swaps">25 গ্রাম প্রোটিন বিকল্প তালিকা</string>
-    <string name="gym_opt_protein_cost">প্রতি 10 গ্রাম প্রোটিনের খরচ</string>
-    <string name="gym_opt_paneer_yield">বাড়ির পনির পরিমাণ ক্যালকুলেটর</string>
-    <string name="gym_opt_travel_street">ভ্রমণ ও স্ট্রিট ফুড বিকল্প</string>
-    <string name="gym_opt_goal_phase">গোল ফেজ ও ম্যাক্রো রিং</string>
-    <string name="gym_opt_carb_cycling">ট্রেনিং ডে কার্ব সাইক্লিং</string>
-    <string name="gym_opt_protein_spread">সমান প্রোটিন বণ্টন যাচাই</string>
-    <string name="gym_opt_refeed_bulk_bank">রিফিড, বাল্ক ও ক্যালোরি ব্যাংক</string>
-    <string name="gym_opt_fasted_electrolytes">ফাস্টেড ও ইলেক্ট্রোলাইট গাইড</string>
-    <string name="gym_opt_prep_blocks">স্ট্যান্ডঅ্যালোন প্রেপ বাউল</string>
-    <string name="gym_opt_supplements">সাপ্লিমেন্ট চেকলিস্ট</string>
-    <string name="gym_opt_hydration">ওয়ার্কআউট জলের লক্ষ্য</string>
-    <string name="gym_opt_weight_tdee">ওজন গড় ও টিডিইই</string>
-    <string name="gym_opt_lifter_staples">জিম বাজার তালিকা যোগ করুন</string>
-    <string name="gym_btn_save">সংরক্ষণ</string>
-    <string name="gym_btn_calculate">হিসাব করুন</string>
-    <string name="gym_btn_share_labels">লেবেল HTML শেয়ার করুন</string>
-    <string name="gym_btn_add_staples">যোগ করুন</string>
-    <string name="gym_hint_item_name">উপকরণ (যেমন চাল, ডাল, চিকেন)</string>
-    <string name="gym_hint_grams">গ্রাম</string>
-    <string name="gym_hint_boxes">বক্স (1 থেকে 14)</string>
-    <string name="gym_hint_oil_tbsp">রেসিপিতে তেলের টেবিলচামচ</string>
-    <string name="gym_hint_milk_liters">দুধ লিটারে (যেমন 1.0)</string>
-    <string name="gym_hint_bodyweight">শরীরের ওজন (কেজি)</string>
-    <string name="gym_hint_maintenance_kcal">মেইনটেন্যান্স ক্যালোরি/দিন</string>
-    <string name="gym_hint_workout_mins">ওয়ার্কআউট মিনিট</string>
-    <string name="gym_hint_weekly_change">সাপ্তাহিক পরিবর্তন কেজি (যেমন -0.4)</string>
-    <string name="gym_hint_preset_label">ব্র্যান্ড/আইটেম নাম</string>
-    <string name="gym_hint_preset_kcal">প্রতি সার্ভিং ক্যালোরি</string>
-    <string name="gym_hint_preset_prot">প্রতি সার্ভিং প্রোটিন গ্রাম</string>
-    <string name="gym_hint_pot_total_g">মোট রান্না পাত্রের ওজন (গ্রাম)</string>
-    <string name="gym_hint_portion_g">আপনার অংশের ওজন (গ্রাম)</string>
-    <string name="gym_hint_block_kcal_100">প্রতি 100 গ্রাম ক্যালোরি</string>
-    <string name="gym_toast_saved">সংরক্ষিত হয়েছে</string>
-    <plurals name="gym_toast_staples_added">
-        <item quantity="one">বাজার তালিকায় %1$d টি জিম সামগ্রী যোগ হয়েছে</item>
-        <item quantity="other">বাজার তালিকায় %1$d টি জিম সামগ্রী যোগ হয়েছে</item>
-    </plurals>
-    <string name="gym_toast_no_matches">আপনার ভল্টে এখনো কোনো মিল থাকা রেসিপি নেই।</string>
-    <string name="gym_btn_raw_to_cooked">কাঁচা থেকে রান্না</string>
-    <string name="gym_btn_cooked_to_raw">রান্না থেকে কাঁচা</string>
-    <string name="gym_btn_double_toned">ডাবল টোনড</string>
-    <string name="gym_btn_full_cream">ফুল ক্রিম</string>
-    <string name="gym_btn_humid">আর্দ্র</string>
-    <string name="gym_btn_normal">সাধারণ</string>
-    <string name="gym_btn_log_weight">ওজন যোগ করুন</string>
-    <string name="gym_btn_estimate_tdee">টিডিইই বের করুন</string>
-    <string name="gym_phase_cut">কাট</string>
-    <string name="gym_phase_maintain">মেইনটেইন</string>
-    <string name="gym_phase_bulk">বাল্ক</string>
-    <string name="gym_phase_recomp">রিকম্প</string>
+
+    <string name="dialog_clear_day_message">%1$s-এর পরিকল্পিত সব খাবার সরাবেন?</string>
+    <string name="toast_day_cleared">%1$s-এর সব খাবার সরানো হয়েছে</string>
+    <string name="toast_no_meals_planned_day">%1$s-এর জন্য কোনো খাবার পরিকল্পনা করা নেই</string>
+    <string name="desc_day_options">দিনের বিকল্প</string>
 
     <string name="receipt_scan_btn_short">বিল স্ক্যান</string>
     <string name="receipt_scan_paste_btn">পেস্ট</string>
@@ -1292,5 +1224,7 @@
     <string name="kitchen_tools_leftover_curd">বেশি দই</string>
     <string name="kitchen_tools_leftover_banana">পাকা কলা</string>
     <string name="kitchen_tools_leftover_whey">টক দুধ / ছানার জল</string>
+    
     <string name="kitchen_tools_leftover_sabzi">বেঁচে যাওয়া সবজি</string>
+    <string name="action_clear_day">দিন খালি করুন</string>
 </resources>
