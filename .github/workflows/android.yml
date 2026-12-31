@@ -30,7 +30,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-          persist-credentials: false
+        
       - id: detect
         name: Classify changes (docs-only / database)
         env:
