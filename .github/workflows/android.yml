@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  APK_SIZE_BUDGET_BYTES: "47185920" # 45 MiB universal debug ceiling (scripts/check_apk_size.py)
+  APK_SIZE_BUDGET_BYTES: "146800640" # 140 MiB universal debug ceiling: bundles ML Kit native libs for arm64-v8a, armeabi-v7a and x86_64 (measured 127201856 bytes); per-ABI splits are the download artifact
 
 jobs:
   changes:
