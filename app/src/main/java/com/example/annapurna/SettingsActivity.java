@@ -87,7 +87,7 @@ public class SettingsActivity extends BaseActivity {
         setSelectedLanguageRadio();
         setSelectedAppearanceRadio();
         setSelectedThemeRadio();
-        binding.btnChooseLanguageDialog.setOnClickListener(v -> showLanguagePickerDialog());
+
 
         binding.switchCookingMode.setChecked(ThemeHelper.isCookingModeEnabled(this));
         binding.switchCookingMode.setOnCheckedChangeListener((btn, isChecked) ->
@@ -322,43 +322,6 @@ public class SettingsActivity extends BaseActivity {
         binding.rgLanguage.setOnCheckedChangeListener(languageChangeListener);
     }
 
-    private void showLanguagePickerDialog() {
-        String[] labels = new String[]{
-                getString(R.string.language_system),
-                getString(R.string.language_english),
-                getString(R.string.language_hindi),
-                getString(R.string.language_marathi),
-                getString(R.string.language_gujarati),
-                getString(R.string.language_tamil),
-                getString(R.string.language_bengali)
-        };
-        int[] radioIds = new int[]{
-                R.id.rbLanguageSystem,
-                R.id.rbLanguageEnglish,
-                R.id.rbLanguageHindi,
-                R.id.rbLanguageMarathi,
-                R.id.rbLanguageGujarati,
-                R.id.rbLanguageTamil,
-                R.id.rbLanguageBengali
-        };
-        int checkedId = binding.rgLanguage.getCheckedRadioButtonId();
-        int checkedIdx = 0;
-        for (int i = 0; i < radioIds.length; i++) {
-            if (radioIds[i] == checkedId) {
-                checkedIdx = i;
-                break;
-            }
-        }
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.settings_choose_language)
-                .setSingleChoiceItems(labels, checkedIdx, (dialog, which) -> {
-                    dialog.dismiss();
-                    binding.rgLanguage.check(radioIds[which]);
-                })
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
-    }
-
     private void setSelectedAppearanceRadio() {
         if (rgAppearance == null) return;
         int mode = ThemeHelper.getSavedAppearance(this);
@@ -383,16 +346,7 @@ public class SettingsActivity extends BaseActivity {
         rgThemes.setOnCheckedChangeListener(themeChangeListener);
     }
 
-    private void showPeerToPeerTransferDialog() {
-        String payload = ThemeHelper.formatPeerToPeerTransferPayload("Chef Phone", "02:00:00:00:00:00", 50);
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.p2p_beam_dialog_title)
-                .setMessage(getString(R.string.p2p_beam_dialog_message_format, payload))
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
-    }
-
-    private void confirmLoadSampleRecipes() {
+    private void showPeerToPeerTransferDialog() { diskExecutor.execute(() -> { int recipeCount = AppDatabase.getInstance(getApplicationContext()).recipeDao().getAllRecipesList().size(); String deviceName = Build.MODEL == null || Build.MODEL.trim().isEmpty() ? getString(R.string.app_name) : Build.MODEL.trim(); String deviceId = android.provider.Settings.Secure.getString(getContentResolver(), android.provider.Settings.Secure.ANDROID_ID); String payload = ThemeHelper.formatPeerToPeerTransferPayload(deviceName, deviceId == null ? "" : deviceId, recipeCount); runOnUiThread(() -> { if (isFinishing() || isDestroyed()) return; new MaterialAlertDialogBuilder(this).setTitle(R.string.p2p_beam_dialog_title).setMessage(getString(R.string.p2p_beam_dialog_message_format, payload)).setPositiveButton(android.R.string.ok, null).show(); }); }); } private void confirmLoadSampleRecipes() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.dialog_load_samples_title)
                 .setMessage(R.string.dialog_load_samples_message)
