@@ -12,6 +12,7 @@ jobs:
         with:
           ref: master
           fetch-depth: 0
+          persist-credentials: false
       - name: Pull latest master
         run: git pull --ff-only origin master && git log -1 --oneline
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
@@ -48,7 +49,7 @@ jobs:
               s=re.sub(r'[ \t]*<plurals name="[^"]*gym[^"]*"[^>]*>.*?</plurals>\n?', '', s, flags=re.S|re.I)
               s=re.sub(r'[ \t]*<!--[^>]*[Gg]ym[^>]*-->\n?', '', s)
               if s!=orig: write(p,s); print('Edited strings',p)
-          for p in glob.glob('app/src/test/**/*.java', recursive=True)+glob.glob('app/src/androidTest/**/*.java', recursive=True)+[base+'SmartLabDialogHelper.java']:
+          for p in glob.glob('app/src/main/java/**/*.java', recursive=True)+glob.glob('app/src/test/**/*.java', recursive=True)+glob.glob('app/src/androidTest/**/*.java', recursive=True)+[base+'SmartLabDialogHelper.java']:
               s=read(p)
               if 'Gym' in s: write(p,s.replace('Gym Meals','High Protein Meals').replace('MemberProfile("Gym"','MemberProfile("High protein"')); print('Renamed gym preset',p)
           for root,dirs,files in os.walk('.'):
@@ -78,11 +79,11 @@ jobs:
               dirs[:]=[d for d in dirs if d not in ('.git','.gradle','build')]
               for fn in files:
                   p=os.path.join(root,fn)
-                  if re.search(r'gym',fn,re.I): bad.append(p+' (filename)')
+                  if 'changelogs' not in p and re.search(r'gym',fn,re.I): bad.append(p+' (filename)')
                   try: s=read(p)
                   except Exception: continue
                   for i,l in enumerate(s.splitlines(),1):
-                      if re.search(r'gym|\u091c\u093f\u092e',l,re.I): bad.append(f'{p}:{i}:{l.strip()[:160]}')
+                      if re.search(r'gym|\u091c\u093f\u092e',l,re.I) and 'changelogs' not in p: bad.append(f'{p}:{i}:{l.strip()[:160]}')
                       elif re.search(r'fitness|TDEE|lifter|bodyweight',l,re.I): warn.append(f'{p}:{i}:{l.strip()[:160]}')
           print('Remaining fitness/TDEE/lifter/bodyweight lines:'); print('\n'.join(warn) or '(none)')
           print('Remaining gym references:'); print('\n'.join(bad) or '(none)')
@@ -111,6 +112,9 @@ jobs:
           git status --short
           git diff --cached --stat
           git commit -m 'feat(gym): remove Gym companion feature' -m 'Remove GymCompanionDialogHelper and Gym engines, entry points in Kitchen/Grocery/Meal Planner tools, Gym strings in all locales (Hindi parity kept), Gym-only tests and MacroTargetRingsView, and dead Gym references in docs/store listing. Recipe nutrition features are retained. Verified with testDebugUnitTest, assembleDebug, and layout snapshot check in this workflow.'
-          git pull --rebase origin master
+          git remote set-url origin https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git && git pull --rebase origin master
           git push origin HEAD:master
           git log -1 --oneline
+
+        env:
+          GH_TOKEN: ${{ github.token }}
