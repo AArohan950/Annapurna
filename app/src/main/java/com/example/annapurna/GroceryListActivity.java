@@ -72,6 +72,7 @@ public class GroceryListActivity extends BaseActivity {
     private GroceryAdapter groceryAdapter;
     private List<GroceryItemEntity> currentGroceryItems = new ArrayList<>();
     private int currentSortMode = SORT_DEFAULT;
+    private String selectedCategory;
     private AppDatabase db;
     private PantryStockAlerts stockAlerts;
     private ExecutorService diskExecutor;
@@ -270,6 +271,12 @@ public class GroceryListActivity extends BaseActivity {
         binding.btnClearAll.setOnClickListener(v -> clearAllItems());
         binding.btnCheckPantry.setOnClickListener(v -> checkPantryItems());
         binding.btnManagePantry.setOnClickListener(v -> showManagePantryDialog());
+        UiPolishHelper.applyHorizontalFadeEdge(binding.scrollCategoryFilter);
+        // Also fires when view state restores the checked chip after recreation.
+        binding.chipGroupCategoryFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            selectedCategory = categoryForChip(group.getCheckedChipId());
+            applySortAndSubmitList();
+        });
 
         observeGroceryItems();
     }
@@ -370,16 +377,6 @@ public class GroceryListActivity extends BaseActivity {
                     ? androidx.core.content.ContextCompat.getColor(this, R.color.success)
                     : ThemeHelper.resolveColorAttr(this, R.attr.kitchenPrimary));
             binding.tvGroceryAllDoneBanner.setVisibility(allDone ? View.VISIBLE : View.GONE);
-            updateStickyAisleHeader();
-
-            if (total == 0) {
-                binding.rvGroceryList.setVisibility(View.GONE);
-                binding.layoutGroceryEmpty.setVisibility(View.VISIBLE);
-                binding.txtStickyAisleHeader.setVisibility(View.GONE);
-            } else {
-                binding.rvGroceryList.setVisibility(View.VISIBLE);
-                binding.layoutGroceryEmpty.setVisibility(View.GONE);
-            }
         });
     }
 
@@ -439,7 +436,25 @@ public class GroceryListActivity extends BaseActivity {
     }
 
     private void applySortAndSubmitList() {
-        groceryAdapter.submitList(GroceryGroupingHelper.displayRows(currentGroceryItems, currentSortMode));
+        List<GroceryItemEntity> visible =
+                GroceryGroupingHelper.filterByCategory(currentGroceryItems, selectedCategory);
+        boolean listEmpty = currentGroceryItems.isEmpty();
+        binding.scrollCategoryFilter.setVisibility(listEmpty ? View.GONE : View.VISIBLE);
+        binding.layoutGroceryEmpty.setVisibility(listEmpty ? View.VISIBLE : View.GONE);
+        binding.tvGroceryFilterEmpty.setVisibility(
+                !listEmpty && visible.isEmpty() ? View.VISIBLE : View.GONE);
+        binding.rvGroceryList.setVisibility(visible.isEmpty() ? View.GONE : View.VISIBLE);
+        groceryAdapter.submitList(GroceryGroupingHelper.displayRows(visible, currentSortMode),
+                this::updateStickyAisleHeader);
+    }
+
+    private static String categoryForChip(int chipId) {
+        if (chipId == R.id.chipFilterProduce) return "Produce";
+        if (chipId == R.id.chipFilterDairy) return "Dairy";
+        if (chipId == R.id.chipFilterSpices) return "Spices";
+        if (chipId == R.id.chipFilterGrains) return "Grains & Pulses";
+        if (chipId == R.id.chipFilterGeneral) return "General";
+        return null;
     }
 
     static List<GroceryItemEntity> sortGroceryItems(List<GroceryItemEntity> items, int sortMode) {

@@ -313,6 +313,7 @@
     <string name="grocery_category_spices">மசாலாப் பொருட்கள்</string>
     <string name="grocery_category_grains">தானியங்கள் மற்றும் பருப்பு வகைகள்</string>
     <string name="grocery_category_general">மற்றவை</string>
+    <string name="grocery_filter_empty">இந்த வகையில் பொருட்கள் எதுவும் இல்லை.</string>
     <string name="grocery_category_purchased">வாங்கியவை · %1$s</string>
 
     <!-- Meal Planner & Widget -->

@@ -313,6 +313,7 @@
     <string name="grocery_category_spices">मसाले</string>
     <string name="grocery_category_grains">अनाज और दालें</string>
     <string name="grocery_category_general">सामान्य</string>
+    <string name="grocery_filter_empty">इस श्रेणी में कोई आइटम नहीं है।</string>
     <string name="grocery_category_purchased">खरीदे गए · %1$s</string>
 
     <!-- Meal Planner & Widget -->
