@@ -615,7 +615,7 @@ public class SettingsActivity extends BaseActivity {
             Set<Integer> liveIds = new HashSet<>();
             int[] counts = new int[2]; // [uniqueNew, skippedDuplicates]
 
-            db.runInTransaction(() -> {
+            Set<Integer> liveIds = new HashSet<>(); List<PantryItemEntity> insertedPantry = new ArrayList<>(); db.runInTransaction(() -> {(() -> {
                 List<RecipeEntity> existingRecipes = db.recipeDao().getAllRecipesList();
                 List<RecipeEntity> uniqueNew = BackupHelper.deduplicateNewRecipes(existingRecipes, bundle.recipes);
                 counts[0] = uniqueNew.size();
@@ -666,9 +666,6 @@ public class SettingsActivity extends BaseActivity {
                         Integer mappedId = recipeIdsByName.get(nameKey);
                         if (mappedId != null) {
                             plan.setRecipeId(mappedId);
-                        } else {
-                            plan.setRecipeId(0);
-                        }
                         db.mealPlanDao().insertOrUpdateMealPlan(plan);
                     }
                 }
@@ -690,26 +687,18 @@ public class SettingsActivity extends BaseActivity {
 
             // Restore pantry items (avoid duplicates)
             Set<String> existingPantry = new HashSet<>();
-            Set<Integer> liveIds = new HashSet<>(db.pantryDao().getIds());
-            List<PantryItemEntity> insertedPantry = new ArrayList<>();
+            liveIds.addAll(db.pantryDao().getIds());
             for (String name : db.pantryDao().getNames()) {
                 existingPantry.add(name.trim().toLowerCase(Locale.ROOT));
             }
-            for (PantryItemEntity p : bundle.pantryItems) {
-                String key = p.getName() != null ? p.getName().trim().toLowerCase(Locale.ROOT) : "";
-                if (!key.isEmpty() && existingPantry.add(key)) {
-                    p.setId((int) db.pantryDao().insertPantryItem(p));
-                    liveIds.add(p.getId());
-                    if (p.getName() != null) existingPantry.add(p.getName().trim().toLowerCase(Locale.ROOT));
-                }
-                for (PantryItemEntity p : bundle.pantryItems) {
+                    for (PantryItemEntity p : bundle.pantryItems) {
                     String key = p.getName() != null ? p.getName().trim().toLowerCase(Locale.ROOT) : "";
                     if (!key.isEmpty() && existingPantry.add(key)) {
                         p.setId((int) db.pantryDao().insertPantryItem(p));
                         liveIds.add(p.getId());
                         insertedPantry.add(p);
                     }
-                }
+                    }
             });
 
             runOnUiThread(() -> {
