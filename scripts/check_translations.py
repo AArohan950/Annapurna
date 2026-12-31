@@ -157,7 +157,7 @@ def main() -> int:
     base = parse(RES_DIR / "values" / "strings.xml", "values")
     print(f"Base: {len(base.strings)} strings, {len(base.plurals)} plurals, "
           f"{len(base.arrays)} string-arrays")
-    locales = sorted(p.name for p in RES_DIR.glob("values-*") if p.is_dir())
+    locales = sorted(p.name for p in RES_DIR.glob("values-*") if p.is_dir() and p.name != "values-night")
     for required in REQUIRED_LOCALES:
         if required not in locales:
             error(f"required locale directory missing: {required}")
