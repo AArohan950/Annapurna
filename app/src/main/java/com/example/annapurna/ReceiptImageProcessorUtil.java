@@ -88,11 +88,14 @@ public final class ReceiptImageProcessorUtil {
     public static Bitmap cropNormalized(@NonNull Bitmap source, @NonNull RectF normRect) {
         int w = source.getWidth();
         int h = source.getHeight();
+        if (w <= 2 || h <= 2) return source;
         int left = clampInt(Math.round(normRect.left * w), 0, w - 2);
         int top = clampInt(Math.round(normRect.top * h), 0, h - 2);
         int right = clampInt(Math.round(normRect.right * w), left + 2, w);
         int bottom = clampInt(Math.round(normRect.bottom * h), top + 2, h);
-        return Bitmap.createBitmap(source, left, top, right - left, bottom - top);
+        int cropW = Math.max(1, right - left);
+        int cropH = Math.max(1, bottom - top);
+        return Bitmap.createBitmap(source, left, top, cropW, cropH);
     }
 
     /** #10 Builds a grayscale contrast ColorMatrix for LOW, MEDIUM, or HIGH presets. */
