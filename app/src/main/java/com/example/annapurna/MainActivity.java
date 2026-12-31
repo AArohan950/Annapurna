@@ -180,7 +180,6 @@ public class MainActivity extends BaseActivity {
         binding.rvRecipes.setAdapter(recipeAdapter);
         AccessibilityUtils.setHeading(binding.txtGreetingHeader);
         AccessibilityUtils.setHeading(binding.txtEmptyTitle);
-        updateThemeToggleDescription();
         updateSortDescription();
 
         final boolean[] headerCollapsed = {false};
@@ -219,7 +218,6 @@ public class MainActivity extends BaseActivity {
             refreshDetailPane();
         });
 
-        binding.btnClearFilters.setOnClickListener(v -> clearSearchAndFilters());
         binding.btnManageLabels.setOnClickListener(v -> showManageLabelsDialog());
         recipeViewModel.getAllLabels().observe(this, labels -> {
             allLabels = labels != null ? labels : new ArrayList<>();
@@ -271,28 +269,7 @@ public class MainActivity extends BaseActivity {
             ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_GROCERY_LIST);
             startActivity(new Intent(MainActivity.this, GroceryListActivity.class));
         });
-        binding.btnMealPlanner
-                .setOnClickListener(v -> startActivity(new Intent(MainActivity.this, MealPlannerActivity.class)));
-
-        binding.btnThemeToggle.setOnClickListener(v -> {
-            int currentMode = ThemeHelper.getSavedAppearance(this);
-            int nextMode;
-            int modeLabelRes;
-            if (currentMode == ThemeHelper.APPEARANCE_LIGHT) {
-                nextMode = ThemeHelper.APPEARANCE_DARK;
-                modeLabelRes = R.string.theme_mode_dark;
-            } else if (currentMode == ThemeHelper.APPEARANCE_DARK) {
-                nextMode = ThemeHelper.APPEARANCE_SYSTEM;
-                modeLabelRes = R.string.theme_mode_system;
-            } else {
-                nextMode = ThemeHelper.APPEARANCE_LIGHT;
-                modeLabelRes = R.string.theme_mode_light;
-            }
-            ThemeHelper.saveAppearance(this, nextMode);
-            Toast.makeText(this, getString(R.string.toast_switched_theme, getString(modeLabelRes)), Toast.LENGTH_SHORT)
-                    .show();
-            recreate();
-        });
+        binding.btnMealPlanner.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, MealPlannerActivity.class)));
 
         binding.chipGroupCategories.setOnCheckedStateChangeListener((group, checkedIds) -> {
             int checkedId = checkedIds.isEmpty() ? View.NO_ID : checkedIds.get(0);
@@ -692,17 +669,6 @@ public class MainActivity extends BaseActivity {
                 R.string.desc_sort_recipes_current, getString(sortLabelRes(currentSortMode))));
     }
 
-    private void updateThemeToggleDescription() {
-        int mode = ThemeHelper.getSavedAppearance(this);
-        int labelRes = mode == ThemeHelper.APPEARANCE_LIGHT
-                ? R.string.theme_mode_light
-                : mode == ThemeHelper.APPEARANCE_DARK
-                        ? R.string.theme_mode_dark
-                        : R.string.theme_mode_system;
-        binding.btnThemeToggle.setContentDescription(
-                getString(R.string.desc_theme_current, getString(labelRes)));
-    }
-
     private void clearSearchAndFilters() {
         suppressFilterUpdates = true;
         suppressCategoryAnnouncement = true;
@@ -737,12 +703,12 @@ public class MainActivity extends BaseActivity {
                 }
             }
             filtered = RecipeFilterHelper.filterRecipes(
-                    readyPool, query, RecipeFilterHelper.CATEGORY_ALL, selectedLabelId,
-                    labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
+                    readyPool, query, RecipeFilterHelper.CATEGORY_ALL, RecipeFilterHelper.SOURCE_ALL,
+                    selectedLabelId, labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
         } else {
             filtered = RecipeFilterHelper.filterRecipes(
-                    fullRecipeList, query, selectedCategory, selectedLabelId,
-                    labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
+                    fullRecipeList, query, selectedCategory, RecipeFilterHelper.SOURCE_ALL,
+                    selectedLabelId, labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
         }
         filteredRecipeList.clear();
         filteredRecipeList.addAll(filtered);
@@ -968,6 +934,11 @@ public class MainActivity extends BaseActivity {
         chip.setText(getString(R.string.cat_with_count, getString(labelRes), count));
     }
 
+    private void updateChipFilterStateDescription(Chip chip, boolean isSelected) {
+        AccessibilityUtils.setStateDescription(chip, getString(
+                isSelected ? R.string.a11y_filter_selected : R.string.a11y_filter_not_selected));
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -1081,6 +1052,7 @@ public class MainActivity extends BaseActivity {
                 binding.txtEmptyTitle.setText(R.string.empty_label_title);
                 binding.txtEmptySubtitle.setText(R.string.empty_label_subtitle);
                 binding.btnEmptyAddRecipe.setVisibility(View.VISIBLE);
+              binding.btnClearFilters.setVisibility(View.GONE);
             }
         } else {
             binding.rvRecipes.setVisibility(View.VISIBLE);
