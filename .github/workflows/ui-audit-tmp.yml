@@ -7,7 +7,7 @@ jobs:
   audit:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Static duplicate scan
         run: |
           echo '===LAYOUTS==='; ls app/src/main/res/layout app/src/main/res/menu 2>/dev/null
@@ -15,7 +15,7 @@ jobs:
           echo '===ABOUT PROFILE==='; grep -RInE 'About|profile|Profile' app/src/main/res/layout app/src/main/res/menu app/src/main/java | head -n 300
           echo '===FAB EMPTY==='; grep -RInE 'fab|Fab|FAB|btnEmpty|empty' app/src/main/res/layout/activity_main.xml app/src/main/java/com/example/annapurna/MainActivity.java | head -n 200
           echo '===MENU ITEMS==='; grep -RInE 'android:id|android:title' app/src/main/res/menu || true
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
           java-version: '17'
