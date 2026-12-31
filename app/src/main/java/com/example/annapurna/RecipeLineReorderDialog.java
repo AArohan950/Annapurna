@@ -5,7 +5,7 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
+import androidx.appcompat.widget.AppCompatImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -95,14 +95,14 @@ final class RecipeLineReorderDialog {
     }
 
     private static final class LineHolder extends RecyclerView.ViewHolder {
-        final ImageView handle;
+        final AppCompatImageView handle;
         final TextView text;
         final MaterialButton up;
         final MaterialButton down;
 
         LineHolder(
                 View itemView,
-                ImageView handle,
+                AppCompatImageView handle,
                 TextView text,
                 MaterialButton up,
                 MaterialButton down) {
@@ -136,7 +136,7 @@ final class RecipeLineReorderDialog {
             int pad = (int) (12 * context.getResources().getDisplayMetrics().density);
             row.setPadding(pad, pad / 2, pad, pad / 2);
 
-            ImageView handle = new ImageView(context) {
+            AppCompatImageView handle = new AppCompatImageView(context) {
                 @Override public boolean performClick() { return super.performClick(); }
             };
             handle.setImageResource(R.drawable.ic_drag_handle);
