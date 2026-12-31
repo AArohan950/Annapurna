@@ -268,6 +268,8 @@ cd Annapurna
 
 New to the project? The step-by-step [Developer Setup Guide](docs/developer_setup.md) covers cloning, opening the project in Android Studio, running tests and lint, building a debug APK, and setting up an emulator.
 
+To run the Fastlane lanes, see the [Fastlane Execution Guide](docs/fastlane_guide.md).
+
 ---
 
 ## Supporting & Sponsoring
