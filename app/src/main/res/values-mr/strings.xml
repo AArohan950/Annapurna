@@ -1058,12 +1058,6 @@
     <string name="smart_no_match">कोणतेही साहित्य ओळखले गेले नाही.</string>
     <string name="smart_unit_katori_hint">तुमच्या वाटीचे माप (ml किंवा g)</string>
     <string name="smart_unit_cup_hint">तुमच्या चहाच्या कपाचे माप (ml)</string>
-    <string name="source_filter_all">सर्व</string>
-    <string name="source_filter_youtube">YouTube</string>
-    <string name="source_filter_instagram">Instagram</string>
-    <string name="source_filter_web">वेब</string>
-    <string name="source_filter_manual">मॅन्युअल</string>
-    <string name="empty_source_filtered_subtitle">%1$s मधून कोणतीही पाककृती तुमच्या सध्याच्या फिल्टरशी जुळत नाही. फिल्टर साफ करा किंवा स्रोत बदला.</string>
     <string name="a11y_filter_selected">निवडलेले</string>
     <string name="a11y_filter_not_selected">निवडलेले नाही</string>
 
