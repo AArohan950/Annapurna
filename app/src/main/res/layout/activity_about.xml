@@ -214,7 +214,7 @@
 
         <!-- Open Source & License Card -->
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/cardOpenSourceLicense"
+            android:id="@+id/cardOpenSourceLicense"            android:contentDescription="@string/about_open_source_license_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
