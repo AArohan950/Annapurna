@@ -293,6 +293,14 @@ public final class RecipeDetailHelper {
         return keys;
     }
 
+    static Set<String> groceryNameKeys(List<String> names) {
+        Set<String> keys = new HashSet<>();
+        for (String name : names) {
+            if (name != null) keys.add(name.trim().toLowerCase(Locale.ROOT));
+        }
+        return keys;
+    }
+
     public enum GroceryCandidateState {
         NEW, ON_LIST, IN_PANTRY
     }
@@ -304,6 +312,17 @@ public final class RecipeDetailHelper {
     public static List<GroceryCandidateState> classifyGroceryCandidates(
             List<String> candidateNames, Set<String> existingKeys,
             List<PantryItemEntity> pantryItems) {
+        List<String> pantryNames = new ArrayList<>();
+        if (pantryItems != null) {
+            for (PantryItemEntity item : pantryItems) {
+                if (item != null) pantryNames.add(item.getName());
+            }
+        }
+        return classifyGroceryCandidatesByPantryNames(candidateNames, existingKeys, pantryNames);
+    }
+
+    static List<GroceryCandidateState> classifyGroceryCandidatesByPantryNames(
+            List<String> candidateNames, Set<String> existingKeys, List<String> pantryNames) {
         List<GroceryCandidateState> states = new ArrayList<>();
         if (candidateNames == null) {
             return states;
@@ -312,10 +331,9 @@ public final class RecipeDetailHelper {
             boolean onList = existingKeys != null
                     && existingKeys.contains(candidate.trim().toLowerCase(Locale.ROOT));
             boolean inPantry = false;
-            if (pantryItems != null) {
-                for (PantryItemEntity pantryItem : pantryItems) {
-                    if (pantryItem != null
-                            && RecipeScalerUtil.matchesPantryItem(candidate, pantryItem.getName())) {
+            if (pantryNames != null) {
+                for (String pantryName : pantryNames) {
+                    if (RecipeScalerUtil.matchesPantryItem(candidate, pantryName)) {
                         inPantry = true;
                         break;
                     }

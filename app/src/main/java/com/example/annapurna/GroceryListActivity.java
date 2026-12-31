@@ -471,8 +471,7 @@ public class GroceryListActivity extends BaseActivity {
         }
 
         diskExecutor.execute(() -> {
-            if (GroceryGroupingHelper.hasUnpurchasedDuplicate(
-                    db.groceryDao().getAllGroceryItemsList(), name)) {
+            if (db.groceryDao().hasUnpurchasedName(name)) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
                         Toast.makeText(GroceryListActivity.this, R.string.toast_item_already_in_list, Toast.LENGTH_SHORT).show();
@@ -495,7 +494,7 @@ public class GroceryListActivity extends BaseActivity {
     private void clearPurchasedItems() {
         diskExecutor.execute(() -> {
             List<GroceryItemEntity> clearedItems =
-                    snapshotPurchasedItems(db.groceryDao().getAllGroceryItemsList());
+                    db.groceryDao().getPurchasedItems();
             if (!clearedItems.isEmpty()) {
                 db.groceryDao().deletePurchasedItems();
             }
@@ -524,8 +523,7 @@ public class GroceryListActivity extends BaseActivity {
     private void clearExpiredPantryItems() {
         diskExecutor.execute(() -> {
             long now = System.currentTimeMillis();
-            List<PantryItemEntity> expiredItems = PantryExpiryUtil.selectExpiredItems(
-                    db.pantryDao().getAllPantryItemsList(), now);
+            List<PantryItemEntity> expiredItems = db.pantryDao().getExpiredItems(PantryExpiryUtil.startOfDayMillis(now));
             if (!expiredItems.isEmpty()) {
                 db.pantryDao().deleteExpiredItems(PantryExpiryUtil.startOfDayMillis(now));
             }
@@ -588,7 +586,7 @@ public class GroceryListActivity extends BaseActivity {
             }
 
             List<Integer> matchedIds = GroceryGroupingHelper.pantryMatchIds(
-                    db.groceryDao().getAllGroceryItemsList(), pantryItems);
+                    db.groceryDao().getUnpurchasedItems(), pantryItems);
             for (int matchedId : matchedIds) {
                 db.groceryDao().updatePurchasedStatus(matchedId, true);
             }
@@ -1005,8 +1003,7 @@ public class GroceryListActivity extends BaseActivity {
             String itemName = etPantryName.getText() != null ? etPantryName.getText().toString().trim() : "";
             if (itemName.isEmpty()) return;
             diskExecutor.execute(() -> {
-                if (GroceryGroupingHelper.hasPantryDuplicate(
-                        db.pantryDao().getAllPantryItemsList(), itemName)) {
+                if (db.pantryDao().hasName(itemName)) {
                     runOnUiThread(() -> {
                         if (!isFinishing() && !isDestroyed()) {
                             Toast.makeText(this, R.string.toast_pantry_already_exists, Toast.LENGTH_SHORT).show();
