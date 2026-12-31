@@ -56,10 +56,10 @@ jobs:
                   android:orientation="vertical"
                   android:paddingStart="20dp"
                   android:paddingTop="14dp"
-                  android:paddingEnd="20dp"
+                  android:paddingEnd="26dp"
                   android:paddingBottom="10dp">\n'''
           s = sub1(r'    <RelativeLayout\n        android:id="@\+id/headerLayout".*?android:orientation="vertical">\n', merged, s, 'header merge', re.S)
-          s = sub1(r'</LinearLayout>\n\n</RelativeLayout>', '</LinearLayout>', s, 'header close')
+          s = sub1(r'</LinearLayout>\s*</RelativeLayout>(\s*<!-- Material 3 Search Bar -->)', r'</LinearLayout>\1', s, 'header close')
           assert '@id/headerLayout' in s
           s = s.replace('@id/headerLayout', '@id/greetingContainer')
           write(p, s)
@@ -82,7 +82,7 @@ jobs:
           print('patch ok')
           PY
           python3 /tmp/patch.py
-          git diff --stat
+          git diff --stat; git diff app/src/main/res/layout/activity_main.xml
           ./gradlew :app:lintDebug :app:testDebugUnitTest --no-daemon
           echo '===== LINT REPORT ====='
           cat app/build/reports/lint-results-debug.txt || true
