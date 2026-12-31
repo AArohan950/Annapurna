@@ -129,7 +129,6 @@ jobs:
   instrumented-tests:
     name: Instrumented Tests (Emulator, API ${{ matrix.api-level }})
     needs: changes
-    if: needs.changes.outputs.database == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -162,7 +161,7 @@ jobs:
           arch: x86_64
           profile: Nexus 6
           disable-animations: true
-          script: ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.annapurna.AppDatabaseMigrationTest --stacktrace
+          script: ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.annapurna.AppDatabaseMigrationTest,com.example.annapurna.ButtonAuditUiTest,com.example.annapurna.AnnapurnaUiTest,com.example.annapurna.CoreFlowsUiTest --stacktrace; status=$?; mkdir -p button-audit; adb pull /sdcard/Android/data/io.github.shashanks1011.annapurna/files/button-audit button-audit/ || true; find app/build/outputs -name button-audit-results.txt -exec cat {} \; ; grep -R -A 5 -E '<failure|<error' app/build/outputs/androidTest-results/connected/debug/*.xml || true; exit $status
       - name: Upload Instrumented Test Reports
         if: always()
         uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
@@ -171,6 +170,7 @@ jobs:
           path: |
             app/build/reports/androidTests/**
             app/build/outputs/androidTest-results/**
+            button-audit/**
           if-no-files-found: ignore
           retention-days: 14
 
