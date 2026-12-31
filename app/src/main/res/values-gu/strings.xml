@@ -1095,9 +1095,7 @@
     <string name="smart_lab_chapters_title">પ્રકરણ પર જાઓ</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
-    <string name="gym_hub_title">જિમ અને ફિટનેસ સાથી</string>
-    <string name="gym_rings_content_desc">પ્રોટીન %1$d%%, કાર્બ્સ %2$d%%, ચરબી %3$d%%</string>
-    <string name="recipe_reorder_steps">પગલાંનો ક્રમ બદલો</string>
+    <string name="recipe_reorder_ingredients">ઘટકોનો ક્રમ બદલો</string> <string name="recipe_reorder_steps">પગલાંનો ક્રમ બદલો</string>
     <string name="recipe_reorder_drag_handle">ક્રમ બદલવા ખેંચો</string>
     <string name="recipe_reorder_move_up">ઉપર ખસેડો</string>
     <string name="recipe_reorder_move_down">નીચે ખસેડો</string>
