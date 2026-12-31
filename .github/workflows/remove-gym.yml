@@ -2,7 +2,7 @@ name: Remove Gym Feature (one-off)
 'on':
   workflow_dispatch:
 permissions:
-  contents: write
+  {contents: write, pull-requests: write}
 jobs:
   remove-gym:
     runs-on: ubuntu-latest
@@ -113,7 +113,7 @@ jobs:
           git diff --cached --stat
           git commit -m 'feat(gym): remove Gym companion feature' -m 'Remove GymCompanionDialogHelper and Gym engines, entry points in Kitchen/Grocery/Meal Planner tools, Gym strings in all locales (Hindi parity kept), Gym-only tests and MacroTargetRingsView, and dead Gym references in docs/store listing. Recipe nutrition features are retained. Verified with testDebugUnitTest, assembleDebug, and layout snapshot check in this workflow.'
           git remote set-url origin https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git && git pull --rebase origin master
-          git push origin HEAD:master
+          git push origin HEAD:refs/heads/remove-gym-feature --force && GH_TOKEN="${{ github.token }}" gh pr create --base master --head remove-gym-feature --title 'feat(gym): remove Gym companion feature' --body 'Remove GymCompanionDialogHelper and Gym engines, entry points, Gym strings in all locales (Hindi parity kept), Gym-only tests, dead references. Recipe nutrition retained. Verified in Remove Gym workflow: assembleDebug, unit tests (only pre-existing UiWiringAudit/MainActivityClearFilters failures on master), layout snapshot.' || GH_TOKEN="${{ github.token }}" gh pr view remove-gym-feature --json url
           git log -1 --oneline
 
         env:
