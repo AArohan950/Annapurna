@@ -117,13 +117,13 @@ public class AccessibilityCoreFlowsTest {
                 View.MeasureSpec.EXACTLY);
         // Greeting header is single line with ellipsis by design in the
         // restored v2.8.0 look, so it is exempt from the wrap check.
-        assertTouchTarget(main, R.id.btnThemeToggle);
+        assertTouchTarget(main, R.id.btnSortRecipes);
         assertTouchTarget(main, R.id.btnMealPlanner);
         assertTouchTarget(main, R.id.btnGrocery);
         assertTouchTarget(main, R.id.btnSettings);
         assertTouchTarget(main, R.id.etSearch);
-        assertTouchTarget(main, R.id.btnClearFilters);
-        View clearFilters = main.findViewById(R.id.btnClearFilters);
+        assertTouchTarget(main, R.id.btnClearSearch);
+        View clearFilters = main.findViewById(R.id.btnClearSearch);
         float mainDensity = main.getResources().getDisplayMetrics().density;
         assertTrue("btnClearFilters height below 48dp",
                 clearFilters.getMeasuredHeight() >= Math.round(48 * mainDensity));
