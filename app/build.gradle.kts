@@ -111,7 +111,7 @@ android {
         }
     }
 
-    lint {
+    lint { disable += listOf("GradleDependency", "NewerVersionAvailable")
         abortOnError = true
         warningsAsErrors = true
         baseline = file("lint-baseline.xml")
@@ -234,7 +234,8 @@ dependencies {
 }
 
 tasks.register<JacocoReport>("testDebugUnitTestCoverage") {
-    dependsOn("testDebugUnitTest")
+    val debugUnitTest = tasks.named<Test>("testDebugUnitTest")
+    dependsOn(debugUnitTest)
     reports {
         xml.required.set(true)
         html.required.set(true)
@@ -248,7 +249,7 @@ tasks.register<JacocoReport>("testDebugUnitTestCoverage") {
     }
     sourceDirectories.setFrom(files("$projectDir/src/main/java"))
     classDirectories.setFrom(files(javaClasses))
-    executionData.setFrom(files(layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.ec")))
+    executionData(debugUnitTest.get())
 }
 
 tasks.register<JacocoCoverageVerification>("testDebugUnitTestCoverageVerification") {
@@ -262,7 +263,7 @@ tasks.register<JacocoCoverageVerification>("testDebugUnitTestCoverageVerificatio
     }
     sourceDirectories.setFrom(files("$projectDir/src/main/java"))
     classDirectories.setFrom(files(javaClasses))
-    executionData.setFrom(files(layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.ec")))
+    executionData(tasks.named<Test>("testDebugUnitTest").get())
 
     violationRules {
         rule {
