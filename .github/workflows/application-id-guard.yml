@@ -1,0 +1,52 @@
+name: Application ID Guard
+
+# Changing applicationId (or adding a suffix in any build type) makes Android
+# install a second, separate Annapurna with empty data instead of updating
+# the existing app. Fail CI before that can ship. See docs/UPDATING.md.
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'app/build.gradle.kts'
+      - '.github/workflows/application-id-guard.yml'
+      - '.github/workflows/release.yml'
+  pull_request:
+    paths:
+      - 'app/build.gradle.kts'
+      - '.github/workflows/application-id-guard.yml'
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify stable applicationId, no suffix, monotonic versionCode
+        run: |
+          set -euo pipefail
+          file=app/build.gradle.kts
+          expected='io.github.shashanks1011.annapurna'
+          if grep -Eq '^[[:space:]]*applicationIdSuffix[[:space:]]*=' "$file"; then
+            echo "::error::applicationIdSuffix found. No build type (debug or release) may add a suffix; it creates a duplicate app with separate data."
+            exit 1
+          fi
+          count=$(grep -Ec '^[[:space:]]*applicationId[[:space:]]*=' "$file" || true)
+          if [ "$count" != "1" ]; then
+            echo "::error::Expected exactly one applicationId declaration, found $count."
+            exit 1
+          fi
+          actual=$(sed -nE 's/^[[:space:]]*applicationId[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' "$file" | head -n1)
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::applicationId changed from $expected to $actual. This would install as a new app and strand existing data; do not change it."
+            exit 1
+          fi
+          code=$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+).*/\1/p' "$file" | head -n1)
+          if [ -z "$code" ] || [ "$code" -lt 37 ]; then
+            echo "::error::versionCode ($code) must be present and never go below 37; updates must be monotonic or Android refuses the downgrade."
+            exit 1
+          fi
+          echo "OK: applicationId=$actual versionCode=$code, no suffix in any build type."
