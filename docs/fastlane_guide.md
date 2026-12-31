@@ -120,4 +120,3 @@ These were found by reading the configuration, not by running the lanes.
 | `App APK could not be installed` | Uninstall any existing Annapurna app from the emulator; it may be signed with a different key |
 | Play Store rejects an unsigned bundle | Check all four signing values, then rebuild |
 | Play Store says the version code is already used | Increase `versionCode` and rebuild |
- 
