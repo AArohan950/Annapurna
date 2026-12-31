@@ -24,7 +24,7 @@ import java.util.function.Consumer;
 
 /** A transactional editor for reordering the newline-delimited recipe rows. */
 final class RecipeLineReorderDialog {
-    private RecipeLineReorderDialog() {} static final class DragHandleView extends AppCompatImageView { DragHandleView(Context context) { super(context); } @Override public boolean performClick() { return super.performClick(); } }
+    private RecipeLineReorderDialog() {} static class DragHandleView extends AppCompatImageView { DragHandleView(Context context) { super(context); } @Override public boolean performClick() { return super.performClick(); } }
 
     static void show(Context context, String title, String text, Consumer<String> onDone) {
         List<String> lines = RecipeLineOrder.parse(text);
