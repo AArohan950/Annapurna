@@ -132,17 +132,15 @@ jobs:
           subject-path: "release-assets/Annapurna-universal.apk"
           sbom-path: "release-assets/annapurna-sbom.spdx.json"
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@718ea10b132b3b2eba29c1007bb80653f286566b # v3.0.1
-        with:
-          files: |
-            release-assets/Annapurna-foss.apk
-            release-assets/Annapurna-universal.apk
-            release-assets/Annapurna-arm64-v8a.apk
-            release-assets/Annapurna-armeabi-v7a.apk
-            release-assets/Annapurna-x86_64.apk
-            release-assets/Annapurna-x86.apk
-            release-assets/annapurna-sbom.spdx.json
-            release-assets/SHA256SUMS.txt
-          generate_release_notes: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME"
+          release-assets/Annapurna-foss.apk
+          release-assets/Annapurna-universal.apk
+          release-assets/Annapurna-armeabi-v7a.apk
+          release-assets/Annapurna-x86_64.apk
+          release-assets/Annapurna-x86.apk
+          release-assets/annapurna-sbom.spdx.json
+          release-assets/SHA256SUMS.txt
+          --generate-notes --verify-tag
