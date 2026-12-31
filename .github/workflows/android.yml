@@ -113,14 +113,14 @@ jobs:
         run: ./gradlew lintDebug
       - name: Build Debug & Release APKs
         run: ./gradlew assembleDebug assembleRelease
-      - name: APK size budget (universal debug, 45 MiB)
+      - name: APK size budget (universal debug, 140 MiB; per-ABI splits are the download artifact)
         run: |
           set -euo pipefail
           if [ -f scripts/check_apk_size.py ]; then python3 scripts/check_apk_size.py || echo "::warning::check_apk_size.py reported issues"; fi
           apk="$(find app/build/outputs/apk/debug -name '*universal*debug*.apk' | head -n1)"
           [ -n "$apk" ] || apk="$(find app/build/outputs/apk/debug -name '*.apk' | head -n1)"
           size="$(stat -c%s "$apk")"
-          echo "APK $apk is $size bytes (budget $APK_SIZE_BUDGET_BYTES)" | tee -a "$GITHUB_STEP_SUMMARY"
+          find app/build/outputs/apk/debug -name '*.apk' -exec ls -l {} + | tee -a "$GITHUB_STEP_SUMMARY"; echo "Universal APK $apk is $size bytes (budget $APK_SIZE_BUDGET_BYTES)" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ "$size" -gt "$APK_SIZE_BUDGET_BYTES" ]; then
             echo "::error::APK size $size exceeds budget $APK_SIZE_BUDGET_BYTES bytes"
             exit 1
