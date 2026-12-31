@@ -236,6 +236,7 @@
     <string name="toast_recipe_deleted">व्यंजन हटा दिया गया</string>
     <string name="toast_local_video_access_error">लोकल वीडियो फ़ाइल तक पहुँच नहीं हो सकी।</string>
     <string name="toast_local_video_load_error">लोकल वीडियो फ़ाइल लोड नहीं हो सकी</string>
+    <string name="share_video_link_label">वीडियो / लिंक</string>
     <string name="share_footer">अन्नपूर्णा ऐप के माध्यम से साझा किया गया</string>
     <string name="share_recipe_chooser">व्यंजन साझा करें</string>
     <string name="unit_toggle_original">इकाई: मूल</string>

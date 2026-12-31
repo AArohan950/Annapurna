@@ -126,7 +126,7 @@ public class RecipeDetailHelperTest {
     @Test
     public void buildPlainTextShare_assemblesAllSections() {
         RecipeDetailHelper.ShareLabels labels = new RecipeDetailHelper.ShareLabels(
-                "Chef: Mom", "Ingredients", "Instructions", "Occasion: Diwali",
+                "Chef: Mom", "Video / Link", "Ingredients", "Instructions", "Occasion: Diwali",
                 "Secret tip", "Notes", "Shared from Annapurna");
         String text = RecipeDetailHelper.buildPlainTextShare(
                 fullRecipe(), labels, Arrays.asList("1 cup dal", "2 tomatoes"), true);
@@ -147,10 +147,23 @@ public class RecipeDetailHelperTest {
     }
 
     @Test
+    public void buildPlainTextShare_usesLocalizedVideoLinkLabel() {
+        RecipeDetailHelper.ShareLabels labels = new RecipeDetailHelper.ShareLabels(
+                "शेफ: Mom", "वीडियो / लिंक", "सामग्री सूची", "बनाने की विधि", null,
+                "मम्मी का सीक्रेट नुस्खा", "अतिरिक्त नोट्स", "Footer");
+
+        String text = RecipeDetailHelper.buildPlainTextShare(
+                fullRecipe(), labels, Collections.emptyList(), true);
+
+        assertTrue(text.contains("शेफ: Mom\n\nवीडियो / लिंक: https://example.com/dal\n\n"));
+        assertFalse(text.contains("Video / Link"));
+    }
+
+    @Test
     public void buildPlainTextShare_omitsEmptySections() {
         RecipeEntity recipe = new RecipeEntity("Poha", "Mom", "Breakfast", "");
         RecipeDetailHelper.ShareLabels labels = new RecipeDetailHelper.ShareLabels(
-                "Chef: Mom", "Ingredients", "Instructions", null,
+                "Chef: Mom", "Video / Link", "Ingredients", "Instructions", null,
                 "Secret tip", "Notes", "Footer");
         String text = RecipeDetailHelper.buildPlainTextShare(
                 recipe, labels, Collections.emptyList(), true);
@@ -160,7 +173,7 @@ public class RecipeDetailHelperTest {
     @Test
     public void buildPlainTextShare_omitsSourceLinkWhenDisabled() {
         RecipeDetailHelper.ShareLabels labels = new RecipeDetailHelper.ShareLabels(
-                "Chef: Mom", "Ingredients", "Instructions", null,
+                "Chef: Mom", "Video / Link", "Ingredients", "Instructions", null,
                 "Secret tip", "Notes", "Footer");
 
         String text = RecipeDetailHelper.buildPlainTextShare(
@@ -180,7 +193,7 @@ public class RecipeDetailHelperTest {
     public void buildPlainTextShare_omitsSourceLinkWhenUnavailable() {
         RecipeEntity recipe = new RecipeEntity("Poha", "Mom", "Breakfast", "");
         RecipeDetailHelper.ShareLabels labels = new RecipeDetailHelper.ShareLabels(
-                "Chef: Mom", "Ingredients", "Instructions", null,
+                "Chef: Mom", "Video / Link", "Ingredients", "Instructions", null,
                 "Secret tip", "Notes", "Footer");
 
         String text = RecipeDetailHelper.buildPlainTextShare(
@@ -196,7 +209,7 @@ public class RecipeDetailHelperTest {
                 "Local Video Recipe", "Mom", "Breakfast",
                 "content://com.example.provider/video/123");
         RecipeDetailHelper.ShareLabels labels = new RecipeDetailHelper.ShareLabels(
-                "Chef: Mom", "Ingredients", "Instructions", null,
+                "Chef: Mom", "Video / Link", "Ingredients", "Instructions", null,
                 "Secret tip", "Notes", "Footer");
 
         String contentUriText = RecipeDetailHelper.buildPlainTextShare(
