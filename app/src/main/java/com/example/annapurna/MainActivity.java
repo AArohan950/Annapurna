@@ -61,6 +61,7 @@ public class MainActivity extends BaseActivity {
     private List<RecipeEntity> fullRecipeList = new ArrayList<>();
     private final List<RecipeEntity> filteredRecipeList = new ArrayList<>();
     private final Random randomPicker = new Random();
+    public static final String EXTRA_SEARCH_QUERY = "searchQuery";
     private static final String STATE_SELECTED_CATEGORY = "selected_category";
     private static final String STATE_SEARCH_QUERY = "search_query";
     private static final String STATE_SELECTED_RECIPE_ID = "selected_recipe_id";
@@ -121,6 +122,8 @@ public class MainActivity extends BaseActivity {
                 binding.etSearch.setText(savedQuery);
                 binding.etSearch.setSelection(savedQuery.length());
             }
+        } else {
+            applySearchQueryFromIntent(getIntent());
         }
         selectCategoryChip(selectedCategory);
 
@@ -180,7 +183,6 @@ public class MainActivity extends BaseActivity {
         binding.rvRecipes.setAdapter(recipeAdapter);
         AccessibilityUtils.setHeading(binding.txtGreetingHeader);
         AccessibilityUtils.setHeading(binding.txtEmptyTitle);
-        updateThemeToggleDescription();
         updateSortDescription();
 
         final boolean[] headerCollapsed = {false};
@@ -219,7 +221,6 @@ public class MainActivity extends BaseActivity {
             refreshDetailPane();
         });
 
-        binding.btnClearFilters.setOnClickListener(v -> clearSearchAndFilters());
         binding.btnManageLabels.setOnClickListener(v -> showManageLabelsDialog());
         recipeViewModel.getAllLabels().observe(this, labels -> {
             allLabels = labels != null ? labels : new ArrayList<>();
@@ -256,39 +257,13 @@ public class MainActivity extends BaseActivity {
             ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_ADD_RECIPE);
             startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
         });
-        binding.btnEmptyAddRecipe.setOnClickListener(v -> {
-            ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_ADD_RECIPE);
-            startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
-        });
-        binding.btnSettings
-                .setOnClickListener(v -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
+        binding.btnSettings.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
         binding.navRecipes.setOnClickListener(v -> binding.rvRecipes.smoothScrollToPosition(0));
         binding.btnGrocery.setOnClickListener(v -> {
             ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_GROCERY_LIST);
             startActivity(new Intent(MainActivity.this, GroceryListActivity.class));
         });
-        binding.btnMealPlanner
-                .setOnClickListener(v -> startActivity(new Intent(MainActivity.this, MealPlannerActivity.class)));
-
-        binding.btnThemeToggle.setOnClickListener(v -> {
-            int currentMode = ThemeHelper.getSavedAppearance(this);
-            int nextMode;
-            int modeLabelRes;
-            if (currentMode == ThemeHelper.APPEARANCE_LIGHT) {
-                nextMode = ThemeHelper.APPEARANCE_DARK;
-                modeLabelRes = R.string.theme_mode_dark;
-            } else if (currentMode == ThemeHelper.APPEARANCE_DARK) {
-                nextMode = ThemeHelper.APPEARANCE_SYSTEM;
-                modeLabelRes = R.string.theme_mode_system;
-            } else {
-                nextMode = ThemeHelper.APPEARANCE_LIGHT;
-                modeLabelRes = R.string.theme_mode_light;
-            }
-            ThemeHelper.saveAppearance(this, nextMode);
-            Toast.makeText(this, getString(R.string.toast_switched_theme, getString(modeLabelRes)), Toast.LENGTH_SHORT)
-                    .show();
-            recreate();
-        });
+        binding.btnMealPlanner.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, MealPlannerActivity.class)));
 
         binding.chipGroupCategories.setOnCheckedStateChangeListener((group, checkedIds) -> {
             int checkedId = checkedIds.isEmpty() ? View.NO_ID : checkedIds.get(0);
@@ -688,17 +663,6 @@ public class MainActivity extends BaseActivity {
                 R.string.desc_sort_recipes_current, getString(sortLabelRes(currentSortMode))));
     }
 
-    private void updateThemeToggleDescription() {
-        int mode = ThemeHelper.getSavedAppearance(this);
-        int labelRes = mode == ThemeHelper.APPEARANCE_LIGHT
-                ? R.string.theme_mode_light
-                : mode == ThemeHelper.APPEARANCE_DARK
-                        ? R.string.theme_mode_dark
-                        : R.string.theme_mode_system;
-        binding.btnThemeToggle.setContentDescription(
-                getString(R.string.desc_theme_current, getString(labelRes)));
-    }
-
     private void clearSearchAndFilters() {
         suppressFilterUpdates = true;
         suppressCategoryAnnouncement = true;
@@ -970,10 +934,21 @@ public class MainActivity extends BaseActivity {
     }
 
     @Override
-    protected void onNewIntent(Intent intent) {
+    protected void onNewIntent(@NonNull Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        applySearchQueryFromIntent(intent);
         handleShortcutIntent(intent);
+    }
+
+    private void applySearchQueryFromIntent(Intent intent) {
+        if (intent == null || !intent.hasExtra(EXTRA_SEARCH_QUERY)) {
+            return;
+        }
+        String query = AppFunctionDispatcher.normalizeSearchQuery(
+                intent.getStringExtra(EXTRA_SEARCH_QUERY));
+        binding.etSearch.setText(query);
+        binding.etSearch.setSelection(query.length());
     }
 
     /**
@@ -1046,9 +1021,7 @@ public class MainActivity extends BaseActivity {
             } else {
                 binding.txtEmptySubtitle.setText(R.string.empty_filtered_subtitle);
             }
-            binding.btnEmptyAddRecipe.setVisibility(hasAnyRecipes ? View.GONE : View.VISIBLE);
-            binding.btnClearFilters.setVisibility(hasAnyRecipes ? View.VISIBLE : View.GONE);
-        } else {
+            } else {
             binding.rvRecipes.setVisibility(View.VISIBLE);
             binding.layoutEmptyState.setVisibility(View.GONE);
         }
