@@ -98,7 +98,7 @@ public class ButtonAuditUiTest {
         AtomicLong id = new AtomicLong(-1);
         Thread t = new Thread(() -> {
             AppDatabase db = AppDatabase.getInstance(ctx);
-            db.recipeDao().deleteAllRecipes();
+            // no delete-all in DAO; seeded rows accumulate harmlessly
             RecipeEntity r = new RecipeEntity();
             r.setName("Audit Paneer Tikka");
             r.setCategory("Dinner");
