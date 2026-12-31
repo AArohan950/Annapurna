@@ -225,6 +225,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     androidTestImplementation(libs.espresso.core)
+    androidTestImplementation(libs.espresso.intents)
+    androidTestImplementation(libs.uiautomator)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.test.runner)
     androidTestImplementation(libs.room.testing)
