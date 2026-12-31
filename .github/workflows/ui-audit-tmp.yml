@@ -10,7 +10,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - name: Apply UI wiring fixes
         run: |
-          grep -RInE 'btnTopSaveRecipe|btnEmptyAddRecipe|cardDeveloperProfile' app/src/test app/src/androidTest || true
           python3 - <<'PY'
           import pathlib,re
           def rd(p): return pathlib.Path(p).read_text()
@@ -21,7 +20,7 @@ jobs:
               s=rd(p); s,n=re.subn(r'\s*<[A-Za-z0-9_.]+\b[^>]*android:id="@\+id/'+i+r'"[^>]*/>','\n',s); assert n==1,(p,i,n); wr(p,s)
           def rm_block(p,i):
               s=rd(p); m=re.search(r'android:id="@\+id/'+i+r'"',s); assert m,(p,i)
-              start=s.rfind('<',0,m.start()); tag=re.match(r'<([A-Za-z0-9_.]+)',s[start:]).group(1); depth=0; pos=start
+              start=s.rfind('<',0,m.start()); tag=re.match(r'<([A-Za-z0-9_.]+)',s[start:]).group(1); depth=0
               for t in re.finditer(r'</?'+re.escape(tag)+r'\b[^>]*>',s[start:]):
                   x=t.group(0); depth+= -1 if x.startswith('</') else (0 if x.endswith('/>') else 1)
                   if depth==0:
@@ -51,8 +50,7 @@ jobs:
           sub(p,'s.onActivity(a -> { android.view.View v = a.findViewById(ids[i]);','final int idx = i; s.onActivity(a -> { android.view.View v = a.findViewById(ids[idx]);',1)
           print('fixes applied')
           PY
-          echo '===REMAINING REFS==='; grep -RInE 'btnTopSaveRecipe|btnEmptyAddRecipe|cardDeveloperProfile' app/src || true
-          git diff --stat; git diff
+          git diff --stat
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
@@ -61,12 +59,12 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew :app:testDebugUnitTest --tests '*UiWiringAuditTest*' --tests '*MainActivityClearFiltersTest*' :app:compileDebugAndroidTestJavaWithJavac --console=plain
-      - name: Commit fixes to master
+      - name: Commit fixes to branch
         run: |
           rm .github/workflows/ui-audit-tmp.yml
           git config user.name 'ShashankS1011'
           git config user.email 'ShashankS1011@users.noreply.github.com'
           git add -A
           git commit -m 'fix(ui): dedupe save, profile and empty-state actions; wire dead items [skip ci]'
-          git push origin HEAD:master
+          git push -f origin HEAD:ui-audit-fix-tmp
           git log -1 --oneline
