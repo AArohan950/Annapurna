@@ -152,7 +152,7 @@ graph TD
 
 ### 6. Themes, Portable ZIP Backup, Network Security & 6 Localized Languages
 * **5 Spice Themes + Appearance Modes:** Choose between Kesar (Saffron Orange), Tulsi (Botanical Green), Mitti (Terracotta Brown), Masala (Spiced Crimson), and Haldi (Turmeric Yellow), paired with Light, Dark, or System Default modes in Settings.
-* **Portable ZIP & Single Recipe JSON Export:** Export and import full backups as portable `.zip` archives or lightweight single recipe `.json` files (`BackupHelper.exportSingleRecipeToJson`), plus SQLite WAL maintenance (`AppDatabase.performDatabaseMaintenance`) and `network_security_config.xml` cleartext HTTPS protection.
+* **Portable ZIP & Single Recipe JSON Export:** Export and import full backups as portable `.zip` archives or lightweight single recipe `.json` files (`BackupHelper.exportSingleRecipeToJson`), plus SQLite WAL maintenance (`AppDatabase.performDatabaseMaintenance`) and `network_security_config.xml` cleartext HTTPS protection. See the [backup and restore format specification](docs/backup_format.md).
 * **Grouped Kitchen Tools, Hands Free Cooking & Smart Helpers:** Access grouped `Cooking and prep`, `Nutrition and wellness`, and `Share and export` tools (`KitchenToolsDialogHelper`) by long pressing the cooking mode button, including substitute lookup, pressure cooker whistle counter, tadka order guide, unit converter, balanced plate and dietary audit, portion intake calculator, hydration tracker, step appliance notes, shareable PNG recipe cards, Markdown YAML export, and mini cookbook PDF printing. Cooking Mode also supports hardware volume button step navigation and proximity wave advance.
 * **Quick Entry, Smart Shopping & Weekly Planning:** `AddRecipeActivity` includes a quick unit chips bar (`cup`, `tbsp`, `tsp`, `katori`, `g`, `ml`, `pinch`) and near duplicate warnings before saving. `GroceryListActivity` supports multi shop splitting and bulk buy price comparison (`GroceryToolsDialogHelper`), `MealPlannerActivity` supports `.ics` calendar export, weekly nutrition summaries, one day shifting, and Undo after clearing the week (`MealPlannerToolsDialogHelper`), and `MainActivity` registers dynamic `Tonight Dinner` launcher shortcuts.
 * **Smart Lab (28 Offline Features):** Parallel step scheduling, altitude and humidity adjustments, heat zone and doneness cues inside Cooking Mode, leftover cooling safety, cookware preheat guides, satiety and glycemic load estimates, sodium and hidden oil detection, household preference tweaks, outlier checks, and a multilingual kitchen glossary (`SmartLabDialogHelper`).
@@ -267,6 +267,8 @@ cd Annapurna
 ```
 
 New to the project? The step-by-step [Developer Setup Guide](docs/developer_setup.md) covers cloning, opening the project in Android Studio, running tests and lint, building a debug APK, and setting up an emulator.
+
+To run the Fastlane lanes, see the [Fastlane Execution Guide](docs/fastlane_guide.md).
 
 ---
 
