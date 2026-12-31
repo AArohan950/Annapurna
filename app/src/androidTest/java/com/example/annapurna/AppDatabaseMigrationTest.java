@@ -461,7 +461,7 @@ public class AppDatabaseMigrationTest {
         }
 
         try (SupportSQLiteDatabase db = helper.runMigrationsAndValidate(
-                dbName, 15, true, AppDatabase.MIGRATION_15_16)) {
+                dbName, 15, true, AppDatabase.MIGRATION_14_15)) {
             try (android.database.Cursor cursor = db.query(
                     "SELECT COUNT(*) FROM sqlite_master WHERE type = 'index' "
                             + "AND name = 'index_pantry_items_expiryDateMillis'")) {
