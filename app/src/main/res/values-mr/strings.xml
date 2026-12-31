@@ -505,6 +505,17 @@
     <string name="detail_pane_placeholder">येथे पाहण्यासाठी पाककृती निवडा</string>
     <string name="action_open_full_recipe">संपूर्ण पाककृती उघडा</string>
     <string name="hint_recipe_labels">लेबल (स्वल्पविरामाने वेगळे, उदा. सण, मुलांचे आवडते)</string>
+    <string name="action_select_recipes">पाककृती निवडा</string>
+    <plurals name="recipes_selected_count">
+        <item quantity="one">%1$d निवडली</item>
+        <item quantity="other">%1$d निवडल्या</item>
+    </plurals>
+    <string name="action_add_to_collection">संग्रहात जोडा</string>
+    <string name="action_create_collection">नवीन संग्रह तयार करा</string>
+    <string name="hint_collection_name">संग्रहाचे नाव</string>
+    <string name="error_collection_name">स्वल्पविराम न वापरता नाव लिहा.</string>
+    <string name="collection_result">%1$d जोडल्या, %2$d वगळल्या</string>
+    <string name="collection_add_failed">पाककृती जोडता आल्या नाहीत. पुन्हा प्रयत्न करा.</string>
     <string name="cat_all_labels">सर्व लेबल</string>
     <string name="action_manage_labels">लेबल व्यवस्थापित करा</string>
     <string name="action_add_label">लेबल जोडा</string>

@@ -115,6 +115,7 @@ graph TD
 ## Key Features
 
 ### 1. Recipe Vault, Search, Similarity & Safe Undo
+* **Bulk collections:** Long-press a recipe (or use TalkBack’s **Select recipes** action), tap more recipes, then choose [**Add to collection**](docs/screenshots/vault-selection.png). Pick an existing label or [create a new one](docs/screenshots/vault-collection.png). The [result](docs/screenshots/vault-result.png) shows how many recipes were added and how many were skipped as duplicates.
 * **Structured Family Vault:** Store ingredients, step-by-step instructions, prep/cook times, base servings, difficulty, chef credits, special occasions, secret family tips, and nutritional macros.
 * **Smart Search, Filters & Cosine Similarity:** Filter by category (`All`, `Favorites`, `Quick (<30m)`, `Breakfast`, `Main Course`, `Sweets`, `Snacks`, `Beverages`, `Side Dish`, `General`), custom labels (`Manage Labels`), diabetic-friendly ingredient rules, and TF-IDF ingredient cosine similarity recommendations (`RecipeFilterHelper.calculateSimilarRecipes`).
 * **Responsive Two-Pane Adaptive Layout:** Automatically switches to a side-by-side list-and-detail layout on tablets and large screens (`AdaptiveLayoutHelper`) while preserving compact navigation on phones.

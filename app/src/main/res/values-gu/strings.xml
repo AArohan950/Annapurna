@@ -505,6 +505,17 @@
     <string name="detail_pane_placeholder">यहाँ देखने के लिए कोई व्यंजन चुनें</string>
     <string name="action_open_full_recipe">पूरा व्यंजन खोलें</string>
     <string name="hint_recipe_labels">लेबल (कॉमा से अलग, जैसे त्योहार, बच्चों की पसंद)</string>
+    <string name="action_select_recipes">વાનગીઓ પસંદ કરો</string>
+    <plurals name="recipes_selected_count">
+        <item quantity="one">%1$d પસંદ કરી</item>
+        <item quantity="other">%1$d પસંદ કરી</item>
+    </plurals>
+    <string name="action_add_to_collection">સંગ્રહમાં ઉમેરો</string>
+    <string name="action_create_collection">નવો સંગ્રહ બનાવો</string>
+    <string name="hint_collection_name">સંગ્રહનું નામ</string>
+    <string name="error_collection_name">અલ્પવિરામ વિના નામ દાખલ કરો.</string>
+    <string name="collection_result">%1$d ઉમેરી, %2$d છોડી</string>
+    <string name="collection_add_failed">વાનગીઓ ઉમેરી શકાઈ નથી. ફરી પ્રયાસ કરો.</string>
     <string name="cat_all_labels">सभी लेबल</string>
     <string name="action_manage_labels">लेबल प्रबंधित करें</string>
     <string name="action_add_label">लेबल जोड़ें</string>

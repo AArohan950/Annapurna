@@ -506,6 +506,17 @@
     <string name="detail_pane_placeholder">यहाँ देखने के लिए कोई व्यंजन चुनें</string>
     <string name="action_open_full_recipe">पूरा व्यंजन खोलें</string>
     <string name="hint_recipe_labels">लेबल (कॉमा से अलग, जैसे त्योहार, बच्चों की पसंद)</string>
+    <string name="action_select_recipes">रेसिपी चुनें</string>
+    <plurals name="recipes_selected_count">
+        <item quantity="one">%1$d चुनी गई</item>
+        <item quantity="other">%1$d चुनी गईं</item>
+    </plurals>
+    <string name="action_add_to_collection">संग्रह में जोड़ें</string>
+    <string name="action_create_collection">नया संग्रह बनाएँ</string>
+    <string name="hint_collection_name">संग्रह का नाम</string>
+    <string name="error_collection_name">बिना अल्पविराम के नाम दर्ज करें।</string>
+    <string name="collection_result">%1$d जोड़ी गईं, %2$d छोड़ी गईं</string>
+    <string name="collection_add_failed">रेसिपी नहीं जोड़ी जा सकीं। फिर से कोशिश करें।</string>
     <string name="cat_all_labels">सभी लेबल</string>
     <string name="action_manage_labels">लेबल प्रबंधित करें</string>
     <string name="action_add_label">लेबल जोड़ें</string>
