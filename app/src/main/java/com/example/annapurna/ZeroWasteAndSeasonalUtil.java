@@ -100,7 +100,7 @@ public final class ZeroWasteAndSeasonalUtil {
     }
 
     /**
-     * Returns makeover dish ideas for common fridge leftovers.
+     * Returns makeover dish ideas for common Indian fridge leftovers.
      */
     @NonNull
     public static List<String> suggestLeftoverIdeas(@Nullable String leftoverKey) {
@@ -117,10 +117,55 @@ public final class ZeroWasteAndSeasonalUtil {
         if (key.contains("roti") || key.contains("chapati")) {
             return Arrays.asList("Kothu roti", "Roti laddoo", "Masala roti strips", "Roti quesadilla");
         }
+        if (key.contains("idli")) {
+            return Arrays.asList("Pepper idli fry", "Idli upma", "Chilli idli", "Idli chaat");
+        }
+        if (key.contains("paneer")) {
+            return Arrays.asList("Paneer bhurji roll", "Paneer paratha", "Quick paneer fried rice", "Paneer toast");
+        }
+        if (key.contains("rajma") || key.contains("chole") || key.contains("chana")) {
+            return Arrays.asList("Rajma/chole tikki", "Masala stuffed wrap", "Crispy chana chaat", "Spiced bean toastie");
+        }
+        if (key.contains("poha")) {
+            return Arrays.asList("Poha cutlets", "Poha chivda toast", "Stuffed poha paratha", "Crispy poha pakora");
+        }
+        if (key.contains("curd") || key.contains("dahi") || key.contains("yogurt")) {
+            return Arrays.asList("Kadhi pakora", "Masala chaas", "Raita bowl", "Instant rava uttapam");
+        }
+        if (key.contains("banana")) {
+            return Arrays.asList("Banana oat pancakes", "Gulgula fritters", "Banana milkshake", "Whole wheat banana bread");
+        }
+        if (key.contains("whey") || key.contains("sour milk")) {
+            return Arrays.asList("Soft chapati dough", "Flavorful dal broth", "Kadhi base", "Lemon rice liquid");
+        }
+        if (key.contains("sabzi") || key.contains("curry")) {
+            return Arrays.asList("Stuffed sabzi paratha", "Grilled masala sandwich", "Kathi roll wrap", "Quick veg pulao");
+        }
         if (key.contains("bread")) {
             return Arrays.asList("Bread poha", "Bread upma", "Garlic toast", "Shahi tukda");
         }
         return Collections.singletonList("Tawa pulao or quick masala stir fry");
+    }
+
+    /**
+     * Finds saved vault recipes containing the chosen leftover ingredient first,
+     * ranked using the upgraded matcher so users reuse their own family recipes.
+     */
+    @NonNull
+    public static List<PantryMatchIntelligenceUtil.RichRecipeMatch> findVaultLeftoverRecipes(
+            @Nullable List<RecipeEntity> recipes,
+            @Nullable List<PantryItemEntity> pantry,
+            @Nullable String leftoverKey
+    ) {
+        if (recipes == null || recipes.isEmpty()
+                || leftoverKey == null || leftoverKey.trim().isEmpty()) {
+            return Collections.emptyList();
+        }
+        PantryMatchIntelligenceUtil.MatchOptions opts = new PantryMatchIntelligenceUtil.MatchOptions();
+        opts.pinnedMustUse.add(leftoverKey.trim());
+        opts.allowSubstitutes = true;
+        return PantryMatchIntelligenceUtil.matchAdvanced(
+                recipes, pantry, Collections.singletonList(leftoverKey.trim()), opts);
     }
 
     /**

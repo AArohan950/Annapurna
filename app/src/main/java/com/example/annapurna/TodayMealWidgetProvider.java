@@ -43,10 +43,11 @@ public class TodayMealWidgetProvider extends AppWidgetProvider {
             try {
                 Date now = new Date();
                 String queryDay = new SimpleDateFormat("EEEE", Locale.US).format(now);
-                String displayDay = new SimpleDateFormat("EEEE", LanguageHelper.effectiveLocale(appContext)).format(now);
+                String displayDay = new SimpleDateFormat("EEEE", LanguageHelper.effectiveLocale(appContext)).format(now);;
 
                 AppDatabase db = AppDatabase.getInstance(rawAppContext);
-                List<MealPlanEntity> plans = db.mealPlanDao().getMealPlansForDay(queryDay);
+                List<MealPlanEntity> plans = db.mealPlanDao().getMealPlansForDay(
+                        MealPlanWeekUtil.getCurrentWeekStartDate(), queryDay);
 
                 String noneLabel = appContext.getString(R.string.widget_none);
                 String breakfast = noneLabel, lunch = noneLabel, snacks = noneLabel, dinner = noneLabel;

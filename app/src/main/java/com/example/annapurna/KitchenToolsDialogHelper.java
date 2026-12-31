@@ -387,24 +387,72 @@ public final class KitchenToolsDialogHelper {
     }
 
     private static void showLeftoverPicker(Context context) {
-        final String[] keys = new String[] { "rice", "dal", "roti", "idli", "paneer", "bread" };
+        final String[] keys = new String[] {
+                "rice", "dal", "roti", "idli", "paneer", "bread",
+                "potato", "rajma", "poha", "curd", "banana", "whey", "sabzi"
+        };
         CharSequence[] labels = new CharSequence[] {
                 context.getString(R.string.kitchen_tools_leftover_rice),
                 context.getString(R.string.kitchen_tools_leftover_dal),
                 context.getString(R.string.kitchen_tools_leftover_roti),
                 context.getString(R.string.kitchen_tools_leftover_idli),
                 context.getString(R.string.kitchen_tools_leftover_paneer),
-                context.getString(R.string.kitchen_tools_leftover_bread)
+                context.getString(R.string.kitchen_tools_leftover_bread),
+                context.getString(R.string.kitchen_tools_leftover_potato),
+                context.getString(R.string.kitchen_tools_leftover_rajma),
+                context.getString(R.string.kitchen_tools_leftover_poha),
+                context.getString(R.string.kitchen_tools_leftover_curd),
+                context.getString(R.string.kitchen_tools_leftover_banana),
+                context.getString(R.string.kitchen_tools_leftover_whey),
+                context.getString(R.string.kitchen_tools_leftover_sabzi)
         };
         new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.kitchen_tools_leftovers_title)
                 .setItems(labels, (d, which) -> {
-                    List<String> ideas = IndianKitchenCompanionUtil.findLeftoverRemixes(keys[which]);
-                    new MaterialAlertDialogBuilder(context)
-                            .setTitle(labels[which])
-                            .setMessage(TextUtils.join("\n* ", prefixFirst(ideas)))
-                            .setPositiveButton(android.R.string.ok, null)
-                            .show();
+                    String selectedKey = keys[which];
+                    CharSequence selectedLabel = labels[which];
+                    List<String> genericIdeas = ZeroWasteAndSeasonalUtil.suggestLeftoverIdeas(selectedKey);
+                    if (context instanceof Activity
+                            && ((Activity) context).getApplication() instanceof AnnapurnaApp) {
+                        Activity act = (Activity) context;
+                        ((AnnapurnaApp) act.getApplication()).getDiskIOExecutor().execute(() -> {
+                            AppDatabase db = AppDatabase.getInstance(act.getApplicationContext());
+                            List<RecipeEntity> allRecipes = db.recipeDao().getAllRecipesList();
+                            List<PantryItemEntity> pantry = db.pantryDao().getAvailablePantryItemsList();
+                            List<PantryMatchIntelligenceUtil.RichRecipeMatch> vaultHits =
+                                    ZeroWasteAndSeasonalUtil.findVaultLeftoverRecipes(
+                                            allRecipes, pantry, selectedKey);
+                            act.runOnUiThread(() -> {
+                                if (act.isFinishing() || act.isDestroyed()) return;
+                                StringBuilder msg = new StringBuilder();
+                                if (!vaultHits.isEmpty()) {
+                                    msg.append(act.getString(R.string.pantry_pro_vault_leftovers_header)).append("\n");
+                                    int cap = Math.min(5, vaultHits.size());
+                                    for (int i = 0; i < cap; i++) {
+                                        PantryMatchIntelligenceUtil.RichRecipeMatch hit = vaultHits.get(i);
+                                        msg.append("* ").append(hit.recipe.getName())
+                                                .append(" (").append(hit.matchPercentage).append("%)\n");
+                                    }
+                                    msg.append("\n");
+                                }
+                                msg.append(act.getString(R.string.pantry_pro_generic_ideas_header)).append("\n");
+                                for (String idea : genericIdeas) {
+                                    msg.append("* ").append(idea).append("\n");
+                                }
+                                new MaterialAlertDialogBuilder(act)
+                                        .setTitle(selectedLabel)
+                                        .setMessage(msg.toString().trim())
+                                        .setPositiveButton(android.R.string.ok, null)
+                                        .show();
+                            });
+                        });
+                    } else {
+                        new MaterialAlertDialogBuilder(context)
+                                .setTitle(selectedLabel)
+                                .setMessage(TextUtils.join("\n* ", prefixFirst(genericIdeas)))
+                                .setPositiveButton(android.R.string.ok, null)
+                                .show();
+                    }
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
@@ -712,7 +760,7 @@ public final class KitchenToolsDialogHelper {
         String calName = activity.getString(R.string.app_name);
         ((AnnapurnaApp) activity.getApplication()).getDiskIOExecutor().execute(() -> {
             List<MealPlanEntity> plans = AppDatabase.getInstance(activity.getApplicationContext())
-                    .mealPlanDao().getAllMealPlansList();
+                    .mealPlanDao().getMealPlansForWeek(MealPlanWeekUtil.getCurrentWeekStartDate());
             if (plans == null || plans.isEmpty()) {
                 activity.runOnUiThread(() -> {
                     if (!activity.isFinishing() && !activity.isDestroyed()) {

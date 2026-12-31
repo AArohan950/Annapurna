@@ -45,6 +45,10 @@ public class TimerAlertReceiver extends BroadcastReceiver {
         if (recipeId > 0) {
             openIntent = new Intent(context, RecipeDetailActivity.class);
             openIntent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipeId);
+            CookingSessionStore.Session session = CookingSessionStore.load(context);
+            if (session != null && session.recipeId == recipeId) {
+                openIntent.putExtra(RecipeDetailActivity.EXTRA_COOKING_SESSION, session.id);
+            }
             openIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         } else {
             openIntent = new Intent(context, MainActivity.class);
