@@ -148,6 +148,7 @@
     <string name="label_chef_prefix">शेफ: %1$s</string>
     <string name="meta_prep_mins">तयारी: %1$dमि</string>
     <string name="meta_cook_mins">शिजवणे: %1$dमि</string>
+    <string name="meta_total_mins">%1$dमि</string>
     <string name="meta_servings">%1$d सर्व्हिंग्ज</string>
     <string name="meta_occasion">प्रसंग: %1$s</string>
     <string name="label_moms_secret_tip">आईची खास टीप</string>
@@ -311,6 +312,7 @@
     <string name="grocery_category_spices">मसाले</string>
     <string name="grocery_category_grains">धान्ये आणि कडधान्ये</string>
     <string name="grocery_category_general">इतर</string>
+    <string name="grocery_filter_empty">या वर्गात कोणतीही वस्तू नाही.</string>
     <string name="grocery_category_purchased">खरेदी केलेले · %1$s</string>
 
     <!-- Meal Planner & Widget -->

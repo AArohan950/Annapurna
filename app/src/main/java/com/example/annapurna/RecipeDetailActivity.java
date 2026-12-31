@@ -1113,12 +1113,11 @@ public class RecipeDetailActivity extends BaseActivity {
         final String recipeName = currentRecipe.getName();
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             AppDatabase database = AppDatabase.getInstance(getApplicationContext());
-            Set<String> existingKeys = RecipeDetailHelper.unpurchasedGroceryKeys(
-                    database.groceryDao().getAllGroceryItemsList());
-            List<PantryItemEntity> pantryItems = database.pantryDao().getAllPantryItemsList();
+            Set<String> existingKeys = RecipeDetailHelper.groceryNameKeys(database.groceryDao().getUnpurchasedNames());
+            List<String> pantryNames = database.pantryDao().getNames();
             List<RecipeDetailHelper.GroceryCandidateState> states =
-                    RecipeDetailHelper.classifyGroceryCandidates(
-                            candidateNames, existingKeys, pantryItems);
+                    RecipeDetailHelper.classifyGroceryCandidatesByPantryNames(
+                            candidateNames, existingKeys, pantryNames);
 
             CharSequence[] labels = new CharSequence[candidateNames.size()];
             boolean[] checked = new boolean[candidateNames.size()];
@@ -1163,8 +1162,7 @@ public class RecipeDetailActivity extends BaseActivity {
     private void insertSelectedIngredientsToGrocery(List<String> selectedNames, String recipeName) {
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             AppDatabase database = AppDatabase.getInstance(getApplicationContext());
-            Set<String> existingKeys = RecipeDetailHelper.unpurchasedGroceryKeys(
-                    database.groceryDao().getAllGroceryItemsList());
+            Set<String> existingKeys = RecipeDetailHelper.groceryNameKeys(database.groceryDao().getUnpurchasedNames());
             RecipeDetailHelper.GroceryInsertPlan plan =
                     RecipeDetailHelper.planGroceryInsert(selectedNames, existingKeys, recipeName);
 
@@ -1234,9 +1232,15 @@ public class RecipeDetailActivity extends BaseActivity {
         final String rName = currentRecipe.getName();
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             AppDatabase database = AppDatabase.getInstance(getApplicationContext());
-            MealPlanEntity plan = new MealPlanEntity(
-                    MealPlanWeekUtil.getCurrentWeekStartDate(), day, mealType, rId, rName);
-            database.mealPlanDao().insertOrUpdateMealPlan(plan);
+            MealPlanEntity plan = new MealPlanEntity(day, mealType, rId, rName);
+            if (!database.mealPlanDao().insertIfRecipeExists(plan)) {
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        Toast.makeText(this, R.string.toast_recipe_not_found, Toast.LENGTH_SHORT).show();
+                    }
+                });
+                return;
+            }
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
