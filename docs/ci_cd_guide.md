@@ -220,7 +220,6 @@ It does not run the instrumented tests.
 | Released file | For |
 | --- | --- |
 | `Annapurna.apk` | All supported devices |
-| `Annapurna-foss.apk` | Tracker-free build |
 | `SHA256SUMS.txt` | Checksums for the APKs |
 
 Other workflows also react to the tag. [release-tag-guard.yml](../.github/workflows/release-tag-guard.yml) checks that the tag matches both version files. It runs separately and **does not block** `release.yml`, so check the versions before tagging.
