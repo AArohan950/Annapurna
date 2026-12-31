@@ -81,8 +81,6 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_garnish),
                 activity.getString(R.string.kitchen_tools_opt_math_guides),
                 activity.getString(R.string.kitchen_tools_opt_pairings),
-                activity.getString(R.string.smart_hub_title),
-                activity.getString(R.string.kitchen_tools_opt_suite_hub),
                 activity.getString(R.string.smart_lab_title),
                 activity.getString(R.string.gym_hub_title)
         };
@@ -130,15 +128,9 @@ public final class KitchenToolsDialogHelper {
                             showPairingsDialog(activity, recipe);
                             break;
                         case 13:
-                            SmartIntelligenceDialogHelper.showHub(activity, recipe, currentStepIndex);
-                            break;
-                        case 14:
-                            showKitchenSuiteHubDialog(activity, recipe);
-                            break;
-                        case 15:
                             SmartLabDialogHelper.showRecipeLabMenu(activity, recipe, currentStepIndex);
                             break;
-                        case 16:
+                        case 14:
                             GymCompanionDialogHelper.showRecipeGymMenu(activity, recipe);
                             break;
                         default:
