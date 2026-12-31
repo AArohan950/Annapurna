@@ -79,7 +79,7 @@ public class UiWiringAuditTest {
     @Test public void everyClickableIsWiredOnceWithDynamicLocalizedText() throws Exception {
         File main = mainDir();
         StringBuilder jb = new StringBuilder();
-        List<File> javaFiles = walk(new File(main, "java"), ".java");
+        List<File> javaFiles = walk(new File(main, "java"), ".java"); javaFiles.addAll(walk(new File(main, "java"), ".kt"));
         for (File f : javaFiles) jb.append(read(f)).append('\n');
         String java = jb.toString();
         List<String> problems = new ArrayList<>();
