@@ -311,6 +311,7 @@
     <string name="grocery_category_spices">মশলা</string>
     <string name="grocery_category_grains">শস্য ও ডাল</string>
     <string name="grocery_category_general">অন্যান্য</string>
+    <string name="grocery_filter_empty">এই বিভাগে কোনো আইটেম নেই।</string>
     <string name="grocery_category_purchased">কেনা হয়েছে · %1$s</string>
 
     <!-- Meal Planner & Widget -->
