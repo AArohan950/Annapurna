@@ -592,6 +592,10 @@
     <string name="pantry_expiry_date_format">%1$s को एक्सपायर होगा</string>
     <string name="pantry_expiry_expired_format">%1$s को एक्सपायर हो गया</string>
     <string name="desc_set_pantry_expiry">%1$s की एक्सपायरी तारीख सेट करें</string>
+    <string name="pantry_expiry_preset_3_days">3 દિવસ</string>
+    <string name="pantry_expiry_preset_1_week">1 અઠવાડિયું</string>
+    <string name="pantry_expiry_preset_1_month">1 મહિનો</string>
+    <string name="desc_pantry_expiry_preset">એક્સપાયરી તારીખ સેટ કરો: %1$s</string>
     <string name="settings_backup_reminder_label">बैकअप की याद दिलाएँ</string>
     <string name="settings_backup_reminder_summary">यदि आपने चुनी गई अवधि में बैकअप निर्यात नहीं किया है तो अनुस्मारक पाएँ।</string>
     <string name="settings_backup_last_never">अंतिम बैकअप: कभी नहीं</string>

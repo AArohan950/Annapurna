@@ -41,6 +41,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.annapurna.databinding.ActivityGroceryListBinding;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -809,6 +810,26 @@ public class GroceryListActivity extends BaseActivity {
         expiryRow.addView(btnClearExpiry);
         root.addView(expiryRow);
 
+        // One-tap dates for common cases; the calendar above still sets any other date.
+        String[] presets = {"3_days", "1_week", "1_month"};
+        int[] presetLabels = {R.string.pantry_expiry_preset_3_days,
+                R.string.pantry_expiry_preset_1_week, R.string.pantry_expiry_preset_1_month};
+        ChipGroup presetGroup = new ChipGroup(this);
+        for (int i = 0; i < presets.length; i++) {
+            String preset = presets[i];
+            Chip chip = new Chip(this);
+            chip.setText(presetLabels[i]);
+            chip.setContentDescription(
+                    getString(R.string.desc_pantry_expiry_preset, getString(presetLabels[i])));
+            chip.setOnClickListener(v -> {
+                selectedExpiryMillis[0] = PantryExpiryUtil.getPresetExpiryMillis(
+                        System.currentTimeMillis(), preset);
+                updateExpiryButtons.run();
+            });
+            presetGroup.addView(chip);
+        }
+        root.addView(presetGroup);
+
         TextView txtHelp = new TextView(this);
         txtHelp.setText(R.string.pantry_dialog_hint);
         txtHelp.setTextSize(12f);
@@ -852,9 +873,11 @@ public class GroceryListActivity extends BaseActivity {
         root.addView(undoRow);
 
         ScrollView scrollView = new ScrollView(this);
+        // The weight lets the list shrink on short screens, so the buttons below keep their full height.
         LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                (int) (260 * density)
+                (int) (260 * density),
+                1f
         );
         scrollView.setLayoutParams(scrollParams);
 
