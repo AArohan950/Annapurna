@@ -92,7 +92,7 @@ jobs:
       - name: Show diff stat
         run: git status --short && git diff --stat
       - name: Build and unit tests
-        run: chmod +x gradlew && ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace
+        run: chmod +x gradlew && ./gradlew :app:testDebugUnitTest :app:assembleDebug --stacktrace || (grep -R -h -A3 '<failure' app/build/test-results/testDebugUnitTest/ ; exit 1)
       - name: Layout snapshot check
         run: |
           python3 - <<'PY'
