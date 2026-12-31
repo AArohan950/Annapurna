@@ -47,6 +47,8 @@ jobs:
                       if s!=o: f.write_text(s); print('updated',f)
           p='app/src/test/java/com/example/annapurna/MainActivityClearFiltersTest.java'
           sub(p,'assertEquals(View.GONE, btnAdd.getVisibility());','assertEquals(View.VISIBLE, btnAdd.getVisibility());',1)
+          p='app/src/androidTest/java/com/example/annapurna/ButtonAuditUiTest.java'
+          sub(p,'s.onActivity(a -> { android.view.View v = a.findViewById(ids[i]);','final int idx = i; s.onActivity(a -> { android.view.View v = a.findViewById(ids[idx]);',1)
           print('fixes applied')
           PY
           echo '===REMAINING REFS==='; grep -RInE 'btnTopSaveRecipe|btnEmptyAddRecipe|cardDeveloperProfile' app/src || true
