@@ -86,11 +86,11 @@ Annapurna supports English, Hindi, Marathi, Gujarati, Tamil, and Bengali. Every 
 | Bengali (BN) | `app/src/main/res/values-bn/strings.xml` |
 
 1. **Start with English:** Add or update the string or plural in `values/strings.xml` using a clear, stable resource name. Never hardcode user-visible text in Java code or XML layouts.
-2. **Translate in the same change:** Add the same resource name to `values-hi/strings.xml` and `values-mr/strings.xml` in the same commit or pull request. If an English string changes meaning, update its Hindi and Marathi versions too; if a string is removed, remove it from all three files.
-3. **Preserve formatting:** Keep placeholders and format arguments (for example, `%1$s` and `%2$d`), plural quantities, line breaks, and escaping identical in meaning across EN, HI, and MR. Do not translate resource names, placeholders, or product and feature names that are intentionally kept in English.
-4. **Use natural wording:** Prefer wording that a native Hindi or Marathi speaker would use in a family cookbook, and reuse the terminology already present in the existing translations. Do not copy the English text into the Hindi or Marathi file as a placeholder.
-5. **Ask for review when unsure:** If you are not confident in a Hindi or Marathi translation, say so in the pull request and ask for a native-speaker review rather than guessing silently.
-6. **Check all three languages:** Switch the app language to English, Hindi, and Marathi and check the affected screens for missing text, truncation, and layout problems. Then run `./gradlew lintDebug` (and the other verification commands above) to catch missing translations and formatting errors before opening the pull request.
+2. **Translate in the same change:** Add the same resource name to `values-hi/strings.xml`, `values-mr/strings.xml`, `values-gu/strings.xml`, `values-ta/strings.xml`, and `values-bn/strings.xml` in the same commit or pull request. If an English string changes meaning, update its localized versions too; if a string is removed, remove it from all six files.
+3. **Preserve formatting:** Keep placeholders and format arguments (for example, `%1$s` and `%2$d`), plural quantities, line breaks, and escaping identical in meaning across EN, HI, MR, GU, TA, and BN. Do not translate resource names, placeholders, or product and feature names that are intentionally kept in English.
+4. **Use natural wording:** Prefer wording that a native speaker would use in a family cookbook, and reuse the terminology already present in the existing translations. Do not copy the English text into the localized files as a placeholder.
+5. **Ask for review when unsure:** If you are not confident in a translation, say so in the pull request and ask for a native-speaker review rather than guessing silently.
+6. **Check all six languages:** Switch the app language to English, Hindi, Marathi, Gujarati, Tamil, and Bengali and check the affected screens for missing text, truncation, and layout problems. Then run `./gradlew lintDebug` (and the other verification commands above) to catch missing translations and formatting errors before opening the pull request.
 
 When you open a pull request, use the template in `.github/pull_request_template.md` and tick the translation checklist items that apply to your change.
 

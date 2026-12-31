@@ -111,6 +111,7 @@ android {
 
     lint {
         abortOnError = true
+        warningsAsErrors = true
     }
 
     bundle {
@@ -215,6 +216,7 @@ dependencies {
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.test.runner)
     androidTestImplementation(libs.room.testing)
+    androidTestImplementation(libs.fastlane.screengrab)
 }
 
 tasks.register<JacocoReport>("testDebugUnitTestCoverage") {
@@ -255,25 +257,6 @@ tasks.register<JacocoCoverageVerification>("testDebugUnitTestCoverageVerificatio
             }
         }
     }
-}
-
-
-val kotlinCoverageClasses = fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
-    exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*", "**/*Test*.*", "android/**/*")
-}
-
-tasks.named<JacocoReport>("testDebugUnitTestCoverage") {
-    sourceDirectories.from(files("$projectDir/src/main/kotlin"))
-    classDirectories.from(files(kotlinCoverageClasses))
-}
-
-tasks.named<JacocoCoverageVerification>("testDebugUnitTestCoverageVerification") {
-    sourceDirectories.from(files("$projectDir/src/main/kotlin"))
-    classDirectories.from(files(kotlinCoverageClasses))
-}
-
-dependencies {
-    androidTestImplementation(libs.fastlane.screengrab)
 }
 
 

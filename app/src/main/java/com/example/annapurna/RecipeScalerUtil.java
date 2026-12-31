@@ -286,8 +286,17 @@ public class RecipeScalerUtil {
         String g = groceryItemName.trim().toLowerCase(Locale.ROOT);
         String p = pantryItemName.trim().toLowerCase(Locale.ROOT);
         if (g.isEmpty() || p.isEmpty()) return false;
-        Pattern wordPattern = Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(p) + "(?![\\p{L}\\p{N}])");
-        return wordPattern.matcher(g).find();
+        if (g.equals(p)) return true;
+        int idx = 0;
+        int pLen = p.length();
+        int gLen = g.length();
+        while ((idx = g.indexOf(p, idx)) != -1) {
+            boolean startBoundary = (idx == 0) || !Character.isLetterOrDigit(g.charAt(idx - 1));
+            boolean endBoundary = (idx + pLen == gLen) || !Character.isLetterOrDigit(g.charAt(idx + pLen));
+            if (startBoundary && endBoundary) return true;
+            idx++;
+        }
+        return false;
     }
 
     /**
