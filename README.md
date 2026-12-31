@@ -138,7 +138,7 @@ graph TD
 
 ### 4. Weekly Meal Planner & Home Screen Widget
 * **7-Day Schedule:** Plan Breakfast, Lunch, Snacks, and Dinner for every day of the week with live daily calorie, protein, carb, and fat totals and macro calorie percentage distributions (`RecipeDetailHelper.calculateMacroPercentages`).
-* **Searchable Planner & Quick Controls:** Search recipes directly inside slot pickers, duplicate a full day's meals with **Copy Day**, swipe/clear planned slots with Undo Snackbar recovery, clear the entire week with confirmation and Undo, or share either a single day or the weekly plan.
+* **Searchable Planner & Quick Controls:** Search recipes directly inside slot pickers, duplicate a full day's meals with **Copy Day**, save a favorite week and reapply it with **Weekly Templates**, swipe/clear planned slots with Undo Snackbar recovery, clear the entire week with confirmation and Undo, or share either a single day or the weekly plan.
 * **Spice-Themed Actionable Widget:** AppWidget (`TodayMealWidgetProvider` & `GlanceWidgetHelper`) showing today's planned meals on the Android home screen, automatically styled to match your active Spice Theme and opening planned recipes directly on tap.
 
 ### 5. Smart Grocery List, Supermarket Aisle Route & Pantry Expiry Alerts

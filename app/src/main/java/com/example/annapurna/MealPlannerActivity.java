@@ -6,6 +6,7 @@ package com.example.annapurna;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -107,6 +108,7 @@ public class MealPlannerActivity extends BaseActivity {
         });
         binding.btnCopyDay.setOnClickListener(v -> openCopyDayDialog());
         binding.btnCopyPreviousWeek.setOnClickListener(v -> openCopyPreviousWeekDialog());
+        binding.btnWeeklyTemplates.setOnClickListener(v -> openWeeklyTemplatesDialog());
         binding.btnClearWeek.setOnClickListener(v -> confirmClearWeek());
     }
 
@@ -817,6 +819,203 @@ public class MealPlannerActivity extends BaseActivity {
                 }
             });
         });
+    }
+
+    /** Issue #204: Lists saved weekly templates and offers to save the current week as one. */
+    private void openWeeklyTemplatesDialog() {
+        diskExecutor.execute(() -> {
+            List<WeeklyMealTemplateStore.Template> templates = WeeklyMealTemplateStore.list(this);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.action_weekly_templates)
+                        .setPositiveButton(R.string.action_save_week_template, (d, w) -> prepareSaveTemplate())
+                        .setNegativeButton(R.string.action_close, null);
+                if (templates.isEmpty()) {
+                    builder.setMessage(R.string.empty_weekly_templates);
+                } else {
+                    CharSequence[] labels = new CharSequence[templates.size()];
+                    for (int i = 0; i < labels.length; i++) {
+                        labels[i] = templates.get(i).name + " (" + describeMealCount(templates.get(i)) + ")";
+                    }
+                    builder.setItems(labels, (d, which) -> showTemplateActions(templates.get(which)));
+                }
+                builder.show();
+            });
+        });
+    }
+
+    private String describeMealCount(WeeklyMealTemplateStore.Template template) {
+        int count = template.slots.size();
+        return getResources().getQuantityString(R.plurals.weekly_template_meals, count, count);
+    }
+
+    private void showTemplateActions(WeeklyMealTemplateStore.Template template) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(template.name)
+                .setMessage(describeMealCount(template))
+                .setPositiveButton(R.string.action_apply, (d, w) -> confirmApplyTemplate(template))
+                .setNeutralButton(R.string.action_delete, (d, w) -> confirmDeleteTemplate(template))
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private void prepareSaveTemplate() {
+        final String sourceWeek = weekStartDate;
+        diskExecutor.execute(() -> {
+            List<MealPlanEntity> plans = db.mealPlanDao().getMealPlansForWeek(sourceWeek);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (plans.isEmpty()) {
+                    Toast.makeText(this, R.string.toast_no_meals_planned_week, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                showTemplateNameDialog(plans);
+            });
+        });
+    }
+
+    private void showTemplateNameDialog(List<MealPlanEntity> plans) {
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        LinearLayout container = new LinearLayout(this);
+        container.setPadding(pad, pad / 2, pad, 0);
+        TextInputLayout nameLayout = new TextInputLayout(
+                this, null, com.google.android.material.R.attr.textInputOutlinedStyle);
+        nameLayout.setHint(getString(R.string.hint_template_name));
+        TextInputEditText nameInput = new TextInputEditText(nameLayout.getContext());
+        nameInput.setSingleLine(true);
+        nameInput.setFilters(new InputFilter[]{
+                new InputFilter.LengthFilter(WeeklyMealTemplateStore.MAX_NAME_LENGTH)});
+        nameLayout.addView(nameInput);
+        container.addView(nameLayout, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.action_save_week_template)
+                .setView(container)
+                .setPositiveButton(R.string.action_save, null)
+                .setNegativeButton(R.string.action_cancel, null)
+                .create();
+        // Set after show() so an empty name keeps the dialog open.
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String name = nameInput.getText() != null ? nameInput.getText().toString().trim() : "";
+            if (name.isEmpty()) {
+                nameLayout.setError(getString(R.string.error_template_name_required));
+                return;
+            }
+            dialog.dismiss();
+            saveTemplate(name, plans, false);
+        }));
+        dialog.show();
+    }
+
+    private void saveTemplate(String name, List<MealPlanEntity> plans, boolean replaceExisting) {
+        diskExecutor.execute(() -> {
+            boolean nameTaken = !replaceExisting && WeeklyMealTemplateStore.exists(this, name);
+            boolean saved = !nameTaken && WeeklyMealTemplateStore.save(this, name, plans);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (nameTaken) {
+                    new MaterialAlertDialogBuilder(this)
+                            .setTitle(R.string.action_save_week_template)
+                            .setMessage(getString(R.string.dialog_replace_template_message, name))
+                            .setPositiveButton(R.string.action_replace_template,
+                                    (d, w) -> saveTemplate(name, plans, true))
+                            .setNegativeButton(R.string.action_cancel, null)
+                            .show();
+                } else {
+                    Toast.makeText(this, saved
+                            ? getString(R.string.toast_template_saved, name)
+                            : getString(R.string.toast_no_meals_planned_week), Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
+    }
+
+    private void confirmDeleteTemplate(WeeklyMealTemplateStore.Template template) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(template.name)
+                .setMessage(R.string.dialog_delete_template_message)
+                .setPositiveButton(R.string.action_delete, (d, w) -> diskExecutor.execute(() -> {
+                    WeeklyMealTemplateStore.delete(this, template.name);
+                    runOnUiThread(() -> {
+                        if (!isFinishing() && !isDestroyed()) {
+                            Toast.makeText(this, getString(R.string.toast_template_deleted, template.name),
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    });
+                }))
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private void confirmApplyTemplate(WeeklyMealTemplateStore.Template template) {
+        final String destinationWeek = weekStartDate;
+        diskExecutor.execute(() -> {
+            int plannedCount = db.mealPlanDao().getMealPlansForWeek(destinationWeek).size();
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (plannedCount == 0) {
+                    applyTemplate(template, destinationWeek);
+                    return;
+                }
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(template.name)
+                        .setMessage(getResources().getQuantityString(
+                                R.plurals.dialog_apply_template_conflict, plannedCount, plannedCount))
+                        .setPositiveButton(R.string.action_replace_template,
+                                (d, w) -> applyTemplate(template, destinationWeek))
+                        .setNegativeButton(R.string.action_cancel, null)
+                        .show();
+            });
+        });
+    }
+
+    private void applyTemplate(WeeklyMealTemplateStore.Template template, String destinationWeek) {
+        diskExecutor.execute(() -> {
+            WeeklyMealTemplateStore.ResolvedWeek resolved = WeeklyMealTemplateStore.resolve(
+                    template, db.recipeDao().getAllRecipesList(), destinationWeek);
+            List<MealPlanEntity> previousPlans = new ArrayList<>();
+            if (!resolved.plans.isEmpty()) {
+                db.runInTransaction(() -> {
+                    previousPlans.addAll(db.mealPlanDao().getMealPlansForWeek(destinationWeek));
+                    replaceWeek(destinationWeek, resolved.plans);
+                });
+                TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+            }
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (resolved.plans.isEmpty()) {
+                    Toast.makeText(this, R.string.toast_template_recipes_deleted, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                loadMealPlansForDay(currentDay);
+                String message = resolved.skippedCount == 0
+                        ? getString(R.string.toast_template_applied, template.name)
+                        : getResources().getQuantityString(R.plurals.toast_template_applied_skipped,
+                                resolved.skippedCount, resolved.skippedCount, template.name);
+                Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG)
+                        .setAction(R.string.action_undo, v -> undoApplyTemplate(destinationWeek, previousPlans))
+                        .show();
+            });
+        });
+    }
+
+    private void undoApplyTemplate(String destinationWeek, List<MealPlanEntity> previousPlans) {
+        diskExecutor.execute(() -> {
+            db.runInTransaction(() -> replaceWeek(destinationWeek, previousPlans));
+            TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+            runOnUiThread(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    loadMealPlansForDay(currentDay);
+                }
+            });
+        });
+    }
+
+    private void replaceWeek(String week, List<MealPlanEntity> plans) {
+        db.mealPlanDao().deleteMealPlansForWeek(week);
+        db.mealPlanDao().insertMealPlans(plans);
     }
 
     private void assignRecipeToSlot(String day, String mealType, RecipeEntity recipe) {

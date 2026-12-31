@@ -491,6 +491,30 @@
     <string name="dialog_copy_week_entry">%1$s, %2$s: %3$s</string>
     <string name="dialog_copy_week_conflict">%1$s, %2$s: %3$s रखें या इसकी जगह %4$s रखें</string>
     <string name="action_copy_week">सप्ताह कॉपी करें</string>
+    <string name="action_weekly_templates">साप्ताहिक टेम्पलेट</string>
+    <string name="action_save_week_template">यह सप्ताह सहेजें</string>
+    <string name="empty_weekly_templates">अभी कोई टेम्पलेट सहेजा नहीं गया है। अपने सप्ताह की योजना बनाएं, फिर दोबारा उपयोग के लिए उसे यहाँ सहेजें।</string>
+    <string name="hint_template_name">टेम्पलेट का नाम</string>
+    <string name="error_template_name_required">टेम्पलेट का नाम दर्ज करें</string>
+    <string name="action_replace_template">बदलें</string>
+    <string name="dialog_replace_template_message">%1$s नाम का टेम्पलेट पहले से मौजूद है। क्या इसे बदलना है?</string>
+    <string name="dialog_delete_template_message">क्या यह टेम्पलेट हटाना है? आपके नियोजित भोजन नहीं बदलेंगे।</string>
+    <string name="toast_template_saved">टेम्पलेट %1$s सहेजा गया</string>
+    <string name="toast_template_deleted">टेम्पलेट %1$s हटाया गया</string>
+    <string name="toast_template_applied">टेम्पलेट %1$s लागू किया गया</string>
+    <string name="toast_template_recipes_deleted">इस टेम्पलेट के सभी व्यंजन हटाए जा चुके हैं। आपके सप्ताह की योजना नहीं बदली गई।</string>
+    <plurals name="weekly_template_meals">
+        <item quantity="one">%1$d भोजन</item>
+        <item quantity="other">%1$d भोजन</item>
+    </plurals>
+    <plurals name="dialog_apply_template_conflict">
+        <item quantity="one">इस सप्ताह में पहले से %1$d भोजन नियोजित है। यह टेम्पलेट लागू करने पर वह बदल जाएगा।</item>
+        <item quantity="other">इस सप्ताह में पहले से %1$d भोजन नियोजित हैं। यह टेम्पलेट लागू करने पर वे बदल जाएंगे।</item>
+    </plurals>
+    <plurals name="toast_template_applied_skipped">
+        <item quantity="one">टेम्पलेट %2$s लागू किया गया। %1$d भोजन छोड़ा गया क्योंकि उसका व्यंजन हटा दिया गया है।</item>
+        <item quantity="other">टेम्पलेट %2$s लागू किया गया। %1$d भोजन छोड़े गए क्योंकि उनके व्यंजन हटा दिए गए हैं।</item>
+    </plurals>
     <string name="action_copy_to_empty_slots">खाली स्लॉट में कॉपी करें</string>
     <string name="action_overwrite_meals">सूचीबद्ध भोजन बदलें</string>
     <string name="toast_week_copy_complete">पिछले सप्ताह से %1$d भोजन कॉपी किए गए।</string>

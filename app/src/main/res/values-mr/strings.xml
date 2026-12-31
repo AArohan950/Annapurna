@@ -490,6 +490,30 @@
     <string name="dialog_copy_week_entry">%1$s, %2$s: %3$s</string>
     <string name="dialog_copy_week_conflict">%1$s, %2$s: %3$s ठेवा किंवा त्याऐवजी %4$s ठेवा</string>
     <string name="action_copy_week">आठवडा कॉपी करा</string>
+    <string name="action_weekly_templates">साप्ताहिक टेम्पलेट</string>
+    <string name="action_save_week_template">हा आठवडा जतन करा</string>
+    <string name="empty_weekly_templates">अजून कोणतेही टेम्पलेट जतन केलेले नाही. आठवड्याचे नियोजन करा आणि पुन्हा वापरण्यासाठी ते येथे जतन करा.</string>
+    <string name="hint_template_name">टेम्पलेटचे नाव</string>
+    <string name="error_template_name_required">टेम्पलेटचे नाव टाका</string>
+    <string name="action_replace_template">बदला</string>
+    <string name="dialog_replace_template_message">%1$s नावाचे टेम्पलेट आधीपासून आहे. ते बदलायचे का?</string>
+    <string name="dialog_delete_template_message">हे टेम्पलेट हटवायचे का? तुमची नियोजित जेवणे बदलणार नाहीत.</string>
+    <string name="toast_template_saved">टेम्पलेट %1$s जतन केले</string>
+    <string name="toast_template_deleted">टेम्पलेट %1$s हटवले</string>
+    <string name="toast_template_applied">टेम्पलेट %1$s लागू केले</string>
+    <string name="toast_template_recipes_deleted">या टेम्पलेटमधील सर्व पाककृती हटवल्या आहेत. तुमच्या आठवड्यात बदल केलेला नाही.</string>
+    <plurals name="weekly_template_meals">
+        <item quantity="one">%1$d जेवण</item>
+        <item quantity="other">%1$d जेवणे</item>
+    </plurals>
+    <plurals name="dialog_apply_template_conflict">
+        <item quantity="one">या आठवड्यात आधीच %1$d जेवण नियोजित आहे. हे टेम्पलेट लागू केल्यास ते बदलले जाईल.</item>
+        <item quantity="other">या आठवड्यात आधीच %1$d जेवणे नियोजित आहेत. हे टेम्पलेट लागू केल्यास ती बदलली जातील.</item>
+    </plurals>
+    <plurals name="toast_template_applied_skipped">
+        <item quantity="one">टेम्पलेट %2$s लागू केले. पाककृती हटवल्यामुळे %1$d जेवण वगळले.</item>
+        <item quantity="other">टेम्पलेट %2$s लागू केले. पाककृती हटवल्यामुळे %1$d जेवणे वगळली.</item>
+    </plurals>
     <string name="action_copy_to_empty_slots">रिकाम्या वेळांमध्ये कॉपी करा</string>
     <string name="action_overwrite_meals">यादीतील जेवणे बदला</string>
     <string name="toast_week_copy_complete">मागील आठवड्यातून %1$d जेवणे कॉपी केली.</string>

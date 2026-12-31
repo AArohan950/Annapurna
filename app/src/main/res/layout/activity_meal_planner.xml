@@ -227,6 +227,25 @@
         app:iconTint="?attr/kitchenAccent"
         app:strokeColor="?attr/kitchenOutline" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnWeeklyTemplates"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginBottom="8dp"
+        android:fontFamily="sans-serif-medium"
+        android:minHeight="40dp"
+        android:text="@string/action_weekly_templates"
+        android:textColor="?attr/kitchenAccent"
+        android:textSize="13sp"
+        app:cornerRadius="12dp"
+        app:icon="@drawable/ic_calendar_today"
+        app:iconPadding="8dp"
+        app:iconSize="18dp"
+        app:iconTint="?attr/kitchenAccent"
+        app:strokeColor="?attr/kitchenOutline" />
+
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"

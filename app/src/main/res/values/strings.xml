@@ -500,6 +500,30 @@
     <string name="dialog_copy_week_entry">%1$s, %2$s: %3$s</string>
     <string name="dialog_copy_week_conflict">%1$s, %2$s: keep %3$s or replace it with %4$s</string>
     <string name="action_copy_week">Copy Week</string>
+    <string name="action_weekly_templates">Weekly Templates</string>
+    <string name="action_save_week_template">Save This Week</string>
+    <string name="empty_weekly_templates">No saved templates yet. Plan your week, then save it here to use it again.</string>
+    <string name="hint_template_name">Template name</string>
+    <string name="error_template_name_required">Enter a template name</string>
+    <string name="action_replace_template">Replace</string>
+    <string name="dialog_replace_template_message">A template named %1$s already exists. Replace it?</string>
+    <string name="dialog_delete_template_message">Delete this template? Your planned meals will not change.</string>
+    <string name="toast_template_saved">Saved template %1$s</string>
+    <string name="toast_template_deleted">Deleted template %1$s</string>
+    <string name="toast_template_applied">Applied template %1$s</string>
+    <string name="toast_template_recipes_deleted">Every recipe in this template has been deleted. Your week was not changed.</string>
+    <plurals name="weekly_template_meals">
+        <item quantity="one">%1$d meal</item>
+        <item quantity="other">%1$d meals</item>
+    </plurals>
+    <plurals name="dialog_apply_template_conflict">
+        <item quantity="one">This week already has %1$d planned meal. Applying this template will replace it.</item>
+        <item quantity="other">This week already has %1$d planned meals. Applying this template will replace them.</item>
+    </plurals>
+    <plurals name="toast_template_applied_skipped">
+        <item quantity="one">Applied template %2$s. Skipped %1$d meal because its recipe was deleted.</item>
+        <item quantity="other">Applied template %2$s. Skipped %1$d meals because their recipes were deleted.</item>
+    </plurals>
     <string name="action_copy_to_empty_slots">Copy to Empty Slots</string>
     <string name="action_overwrite_meals">Overwrite Listed Meals</string>
     <string name="toast_week_copy_complete">Copied %1$d meals from last week.</string>

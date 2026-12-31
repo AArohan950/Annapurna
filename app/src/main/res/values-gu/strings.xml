@@ -490,6 +490,30 @@
     <string name="dialog_copy_week_entry">%1$s, %2$s: %3$s</string>
     <string name="dialog_copy_week_conflict">%1$s, %2$s: %3$s રાખો અથવા તેના બદલે %4$s મૂકો</string>
     <string name="action_copy_week">અઠવાડિયું કૉપી કરો</string>
+    <string name="action_weekly_templates">સાપ્તાહિક ટેમ્પલેટ</string>
+    <string name="action_save_week_template">આ અઠવાડિયું સાચવો</string>
+    <string name="empty_weekly_templates">હજી કોઈ ટેમ્પલેટ સાચવેલું નથી. તમારા અઠવાડિયાનું આયોજન કરો, પછી ફરી વાપરવા માટે તેને અહીં સાચવો.</string>
+    <string name="hint_template_name">ટેમ્પલેટનું નામ</string>
+    <string name="error_template_name_required">ટેમ્પલેટનું નામ દાખલ કરો</string>
+    <string name="action_replace_template">બદલો</string>
+    <string name="dialog_replace_template_message">%1$s નામનું ટેમ્પલેટ પહેલેથી છે. તેને બદલવું છે?</string>
+    <string name="dialog_delete_template_message">આ ટેમ્પલેટ કાઢી નાખવું છે? તમારાં આયોજિત ભોજન બદલાશે નહીં.</string>
+    <string name="toast_template_saved">ટેમ્પલેટ %1$s સાચવ્યું</string>
+    <string name="toast_template_deleted">ટેમ્પલેટ %1$s કાઢી નાખ્યું</string>
+    <string name="toast_template_applied">ટેમ્પલેટ %1$s લાગુ કર્યું</string>
+    <string name="toast_template_recipes_deleted">આ ટેમ્પલેટની બધી વાનગીઓ કાઢી નાખવામાં આવી છે. તમારા અઠવાડિયામાં કોઈ ફેરફાર થયો નથી.</string>
+    <plurals name="weekly_template_meals">
+        <item quantity="one">%1$d ભોજન</item>
+        <item quantity="other">%1$d ભોજન</item>
+    </plurals>
+    <plurals name="dialog_apply_template_conflict">
+        <item quantity="one">આ અઠવાડિયે પહેલેથી %1$d ભોજન આયોજિત છે. આ ટેમ્પલેટ લાગુ કરવાથી તે બદલાઈ જશે.</item>
+        <item quantity="other">આ અઠવાડિયે પહેલેથી %1$d ભોજન આયોજિત છે. આ ટેમ્પલેટ લાગુ કરવાથી તે બધાં બદલાઈ જશે.</item>
+    </plurals>
+    <plurals name="toast_template_applied_skipped">
+        <item quantity="one">ટેમ્પલેટ %2$s લાગુ કર્યું. વાનગી કાઢી નાખેલી હોવાથી %1$d ભોજન છોડી દીધું.</item>
+        <item quantity="other">ટેમ્પલેટ %2$s લાગુ કર્યું. વાનગીઓ કાઢી નાખેલી હોવાથી %1$d ભોજન છોડી દીધાં.</item>
+    </plurals>
     <string name="action_copy_to_empty_slots">ખાલી સ્લોટમાં કૉપી કરો</string>
     <string name="action_overwrite_meals">યાદીનાં ભોજન બદલો</string>
     <string name="toast_week_copy_complete">પાછલા અઠવાડિયાંમાંથી %1$d ભોજન કૉપી થયાં.</string>
