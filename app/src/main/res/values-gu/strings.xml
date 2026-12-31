@@ -18,6 +18,8 @@
     <string name="about_license_summary">अन्नपूर्णा MIT लाइसेंस के अंतर्गत जारी एक ओपन-सोर्स सॉफ़्टवेयर है।\nCopyright © 2026 Shashank Singh</string>
     <string name="about_action_view_license">MIT लाइसेंस</string>
     <string name="about_action_source_code">सोर्स कोड</string>
+    <string name="desc_about_developer_profile">GitHub પર ડેવલપર પ્રોફાઇલ ખોલો</string>
+    <string name="desc_about_open_source_license">ઓપન સોર્સ લાઇસન્સ જુઓ</string>
     <string name="toast_open_link_failed">लिंक नहीं खुल सका। इसे खोलने के लिए कोई ऐप नहीं मिला।</string>
     <string name="dialog_mit_license_title">MIT लाइसेंस</string>
     <string name="dialog_mit_license_body">Copyright © 2026 Shashank Singh\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.</string>
