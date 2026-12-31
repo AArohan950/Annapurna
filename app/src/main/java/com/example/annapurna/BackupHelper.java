@@ -147,6 +147,18 @@ public class BackupHelper {
         File outFile = new File(shareDir, safeName);
         BackupBundle singleBundle = new BackupBundle();
         singleBundle.recipes.add(recipe);
+        if (recipe.getId() > 0) {
+            try {
+                AppDatabase db = AppDatabase.getInstance(context.getApplicationContext());
+                List<RecipeLabelEntity> labels = db.recipeLabelDao().getLabelsForRecipeList(recipe.getId());
+                if (labels != null) {
+                    singleBundle.labels.addAll(labels);
+                    List<String> names = new ArrayList<>();
+                    for (RecipeLabelEntity l : labels) names.add(l.getName());
+                    recipe.setLabelNames(names);
+                }
+            } catch (Exception ignored) {}
+        }
 
         File photosDir = new File(context.getFilesDir(), MediaStorageCleanupUtil.DIR_RECIPE_PHOTOS);
         File videosDir = includeVideos
@@ -600,6 +612,8 @@ public class BackupHelper {
         return dir.getCanonicalPath() + File.separator;
     }
 
+    private static final java.util.concurrent.atomic.AtomicLong RESTORE_SEQ = new java.util.concurrent.atomic.AtomicLong(0);
+
     private static void extractBoundedMediaEntry(
             InputStream entryStream,
             String entryName,
@@ -611,18 +625,33 @@ public class BackupHelper {
             List<File> extractedFiles
     ) throws IOException {
         String relativeName = entryName.substring(prefix.length());
-        if (!isSafeSingleFilename(relativeName)) return;
-        String uniqueName = "restored_" + System.currentTimeMillis() + "_" + relativeName;
+        String decodedRelativeName = relativeName;
+        try {
+            decodedRelativeName = Uri.decode(relativeName);
+        } catch (Exception ignored) {}
+        if (!isSafeSingleFilename(relativeName) && !isSafeSingleFilename(decodedRelativeName)) return;
+
+        String safeBaseName = sanitizeMediaFilename(decodedRelativeName);
+        String uniqueName = "restored_" + System.currentTimeMillis() + "_" + RESTORE_SEQ.incrementAndGet() + "_" + safeBaseName;
         File outFile = new File(targetDir, uniqueName);
         if (outFile.getCanonicalPath().startsWith(canonicalRoot)) {
             if (!outFile.createNewFile()) throw new IOException("Restore filename already in use");
-            // Track before writing so a partially written file is also
-            // removed if the archive is rejected partway through.
             extractedFiles.add(outFile);
             if (writeStreamBounded(entryStream, outFile, maxBytes)) {
-                outUris.put(entryName, toFileUriString(outFile));
+                String uriStr = toFileUriString(outFile);
+                outUris.put(entryName, uriStr);
+                outUris.put(prefix + relativeName, uriStr);
+                outUris.put(prefix + decodedRelativeName, uriStr);
+                outUris.put(relativeName, uriStr);
+                outUris.put(decodedRelativeName, uriStr);
             }
         }
+    }
+
+    private static String sanitizeMediaFilename(String filename) {
+        if (filename == null || filename.isEmpty()) return "media.dat";
+        String clean = filename.replaceAll("[^a-zA-Z0-9._-]", "_");
+        return clean.isEmpty() ? "media.dat" : clean;
     }
 
     /**
@@ -654,8 +683,8 @@ public class BackupHelper {
                 && !name.isEmpty()
                 && !name.contains("/")
                 && !name.contains("\\")
-                && !name.contains("..")
-                && !".".equals(name);
+                && !".".equals(name)
+                && !"..".equals(name);
     }
 
     /**

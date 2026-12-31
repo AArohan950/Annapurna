@@ -161,6 +161,20 @@ public final class RecipeDetailHelper {
         copy.setProtein(source.getProtein());
         copy.setCarbs(source.getCarbs());
         copy.setFats(source.getFats());
+        copy.setFiber(source.getFiber());
+        copy.setSugar(source.getSugar());
+        copy.setSodium(source.getSodium());
+        copy.setSaturatedFat(source.getSaturatedFat());
+        copy.setServingWeightGrams(source.getServingWeightGrams());
+        copy.setNutritionSource(source.getNutritionSource());
+        copy.setSourceLanguage(source.getSourceLanguage());
+        copy.setOriginalName(source.getOriginalName());
+        copy.setOriginalIngredients(source.getOriginalIngredients());
+        copy.setOriginalInstructions(source.getOriginalInstructions());
+        copy.setCookware(source.getCookware());
+        copy.setDietaryTags(source.getDietaryTags());
+        copy.setYieldText(source.getYieldText());
+        copy.setIntroSkipSeconds(source.getIntroSkipSeconds());
         copy.setPrepTimeMinutes(source.getPrepTimeMinutes());
         copy.setCookTimeMinutes(source.getCookTimeMinutes());
         copy.setDifficulty(source.getDifficulty());
@@ -353,16 +367,16 @@ public final class RecipeDetailHelper {
         if (ingredients == null || ingredients.trim().isEmpty()) return allergens;
         String lower = ingredients.toLowerCase(Locale.ROOT);
 
-        if (lower.contains("milk") || lower.contains("paneer") || lower.contains("curd") || lower.contains("ghee") || lower.contains("cheese") || lower.contains("butter")) {
+        if (java.util.regex.Pattern.compile("\\b(?:milk|paneer|curd|ghee|cheese|butter|cream|dahi|yogurt|whey|malai|khoya)s?\\b").matcher(lower).find()) {
             allergens.add("Dairy");
         }
-        if (lower.contains("peanut") || lower.contains("almond") || lower.contains("cashew") || lower.contains("walnut") || lower.contains("nut")) {
+        if (java.util.regex.Pattern.compile("(?<!coco|butter|chest|donut|minute|nutmeg)\\b(?:peanuts?|groundnuts?|almonds?|badam|cashews?|kaju|walnuts?|pistachios?|pista|hazelnuts?|pecans?|macadamia|nuts?)\\b").matcher(lower).find()) {
             allergens.add("Nuts");
         }
-        if (lower.contains("wheat") || lower.contains("maida") || lower.contains("atta") || lower.contains("barley") || lower.contains("flour")) {
+        if (java.util.regex.Pattern.compile("\\b(?:wheat|maida|atta|barley|flour|semolina|sooji|rava|bread|pasta|roti|rye)s?\\b").matcher(lower).find()) {
             allergens.add("Gluten");
         }
-        if (lower.contains("soy") || lower.contains("tofu") || lower.contains("soya")) {
+        if (java.util.regex.Pattern.compile("\\b(?:soy|tofu|soya|edamame|miso)s?\\b").matcher(lower).find()) {
             allergens.add("Soy");
         }
         return allergens;
@@ -397,4 +411,20 @@ public final class RecipeDetailHelper {
         int adjusted = Math.round(baseTotal * (float) Math.sqrt(ratio));
         return Math.max(5, adjusted);
     }
+
+    /** Average adult reading speed assumed for recipe instructions. */
+    private static final int WORDS_PER_MINUTE = 200;
+
+    /**
+     * Estimates how long the instructions take to read, in seconds,
+     * rounded up. Returns 0 for null or blank text.
+     */
+    public static int calculateEstimatedReadingTimeSeconds(String instructions) {
+        if (!hasText(instructions)) {
+            return 0;
+        }
+        int wordCount = instructions.trim().split("\\s+").length;
+        return (int) Math.ceil(wordCount * 60.0 / WORDS_PER_MINUTE);
+    }
+
 }

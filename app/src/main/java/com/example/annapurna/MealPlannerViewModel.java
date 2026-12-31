@@ -29,6 +29,10 @@ public class MealPlannerViewModel extends AndroidViewModel {
         return mealPlanDao.getMealPlansForWeekLive(MealPlanWeekUtil.getCurrentWeekStartDate());
     }
 
+    public kotlinx.coroutines.flow.StateFlow<List<MealPlanEntity>> getMealPlanStateFlow() {
+        return ViewModelCoroutinesExtensionsKt.toStateFlow(getAllMealPlans(), this, java.util.Collections.emptyList());
+    }
+
     public void setMealPlan(String dayOfWeek, String mealType, int recipeId, String recipeTitle) {
         executor.execute(() -> {
             MealPlanEntity plan = new MealPlanEntity(

@@ -33,6 +33,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.annapurna.databinding.ActivityRecipeDetailBinding;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
@@ -54,7 +55,6 @@ public class RecipeDetailActivity extends BaseActivity {
     // (theme/language change, process death) resumes where the user left off.
     static final String EXTRA_COOKING_SESSION = "cooking_session";
     private static final String STATE_COOKING_MODE_OPEN = "state_cooking_mode_open";
-    private static final String STATE_KEEP_SCREEN_ON = "state_keep_screen_on";
     private static final String STATE_STEP_INDEX = "state_step_index";
     private static final String STATE_SERVING_COUNT = "state_serving_count";
     private static final String STATE_LAST_BASE_SERVINGS = "state_last_base_servings";
@@ -93,7 +93,6 @@ public class RecipeDetailActivity extends BaseActivity {
     private boolean askedNotificationPermissionThisSession = false;
     private int detectedStepTimerMinutes = 0;
     private boolean pendingCookingModeOpen = false;
-    private boolean pendingKeepScreenOn = true;
     private String sessionId;
     private String pendingSessionId;
 
@@ -246,8 +245,6 @@ public class RecipeDetailActivity extends BaseActivity {
         outState.putBoolean(STATE_COOKING_MODE_OPEN,
                 binding != null
                         && binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE);
-        outState.putBoolean(STATE_KEEP_SCREEN_ON,
-                binding != null && binding.cookingMode.switchCookingKeepScreenOn.isChecked());
         outState.putInt(STATE_STEP_INDEX, currentStepIndex);
         outState.putInt(STATE_SERVING_COUNT, servingCount);
         outState.putInt(STATE_LAST_BASE_SERVINGS, lastBaseServings);
@@ -272,7 +269,6 @@ public class RecipeDetailActivity extends BaseActivity {
         recipeId = savedInstanceState.getInt(EXTRA_RECIPE_ID, recipeId);
         pendingSessionId = savedInstanceState.getString(EXTRA_COOKING_SESSION);
         pendingCookingModeOpen = savedInstanceState.getBoolean(STATE_COOKING_MODE_OPEN, false);
-        pendingKeepScreenOn = savedInstanceState.getBoolean(STATE_KEEP_SCREEN_ON, true);
         // Never let a stale Bundle recreate a discarded session or reset a deadline.
         askedNotificationPermissionThisSession = savedInstanceState.getBoolean(
                 STATE_ASKED_NOTIFICATION_PERMISSION, false);
@@ -300,7 +296,7 @@ public class RecipeDetailActivity extends BaseActivity {
                     savedInstanceState.getLong(STATE_TIMER_LAST_TICK_MS, 0L));
         }
         if (pendingCookingModeOpen) {
-            showCookingOverlay(pendingKeepScreenOn);
+            showCookingOverlay(ThemeHelper.isCookingKeepScreenOnEnabled(this));
         }
     }
 
@@ -355,6 +351,8 @@ public class RecipeDetailActivity extends BaseActivity {
     @Override
     protected void onPause() {
         super.onPause();
+        // A paused window can still be visible (split screen), so release the flag here.
+        updateCookingMode(false);
         unregisterProximitySensor();
         if (mediaController != null) {
             mediaController.onPause();
@@ -571,6 +569,7 @@ public class RecipeDetailActivity extends BaseActivity {
         binding.cookingMode.btnExitCookingMode.setOnClickListener(v -> closeCookingMode());
         binding.cookingMode.switchCookingKeepScreenOn.setOnCheckedChangeListener((btn, isChecked) -> {
             if (binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE) {
+                ThemeHelper.setCookingKeepScreenOnEnabled(this, isChecked);
                 updateCookingMode(isChecked);
                 saveCookingProgress();
             }
@@ -606,6 +605,16 @@ public class RecipeDetailActivity extends BaseActivity {
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
             AppDatabase database = AppDatabase.getInstance(getApplicationContext());
             long newId = database.recipeDao().insertRecipe(copy);
+            if (newId > 0 && currentRecipe.getId() > 0) {
+                List<RecipeLabelEntity> existingLabels = database.recipeLabelDao().getLabelsForRecipeList(currentRecipe.getId());
+                if (existingLabels != null && !existingLabels.isEmpty()) {
+                    List<RecipeLabelCrossRef> refs = new ArrayList<>();
+                    for (RecipeLabelEntity l : existingLabels) {
+                        refs.add(new RecipeLabelCrossRef((int) newId, l.getId()));
+                    }
+                    database.recipeLabelDao().insertCrossRefs(refs);
+                }
+            }
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed() || newId <= 0) return;
                 recipeId = (int) newId;
@@ -627,7 +636,7 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private void openCookingMode() {
         renderCookingOverlayStep();
-        showCookingOverlay(true);
+        showCookingOverlay(ThemeHelper.isCookingKeepScreenOnEnabled(this));
         writeCookingSession();
     }
 
@@ -1348,6 +1357,7 @@ public class RecipeDetailActivity extends BaseActivity {
 
         binding.txtDetailMeta.setText(RecipeDetailHelper.joinMetaParts(metaParts));
         binding.txtDetailMeta.setVisibility(View.VISIBLE);
+        populateDietaryBadges(recipe);
 
         binding.btnDetailFavorite.setImageResource(
                 recipe.isFavorite() ? R.drawable.ic_star_filled : R.drawable.ic_star_outline
@@ -1402,6 +1412,32 @@ public class RecipeDetailActivity extends BaseActivity {
         }
 
         mediaController.handleVideoPlayback(recipe);
+    }
+
+    private void populateDietaryBadges(RecipeEntity recipe) {
+        binding.groupDietaryBadges.removeAllViews();
+        for (String tag : DietClassifierUtil.classify(recipe)) {
+            int labelRes = dietaryBadgeLabelRes(tag);
+            if (labelRes == 0) continue;
+            Chip chip = new Chip(this);
+            chip.setText(labelRes);
+            chip.setCheckable(false);
+            chip.setClickable(false);
+            chip.setFocusable(false);
+            binding.groupDietaryBadges.addView(chip);
+        }
+        binding.groupDietaryBadges.setVisibility(
+                binding.groupDietaryBadges.getChildCount() > 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private int dietaryBadgeLabelRes(String tag) {
+        if (DietClassifierUtil.TAG_VEGETARIAN.equals(tag)) return R.string.dietary_badge_vegetarian;
+        if (DietClassifierUtil.TAG_VEGAN.equals(tag)) return R.string.dietary_badge_vegan;
+        if (DietClassifierUtil.TAG_GLUTEN_FREE.equals(tag)) return R.string.dietary_badge_gluten_free;
+        if (DietClassifierUtil.TAG_DAIRY_FREE.equals(tag)) return R.string.dietary_badge_dairy_free;
+        if (DietClassifierUtil.TAG_NUT_FREE.equals(tag)) return R.string.dietary_badge_nut_free;
+        if (DietClassifierUtil.TAG_JAIN.equals(tag)) return R.string.dietary_badge_jain;
+        return 0;
     }
 
     private void populateNutrition(RecipeEntity recipe) {
@@ -1494,11 +1530,11 @@ public class RecipeDetailActivity extends BaseActivity {
             });
             binding.txtDetailNutrition.setOnClickListener(v ->
                     RecipeDetailDialogHelper.showOriginalTranslationDialogIfAvailable(this, recipe));
-            updateCookLogUi(recipe);
         } else {
             binding.macroRadarChart.setVisibility(View.GONE);
             binding.cardNutrition.setVisibility(View.GONE);
         }
+        updateCookLogUi(recipe);
     }
 
     private void updateCookLogUi(RecipeEntity recipe) {
@@ -1818,6 +1854,12 @@ public class RecipeDetailActivity extends BaseActivity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (event != null && event.getRepeatCount() > 0) {
+            return super.onKeyDown(keyCode, event);
+        }
+        if (textToSpeech != null && textToSpeech.isSpeaking()) {
+            return super.onKeyDown(keyCode, event);
+        }
         boolean cookingOpen = binding != null
                 && binding.cookingMode.layoutCookingOverlay.getVisibility() == View.VISIBLE;
         KitchenSensorsAndMotionUtil.VolumeStepAction action =

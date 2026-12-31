@@ -66,19 +66,26 @@ public final class MlKitMetadataTranslator implements ImportTranslationUtil.Tran
                     "Unsupported language pair: " + sourceLanguage + "->" + targetLanguage);
         }
         if (translator != null) translator.close();
+        translator = null;
+        translatorPair = null;
+
         TranslatorOptions options = new TranslatorOptions.Builder()
                 .setSourceLanguage(mlKitLanguage)
                 .setTargetLanguage(mlKitTarget)
                 .build();
-        translator = Translation.getClient(options);
-        translatorPair = pair;
-        // Throws (and the import falls back to the original) when offline, not on
-        // Wi-Fi, or the pack is still downloading after the timeout.
-        Tasks.await(
-                translator.downloadModelIfNeeded(
-                        new DownloadConditions.Builder().requireWifi().build()),
-                MODEL_DOWNLOAD_TIMEOUT_SECONDS, TimeUnit.SECONDS);
-        return translator;
+        Translator candidate = Translation.getClient(options);
+        try {
+            Tasks.await(
+                    candidate.downloadModelIfNeeded(
+                            new DownloadConditions.Builder().requireWifi().build()),
+                    MODEL_DOWNLOAD_TIMEOUT_SECONDS, TimeUnit.SECONDS);
+            translator = candidate;
+            translatorPair = pair;
+            return translator;
+        } catch (Exception e) {
+            candidate.close();
+            throw e;
+        }
     }
 
     @Override

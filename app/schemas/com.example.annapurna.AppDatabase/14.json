@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 14,
-    "identityHash": "927a31c453f8ac1b9ad0bfdc88d0c6cd",
+    "identityHash": "d20a0e8a61880e75b6199023cbb5e855",
     "entities": [
       {
         "tableName": "recipes",
@@ -306,7 +306,7 @@
       },
       {
         "tableName": "meal_plans",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `weekStartDate` TEXT DEFAULT '1970-01-05', `dayOfWeek` TEXT, `mealType` TEXT, `recipeId` INTEGER NOT NULL, `recipeName` TEXT, FOREIGN KEY(`recipeId`) REFERENCES `recipes`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `weekStartDate` TEXT DEFAULT '1970-01-05', `dayOfWeek` TEXT, `mealType` TEXT, `recipeId` INTEGER NOT NULL, `recipeName` TEXT)",
         "fields": [
           {
             "fieldPath": "id",
@@ -359,37 +359,6 @@
             ],
             "orders": [],
             "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_meal_plans_weekStartDate_dayOfWeek_mealType` ON `${TABLE_NAME}` (`weekStartDate`, `dayOfWeek`, `mealType`)"
-          },
-          {
-            "name": "index_meal_plans_dayOfWeek",
-            "unique": false,
-            "columnNames": [
-              "dayOfWeek"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_meal_plans_dayOfWeek` ON `${TABLE_NAME}` (`dayOfWeek`)"
-          },
-          {
-            "name": "index_meal_plans_recipeId",
-            "unique": false,
-            "columnNames": [
-              "recipeId"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_meal_plans_recipeId` ON `${TABLE_NAME}` (`recipeId`)"
-          }
-        ],
-        "foreignKeys": [
-          {
-            "table": "recipes",
-            "onDelete": "CASCADE",
-            "onUpdate": "NO ACTION",
-            "columns": [
-              "recipeId"
-            ],
-            "referencedColumns": [
-              "id"
-            ]
           }
         ]
       },
@@ -529,7 +498,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '927a31c453f8ac1b9ad0bfdc88d0c6cd')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd20a0e8a61880e75b6199023cbb5e855')"
     ]
   }
 }

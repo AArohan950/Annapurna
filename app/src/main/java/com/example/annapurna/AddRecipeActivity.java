@@ -190,7 +190,6 @@ public class AddRecipeActivity extends BaseActivity {
         });
         binding.btnBack.setOnClickListener(v -> attemptExitWithUnsavedCheck());
         binding.btnSaveRecipe.setOnClickListener(v -> saveRecipe());
-        binding.btnTopSaveRecipe.setOnClickListener(v -> saveRecipe());
         binding.btnToggleOptionalDetails.setOnClickListener(v -> {
             boolean show = binding.layoutOptionalDetails.getVisibility() != View.VISIBLE;
             binding.layoutOptionalDetails.setVisibility(show ? View.VISIBLE : View.GONE);
@@ -200,6 +199,66 @@ public class AddRecipeActivity extends BaseActivity {
         refreshPasteUrlTint();
         attachPolishWatchers();
         updateOptionalDetailsLabel();
+
+        if (savedInstanceState != null) {
+            selectedVideoPath = savedInstanceState.getString("STATE_VIDEO_PATH", "");
+            currentVideoSource = savedInstanceState.getString("STATE_VIDEO_SOURCE", LinkParserUtil.SOURCE_LOCAL);
+            generatedThumbnailUrl = savedInstanceState.getString("STATE_THUMBNAIL_URL", "");
+            metaCookware = savedInstanceState.getString("STATE_META_COOKWARE", "");
+            metaDietaryTags = savedInstanceState.getString("STATE_META_DIETARY_TAGS", "");
+            metaYieldText = savedInstanceState.getString("STATE_META_YIELD_TEXT", "");
+            metaIntroSkipSeconds = savedInstanceState.getInt("STATE_META_INTRO_SKIP", 0);
+            metaFiber = savedInstanceState.getString("STATE_META_FIBER", "");
+            metaSugar = savedInstanceState.getString("STATE_META_SUGAR", "");
+            metaSodium = savedInstanceState.getString("STATE_META_SODIUM", "");
+            metaSaturatedFat = savedInstanceState.getString("STATE_META_SATURATED_FAT", "");
+            metaServingWeightGrams = savedInstanceState.getString("STATE_META_SERVING_WEIGHT", "");
+            metaNutritionSource = savedInstanceState.getString("STATE_META_NUTRITION_SOURCE", "");
+            metaSourceLanguage = savedInstanceState.getString("STATE_META_SOURCE_LANG", "");
+            metaOriginalName = savedInstanceState.getString("STATE_META_ORIGINAL_NAME", "");
+            metaOriginalIngredients = savedInstanceState.getString("STATE_META_ORIGINAL_ING", "");
+            metaOriginalInstructions = savedInstanceState.getString("STATE_META_ORIGINAL_INST", "");
+            labelsLoaded = savedInstanceState.getBoolean("STATE_LABELS_LOADED", false);
+            updateVideoPreviewUi();
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString("STATE_VIDEO_PATH", selectedVideoPath);
+        outState.putString("STATE_VIDEO_SOURCE", currentVideoSource);
+        outState.putString("STATE_THUMBNAIL_URL", generatedThumbnailUrl);
+        outState.putString("STATE_META_COOKWARE", metaCookware);
+        outState.putString("STATE_META_DIETARY_TAGS", metaDietaryTags);
+        outState.putString("STATE_META_YIELD_TEXT", metaYieldText);
+        outState.putInt("STATE_META_INTRO_SKIP", metaIntroSkipSeconds);
+        outState.putString("STATE_META_FIBER", metaFiber);
+        outState.putString("STATE_META_SUGAR", metaSugar);
+        outState.putString("STATE_META_SODIUM", metaSodium);
+        outState.putString("STATE_META_SATURATED_FAT", metaSaturatedFat);
+        outState.putString("STATE_META_SERVING_WEIGHT", metaServingWeightGrams);
+        outState.putString("STATE_META_NUTRITION_SOURCE", metaNutritionSource);
+        outState.putString("STATE_META_SOURCE_LANG", metaSourceLanguage);
+        outState.putString("STATE_META_ORIGINAL_NAME", metaOriginalName);
+        outState.putString("STATE_META_ORIGINAL_ING", metaOriginalIngredients);
+        outState.putString("STATE_META_ORIGINAL_INST", metaOriginalInstructions);
+        outState.putBoolean("STATE_LABELS_LOADED", labelsLoaded);
+    }
+
+    private void updateVideoPreviewUi() {
+        if (binding == null) return;
+        if (selectedVideoPath != null && !selectedVideoPath.trim().isEmpty()) {
+            binding.txtSelectedVideoPath.setText(R.string.label_video_selected);
+            binding.txtSelectedVideoPath.setVisibility(View.VISIBLE);
+            try {
+                com.bumptech.glide.Glide.with(this).load(android.net.Uri.parse(selectedVideoPath)).into(binding.imgVideoPreview);
+            } catch (Exception ignored) {}
+        } else if (generatedThumbnailUrl != null && !generatedThumbnailUrl.trim().isEmpty()) {
+            try {
+                com.bumptech.glide.Glide.with(this).load(generatedThumbnailUrl).into(binding.imgVideoPreview);
+            } catch (Exception ignored) {}
+        }
     }
 
     private void attachPolishWatchers() {
@@ -1088,7 +1147,12 @@ public class AddRecipeActivity extends BaseActivity {
 
         List<String> labelNames = RecipeLabelUtil.parseLabelInput(safeText(binding.editLabels));
         if (existingRecipe != null) {
-            recipeViewModel.updateWithLabels(recipe, labelNames);
+            ReliabilityAndStorageUtil.clearDraft(this);
+            if (!labelsLoaded) {
+                recipeViewModel.updateRecipe(recipe);
+            } else {
+                recipeViewModel.updateWithLabels(recipe, labelNames);
+            }
             Toast.makeText(this, R.string.toast_recipe_updated, Toast.LENGTH_SHORT).show();
             finish();
         } else if (getApplication() instanceof AnnapurnaApp) {
@@ -1099,6 +1163,7 @@ public class AddRecipeActivity extends BaseActivity {
                         RecipeCraftMediaAndDiffUtil.findNearDuplicates(recipe, all, 0.60);
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
+                    ReliabilityAndStorageUtil.clearDraft(this);
                     if (dupes.isEmpty()) {
                         recipeViewModel.insertWithLabels(recipe, labelNames);
                         Toast.makeText(this, R.string.toast_recipe_saved, Toast.LENGTH_SHORT).show();

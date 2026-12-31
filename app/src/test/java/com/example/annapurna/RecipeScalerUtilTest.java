@@ -29,6 +29,43 @@ public class RecipeScalerUtilTest {
         assertEquals("250 kcal",
                 RecipeScalerUtil.scaleNutritionValue("250 kcal", -2, 4));
     }
+
+    @Test
+    public void testScaleIngredientWithInvalidTargetServings() {
+        assertEquals("2 cups Rice",
+                RecipeScalerUtil.scaleIngredientLine("2 cups Rice", 2, 0));
+        assertEquals("2 cups Rice",
+                RecipeScalerUtil.scaleIngredientLine("2 cups Rice", 2, -4));
+        assertEquals("2 cups Rice",
+                RecipeScalerUtil.scaleIngredientLine("  2 cups Rice  ", 2, 0));
+    }
+
+    @Test
+    public void testScaleNutritionWithInvalidTargetServings() {
+        assertEquals("250 kcal",
+                RecipeScalerUtil.scaleNutritionValue("250 kcal", 2, 0));
+        assertEquals("250 kcal",
+                RecipeScalerUtil.scaleNutritionValue("250 kcal", 2, -4));
+        assertEquals("250 kcal",
+                RecipeScalerUtil.scaleNutritionValue("  250 kcal  ", 2, -4));
+    }
+
+    @Test
+    public void testScaleWithBothServingValuesInvalid() {
+        assertEquals("2 cups Rice",
+                RecipeScalerUtil.scaleIngredientLine("2 cups Rice", 0, 0));
+        assertEquals("250 kcal",
+                RecipeScalerUtil.scaleNutritionValue("250 kcal", 0, 0));
+        assertEquals("2 cups Rice",
+                RecipeScalerUtil.scaleIngredientLine("2 cups Rice", -2, -4));
+        assertEquals("250 kcal",
+                RecipeScalerUtil.scaleNutritionValue("250 kcal", -2, -4));
+        assertEquals("2 cups Rice",
+                RecipeScalerUtil.scaleIngredientLine("  2 cups Rice  ", 0, -2));
+        assertEquals("250 kcal",
+                RecipeScalerUtil.scaleNutritionValue("  250 kcal  ", 0, -2));
+    }
+
     @Test
     public void testScaleIngredientRangesPreservesSeparatorAndSpacing() {
         assertEquals("4-6 cloves garlic", RecipeScalerUtil.scaleIngredientLine("2-3 cloves garlic", 2, 4));
