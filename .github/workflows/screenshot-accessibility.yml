@@ -1,0 +1,94 @@
+name: Screenshot Accessibility
+
+# Robolectric native-graphics screenshots (English, Hindi, RTL, large text)
+# plus a lint baseline ratchet. PNGs are uploaded for review; pixel-diff
+# goldens can be promoted from a reviewed artifact later.
+on:
+  push:
+    branches: [master]
+    paths:
+      - "app/src/main/**"
+      - "app/src/test/java/com/example/annapurna/ScreenshotAccessibilityTest.java"
+      - "app/lint-baseline.xml"
+      - "app/lint.xml"
+      - ".github/workflows/screenshot-accessibility.yml"
+  pull_request:
+    paths:
+      - "app/src/main/**"
+      - "app/src/test/java/com/example/annapurna/ScreenshotAccessibilityTest.java"
+      - "app/lint-baseline.xml"
+      - "app/lint.xml"
+      - ".github/workflows/screenshot-accessibility.yml"
+  schedule:
+    - cron: "43 3 * * 1" # Mondays 03:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshot-accessibility-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshot-accessibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v5.2.0
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - name: Render screenshots and check accessibility labels
+        run: ./gradlew :app:testDebugUnitTest --tests "*ScreenshotAccessibilityTest*" --stacktrace
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.1
+        with:
+          name: screenshot-accessibility
+          path: app/build/screenshot-accessibility/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Run lint
+        id: lint
+        continue-on-error: true
+        run: ./gradlew :app:lintDebug --stacktrace
+      - name: Lint baseline ratchet
+        run: |
+          python3 - <<'PY'
+          import collections, os, sys, xml.etree.ElementTree as ET
+          report = "app/build/reports/lint-results-debug.xml"
+          baseline_path = "app/lint-baseline.xml"
+          if not os.path.exists(report):
+              print("::error::Lint report missing; lint itself failed to run.")
+              sys.exit(1)
+          def counts(path):
+              result = collections.Counter()
+              for issue in ET.parse(path).getroot().iter("issue"):
+                  result[(issue.get("id"), issue.get("severity"))] += 1
+              return result
+          current, baseline = counts(report), counts(baseline_path)
+          failures = []
+          for (issue_id, severity), count in sorted(current.items()):
+              allowed = baseline.get((issue_id, severity), 0)
+              # Errors/fatals are never grandfathered beyond the baseline;
+              # warnings are ratcheted once they appear in the baseline.
+              if count > allowed and (severity in ("Error", "Fatal") or allowed > 0):
+                  failures.append(f"{issue_id} ({severity}): {count} > baseline {allowed}")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          lines = ["## Lint baseline ratchet", "",
+                   f"Current issues: {sum(current.values())}; "
+                   f"baseline issues: {sum(baseline.values())}."]
+          for (issue_id, severity), count in sorted(current.items()):
+              lines.append(f"- {issue_id} ({severity}): {count}")
+          if summary:
+              with open(summary, "a") as fh:
+                  fh.write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          if failures:
+              print("::error::Lint ratchet failed: " + "; ".join(failures))
+              sys.exit(1)
+          print("Lint ratchet passed.")
+          PY
