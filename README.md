@@ -41,7 +41,7 @@
 
 <br />
 
-* **Direct Universal APK:** [Download Latest APK (v3.0.0)](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna.apk) | [Tracker Free FOSS APK](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna-foss.apk) | [Latest Release Notes](https://github.com/ShashankS1011/Annapurna/releases/latest) | [All Releases](https://github.com/ShashankS1011/Annapurna/releases)
+* **Direct Universal APK:** [Download Latest APK (v3.0.0)](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna.apk) — download only this one APK; there is no second, FOSS, or ABI copy. | [Latest Release Notes](https://github.com/ShashankS1011/Annapurna/releases/latest) | [All Releases](https://github.com/ShashankS1011/Annapurna/releases)
 * **1-Tap Auto-Update with [Obtainium](https://obtainium.imranr.dev/):** Tap [Add to Obtainium](obtainium://app?r=https://github.com/ShashankS1011/Annapurna) on your phone or paste `https://github.com/ShashankS1011/Annapurna` to receive automatic release updates directly.
 
 ---
