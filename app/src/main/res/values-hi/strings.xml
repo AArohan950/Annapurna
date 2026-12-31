@@ -1103,6 +1103,11 @@
     <string name="recipe_reorder_move_down">नीचे ले जाएँ</string>
     <string name="recipe_reorder_row">पंक्ति %1$d: %2$s</string>
     <string name="action_done">हो गया</string>
+    <string name="action_clear_day">दिन साफ करें</string>
+    <string name="dialog_clear_day_message">क्या %1$s के सभी नियोजित भोजन हटाने हैं?</string>
+    <string name="toast_day_cleared">%1$s के सभी भोजन हटा दिए गए</string>
+    <string name="toast_no_meals_planned_day">%1$s के लिए कोई भोजन नियोजित नहीं है</string>
+    <string name="desc_day_options">दिन के विकल्प</string>
 
     <string name="receipt_scan_btn_short">बिल स्कैन</string>
     <string name="receipt_scan_paste_btn">पेस्ट करें</string>
