@@ -36,13 +36,20 @@ jobs:
           bundler-cache: false
 
       - name: Decode Release Keystore
-        if: ${{ secrets.ANNAPURNA_KEYSTORE_BASE64 != '' }}
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANNAPURNA_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANNAPURNA_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANNAPURNA_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANNAPURNA_KEY_PASSWORD }}
+        if: ${{ env.KEYSTORE_BASE64 != '' }}
         run: |
-          echo "${{ secrets.ANNAPURNA_KEYSTORE_BASE64 }}" | base64 -d > app/release.keystore
-          echo "ANNAPURNA_KEYSTORE_PATH=release.keystore" >> $GITHUB_ENV
-          echo "ANNAPURNA_KEYSTORE_PASSWORD=${{ secrets.ANNAPURNA_KEYSTORE_PASSWORD }}" >> $GITHUB_ENV
-          echo "ANNAPURNA_KEY_ALIAS=${{ secrets.ANNAPURNA_KEY_ALIAS }}" >> $GITHUB_ENV
-          echo "ANNAPURNA_KEY_PASSWORD=${{ secrets.ANNAPURNA_KEY_PASSWORD }}" >> $GITHUB_ENV
+          echo "$KEYSTORE_BASE64" | base64 -d > app/release.keystore
+          {
+            echo "ANNAPURNA_KEYSTORE_PATH=release.keystore"
+            echo "ANNAPURNA_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "ANNAPURNA_KEY_ALIAS=$KEY_ALIAS"
+            echo "ANNAPURNA_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
 
       - name: Build Release App Bundle
         run: ./gradlew bundleRelease -PdisableAbiSplits=true

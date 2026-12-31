@@ -15,7 +15,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase;
 @Database(
         entities = {RecipeEntity.class, GroceryItemEntity.class, MealPlanEntity.class, PantryItemEntity.class,
                 RecipeLabelEntity.class, RecipeLabelCrossRef.class},
-        version = 13,
+        version = 14,
         exportSchema = true
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -107,6 +107,14 @@ public abstract class AppDatabase extends RoomDatabase {
                     + "ON `meal_plans` (`weekStartDate`, `dayOfWeek`, `mealType`)");
         }
     };
+
+    public static final Migration MIGRATION_13_14 = new Migration(13, 14) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase database) {
+            database.execSQL("CREATE INDEX IF NOT EXISTS `index_pantry_items_expiryDateMillis` ON `pantry_items` (`expiryDateMillis`)");
+        }
+    };
+
     /** Every migration the app registers, oldest first. The migration tests use this same list. */
     static final Migration[] ALL_MIGRATIONS = {
             MIGRATION_5_6,
@@ -116,7 +124,8 @@ public abstract class AppDatabase extends RoomDatabase {
             MIGRATION_9_10,
             MIGRATION_10_11,
             MIGRATION_11_12,
-      MIGRATION_12_13
+            MIGRATION_12_13,
+            MIGRATION_13_14
     };
 
     private static volatile AppDatabase INSTANCE;

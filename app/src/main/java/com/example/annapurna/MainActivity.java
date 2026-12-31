@@ -62,12 +62,10 @@ public class MainActivity extends BaseActivity {
     private final List<RecipeEntity> filteredRecipeList = new ArrayList<>();
     private final Random randomPicker = new Random();
     private static final String STATE_SELECTED_CATEGORY = "selected_category";
-    private static final String STATE_SELECTED_SOURCE = "selected_source";
     private static final String STATE_SEARCH_QUERY = "search_query";
     private static final String STATE_SELECTED_RECIPE_ID = "selected_recipe_id";
 
     private String selectedCategory = RecipeFilterHelper.CATEGORY_ALL;
-    private String selectedSource = RecipeFilterHelper.SOURCE_ALL;
     private int selectedLabelId = 0;
     private List<RecipeLabelEntity> allLabels = new ArrayList<>();
     private List<RecipeLabelCrossRef> labelCrossRefs = new ArrayList<>();
@@ -78,7 +76,6 @@ public class MainActivity extends BaseActivity {
     private boolean twoPane;
     private boolean checkedCookingSession;
     private boolean suppressCategoryAnnouncement;
-    private boolean suppressSourceAnnouncement;
     private boolean suppressFilterUpdates;
 
     private final ActivityResultLauncher<Intent> recipeDetailLauncher = registerForActivityResult(
@@ -118,10 +115,6 @@ public class MainActivity extends BaseActivity {
             if (savedCategory != null) {
                 selectedCategory = savedCategory;
             }
-            String savedSource = savedInstanceState.getString(STATE_SELECTED_SOURCE);
-            if (savedSource != null) {
-                selectedSource = savedSource;
-            }
             selectedRecipeId = savedInstanceState.getInt(STATE_SELECTED_RECIPE_ID, -1);
             String savedQuery = savedInstanceState.getString(STATE_SEARCH_QUERY);
             if (savedQuery != null) {
@@ -130,8 +123,6 @@ public class MainActivity extends BaseActivity {
             }
         }
         selectCategoryChip(selectedCategory);
-        selectSourceChip(selectedSource);
-        updateSourceChipStateDescriptions();
 
         int windowWidthDp = getResources().getConfiguration().screenWidthDp;
         twoPane = AdaptiveLayout.isTwoPane(windowWidthDp);
@@ -151,7 +142,6 @@ public class MainActivity extends BaseActivity {
             }
         });
         UiPolishHelper.applyHorizontalFadeEdge(binding.scrollCategoryChips);
-        UiPolishHelper.applyHorizontalFadeEdge(binding.scrollSourceChips);
         UiPolishHelper.applyHorizontalFadeEdge(binding.scrollLabelChips);
 
         binding.rvRecipes.setLayoutManager(
@@ -190,7 +180,6 @@ public class MainActivity extends BaseActivity {
         binding.rvRecipes.setAdapter(recipeAdapter);
         AccessibilityUtils.setHeading(binding.txtGreetingHeader);
         AccessibilityUtils.setHeading(binding.txtEmptyTitle);
-        updateThemeToggleDescription();
         updateSortDescription();
 
         final boolean[] headerCollapsed = {false};
@@ -224,13 +213,11 @@ public class MainActivity extends BaseActivity {
             fullRecipeList = recipes != null ? recipes : new ArrayList<>();
             if (recipes != null) offerCookingSession();
             updateCategoryChipCounts();
-            updateSourceChipCounts();
             rebuildLabelChips();
             filterRecipes(binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "");
             refreshDetailPane();
         });
 
-        binding.btnClearFilters.setOnClickListener(v -> clearSearchAndFilters());
         binding.btnManageLabels.setOnClickListener(v -> showManageLabelsDialog());
         recipeViewModel.getAllLabels().observe(this, labels -> {
             allLabels = labels != null ? labels : new ArrayList<>();
@@ -267,39 +254,13 @@ public class MainActivity extends BaseActivity {
             ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_ADD_RECIPE);
             startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
         });
-        binding.btnEmptyAddRecipe.setOnClickListener(v -> {
-            ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_ADD_RECIPE);
-            startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
-        });
-        binding.btnSettings
-                .setOnClickListener(v -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
+        binding.btnSettings.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
         binding.navRecipes.setOnClickListener(v -> binding.rvRecipes.smoothScrollToPosition(0));
         binding.btnGrocery.setOnClickListener(v -> {
             ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_GROCERY_LIST);
             startActivity(new Intent(MainActivity.this, GroceryListActivity.class));
         });
-        binding.btnMealPlanner
-                .setOnClickListener(v -> startActivity(new Intent(MainActivity.this, MealPlannerActivity.class)));
-
-        binding.btnThemeToggle.setOnClickListener(v -> {
-            int currentMode = ThemeHelper.getSavedAppearance(this);
-            int nextMode;
-            int modeLabelRes;
-            if (currentMode == ThemeHelper.APPEARANCE_LIGHT) {
-                nextMode = ThemeHelper.APPEARANCE_DARK;
-                modeLabelRes = R.string.theme_mode_dark;
-            } else if (currentMode == ThemeHelper.APPEARANCE_DARK) {
-                nextMode = ThemeHelper.APPEARANCE_SYSTEM;
-                modeLabelRes = R.string.theme_mode_system;
-            } else {
-                nextMode = ThemeHelper.APPEARANCE_LIGHT;
-                modeLabelRes = R.string.theme_mode_light;
-            }
-            ThemeHelper.saveAppearance(this, nextMode);
-            Toast.makeText(this, getString(R.string.toast_switched_theme, getString(modeLabelRes)), Toast.LENGTH_SHORT)
-                    .show();
-            recreate();
-        });
+        binding.btnMealPlanner.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, MealPlannerActivity.class)));
 
         binding.chipGroupCategories.setOnCheckedStateChangeListener((group, checkedIds) -> {
             int checkedId = checkedIds.isEmpty() ? View.NO_ID : checkedIds.get(0);
@@ -332,27 +293,6 @@ public class MainActivity extends BaseActivity {
                 filterRecipes(
                         binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "",
                         !suppressCategoryAnnouncement);
-            }
-        });
-
-        binding.chipGroupSources.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            int checkedId = checkedIds.isEmpty() ? View.NO_ID : checkedIds.get(0);
-            if (checkedId == R.id.chipSourceYouTube) {
-                selectedSource = RecipeFilterHelper.SOURCE_YOUTUBE;
-            } else if (checkedId == R.id.chipSourceInstagram) {
-                selectedSource = RecipeFilterHelper.SOURCE_INSTAGRAM;
-            } else if (checkedId == R.id.chipSourceWeb) {
-                selectedSource = RecipeFilterHelper.SOURCE_WEB;
-            } else if (checkedId == R.id.chipSourceManual) {
-                selectedSource = RecipeFilterHelper.SOURCE_MANUAL;
-            } else {
-                selectedSource = RecipeFilterHelper.SOURCE_ALL;
-            }
-            updateSourceChipStateDescriptions();
-            if (!suppressFilterUpdates) {
-                filterRecipes(
-                        binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "",
-                        !suppressSourceAnnouncement);
             }
         });
 
@@ -465,7 +405,6 @@ public class MainActivity extends BaseActivity {
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_SELECTED_CATEGORY, selectedCategory);
-        outState.putString(STATE_SELECTED_SOURCE, selectedSource);
         outState.putInt(STATE_SELECTED_RECIPE_ID, selectedRecipeId);
         outState.putString(STATE_SEARCH_QUERY,
                 binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "");
@@ -499,22 +438,6 @@ public class MainActivity extends BaseActivity {
             chipId = R.id.chipAll;
         }
         binding.chipGroupCategories.check(chipId);
-    }
-
-    private void selectSourceChip(String source) {
-        int chipId;
-        if (RecipeFilterHelper.SOURCE_YOUTUBE.equals(source)) {
-            chipId = R.id.chipSourceYouTube;
-        } else if (RecipeFilterHelper.SOURCE_INSTAGRAM.equals(source)) {
-            chipId = R.id.chipSourceInstagram;
-        } else if (RecipeFilterHelper.SOURCE_WEB.equals(source)) {
-            chipId = R.id.chipSourceWeb;
-        } else if (RecipeFilterHelper.SOURCE_MANUAL.equals(source)) {
-            chipId = R.id.chipSourceManual;
-        } else {
-            chipId = R.id.chipSourceAll;
-        }
-        binding.chipGroupSources.check(chipId);
     }
 
     /** Expanded windows show the recipe beside the list; compact ones open it. */
@@ -737,31 +660,15 @@ public class MainActivity extends BaseActivity {
                 R.string.desc_sort_recipes_current, getString(sortLabelRes(currentSortMode))));
     }
 
-    private void updateThemeToggleDescription() {
-        int mode = ThemeHelper.getSavedAppearance(this);
-        int labelRes = mode == ThemeHelper.APPEARANCE_LIGHT
-                ? R.string.theme_mode_light
-                : mode == ThemeHelper.APPEARANCE_DARK
-                        ? R.string.theme_mode_dark
-                        : R.string.theme_mode_system;
-        binding.btnThemeToggle.setContentDescription(
-                getString(R.string.desc_theme_current, getString(labelRes)));
-    }
-
     private void clearSearchAndFilters() {
         suppressFilterUpdates = true;
         suppressCategoryAnnouncement = true;
-        suppressSourceAnnouncement = true;
         try {
             binding.etSearch.setText("");
             selectedCategory = RecipeFilterHelper.CATEGORY_ALL;
-            selectedSource = RecipeFilterHelper.SOURCE_ALL;
             selectedLabelId = 0;
             binding.chipGroupCategories.check(R.id.chipAll);
-            binding.chipGroupSources.check(R.id.chipSourceAll);
-            updateSourceChipStateDescriptions();
         } finally {
-            suppressSourceAnnouncement = false;
             suppressCategoryAnnouncement = false;
             suppressFilterUpdates = false;
         }
@@ -787,11 +694,11 @@ public class MainActivity extends BaseActivity {
                 }
             }
             filtered = RecipeFilterHelper.filterRecipes(
-                    readyPool, query, RecipeFilterHelper.CATEGORY_ALL, selectedSource,
+                    readyPool, query, RecipeFilterHelper.CATEGORY_ALL, RecipeFilterHelper.SOURCE_ALL,
                     selectedLabelId, labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
         } else {
             filtered = RecipeFilterHelper.filterRecipes(
-                    fullRecipeList, query, selectedCategory, selectedSource,
+                    fullRecipeList, query, selectedCategory, RecipeFilterHelper.SOURCE_ALL,
                     selectedLabelId, labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
         }
         filteredRecipeList.clear();
@@ -1018,46 +925,9 @@ public class MainActivity extends BaseActivity {
         chip.setText(getString(R.string.cat_with_count, getString(labelRes), count));
     }
 
-    private void updateSourceChipCounts() {
-        updateSourceChipLabel(binding.chipSourceAll, RecipeFilterHelper.SOURCE_ALL, R.string.source_filter_all);
-        updateSourceChipLabel(binding.chipSourceYouTube, RecipeFilterHelper.SOURCE_YOUTUBE, R.string.source_filter_youtube);
-        updateSourceChipLabel(binding.chipSourceInstagram, RecipeFilterHelper.SOURCE_INSTAGRAM, R.string.source_filter_instagram);
-        updateSourceChipLabel(binding.chipSourceWeb, RecipeFilterHelper.SOURCE_WEB, R.string.source_filter_web);
-        updateSourceChipLabel(binding.chipSourceManual, RecipeFilterHelper.SOURCE_MANUAL, R.string.source_filter_manual);
-    }
-
-    private void updateSourceChipLabel(Chip chip, String sourceKey, @StringRes int labelRes) {
-        int count = RecipeFilterHelper.countForSource(fullRecipeList, sourceKey);
-        chip.setText(getString(R.string.cat_with_count, getString(labelRes), count));
-    }
-
-    private void updateSourceChipStateDescriptions() {
-        updateChipFilterStateDescription(binding.chipSourceAll, RecipeFilterHelper.SOURCE_ALL.equals(selectedSource));
-        updateChipFilterStateDescription(binding.chipSourceYouTube, RecipeFilterHelper.SOURCE_YOUTUBE.equals(selectedSource));
-        updateChipFilterStateDescription(binding.chipSourceInstagram, RecipeFilterHelper.SOURCE_INSTAGRAM.equals(selectedSource));
-        updateChipFilterStateDescription(binding.chipSourceWeb, RecipeFilterHelper.SOURCE_WEB.equals(selectedSource));
-        updateChipFilterStateDescription(binding.chipSourceManual, RecipeFilterHelper.SOURCE_MANUAL.equals(selectedSource));
-    }
-
     private void updateChipFilterStateDescription(Chip chip, boolean isSelected) {
         AccessibilityUtils.setStateDescription(chip, getString(
                 isSelected ? R.string.a11y_filter_selected : R.string.a11y_filter_not_selected));
-    }
-
-    private String sourceDisplayLabel(String source) {
-        if (RecipeFilterHelper.SOURCE_YOUTUBE.equals(source)) {
-            return getString(R.string.source_filter_youtube);
-        }
-        if (RecipeFilterHelper.SOURCE_INSTAGRAM.equals(source)) {
-            return getString(R.string.source_filter_instagram);
-        }
-        if (RecipeFilterHelper.SOURCE_WEB.equals(source)) {
-            return getString(R.string.source_filter_web);
-        }
-        if (RecipeFilterHelper.SOURCE_MANUAL.equals(source)) {
-            return getString(R.string.source_filter_manual);
-        }
-        return getString(R.string.source_filter_all);
     }
 
     @Override
@@ -1110,9 +980,6 @@ public class MainActivity extends BaseActivity {
         if (selectedCategory != null && !RecipeFilterHelper.CATEGORY_ALL.equalsIgnoreCase(selectedCategory)) {
             activeFilters++;
         }
-        if (selectedSource != null && !RecipeFilterHelper.SOURCE_ALL.equalsIgnoreCase(selectedSource)) {
-            activeFilters++;
-        }
         if (selectedLabelId > 0) {
             activeFilters++;
         }
@@ -1137,15 +1004,10 @@ public class MainActivity extends BaseActivity {
             binding.txtEmptyTitle.setText(hasAnyRecipes ? R.string.empty_filtered_title : R.string.empty_recipes_title);
             if (!hasAnyRecipes) {
                 binding.txtEmptySubtitle.setText(R.string.empty_recipes_subtitle);
-            } else if (selectedSource != null && !RecipeFilterHelper.SOURCE_ALL.equalsIgnoreCase(selectedSource)) {
-                binding.txtEmptySubtitle.setText(getString(
-                        R.string.empty_source_filtered_subtitle, sourceDisplayLabel(selectedSource)));
             } else {
                 binding.txtEmptySubtitle.setText(R.string.empty_filtered_subtitle);
             }
-            binding.btnEmptyAddRecipe.setVisibility(hasAnyRecipes ? View.GONE : View.VISIBLE);
-            binding.btnClearFilters.setVisibility(hasAnyRecipes ? View.VISIBLE : View.GONE);
-        } else {
+            } else {
             binding.rvRecipes.setVisibility(View.VISIBLE);
             binding.layoutEmptyState.setVisibility(View.GONE);
         }

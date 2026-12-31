@@ -6,24 +6,15 @@
     android:layout_height="match_parent">
 
     <!-- Top App Bar -->
-    <RelativeLayout
-        android:id="@+id/headerLayout"
+    <LinearLayout
+        android:id="@+id/greetingContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="vertical"
         android:paddingStart="20dp"
         android:paddingTop="14dp"
-        android:paddingEnd="14dp"
+        android:paddingEnd="26dp"
         android:paddingBottom="10dp">
-
-        <LinearLayout
-            android:id="@+id/greetingContainer"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentStart="true"
-            android:layout_centerVertical="true"
-            android:layout_marginEnd="12dp"
-            android:layout_toStartOf="@+id/btnThemeToggle"
-            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/txtGreetingHeader"
@@ -45,27 +36,12 @@
                 android:text="@string/app_tagline"
                 android:textColor="?attr/kitchenTextSecondary"
                 android:textSize="13sp" />
-        </LinearLayout>
-
-        <ImageButton
-            android:id="@+id/btnThemeToggle"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/desc_toggle_theme"
-            android:padding="12dp"
-            android:src="@drawable/ic_theme_mode"
-            app:tint="?attr/kitchenTextMain" />
-    </RelativeLayout>
-
-    <!-- Material 3 Search Bar -->
+        </LinearLayout>      <!-- Material 3 Search Bar -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardSearch"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/headerLayout"
+        android:layout_below="@id/greetingContainer"
         android:layout_marginHorizontal="16dp"
         android:layout_marginBottom="10dp"
         app:cardBackgroundColor="?attr/kitchenSurfaceTonal"
@@ -296,77 +272,13 @@
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 
-    <!-- Horizontal Source Platform Filter Chips -->
-    <HorizontalScrollView
-        android:id="@+id/scrollSourceChips"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/scrollCategoryChips"
-        android:layout_marginBottom="4dp"
-        android:clipToPadding="false"
-        android:fadingEdgeLength="24dp"
-        android:paddingHorizontal="16dp"
-        android:requiresFadingEdge="horizontal"
-        android:scrollbars="none">
-
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/chipGroupSources"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:chipSpacingHorizontal="8dp"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipSourceAll"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="@string/source_filter_all"
-                app:chipCornerRadius="12dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipSourceYouTube"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_filter_youtube"
-                app:chipCornerRadius="12dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipSourceInstagram"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_filter_instagram"
-                app:chipCornerRadius="12dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipSourceWeb"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_filter_web"
-                app:chipCornerRadius="12dp" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipSourceManual"
-                style="@style/Widget.Material3.Chip.Filter"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/source_filter_manual"
-                app:chipCornerRadius="12dp" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
 
     <!-- User-defined Label Filter Chips -->
     <LinearLayout
         android:id="@+id/layoutLabelFilters"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_below="@id/scrollSourceChips"
+        android:layout_below="@id/scrollCategoryChips"
         android:layout_marginBottom="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -416,7 +328,7 @@
         android:paddingBottom="2dp">
 
         <TextView
-            android:id="@+id/txtActiveFilterBadge"
+            android:id="@+id/txtActiveFilterBadge" android:contentDescription="@string/action_clear_filters"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_pill"
@@ -522,30 +434,8 @@
                         android:textColor="?attr/kitchenTextSecondary"
                         android:textSize="13sp" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnEmptyAddRecipe"
-                        style="@style/Widget.Material3.Button"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="@string/action_add_first_recipe"
-                        app:cornerRadius="14dp" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnClearFilters"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:contentDescription="@string/action_clear_filters"
-                        android:fontFamily="sans-serif-medium"
-                        android:minWidth="48dp"
-                        android:minHeight="48dp"
-                        android:text="@string/action_clear_filters"
-                        android:visibility="gone"
-                        app:cornerRadius="14dp" />
-
+                    
                 </LinearLayout>
             </ScrollView>
 
