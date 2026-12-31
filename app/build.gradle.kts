@@ -35,7 +35,7 @@ val isFossBuild = project.findProperty("foss")?.toString()?.toBoolean() == true
 android {
     namespace = "com.example.annapurna"
     compileSdk = 37
-
+        compileSdkMinor = 1
     defaultConfig {
         applicationId = "io.github.shashanks1011.annapurna"
         minSdk = 24

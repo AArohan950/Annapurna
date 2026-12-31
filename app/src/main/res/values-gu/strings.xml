@@ -51,7 +51,7 @@
     <string name="empty_recipes_subtitle">आपकी रसोई की किताब खाली है। अपना पहला पारिवारिक व्यंजन सहेजने के लिए नीचे टैप करें!</string>
     <string name="empty_filtered_title">कोई मेल खाने वाला व्यंजन नहीं</string>
     <string name="empty_filtered_subtitle">कृपया अपनी खोज या श्रेणी फ़िल्टर साफ़ करें।</string>
-    <string name="action_clear_filters">फ़िल्टर साफ़ करें</string>
+    <string name="action_add_first_recipe">તમારી પ્રથમ રેસીપી ઉમેરો</string> <string name="action_clear_filters">फ़िल्टर साफ़ करें</string>
     <string name="label_by_chef">द्वारा: %1$s</string>
     <string name="desc_sort_recipes">व्यंजन क्रमबद्ध करें</string>
     <string name="desc_surprise_me">रैंडम व्यंजन चुनें</string>
@@ -1098,6 +1098,12 @@
     <string name="smart_lab_chapters_title">પ્રકરણ પર જાઓ</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
+    <string name="recipe_reorder_ingredients">ઘટકોનો ક્રમ બદલો</string> <string name="recipe_reorder_steps">પગલાંનો ક્રમ બદલો</string>
+    <string name="recipe_reorder_drag_handle">ક્રમ બદલવા ખેંચો</string>
+    <string name="recipe_reorder_move_up">ઉપર ખસેડો</string>
+    <string name="recipe_reorder_move_down">નીચે ખસેડો</string>
+    <string name="recipe_reorder_row">હરોળ %1$d: %2$s</string>
+    <string name="action_done">પૂર્ણ</string>
     <string name="action_clear_day">દિવસ સાફ કરો</string>
     <string name="dialog_clear_day_message">%1$s માટે આયોજિત બધું ભોજન દૂર કરવું છે?</string>
     <string name="toast_day_cleared">%1$s નું બધું ભોજન દૂર કર્યું</string>
@@ -1227,4 +1233,7 @@
     <string name="kitchen_tools_leftover_banana">પાકા કેળા</string>
     <string name="kitchen_tools_leftover_whey">ખાટું દૂધ / પાણી</string>
     <string name="kitchen_tools_leftover_sabzi">બાકી શાક</string>
+    <string name="action_add_recipes">રેસિપી ઉમેરો</string>
+    <string name="empty_label_title">અહીં હજી કોઈ રેસિપી નથી</string>
+    <string name="empty_label_subtitle">રેસિપી અહીં જોવા માટે તેને આ લેબલમાં ઉમેરો.</string>
 </resources>
