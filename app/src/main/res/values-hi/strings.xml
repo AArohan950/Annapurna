@@ -272,6 +272,14 @@
     <string name="label_source_prefix">स्रोत: %1$s</string>
     <string name="toast_item_added">वस्तु जोड़ी गई</string>
     <string name="toast_cleared_purchased">खरीदी गई वस्तुएं हटाई गईं</string>
+    <string name="dialog_clear_purchased_message">क्या इन वस्तुओं को पैंट्री में भी जोड़ना है? जो पहले से मौजूद हैं, उन्हें छोड़ दिया जाएगा।</string>
+    <string name="action_clear_and_add_to_pantry">हटाएं और पैंट्री में जोड़ें</string>
+    <string name="action_clear_only">केवल हटाएं</string>
+    <string name="toast_cleared_purchased_already_in_pantry">खरीदी गई वस्तुएं हटाई गईं। सभी पहले से पैंट्री में थीं।</string>
+    <plurals name="toast_cleared_purchased_to_pantry_plurals">
+        <item quantity="one">खरीदी गई वस्तुएं हटाई गईं। पैंट्री में %1$d वस्तु जोड़ी गई।</item>
+        <item quantity="other">खरीदी गई वस्तुएं हटाई गईं। पैंट्री में %1$d वस्तुएं जोड़ी गईं।</item>
+    </plurals>
     <string name="dialog_clear_grocery_title">शॉपिंग लिस्ट साफ करें</string>
     <string name="dialog_clear_grocery_message">क्या आप वाकई किराना सूची की सभी वस्तुएं हटाना चाहते हैं?</string>
     <string name="toast_shopping_list_cleared">शॉपिंग लिस्ट साफ हो गई</string>
