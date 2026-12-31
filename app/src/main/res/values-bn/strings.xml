@@ -1099,6 +1099,13 @@
     <string name="smart_lab_chapters_title">অধ্যায়ে যান</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
+    <string name="recipe_reorder_ingredients">উপকরণের ক্রম বদলান</string>
+    <string name="recipe_reorder_steps">ধাপের ক্রম বদলান</string>
+    <string name="recipe_reorder_drag_handle">ক্রম বদলাতে টেনে ধরুন</string>
+    <string name="recipe_reorder_move_up">উপরে সরান</string>
+    <string name="recipe_reorder_move_down">নিচে সরান</string>
+    <string name="recipe_reorder_row">সারি %1$d: %2$s</string>
+    <string name="action_done">সম্পন্ন</string>
 
     <string name="dialog_clear_day_message">%1$s-এর পরিকল্পিত সব খাবার সরাবেন?</string>
     <string name="toast_day_cleared">%1$s-এর সব খাবার সরানো হয়েছে</string>

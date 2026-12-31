@@ -1101,6 +1101,13 @@
     <string name="smart_lab_chapters_title">Jump to Chapter</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
+    <string name="recipe_reorder_ingredients">Reorder ingredients</string>
+    <string name="recipe_reorder_steps">Reorder steps</string>
+    <string name="recipe_reorder_drag_handle">Drag to reorder</string>
+    <string name="recipe_reorder_move_up">Move up</string>
+    <string name="recipe_reorder_move_down">Move down</string>
+    <string name="recipe_reorder_row">Row %1$d: %2$s</string>
+    <string name="action_done">Done</string>
     <string name="action_clear_day">Clear Day</string>
     <string name="dialog_clear_day_message">Remove all planned meals for %1$s?</string>
     <string name="toast_day_cleared">Cleared all meals for %1$s</string>

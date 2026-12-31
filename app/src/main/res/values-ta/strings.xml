@@ -1099,6 +1099,13 @@
     <string name="smart_lab_chapters_title">அத்தியாயத்திற்கு செல்லவும்</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
+    <string name="recipe_reorder_ingredients">பொருட்களின் வரிசையை மாற்றவும்</string>
+    <string name="recipe_reorder_steps">படிகளின் வரிசையை மாற்றவும்</string>
+    <string name="recipe_reorder_drag_handle">வரிசையை மாற்ற இழுக்கவும்</string>
+    <string name="recipe_reorder_move_up">மேலே நகர்த்தவும்</string>
+    <string name="recipe_reorder_move_down">கீழே நகர்த்தவும்</string>
+    <string name="recipe_reorder_row">வரிசை %1$d: %2$s</string>
+    <string name="action_done">முடிந்தது</string>
     <string name="action_clear_day">நாளை அழி</string>
     <string name="dialog_clear_day_message">%1$s நாளுக்குத் திட்டமிட்ட அனைத்து உணவுகளையும் நீக்கவா?</string>
     <string name="toast_day_cleared">%1$s நாளின் அனைத்து உணவுகளும் நீக்கப்பட்டன</string>

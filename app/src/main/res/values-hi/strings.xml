@@ -1101,6 +1101,13 @@
     <string name="smart_lab_chapters_title">अध्याय पर जाएं</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
+    <string name="recipe_reorder_ingredients">सामग्री का क्रम बदलें</string>   
+    <string name="recipe_reorder_steps">चरणों का क्रम बदलें</string>
+    <string name="recipe_reorder_drag_handle">क्रम बदलने के लिए खींचें</string>
+    <string name="recipe_reorder_move_up">ऊपर ले जाएँ</string>
+    <string name="recipe_reorder_move_down">नीचे ले जाएँ</string>
+    <string name="recipe_reorder_row">पंक्ति %1$d: %2$s</string>
+    <string name="action_done">हो गया</string>
     <string name="action_clear_day">दिन साफ करें</string>
     <string name="dialog_clear_day_message">क्या %1$s के सभी नियोजित भोजन हटाने हैं?</string>
     <string name="toast_day_cleared">%1$s के सभी भोजन हटा दिए गए</string>

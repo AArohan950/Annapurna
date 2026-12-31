@@ -1097,6 +1097,13 @@
     <string name="smart_lab_chapters_title">प्रकरणावर जा</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
+    <string name="recipe_reorder_ingredients">साहित्याचा क्रम बदला</string>
+    <string name="recipe_reorder_steps">कृतीच्या टप्प्यांचा क्रम बदला</string>
+    <string name="recipe_reorder_drag_handle">क्रम बदलण्यासाठी ओढा</string>
+    <string name="recipe_reorder_move_up">वर हलवा</string>
+    <string name="recipe_reorder_move_down">खाली हलवा</string>
+    <string name="recipe_reorder_row">ओळ %1$d: %2$s</string>
+    <string name="action_done">पूर्ण</string>
     <string name="action_clear_day">दिवस साफ करा</string>
     <string name="dialog_clear_day_message">%1$s साठी नियोजित सर्व जेवण काढायचे?</string>
     <string name="toast_day_cleared">%1$s चे सर्व जेवण काढले</string>

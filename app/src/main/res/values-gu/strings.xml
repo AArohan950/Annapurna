@@ -1098,6 +1098,12 @@
     <string name="smart_lab_chapters_title">પ્રકરણ પર જાઓ</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
+    <string name="recipe_reorder_ingredients">ઘટકોનો ક્રમ બદલો</string> <string name="recipe_reorder_steps">પગલાંનો ક્રમ બદલો</string>
+    <string name="recipe_reorder_drag_handle">ક્રમ બદલવા ખેંચો</string>
+    <string name="recipe_reorder_move_up">ઉપર ખસેડો</string>
+    <string name="recipe_reorder_move_down">નીચે ખસેડો</string>
+    <string name="recipe_reorder_row">હરોળ %1$d: %2$s</string>
+    <string name="action_done">પૂર્ણ</string>
     <string name="action_clear_day">દિવસ સાફ કરો</string>
     <string name="dialog_clear_day_message">%1$s માટે આયોજિત બધું ભોજન દૂર કરવું છે?</string>
     <string name="toast_day_cleared">%1$s નું બધું ભોજન દૂર કર્યું</string>
