@@ -585,10 +585,10 @@
     <string name="notification_channel_pantry_expiry_name">पैंट्री एक्सपायरी</string>
     <string name="notification_channel_pantry_expiry_desc">जब पैंट्री वस्तुएं एक्सपायर होने वाली हों तो याद दिलाता है</string>
     <plurals name="pantry_expiry_notification_title_plurals">
-        <item quantity="one">%1$d पैंट्री वस्तु जल्द एक्सपायर होगी</item>
-        <item quantity="other">%1$d पैंट्री वस्तुएं जल्द एक्सपायर होंगी</item>
+        <item quantity="one">%1$dটি প্যান্ট্রির জিনিস শীঘ্রই মেয়াদ শেষ হবে</item>
+        <item quantity="other">%1$dটি প্যান্ট্রির জিনিস শীঘ্রই মেয়াদ শেষ হবে</item>
     </plurals>
-    <string name="pantry_expiry_notification_body">%1$s — अपनी पैंट्री जांचें</string>
+    <string name="pantry_expiry_notification_body">%1$s — আপনার প্যান্ট্রি দেখুন</string>
     <string name="pantry_expiry_dialog_hint">ঐচ্ছিক: মেয়াদ শেষের তারিখ সেট করুন; মেয়াদ শেষ হওয়ার আগে আপনাকে মনে করিয়ে দেওয়া হবে।</string>
     <string name="pantry_expiry_date_optional">মেয়াদ শেষের তারিখ (ঐচ্ছিক)</string>
     <string name="pantry_expiry_set_date">মেয়াদ শেষের তারিখ সেট করুন</string>
