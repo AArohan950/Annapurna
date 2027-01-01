@@ -178,6 +178,11 @@
     <string name="action_pause">रोकें</string>
     <string name="action_reset">रीसेट</string>
     <string name="label_serving_size">सर्विंग आकार:</string>
+    <string name="portion_multiplier_half">0.5x</string>
+    <string name="portion_multiplier_1x">1x</string>
+    <string name="portion_multiplier_2x">2x</string>
+    <string name="portion_multiplier_3x">3x</string>
+    <string name="desc_portion_multiplier">பங்கு அளவு: %1$s</string>
     <string name="action_scale_by_available">உள்ள அளவுக்கு ஏற்ப மாற்றவும்</string>
     <string name="dialog_scale_by_available_title">உள்ள பொருளின் அளவுக்கு ஏற்ப மாற்றவும்</string>
     <string name="dialog_scale_by_available_pick">குறிப்பிட்ட அளவில் உங்களிடம் உள்ள பொருளைத் தேர்ந்தெடுக்கவும்.</string>
@@ -283,6 +288,14 @@
     <string name="label_source_prefix">स्रोत: %1$s</string>
     <string name="toast_item_added">वस्तु जोड़ी गई</string>
     <string name="toast_cleared_purchased">खरीदी गई वस्तुएं हटाई गईं</string>
+    <string name="dialog_clear_purchased_message">இந்தப் பொருட்களைச் சரக்கறையிலும் சேர்க்கவா? ஏற்கனவே உள்ளவை தவிர்க்கப்படும்.</string>
+    <string name="action_clear_and_add_to_pantry">அகற்றி சரக்கறையில் சேர்</string>
+    <string name="action_clear_only">அகற்று மட்டும்</string>
+    <string name="toast_cleared_purchased_already_in_pantry">வாங்கிய பொருட்கள் அகற்றப்பட்டன. அனைத்தும் ஏற்கனவே சரக்கறையில் இருந்தன.</string>
+    <plurals name="toast_cleared_purchased_to_pantry_plurals">
+        <item quantity="one">வாங்கிய பொருட்கள் அகற்றப்பட்டன. சரக்கறையில் %1$d பொருள் சேர்க்கப்பட்டது.</item>
+        <item quantity="other">வாங்கிய பொருட்கள் அகற்றப்பட்டன. சரக்கறையில் %1$d பொருட்கள் சேர்க்கப்பட்டன.</item>
+    </plurals>
     <string name="dialog_clear_grocery_title">शॉपिंग लिस्ट साफ करें</string>
     <string name="dialog_clear_grocery_message">क्या आप वाकई किराना सूची की सभी वस्तुएं हटाना चाहते हैं?</string>
     <string name="toast_shopping_list_cleared">शॉपिंग लिस्ट साफ हो गई</string>
@@ -504,6 +517,30 @@
     <string name="dialog_copy_week_entry">%1$s, %2$s: %3$s</string>
     <string name="dialog_copy_week_conflict">%1$s, %2$s: %3$s-ஐ வைத்திருக்கவும் அல்லது அதற்குப் பதிலாக %4$s-ஐ இடவும்</string>
     <string name="action_copy_week">வாரத்தை நகலெடு</string>
+    <string name="action_weekly_templates">வாராந்திர வார்ப்புருக்கள்</string>
+    <string name="action_save_week_template">இந்த வாரத்தைச் சேமி</string>
+    <string name="empty_weekly_templates">சேமித்த வார்ப்புருக்கள் இன்னும் இல்லை. உங்கள் வாரத்தைத் திட்டமிட்டு, மீண்டும் பயன்படுத்த இங்கே சேமிக்கவும்.</string>
+    <string name="hint_template_name">வார்ப்புருவின் பெயர்</string>
+    <string name="error_template_name_required">வார்ப்புருவின் பெயரை உள்ளிடவும்</string>
+    <string name="action_replace_template">மாற்று</string>
+    <string name="dialog_replace_template_message">%1$s என்ற பெயரில் வார்ப்புரு ஏற்கனவே உள்ளது. அதை மாற்றவா?</string>
+    <string name="dialog_delete_template_message">இந்த வார்ப்புருவை நீக்கவா? நீங்கள் திட்டமிட்ட உணவுகள் மாறாது.</string>
+    <string name="toast_template_saved">வார்ப்புரு %1$s சேமிக்கப்பட்டது</string>
+    <string name="toast_template_deleted">வார்ப்புரு %1$s நீக்கப்பட்டது</string>
+    <string name="toast_template_applied">வார்ப்புரு %1$s பயன்படுத்தப்பட்டது</string>
+    <string name="toast_template_recipes_deleted">இந்த வார்ப்புருவில் உள்ள எல்லா சமையல் குறிப்புகளும் நீக்கப்பட்டுள்ளன. உங்கள் வாரம் மாற்றப்படவில்லை.</string>
+    <plurals name="weekly_template_meals">
+        <item quantity="one">%1$d உணவு</item>
+        <item quantity="other">%1$d உணவுகள்</item>
+    </plurals>
+    <plurals name="dialog_apply_template_conflict">
+        <item quantity="one">இந்த வாரத்தில் ஏற்கனவே %1$d உணவு திட்டமிடப்பட்டுள்ளது. இந்த வார்ப்புருவைப் பயன்படுத்தினால் அது மாற்றப்படும்.</item>
+        <item quantity="other">இந்த வாரத்தில் ஏற்கனவே %1$d உணவுகள் திட்டமிடப்பட்டுள்ளன. இந்த வார்ப்புருவைப் பயன்படுத்தினால் அவை மாற்றப்படும்.</item>
+    </plurals>
+    <plurals name="toast_template_applied_skipped">
+        <item quantity="one">வார்ப்புரு %2$s பயன்படுத்தப்பட்டது. சமையல் குறிப்பு நீக்கப்பட்டதால் %1$d உணவு தவிர்க்கப்பட்டது.</item>
+        <item quantity="other">வார்ப்புரு %2$s பயன்படுத்தப்பட்டது. சமையல் குறிப்புகள் நீக்கப்பட்டதால் %1$d உணவுகள் தவிர்க்கப்பட்டன.</item>
+    </plurals>
     <string name="action_copy_to_empty_slots">காலியான இடங்களுக்கு நகலெடு</string>
     <string name="action_overwrite_meals">பட்டியலிட்ட உணவுகளை மாற்று</string>
     <string name="toast_week_copy_complete">முந்தைய வாரத்திலிருந்து %1$d உணவுகள் நகலெடுக்கப்பட்டன.</string>
@@ -520,6 +557,17 @@
     <string name="detail_pane_placeholder">यहाँ देखने के लिए कोई व्यंजन चुनें</string>
     <string name="action_open_full_recipe">पूरा व्यंजन खोलें</string>
     <string name="hint_recipe_labels">लेबल (कॉमा से अलग, जैसे त्योहार, बच्चों की पसंद)</string>
+    <string name="action_select_recipes">சமையல் குறிப்புகளைத் தேர்ந்தெடுக்கவும்</string>
+    <plurals name="recipes_selected_count">
+        <item quantity="one">%1$d தேர்ந்தெடுக்கப்பட்டது</item>
+        <item quantity="other">%1$d தேர்ந்தெடுக்கப்பட்டன</item>
+    </plurals>
+    <string name="action_add_to_collection">தொகுப்பில் சேர்</string>
+    <string name="action_create_collection">புதிய தொகுப்பை உருவாக்கு</string>
+    <string name="hint_collection_name">தொகுப்பின் பெயர்</string>
+    <string name="error_collection_name">காற்புள்ளி இல்லாமல் பெயரை உள்ளிடவும்.</string>
+    <string name="collection_result">சேர்த்தவை %1$d, தவிர்த்தவை %2$d</string>
+    <string name="collection_add_failed">சமையல் குறிப்புகளைச் சேர்க்க முடியவில்லை. மீண்டும் முயலவும்.</string>
     <string name="cat_all_labels">सभी लेबल</string>
     <string name="action_manage_labels">लेबल प्रबंधित करें</string>
     <string name="action_add_label">लेबल जोड़ें</string>
@@ -1255,9 +1303,29 @@
     <string name="kitchen_tools_leftover_banana">பழுத்த வாழைப்பழம்</string>
     <string name="kitchen_tools_leftover_whey">புளித்த பால் / மோர்நீர்</string>
     <string name="kitchen_tools_leftover_sabzi">மீதக் கூட்டு</string>
+
+    <string name="action_paste_recipe_text">செய்முறை உரையை ஒட்டவும்</string>
+    <string name="paste_recipe_text_helper">முழு செய்முறை உரையையும் ஒட்டவும். இது இணையமின்றி பகுக்கப்படும்.</string>
+    <string name="hint_paste_recipe_text">செய்முறை உரையை ஒட்டவும்</string>
+    <string name="dialog_paste_recipe_text_title">செய்முறை உரை</string>
+    <string name="action_parse_recipe_text">செய்முறையைப் பகுக்கவும்</string>
+    <string name="action_clear_pasted_recipe_text">உரையை அழிக்கவும்</string>
+    <string name="dialog_recipe_text_preview_title">செய்முறை முன்னோட்டம்</string>
+    <string name="paste_recipe_preview_helper">ஒவ்வொரு புலத்தையும் சரிபார்த்து திருத்தவும். படிவத்தில் சேமிக்கும் வரை எதுவும் சேமிக்கப்படாது.</string>
+    <string name="paste_recipe_title_field">செய்முறை பெயர்</string>
+    <string name="paste_recipe_ingredients_field">தேவையான பொருட்கள்</string>
+    <string name="paste_recipe_instructions_field">செய்முறை வழிமுறைகள்</string>
+    <string name="paste_recipe_leftovers_field">அடையாளம் காணாத உரை</string>
+    <string name="action_paste_move_to_ingredients">மீதமுள்ள உரையைப் பொருட்களில் சேர்க்கவும்</string>
+    <string name="action_paste_move_to_instructions">மீதமுள்ள உரையை வழிமுறைகளில் சேர்க்கவும்</string>
+    <string name="action_paste_clear_leftovers">மீதமுள்ள உரையை அழிக்கவும்</string>
+    <string name="action_paste_use_in_form">செய்முறை படிவத்தில் பயன்படுத்தவும்</string>
+    <string name="toast_paste_recipe_text_empty">முதலில் செய்முறை உரையை ஒட்டவும் அல்லது எழுதவும்.</string>
+    <string name="toast_paste_review_leftovers">தொடர்வதற்கு முன் அடையாளம் காணாத உரையை நகர்த்தவும், நீக்கவும் அல்லது திருத்தவும்.</string>
     <string name="action_add_recipes">ரெசிபிகளைச் சேர்</string>
     <string name="empty_label_title">இங்கே இன்னும் ரெசிபிகள் இல்லை</string>
     <string name="empty_label_subtitle">ரெசிபிகளை இங்கே காண, அவற்றை இந்த லேபிளில் சேர்க்கவும்.</string>
+
     <!-- Grocery merge, aisle order, nutrition targets, batch receipt, first launch samples -->
     <string name="grocery_tools_opt_aisle_order">கடை வரிசைகளின் ஒழுங்கை மாற்றவும்</string>
     <string name="grocery_aisle_order_title">கடை வரிசை ஒழுங்கு</string>
