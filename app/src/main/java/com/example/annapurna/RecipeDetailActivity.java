@@ -1339,19 +1339,15 @@ public class RecipeDetailActivity extends BaseActivity {
     private void insertSelectedIngredientsToGrocery(
             List<String> selectedNames, String recipeName, int sourceRecipeId) {
         ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
-            boolean failed=false; GroceryMergeHelper.AddResult addResult=null;
+            boolean failed=false; GroceryRepository.AddResult addResult=null;
             try {
             AppDatabase database = AppDatabase.getInstance(getApplicationContext());
-            List<GroceryItemEntity> selectedItems = new ArrayList<>();
-            for (String selectedName : selectedNames) {
-                selectedItems.add(new GroceryItemEntity(selectedName, recipeName));
-            }
-            GroceryRepository.AddResult addResult =
-                    new GroceryRepository(database).addOrMerge(selectedItems);
+            addResult = RecipeRepository.insertSelectedIngredientsToGrocery(
+                    database, sourceRecipeId, selectedNames, recipeName);
 
             final int dupSkipped = addResult.duplicateCount;
             } catch (Exception e) { Log.w(TAG, "Grocery insert failed", e); failed=true; }
-            final boolean insertFailed=failed; final GroceryMergeHelper.AddResult resultAdd=addResult;
+            final boolean insertFailed=failed; final GroceryRepository.AddResult resultAdd=addResult;
             runOnUiThread(() -> {
                 setGroceryAddInFlight(false);
                 if (isFinishing() || isDestroyed() || insertFailed) return;
