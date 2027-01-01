@@ -20,7 +20,6 @@ platform :android do
 
   desc "Build release AAB and publish to Google Play Store internal track"
   lane :deploy_internal do
-    gradle(task: "bundleRelease", project_dir: ".")
     upload_to_play_store(
       track: "internal",
       aab: "app/build/outputs/bundle/release/app-release.aab",

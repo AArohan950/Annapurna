@@ -3,6 +3,7 @@
 
 from pathlib import Path
 import re
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 GRADLE_PATH = ROOT / "app" / "build.gradle.kts"
@@ -11,13 +12,17 @@ TOML_PATH = ROOT / "gradle" / "libs.versions.toml"
 def main():
     if not GRADLE_PATH.is_file() or not TOML_PATH.is_file():
         print("Error: build.gradle.kts or libs.versions.toml not found.")
-        return
+        sys.exit(1)
 
     gradle_text = GRADLE_PATH.read_text(encoding="utf-8")
     toml_text = TOML_PATH.read_text(encoding="utf-8")
 
     gradle_deps = re.findall(r'implementation\(libs\.([^)]+)\)', gradle_text)
     versions = re.findall(r'([a-zA-Z0-9_-]+)\s*=\s*"([^"]+)"', toml_text)
+
+    if not gradle_deps or not versions:
+        print("Error: Parsed zero dependencies from Gradle configuration.")
+        sys.exit(1)
 
     print(f"Audited {len(gradle_deps)} Version Catalog implementations in app/build.gradle.kts:")
     for dep in gradle_deps[:6]:

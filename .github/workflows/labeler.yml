@@ -1,7 +1,8 @@
 name: PR Component Auto Labeler
 
 on:
-  pull_request_target:
+  # Safe: only the base SHA is checked out with persist-credentials: false; PR head code is never executed.
+  pull_request_target: # zizmor: ignore[dangerous-triggers]
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -14,8 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout base for labeler validation
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           ref: ${{ github.event.pull_request.base.sha }}
 
       - name: Validate labeler configuration

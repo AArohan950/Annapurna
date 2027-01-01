@@ -26,37 +26,37 @@ import java.util.regex.Pattern;
 public final class RecipeCardDomExtractor {
 
     private static final Pattern WPRM_INGREDIENT = Pattern.compile(
-            "class=[\"'][^\"']*wprm-recipe-ingredient[^\"']*[\"'][^>]*>(.*?)</li>",
+            "class=[\"'][^\"']*wprm-recipe-ingredient[^\"']*[\"'][^>]*>((?:(?!</li>).)*+)</li>",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
 
     private static final Pattern WPRM_INSTRUCTION = Pattern.compile(
-            "class=[\"'][^\"']*wprm-recipe-instruction-text[^\"']*[\"'][^>]*>(.*?)</(?:div|span|p)>",
+            "class=[\"'][^\"']*wprm-recipe-instruction-text[^\"']*[\"'][^>]*>((?:(?!</(?:div|span|p)>).)*+)</(?:div|span|p)>",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
 
     private static final Pattern TASTY_INGREDIENT = Pattern.compile(
-            "class=[\"'][^\"']*tasty-recipes-ingredients[^\"']*[\"'][^>]*>(.*?)</ul>",
+            "class=[\"'][^\"']*tasty-recipes-ingredients[^\"']*[\"'][^>]*>((?:(?!</ul>).)*+)</ul>",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
 
     private static final Pattern MV_CREATE_INGREDIENT = Pattern.compile(
-            "class=[\"'][^\"']*mv-create-ingredients[^\"']*[\"'][^>]*>(.*?)</ul>",
+            "class=[\"'][^\"']*mv-create-ingredients[^\"']*[\"'][^>]*>((?:(?!</ul>).)*+)</ul>",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
 
     private static final Pattern LIST_ITEM_PATTERN = Pattern.compile(
-            "<li[^>]*>(.*?)</li>",
+            "<li[^>]*>((?:(?!</li>).)*+)</li>",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
 
     private static final Pattern NEXT_DATA_PATTERN = Pattern.compile(
-            "<script[^>]*id=[\"']__NEXT_DATA__[\"'][^>]*>(.*?)</script>",
+            "<script[^>]*id=[\"']__NEXT_DATA__[\"'][^>]*>((?:(?!</script>).)*+)</script>",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
 
     private static final Pattern JSON_LD_PATTERN = Pattern.compile(
-            "<script[^>]*type=[\"']application/ld\\+json[\"'][^>]*>(.*?)</script>",
+            "<script[^>]*type=[\"']application/ld\\+json[\"'][^>]*>((?:(?!</script>).)*+)</script>",
             Pattern.CASE_INSENSITIVE | Pattern.DOTALL
     );
 

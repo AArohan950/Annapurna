@@ -19,6 +19,15 @@ public final class SampleRecipeSeeder {
     private SampleRecipeSeeder() {
     }
 
+    /**
+     * First launch opt in rule: offer starter recipes once, only while the
+     * vault is still empty. A vault with recipes marks the offer seen
+     * silently, so clearing recipes later never brings the prompt back.
+     */
+    public static boolean shouldOfferOnFirstLaunch(boolean promptAlreadySeen, int recipeCount) {
+        return !promptAlreadySeen && recipeCount <= 0;
+    }
+
     public static List<RecipeEntity> createStarterRecipes() {
         return createStarterRecipes(LanguageHelper.LANGUAGE_ENGLISH);
     }
@@ -105,9 +114,101 @@ public final class SampleRecipeSeeder {
                 "पुदीना धनिया चटनी", "नारियल चटनी", "खीरा रायता", "बूंदी रायता",
                 "रोस्टेड मसाला पापड़", "त्योहारी बेसन लड्डू"
         };
-        applyDevanagariHeader(starters, localizedNames, "दादी", "नानी", "मम्मी",
-                "सामग्री: मूल मात्रा के अनुसार तैयार रखें।\n", "विधि: चरणों के अनुसार मध्यम आंच पर पकाएं।\n",
-                "रोजमर्रा का घर का खाना");
+        applyNameOverlay(starters, localizedNames, "दादी", "नानी", "मम्मी");
+        SampleRecipeHindiContent.apply(starters);
+    }
+
+    /**
+     * Stable identity of a starter recipe across app languages: its English
+     * catalog name, carried in originalName by localized overlays and used
+     * as the display name itself in English. Returns an empty string for a
+     * null recipe.
+     */
+    public static String sampleKeyFor(RecipeEntity recipe) {
+        if (recipe == null) return "";
+        String key = recipe.getOriginalName();
+        if (key == null || key.trim().isEmpty()) key = recipe.getName();
+        return key == null ? "" : key.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /**
+     * Starters that are not already present in {@code existing}, matching on
+     * the stable sample key as well as the display name. Seeding in English
+     * and later in Hindi (or the reverse) therefore adds nothing twice,
+     * unlike a name and chef only comparison where both fields change with
+     * the language. Callers that load samples should pass the stored
+     * recipes (with originalName) and insert only the returned list.
+     */
+    public static List<RecipeEntity> filterNewStarters(
+            List<RecipeEntity> existing, List<RecipeEntity> starters) {
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        if (existing != null) {
+            for (RecipeEntity recipe : existing) {
+                if (recipe == null) continue;
+                String key = sampleKeyFor(recipe);
+                if (!key.isEmpty()) seen.add(key);
+                if (recipe.getName() != null) {
+                    seen.add(recipe.getName().trim().toLowerCase(java.util.Locale.ROOT));
+                }
+            }
+        }
+        List<RecipeEntity> fresh = new ArrayList<>();
+        if (starters != null) {
+            for (RecipeEntity starter : starters) {
+                if (starter == null) continue;
+                String key = sampleKeyFor(starter);
+                String name = starter.getName() == null ? ""
+                        : starter.getName().trim().toLowerCase(java.util.Locale.ROOT);
+                if (seen.contains(key) || (!name.isEmpty() && seen.contains(name))) {
+                    continue;
+                }
+                seen.add(key);
+                if (!name.isEmpty()) seen.add(name);
+                fresh.add(starter);
+            }
+        }
+        return fresh;
+    }
+
+    /**
+     * Existing starter rows that still hold the untouched English catalog
+     * content, returned as localized copies preserving id and favourite
+     * state. Rows the user edited are left alone, because their ingredients
+     * or instructions no longer match the English catalog. This lets a user
+     * who loaded samples in English and later switches app language get
+     * localized samples instead of English bodies with no way to refresh.
+     */
+    public static List<RecipeEntity> relocalizeExistingStarters(
+            List<RecipeEntity> existing, List<RecipeEntity> localizedStarters) {
+        List<RecipeEntity> updated = new ArrayList<>();
+        if (existing == null || localizedStarters == null) return updated;
+        java.util.Map<String, RecipeEntity> englishByKey = new java.util.HashMap<>();
+        for (RecipeEntity english : createStarterRecipes(LanguageHelper.LANGUAGE_ENGLISH)) {
+            englishByKey.put(sampleKeyFor(english), english);
+        }
+        java.util.Map<String, RecipeEntity> localizedByKey = new java.util.HashMap<>();
+        for (RecipeEntity starter : localizedStarters) {
+            localizedByKey.put(sampleKeyFor(starter), starter);
+        }
+        for (RecipeEntity row : existing) {
+            if (row == null) continue;
+            String key = sampleKeyFor(row);
+            RecipeEntity english = englishByKey.get(key);
+            RecipeEntity localized = localizedByKey.get(key);
+            if (english == null || localized == null) continue;
+            if (java.util.Objects.equals(row.getName(), localized.getName())
+                    && java.util.Objects.equals(row.getIngredients(), localized.getIngredients())) {
+                continue;
+            }
+            boolean untouchedEnglish = java.util.Objects.equals(
+                    row.getIngredients(), english.getIngredients())
+                    && java.util.Objects.equals(row.getInstructions(), english.getInstructions());
+            if (!untouchedEnglish) continue;
+            localized.setId(row.getId());
+            localized.setFavorite(row.isFavorite());
+            updated.add(localized);
+        }
+        return updated;
     }
 
     private static void applyMarathiOverlay(List<RecipeEntity> starters) {
@@ -120,7 +221,7 @@ public final class SampleRecipeSeeder {
                 "वाफवलेला बासमती भात", "सुगंधी जिरा राइस", "व्हेज पुलाव", "लेमन राइस",
                 "थंड दही भात", "मऊ इडली आणि सांबार", "कुरकुरीत मसाला डोसा", "रवा उपमा",
                 "क्लासिक मसाला ऑम्लेट", "पालक चीज ऑम्लेट", "घरगुती अंडा करी", "स्ट्रीट स्टाइल एग भुर्जी",
-                "एग फ्राइड राइस", "घरगुती चिकन करी", "क्लासिक बटर चिकन", "चिकन दम बिर्याणी",
+                "एग फ्राइड राইস", "घरगुती चिकन करी", "क्लासिक बटर चिकन", "चिकन दम बिर्याणी",
                 "पेपर चिकन ड्राय फ्राय", "पालक चिकन", "चिकन कीमा मटार", "घरगुती रोहू माशाचे कालवण",
                 "गोवन नारळ फिश करी", "कुरकुरीत तवा फिश फ्राय", "मसाला कोळंबी करी", "घरगुती मटण रस्सा",
                 "कडक मसाला चहा", "आले वेलची चहा", "साउथ इंडियन फिल्टर कॉफी", "क्लासिक कोल्ड कॉफी",
@@ -129,7 +230,6 @@ public final class SampleRecipeSeeder {
                 "भाजलेला मसाला पापड", "सणासुदीचे बेसन लाडू"
         };
         applyDevanagariHeader(starters, localizedNames, "आजी", "आजी", "आई",
-                "साहित्य: दिलेल्या प्रमाणानुसार तयार ठेवा.\n", "कृती: क्रमानुसार मध्यम आचेवर शिजवा.\n",
                 "रोजचे घरगुती जेवण");
     }
 
@@ -199,14 +299,12 @@ public final class SampleRecipeSeeder {
     private static void applyDevanagariHeader(
             List<RecipeEntity> starters, String[] names,
             String dadi, String nani, String mom,
-            String ingPrefix, String stepPrefix, String defaultOccasion) {
+            String defaultOccasion) {
         for (int i = 0; i < starters.size() && i < names.length; i++) {
             RecipeEntity r = starters.get(i);
             r.setOriginalName(r.getName());
             r.setName(names[i]);
             r.setOccasion(defaultOccasion);
-            r.setIngredients(ingPrefix + r.getIngredients());
-            r.setInstructions(stepPrefix + r.getInstructions());
             if ("Dadi".equals(r.getChef())) r.setChef(dadi);
             else if ("Nani".equals(r.getChef())) r.setChef(nani);
             else if ("Mom".equals(r.getChef())) r.setChef(mom);

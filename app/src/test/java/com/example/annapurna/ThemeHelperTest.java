@@ -178,6 +178,20 @@ public class ThemeHelperTest {
         assertEquals(expectedStyle, activity.appliedTheme);
     }
 
+    @Test
+    public void cookingKeepScreenOn_defaultsToOff() {
+        assertEquals(false, ThemeHelper.isCookingKeepScreenOnEnabled(context));
+    }
+
+    @Test
+    public void cookingKeepScreenOn_persistsChoice() {
+        ThemeHelper.setCookingKeepScreenOnEnabled(context, true);
+        assertEquals(true, ThemeHelper.isCookingKeepScreenOnEnabled(context));
+
+        ThemeHelper.setCookingKeepScreenOnEnabled(context, false);
+        assertEquals(false, ThemeHelper.isCookingKeepScreenOnEnabled(context));
+    }
+
     public static class RecordingActivity extends Activity {
 
         int appliedTheme;

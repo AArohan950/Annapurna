@@ -136,15 +136,24 @@ public class TodayMealWidgetProvider extends AppWidgetProvider {
             List<MealPlanEntity> meals,
             PendingIntent fallbackPlannerIntent
     ) {
-        if (meals.size() != 1 || meals.get(0).getRecipeId() <= 0) {
+        if (meals.isEmpty()) {
             return fallbackPlannerIntent;
         }
-        int recipeId = meals.get(0).getRecipeId();
-        Intent detailIntent = new Intent(context, RecipeDetailActivity.class);
-        detailIntent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipeId);
+        Intent target;
+        if (meals.size() > 1) {
+            // Open a chooser for this slot instead of a planner card that only
+            // supports one canonical meal-type key.
+            target = new Intent(context, MealPlannerActivity.class);
+            target.putExtra(MealPlannerActivity.EXTRA_WIDGET_SLOT, slotIndex);
+        } else {
+            int recipeId = meals.get(0).getRecipeId();
+            if (recipeId <= 0) return fallbackPlannerIntent;
+            target = new Intent(context, RecipeDetailActivity.class);
+            target.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipeId);
+        }
         int requestCode = (appWidgetId * 10) + slotIndex;
         PendingIntent detailPendingIntent = TaskStackBuilder.create(context)
-                .addNextIntentWithParentStack(detailIntent)
+                .addNextIntentWithParentStack(target)
                 .getPendingIntent(requestCode, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return detailPendingIntent != null ? detailPendingIntent : fallbackPlannerIntent;
     }

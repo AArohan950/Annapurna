@@ -62,14 +62,18 @@ public class TodayMealWidgetMultipleMealsTest {
     }
 
     @Test
-    public void tapsUsePlannerForEmptyMultipleAndInvalidIds() {
+    public void tapsUseChooserForMultipleAndPlannerForEmptyOrInvalidIds() {
         android.content.Context app = RuntimeEnvironment.getApplication();
         PendingIntent planner = PendingIntent.getActivity(app, 0,
                 new Intent(app, MealPlannerActivity.class), PendingIntent.FLAG_IMMUTABLE);
         assertSame(planner, TodayMealWidgetProvider.createSlotPendingIntent(
                 app, 1, 1, Collections.emptyList(), planner));
-        assertSame(planner, TodayMealWidgetProvider.createSlotPendingIntent(
-                app, 1, 2, Arrays.asList(meal("Lunch", 1, "Rice"), meal("Lunch", 2, "Dal")), planner));
+        PendingIntent chooser = TodayMealWidgetProvider.createSlotPendingIntent(
+                app, 1, 2, Arrays.asList(meal("lunch", 1, "Rice"), meal("LUNCH", 2, "Dal")), planner);
+        assertNotEquals(planner, chooser);
+        Intent selection = shadowOf(chooser).getSavedIntent();
+        assertEquals(MealPlannerActivity.class.getName(), selection.getComponent().getClassName());
+        assertEquals(2, selection.getIntExtra(MealPlannerActivity.EXTRA_WIDGET_SLOT, -1));
         assertSame(planner, TodayMealWidgetProvider.createSlotPendingIntent(
                 app, 1, 3, Collections.singletonList(meal("Snacks", -1, "Unknown")), planner));
     }
@@ -96,7 +100,7 @@ public class TodayMealWidgetMultipleMealsTest {
     }
 
     @Test
-    public void realWidgetUpdateDisplaysBothLunchRowsFromRoom() {
+    public void realWidgetUpdateDisplaysBothLunchRowsFromRoom() throws Exception {
         TodayMealWidgetProviderTest.WidgetApp app =
                 (TodayMealWidgetProviderTest.WidgetApp) RuntimeEnvironment.getApplication();
         LanguageHelper.saveAndApplyLanguage(app, "en");
@@ -104,12 +108,17 @@ public class TodayMealWidgetMultipleMealsTest {
         String week = MealPlanWeekUtil.getCurrentWeekStartDate();
         // The existing schema permits case variants of a slot; the provider groups them.
         app.disk.execute(() -> {
-            MealPlanDao dao = AppDatabase.getInstance(app).mealPlanDao();
+            AppDatabase db = AppDatabase.getInstance(app);
+            MealPlanDao dao = db.mealPlanDao();
             dao.clearAllMealPlans();
-            dao.insertOrUpdateMealPlan(new MealPlanEntity(week, day, "Lunch", 1, "Rice"));
-            dao.insertOrUpdateMealPlan(new MealPlanEntity(week, day, "lunch", 2, "Dal"));
-            dao.insertOrUpdateMealPlan(new MealPlanEntity(week, day, "Breakfast", 3, "Idli"));
-            dao.insertOrUpdateMealPlan(new MealPlanEntity("2000-01-03", day, "Lunch", 4, "Old"));
+            int rice = (int) db.recipeDao().insertRecipe(new RecipeEntity("Rice", "Chef", "Lunch", ""));
+            int dal = (int) db.recipeDao().insertRecipe(new RecipeEntity("Dal", "Chef", "Lunch", ""));
+            int idli = (int) db.recipeDao().insertRecipe(new RecipeEntity("Idli", "Chef", "Breakfast", ""));
+            int old = (int) db.recipeDao().insertRecipe(new RecipeEntity("Old", "Chef", "Lunch", ""));
+            dao.insertOrUpdateMealPlan(new MealPlanEntity(week, day, "lunch", rice, "Rice"));
+            dao.insertOrUpdateMealPlan(new MealPlanEntity(week, day, "LUNCH", dal, "Dal"));
+            dao.insertOrUpdateMealPlan(new MealPlanEntity(week, day, "Breakfast", idli, "Idli"));
+            dao.insertOrUpdateMealPlan(new MealPlanEntity("2000-01-03", day, "Lunch", old, "Old"));
         });
         app.disk.runAll();
         ShadowAppWidgetManager widgets = shadowOf(AppWidgetManager.getInstance(app));
@@ -124,5 +133,13 @@ public class TodayMealWidgetMultipleMealsTest {
         TextView dinner = widgets.getViewFor(id).findViewById(R.id.tvWidgetDinner);
         assertEquals(app.getString(R.string.widget_dinner_format, app.getString(R.string.widget_none)),
                 dinner.getText().toString());
+        java.util.concurrent.Future<List<RecipeEntity>> future = app.disk.submit(() ->
+                MealPlannerActivity.widgetSlotChoices(AppDatabase.getInstance(app), week, day, 1));
+        app.disk.runAll();
+        List<RecipeEntity> choices = future.get();
+        assertEquals(2, choices.size());
+        assertEquals("Rice", choices.get(0).getName());
+        assertEquals("Dal", choices.get(1).getName());
+        assertNotEquals(choices.get(0).getId(), choices.get(1).getId());
     }
 }
