@@ -84,6 +84,7 @@ public final class DialogUi {
         edit.setHint(hint);
         edit.setInputType(inputType);
         edit.setSingleLine(true);
+        edit.setMinHeight(dp(base, 56));
         edit.setSelectAllOnFocus(true);
         if (value != null) {
             edit.setText(value);

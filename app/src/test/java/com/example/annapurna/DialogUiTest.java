@@ -65,7 +65,7 @@ public class DialogUiTest {
         context.setTheme(R.style.Theme_Annapurna);
         LinearLayout box = DialogUi.container(context);
         String label = context.getString(R.string.planner_target_calories_hint);
-        assertEquals("कैलोरी (kcal)", label);
+        assertEquals("कैलोरी लक्ष्य (kcal)", label);
         EditText edit = DialogUi.addLabelledInput(
                 box, label, "2000", InputType.TYPE_CLASS_NUMBER);
         assertEquals(2, box.getChildCount());
