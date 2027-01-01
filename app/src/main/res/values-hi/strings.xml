@@ -53,8 +53,6 @@
     <string name="empty_filtered_title">कोई मेल खाने वाला व्यंजन नहीं</string>
     <string name="empty_filtered_subtitle">कृपया अपनी खोज या श्रेणी फ़िल्टर साफ़ करें।</string>
     <string name="action_add_first_recipe">अपना पहला व्यंजन जोड़ें</string>
-
-                                                    <string name="action_clear_filters">खोज और फ़िल्टर साफ़ करें</string>
     <string name="label_by_chef">द्वारा: %1$s</string>
     <string name="desc_sort_recipes">व्यंजन क्रमबद्ध करें</string>
     <string name="desc_surprise_me">रैंडम व्यंजन चुनें</string>
@@ -71,6 +69,8 @@
     <string name="theme_mode_light">लाइट मोड</string>
     <string name="theme_mode_dark">डार्क मोड</string>
     <string name="theme_mode_system">सिस्टम थीम</string>
+    <string name="toast_switched_theme">%1$s पर बदला गया</string>
+    <string name="desc_toggle_theme">थीम बदलें</string>
 
     <!-- New / Edit Recipe Screen -->
     <string name="title_new_recipe">नया व्यंजन</string>
@@ -313,7 +313,6 @@
         <item quantity="other">पैंट्री से %1$d एक्सपायर वस्तुएं हटाई गईं</item>
     </plurals>
     <string name="dialog_manage_pantry_title">पैंट्री सामग्री प्रबंधन</string>
-    <string name="action_import_from_bill">बिल से आयात करें</string>
     <string name="action_what_can_i_cook">मैं क्या बना सकता हूँ?</string>
     <string name="hint_pantry_item">पैंट्री वस्तु (उदा. हल्दी, नमक, चावल)</string>
     <string name="pantry_dialog_hint">पैंट्री में मौजूद वस्तुएं \'पैंट्री जांचें\' दबाने पर अपने आप टिक हो जाती हैं।</string>
@@ -570,7 +569,6 @@
     <string name="error_collection_name">बिना अल्पविराम के नाम दर्ज करें।</string>
     <string name="collection_result">%1$d जोड़ी गईं, %2$d छोड़ी गईं</string>
     <string name="collection_add_failed">रेसिपी नहीं जोड़ी जा सकीं। फिर से कोशिश करें।</string>
-    <string name="cat_all_labels">सभी लेबल</string>
     <string name="action_manage_labels">लेबल प्रबंधित करें</string>
     <string name="action_add_label">लेबल जोड़ें</string>
     <string name="dialog_add_label_title">लेबल जोड़ें</string>
@@ -581,6 +579,7 @@
     <string name="dialog_delete_label_message">"%1$s" लेबल हटाएं? इस लेबल वाली रेसिपी बनी रहेंगी।</string>
     <string name="toast_label_name_required">लेबल का नाम दर्ज करें।</string>
     <!-- Accessibility: core flows -->
+    <string name="desc_theme_current">थीम: %1$s। थीम बदलें</string>
     <string name="desc_sort_recipes_current">व्यंजन क्रमबद्ध करें। वर्तमान: %1$s</string>
     <string name="desc_sort_grocery_current">किराना सूची क्रमबद्ध करें। वर्तमान: %1$s</string>
     <string name="announce_sort_changed">%1$s के अनुसार क्रमबद्ध किया गया</string>
@@ -1032,7 +1031,6 @@
     <string name="toast_translation_updated">अनुवाद अपडेट किया गया।</string>
     <string name="home_active_filter_single">1 फ़िल्टर सक्रिय</string>
     <string name="home_active_filters_count">%d फ़िल्टर सक्रिय</string>
-    <string name="home_density_toggle_desc">संक्षिप्त सूची बदलें</string>
     <string name="home_detail_pane_empty_title">एक रेसिपी चुनें</string>
     <string name="home_detail_pane_empty_subtitle">सामग्री देखने और खाना पकाने के लिए बाईं ओर किसी व्यंजन पर टैप करें।</string>
     <string name="detail_ingredients_progress">%2$d में से %1$d तैयार</string>
@@ -1054,7 +1052,6 @@
     <string name="grocery_staple_coriander">धनिया</string>
     <string name="grocery_staple_curd">दही</string>
     <string name="grocery_staple_eggs">अंडे</string>
-    <string name="grocery_more_options">अधिक विकल्प</string>
     <string name="meal_plan_empty_prompt">भोजन जोड़ने के लिए + टैप करें</string>
     <string name="meal_plan_kcal_badge">%d kcal</string>
     <string name="settings_group_personalization">वैयक्तिकरण</string>
@@ -1221,8 +1218,6 @@
     <string name="receipt_pro_rotate_90">90° घुमाएं</string>
     <string name="receipt_pro_crop">क्रॉप</string>
     <string name="receipt_pro_contrast_format">कंट्रास्ट: %1$s</string>
-    <string name="receipt_pro_shadow_lift">छाया हटाएं</string>
-    <string name="receipt_pro_strip_brands">ब्रांड नाम हटाएं</string>
     <string name="receipt_pro_add_item">+ आइटम</string>
     <string name="receipt_pro_remove">हटाएं</string>
     <string name="receipt_pro_history">इतिहास</string>
@@ -1324,9 +1319,6 @@
     <string name="action_paste_use_in_form">रेसिपी फ़ॉर्म में इस्तेमाल करें</string>
     <string name="toast_paste_recipe_text_empty">पहले रेसिपी का टेक्स्ट पेस्ट या लिखें।</string>
     <string name="toast_paste_review_leftovers">आगे बढ़ने से पहले अनपहचाने टेक्स्ट को जोड़ें, हटाएँ या संपादित करें।</string>
-    <string name="action_add_recipes">रेसिपी जोड़ें</string>
-    <string name="empty_label_title">यहाँ अभी कोई रेसिपी नहीं है</string>
-    <string name="empty_label_subtitle">रेसिपी यहाँ देखने के लिए उन्हें इस लेबल में जोड़ें।</string>
 
     <!-- Grocery merge, aisle order, nutrition targets, batch receipt, first launch samples -->
     <string name="grocery_tools_opt_aisle_order">दुकान की गलियों का क्रम बदलें</string>
@@ -1344,10 +1336,10 @@
     <string name="planner_target_carbs_hint">कार्ब्स लक्ष्य (ग्राम)</string>
     <string name="planner_target_fats_hint">वसा लक्ष्य (ग्राम)</string>
     <string name="planner_target_fiber_hint">फाइबर लक्ष्य (ग्राम)</string>
-    <string name="planner_targets_progress_format" tools:ignore="PluralsCandidate">लक्ष्य: %1$d/%2$d kcal (%3$d%%) · प्रोटीन %4$d/%5$dg (%6$d%%) · कार्ब्स %7$d/%8$dg (%9$d%%) · वसा %10$d/%11$dg (%12$d%%) · फाइबर %13$d/%14$dg (%15$d%%)</string>
+    <string name="planner_calories_format" tools:ignore="PluralsCandidate">कैलोरी: %1$d / %2$d kcal (%3$d%%)</string>
+    <string name="planner_macros_format" tools:ignore="PluralsCandidate">प्रोटीन %1$d/%2$dg (%3$d%%)  •  कार्ब्स %4$d/%5$dg (%6$d%%)  •  वसा %7$d/%8$dg (%9$d%%)  •  फाइबर %10$d/%11$dg (%12$d%%)</string>
     <string name="planner_macro_adherence_format" tools:ignore="PluralsCandidate">कैलोरी: %1$d%% | प्रोटीन: %2$d%% | कार्ब्स: %3$d%% | वसा: %4$d%% | फाइबर: %5$d%%</string>
     <string name="planner_macro_weekly_format" tools:ignore="PluralsCandidate">साप्ताहिक कुल: %1$.0f kcal | प्रोटीन %2$.0fg | कार्ब्स %3$.0fg | वसा %4$.0fg | फाइबर %5$.0fg\n\nआपके %6$d kcal लक्ष्य के मुकाबले रोज़ का औसत:\n%7$s</string>
-    <string name="receipt_batch_pick_btn">कई फ़ोटो चुनें</string>
     <string name="receipt_batch_diag_format" tools:ignore="PluralsCandidate">%2$d फ़ोटो से %1$d आइटम मिले</string>
     <string name="receipt_batch_failed_format" tools:ignore="PluralsCandidate">%1$d फ़ोटो पढ़ी नहीं जा सकीं</string>
     <string name="dialog_first_launch_samples_title">स्टार्टर रेसिपी से शुरुआत करें?</string>

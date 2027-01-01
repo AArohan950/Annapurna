@@ -10,7 +10,6 @@ import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.text.InputType;
 import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -67,7 +66,6 @@ public class MealPlannerActivity extends BaseActivity {
     private final MealPlannerScrollState scrollState = new MealPlannerScrollState(CANONICAL_DAYS);
     private final java.util.concurrent.atomic.AtomicInteger dayLoadGeneration =
             new java.util.concurrent.atomic.AtomicInteger();
-    private TextView tvDailyTargetProgress;
     private MealPlannerNutritionHelper.NutritionTotals lastDailyTotals =
             new MealPlannerNutritionHelper.NutritionTotals(0, 0, 0, 0, 0);
 
@@ -1280,51 +1278,33 @@ public class MealPlannerActivity extends BaseActivity {
      * the layout file stays untouched.
      */
     private void setupDailyTargetsCard() {
-        if (!(binding.cardDailyNutrition.getChildAt(0) instanceof LinearLayout)) return;
-        LinearLayout cardBody = (LinearLayout) binding.cardDailyNutrition.getChildAt(0);
-        float density = getResources().getDisplayMetrics().density;
-
-        tvDailyTargetProgress = new TextView(this);
-        tvDailyTargetProgress.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-        tvDailyTargetProgress.setTextColor(
-                ThemeHelper.resolveColorAttr(this, R.attr.kitchenOnPrimaryContainer));
-        LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        progressParams.topMargin = (int) (6 * density);
-        cardBody.addView(tvDailyTargetProgress, progressParams);
-
-        MaterialButton btnSetTargets = new MaterialButton(
-                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        btnSetTargets.setText(R.string.planner_targets_set_button);
-        btnSetTargets.setMinHeight((int) (48 * density));
-        btnSetTargets.setOnClickListener(v -> showDailyTargetsDialog());
-        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        buttonParams.topMargin = (int) (8 * density);
-        buttonParams.gravity = Gravity.START;
-        cardBody.addView(btnSetTargets, buttonParams);
-
+        binding.btnSetDailyTargets.setOnClickListener(v -> showDailyTargetsDialog());
         updateDailyTargetProgress();
     }
 
     private void updateDailyTargetProgress() {
-        if (tvDailyTargetProgress == null) return;
         MealPlannerNutritionHelper.DailyTargets targets =
                 MealPlannerNutritionHelper.loadTargets(this);
         MealPlannerNutritionHelper.NutritionTotals totals = lastDailyTotals;
-        String text = getString(R.string.planner_targets_progress_format,
-                Math.round(totals.calories), targets.calories,
-                MealPlannerNutritionHelper.percentOf(totals.calories, targets.calories),
-                Math.round(totals.protein), targets.protein,
-                MealPlannerNutritionHelper.percentOf(totals.protein, targets.protein),
-                Math.round(totals.carbs), targets.carbs,
-                MealPlannerNutritionHelper.percentOf(totals.carbs, targets.carbs),
-                Math.round(totals.fats), targets.fats,
-                MealPlannerNutritionHelper.percentOf(totals.fats, targets.fats),
-                Math.round(totals.fiber), targets.fiber,
-                MealPlannerNutritionHelper.percentOf(totals.fiber, targets.fiber));
-        tvDailyTargetProgress.setText(text);
-        tvDailyTargetProgress.setContentDescription(text);
+
+        int calPct = MealPlannerNutritionHelper.percentOf(totals.calories, targets.calories);
+        int proPct = MealPlannerNutritionHelper.percentOf(totals.protein, targets.protein);
+        int carbPct = MealPlannerNutritionHelper.percentOf(totals.carbs, targets.carbs);
+        int fatPct = MealPlannerNutritionHelper.percentOf(totals.fats, targets.fats);
+        int fibPct = MealPlannerNutritionHelper.percentOf(totals.fiber, targets.fiber);
+
+        String caloriesText = getString(R.string.planner_calories_format,
+                Math.round(totals.calories), targets.calories, calPct);
+        binding.tvDailyNutritionSummary.setText(caloriesText);
+
+        String macrosText = getString(R.string.planner_macros_format,
+                Math.round(totals.protein), targets.protein, proPct,
+                Math.round(totals.carbs), targets.carbs, carbPct,
+                Math.round(totals.fats), targets.fats, fatPct,
+                Math.round(totals.fiber), targets.fiber, fibPct);
+
+        binding.tvDailyTargetProgress.setText(macrosText);
+        binding.tvDailyTargetProgress.setContentDescription(caloriesText + " " + macrosText);
     }
 
     private void showDailyTargetsDialog() {

@@ -106,24 +106,6 @@ public class GroceryListActivity extends BaseActivity {
                 pendingVoiceListener = null;
             });
 
-    private final ActivityResultLauncher<String> groceryCsvLauncher =
-            registerForActivityResult(new ActivityResultContracts.CreateDocument("text/csv"), uri -> {
-                if (uri == null) return;
-                int sortMode = currentSortMode;
-                diskExecutor.execute(() -> {
-                    List<GroceryItemEntity> items = db.groceryDao().getAllGroceryItemsList();
-                    String csv = CookingCraftAndPantryUtil.toGroceryCsv(
-                        GroceryGroupingHelper.sortGroceryItems(items, sortMode, aisleOrder));
-                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {
-                        if (out == null) throw new IOException("Cannot open grocery export");
-                        out.write(csv.getBytes(StandardCharsets.UTF_8));
-                    } catch (IOException | SecurityException e) {
-                        runOnUiThread(() -> Toast.makeText(getApplicationContext(),
-                                R.string.toast_export_failed, Toast.LENGTH_SHORT).show());
-                    }
-                });
-            });
-
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), isGranted -> {
                 boolean granted = Boolean.TRUE.equals(isGranted);
@@ -261,23 +243,25 @@ public class GroceryListActivity extends BaseActivity {
             return false;
         });
         binding.btnSortGrocery.setOnClickListener(this::showSortMenu);
-        binding.btnGroceryOverflow.setOnClickListener(this::showGroceryOverflow);
         binding.btnCopyGrocery.setOnClickListener(v -> copyGroceryList());
         binding.btnShareGrocery.setOnClickListener(v -> shareGroceryList());
         binding.btnShareGrocery.setOnLongClickListener(v -> {
             GroceryToolsDialogHelper.showMenu(this, currentGroceryItems,
                     () -> showImportBillToPantryDialog(() -> {}),
-                    this::onAisleOrderChanged);
+                    this::onAisleOrderChanged,
+                    this::confirmClearPurchasedItems,
+                    this::clearExpiredPantryItems);
             return true;
         });
         binding.btnGroceryMore.setOnClickListener(v ->
                 GroceryToolsDialogHelper.showMenu(this, currentGroceryItems,
                         () -> showImportBillToPantryDialog(() -> {}),
-                        this::onAisleOrderChanged));
+                        this::onAisleOrderChanged,
+                        this::confirmClearPurchasedItems,
+                        this::clearExpiredPantryItems));
         binding.btnScanBillToPantry.setOnClickListener(v ->
                 showImportBillToPantryDialog(() -> {}));
         handleIncomingReceiptShareIntent(getIntent());
-        UiPolishHelper.applyHorizontalFadeEdge(binding.scrollQuickStaples);
         wireQuickStapleChip(binding.chipStapleMilk, getString(R.string.grocery_staple_milk));
         wireQuickStapleChip(binding.chipStapleOnions, getString(R.string.grocery_staple_onions));
         wireQuickStapleChip(binding.chipStapleCoriander, getString(R.string.grocery_staple_coriander));
@@ -292,7 +276,6 @@ public class GroceryListActivity extends BaseActivity {
         binding.btnClearAll.setOnClickListener(v -> clearAllItems());
         binding.btnCheckPantry.setOnClickListener(v -> checkPantryItems());
         binding.btnManagePantry.setOnClickListener(v -> showManagePantryDialog());
-        UiPolishHelper.applyHorizontalFadeEdge(binding.scrollCategoryFilter);
         // Also fires when view state restores the checked chip after recreation.
         binding.chipGroupCategoryFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
             selectedCategory = categoryForChip(group.getCheckedChipId());
@@ -392,8 +375,15 @@ public class GroceryListActivity extends BaseActivity {
             binding.tvProgressCount.setText(progressText);
             binding.tvProgressCount.setContentDescription(
                     getString(R.string.desc_grocery_progress, progressText));
-            binding.pbGroceryProgress.setMax(total > 0 ? total : 1);
-            binding.pbGroceryProgress.setProgressCompat(purchased, true);
+            if (total == 0) {
+                binding.pbGroceryProgress.setVisibility(View.GONE);
+                binding.pbGroceryProgress.setMax(1);
+                binding.pbGroceryProgress.setProgressCompat(0, false);
+            } else {
+                binding.pbGroceryProgress.setVisibility(View.VISIBLE);
+                binding.pbGroceryProgress.setMax(total);
+                binding.pbGroceryProgress.setProgressCompat(purchased, true);
+            }
             boolean allDone = total > 0 && purchased == total;
             binding.pbGroceryProgress.setIndicatorColor(allDone
                     ? androidx.core.content.ContextCompat.getColor(this, R.color.success)
@@ -402,23 +392,6 @@ public class GroceryListActivity extends BaseActivity {
         });
     }
 
-    private void showGroceryOverflow(View anchor) {
-        PopupMenu popup = DialogUi.popupMenu(this, anchor);
-        Menu menu = popup.getMenu();
-        menu.add(R.string.grocery_tools_opt_export_csv).setOnMenuItemClickListener(item -> {
-            groceryCsvLauncher.launch("grocery_list.csv");
-            return true;
-        });
-        menu.add(R.string.desc_clear_purchased).setOnMenuItemClickListener(item -> {
-            confirmClearPurchasedItems();
-            return true;
-        });
-        menu.add(R.string.action_clear_expired_pantry).setOnMenuItemClickListener(item -> {
-            clearExpiredPantryItems();
-            return true;
-        });
-        popup.show();
-    }
 
     private void showSortMenu(View anchor) {
         PopupMenu popup = DialogUi.popupMenu(this, anchor);
@@ -876,15 +849,23 @@ public class GroceryListActivity extends BaseActivity {
         LinearLayout expiryRow = new LinearLayout(this);
         expiryRow.setOrientation(LinearLayout.HORIZONTAL);
         MaterialButton btnExpiryDate = new MaterialButton(
-                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+                this, null, com.google.android.material.R.attr.materialButtonTonalStyle);
         btnExpiryDate.setText(R.string.pantry_expiry_date_optional);
-        btnExpiryDate.setMinHeight((int) (48 * density));
+        btnExpiryDate.setMinHeight((int) (44 * density));
+        btnExpiryDate.setCornerRadius((int) (12 * density));
+        btnExpiryDate.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                ThemeHelper.resolveColorAttr(this, R.attr.kitchenSurfaceTonal)));
+        btnExpiryDate.setTextColor(ThemeHelper.resolveColorAttr(this, R.attr.kitchenTextMain));
         btnExpiryDate.setLayoutParams(new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         MaterialButton btnClearExpiry = new MaterialButton(
-                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+                this, null, com.google.android.material.R.attr.materialButtonTonalStyle);
         btnClearExpiry.setText(R.string.pantry_expiry_clear_date);
-        btnClearExpiry.setMinHeight((int) (48 * density));
+        btnClearExpiry.setMinHeight((int) (44 * density));
+        btnClearExpiry.setCornerRadius((int) (12 * density));
+        btnClearExpiry.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                ThemeHelper.resolveColorAttr(this, R.attr.kitchenSurfaceTonal)));
+        btnClearExpiry.setTextColor(ThemeHelper.resolveColorAttr(this, R.attr.kitchenTextMain));
         btnClearExpiry.setVisibility(View.GONE);
         Runnable updateExpiryButtons = () -> {
             if (selectedExpiryMillis[0] == null) {
@@ -1157,31 +1138,21 @@ public class GroceryListActivity extends BaseActivity {
         toolsRow.setOrientation(LinearLayout.HORIZONTAL);
         toolsRow.setGravity(Gravity.CENTER_VERTICAL);
         toolsRow.setPadding(0, (int) (8 * density), 0, 0);
-        MaterialButton btnImportBill = new MaterialButton(
-                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        btnImportBill.setText(R.string.action_import_from_bill);
-        btnImportBill.setMinHeight((int) (48 * density));
-        btnImportBill.setSingleLine(true);
-        btnImportBill.setMaxLines(1);
-        btnImportBill.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
-        btnImportBill.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        btnImportBill.setLayoutParams(new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         MaterialButton btnWhatCanICook = new MaterialButton(
-                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
+                this, null, com.google.android.material.R.attr.materialButtonTonalStyle);
         btnWhatCanICook.setText(R.string.action_what_can_i_cook);
-        btnWhatCanICook.setMinHeight((int) (48 * density));
+        btnWhatCanICook.setMinHeight((int) (44 * density));
+        btnWhatCanICook.setCornerRadius((int) (12 * density));
+        btnWhatCanICook.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                ThemeHelper.resolveColorAttr(this, R.attr.kitchenPrimaryContainer)));
+        btnWhatCanICook.setTextColor(ThemeHelper.resolveColorAttr(this, R.attr.kitchenOnPrimaryContainer));
         btnWhatCanICook.setSingleLine(true);
         btnWhatCanICook.setMaxLines(1);
         btnWhatCanICook.setPadding((int) (8 * density), 0, (int) (8 * density), 0);
         btnWhatCanICook.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams cookLp = new LinearLayout.LayoutParams(
-                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-        cookLp.setMarginStart((int) (8 * density));
-        btnWhatCanICook.setLayoutParams(cookLp);
-        btnImportBill.setOnClickListener(v -> showImportBillToPantryDialog(() -> refreshRef[0].run()));
+        btnWhatCanICook.setLayoutParams(new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         btnWhatCanICook.setOnClickListener(v -> showPantryRecipeSuggestionsDialog());
-        toolsRow.addView(btnImportBill);
         toolsRow.addView(btnWhatCanICook);
         root.addView(toolsRow);
 

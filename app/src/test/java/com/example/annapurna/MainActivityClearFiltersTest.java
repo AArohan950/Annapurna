@@ -16,7 +16,6 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 
 import org.junit.After;
@@ -168,7 +167,7 @@ public class MainActivityClearFiltersTest {
             MainActivity activity = controller.setup().get();
             View emptyState = activity.findViewById(R.id.layoutEmptyState);
             View btnAdd = activity.findViewById(R.id.fabAddRecipe);
-            View btnClear = activity.findViewById(R.id.txtActiveFilterBadge);
+            View btnClear = activity.findViewById(R.id.btnClearFilters);
             TextView title = activity.findViewById(R.id.txtEmptyTitle);
 
             awaitCondition(
@@ -196,23 +195,20 @@ public class MainActivityClearFiltersTest {
             RecyclerView rvRecipes = activity.findViewById(R.id.rvRecipes);
             View emptyState = activity.findViewById(R.id.layoutEmptyState);
             View btnAdd = activity.findViewById(R.id.fabAddRecipe);
-            View btnClear = activity.findViewById(R.id.txtActiveFilterBadge);
+            View btnClear = activity.findViewById(R.id.btnClearFilters);
             EditText etSearch = activity.findViewById(R.id.etSearch);
             ChipGroup chipGroupCategories = activity.findViewById(R.id.chipGroupCategories);
-            ChipGroup chipGroupLabels = activity.findViewById(R.id.chipGroupLabels);
             TextView title = activity.findViewById(R.id.txtEmptyTitle);
 
             awaitCondition(
                     () -> rvRecipes.getAdapter() != null
-                            && rvRecipes.getAdapter().getItemCount() == 1
-                            && chipGroupLabels.getChildCount() == 2,
-                    "Expected recipe and label chips to load"
+                            && rvRecipes.getAdapter().getItemCount() == 1,
+                    "Expected recipe to load"
             );
 
-            // Apply search + category + label filters that match zero recipes.
+            // Apply search + category filters that match zero recipes.
             etSearch.setText("nonexistent");
             chipGroupCategories.check(R.id.chipBreakfast);
-            chipGroupLabels.getChildAt(1).performClick();
             Shadows.shadowOf(Looper.getMainLooper()).idle();
 
             assertEquals(View.GONE, rvRecipes.getVisibility());
@@ -220,16 +216,15 @@ public class MainActivityClearFiltersTest {
             assertEquals(View.VISIBLE, btnAdd.getVisibility());
             assertEquals(View.VISIBLE, btnClear.getVisibility());
             assertEquals(activity.getString(R.string.empty_filtered_title), title.getText().toString());
-            assertEquals(activity.getString(R.string.action_clear_filters),
-                    btnClear.getContentDescription());
+            assertEquals(activity.getString(R.string.action_reset),
+                    ((TextView) btnClear).getText().toString());
 
-            // One tap restores search, category, label filter, and full list.
+            // One tap restores search, category filter, and full list.
             btnClear.performClick();
             Shadows.shadowOf(Looper.getMainLooper()).idle();
 
             assertEquals("", etSearch.getText().toString());
             assertEquals(R.id.chipAll, chipGroupCategories.getCheckedChipId());
-            assertTrue(((Chip) chipGroupLabels.getChildAt(0)).isChecked());
             assertEquals(View.VISIBLE, rvRecipes.getVisibility());
             assertEquals(View.GONE, emptyState.getVisibility());
             assertEquals(1, rvRecipes.getAdapter().getItemCount());
