@@ -403,7 +403,7 @@ public class GroceryListActivity extends BaseActivity {
     }
 
     private void showGroceryOverflow(View anchor) {
-        PopupMenu popup = new PopupMenu(this, anchor);
+        PopupMenu popup = DialogUi.popupMenu(this, anchor);
         Menu menu = popup.getMenu();
         menu.add(R.string.grocery_tools_opt_export_csv).setOnMenuItemClickListener(item -> {
             groceryCsvLauncher.launch("grocery_list.csv");
@@ -421,7 +421,7 @@ public class GroceryListActivity extends BaseActivity {
     }
 
     private void showSortMenu(View anchor) {
-        PopupMenu popup = new PopupMenu(this, anchor);
+        PopupMenu popup = DialogUi.popupMenu(this, anchor);
         Menu menu = popup.getMenu();
         menu.add(0, SORT_DEFAULT, 0, R.string.sort_grocery_default);
         menu.add(0, SORT_AZ, 1, R.string.sort_az);
@@ -856,7 +856,7 @@ public class GroceryListActivity extends BaseActivity {
 
         LinearLayout inputRow = new LinearLayout(this);
         inputRow.setOrientation(LinearLayout.HORIZONTAL);
-        EditText etPantryName = new EditText(this);
+        EditText etPantryName = DialogUi.input(this, "", null, android.text.InputType.TYPE_CLASS_TEXT);
         etPantryName.setHint(R.string.hint_pantry_item);
         etPantryName.setSingleLine(true);
         etPantryName.setImeOptions(EditorInfo.IME_ACTION_DONE);
