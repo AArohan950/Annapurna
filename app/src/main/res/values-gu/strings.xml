@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- App Information -->
     <string name="app_name">અન્નપૂર્ણા</string>
@@ -535,7 +535,7 @@
     <string name="hint_label_name">लेबल का नाम</string>
     <string name="action_rename">नाम बदलें</string>
     <string name="dialog_delete_label_title">लेबल हटाएं</string>
-    <string name="dialog_delete_label_message">\"%1$s\" लेबल हटाएं? इस लेबल वाली रेसिपी बनी रहेंगी।</string>
+    <string name="dialog_delete_label_message">"%1$s" लेबल हटाएं? इस लेबल वाली रेसिपी बनी रहेंगी।</string>
     <string name="toast_label_name_required">लेबल का नाम दर्ज करें।</string>
     <!-- Accessibility: core flows -->
     <string name="desc_sort_recipes_current">व्यंजन क्रमबद्ध करें। वर्तमान: %1$s</string>
@@ -1276,12 +1276,12 @@
     <string name="planner_target_carbs_hint">કાર્બ્સ લક્ષ્ય (ગ્રામ)</string>
     <string name="planner_target_fats_hint">ચરબી લક્ષ્ય (ગ્રામ)</string>
     <string name="planner_target_fiber_hint">ફાઇબર લક્ષ્ય (ગ્રામ)</string>
-    <string name="planner_targets_progress_format">લક્ષ્ય: %1$d/%2$d kcal (%3$d%%) · પ્રોટીન %4$d/%5$dg (%6$d%%) · કાર્બ્સ %7$d/%8$dg (%9$d%%) · ચરબી %10$d/%11$dg (%12$d%%) · ફાઇબર %13$d/%14$dg (%15$d%%)</string>
-    <string name="planner_macro_adherence_format">કેલરી: %1$d%% | પ્રોટીન: %2$d%% | કાર્બ્સ: %3$d%% | ચરબી: %4$d%% | ફાઇબર: %5$d%%</string>
-    <string name="planner_macro_weekly_format">અઠવાડિયાનું કુલ: %1$.0f kcal | પ્રોટીન %2$.0fg | કાર્બ્સ %3$.0fg | ચરબી %4$.0fg | ફાઇબર %5$.0fg\n\nતમારા %6$d kcal લક્ષ્યની સામે રોજની સરેરાશ:\n%7$s</string>
+    <string name="planner_targets_progress_format" tools:ignore="PluralsCandidate">લક્ષ્ય: %1$d/%2$d kcal (%3$d%%) · પ્રોટીન %4$d/%5$dg (%6$d%%) · કાર્બ્સ %7$d/%8$dg (%9$d%%) · ચરબી %10$d/%11$dg (%12$d%%) · ફાઇબર %13$d/%14$dg (%15$d%%)</string>
+    <string name="planner_macro_adherence_format" tools:ignore="PluralsCandidate">કેલરી: %1$d%% | પ્રોટીન: %2$d%% | કાર્બ્સ: %3$d%% | ચરબી: %4$d%% | ફાઇબર: %5$d%%</string>
+    <string name="planner_macro_weekly_format" tools:ignore="PluralsCandidate">અઠવાડિયાનું કુલ: %1$.0f kcal | પ્રોટીન %2$.0fg | કાર્બ્સ %3$.0fg | ચરબી %4$.0fg | ફાઇબર %5$.0fg\n\nતમારા %6$d kcal લક્ષ્યની સામે રોજની સરેરાશ:\n%7$s</string>
     <string name="receipt_batch_pick_btn">ઘણા ફોટા પસંદ કરો</string>
-    <string name="receipt_batch_diag_format">%2$d ફોટામાંથી %1$d વસ્તુઓ મળી</string>
-    <string name="receipt_batch_failed_format">%1$d ફોટા વાંચી શકાયા નહીં</string>
+    <string name="receipt_batch_diag_format" tools:ignore="PluralsCandidate">%2$d ફોટામાંથી %1$d વસ્તુઓ મળી</string>
+    <string name="receipt_batch_failed_format" tools:ignore="PluralsCandidate">%1$d ફોટા વાંચી શકાયા નહીં</string>
     <string name="dialog_first_launch_samples_title">સ્ટાર્ટર રેસિપીથી શરૂઆત કરવી છે?</string>
     <string name="dialog_first_launch_samples_message">તમારી રેસિપી યાદી ખાલી છે. ઇચ્છો તો ફોટા સાથે 58 રોજિંદી ભારતીય સ્ટાર્ટર રેસિપી ઉમેરી શકો છો. પછી સેટિંગ્સમાંથી પણ ઉમેરી શકાશે.</string>
 </resources>
