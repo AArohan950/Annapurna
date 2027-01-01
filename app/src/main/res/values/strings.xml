@@ -131,6 +131,7 @@
     <string name="error_unsupported_social_link">Paste a link to a specific YouTube, Instagram, TikTok, Facebook, X, or Pinterest post — channel, profile, and search links can\'t be imported</string>
     <string name="error_recipe_title_required">Recipe title is required</string>
     <string name="error_chef_required">Chef / Author is required</string>
+    <string name="error_invalid_number_range">Enter a whole number from %1$d to %2$d</string>
     <string name="toast_recipe_updated">Recipe Updated!</string>
     <string name="toast_recipe_saved">Recipe Saved to Vault!</string>
     <string name="toast_invalid_web_url">Please enter a valid web recipe link first</string>
@@ -169,6 +170,7 @@
     <string name="timer_preset_custom">Custom</string>
     <string name="dialog_custom_timer_title">Set Countdown Timer</string>
     <string name="hint_minutes">Minutes (e.g. 20)</string>
+    <string name="error_custom_timer_minutes">Enter whole minutes from 1 to 600.</string>
     <string name="action_set">Set</string>
     <string name="timer_finished_title">Timer Complete!</string>
     <string name="timer_finished_toast">Cooking timer finished for %1$s!</string>
@@ -585,6 +587,7 @@
     <string name="settings_import_header">Imported Recipes</string>
     <string name="settings_translate_imports_label">Translate imported recipes to the app language</string>
     <string name="settings_translate_imports_summary">Titles, ingredients and steps in another language are translated into the selected app language on this device; the original text is kept in the notes. A language pack (about 30 MB) may download over Wi-Fi.</string>
+    <string name="settings_translate_imports_foss_summary">Import translation is not available in this build, so imported recipes stay in their original language.</string>
     <string name="import_original_text_header">Original text (%1$s), kept for reference:</string>
     <!-- Pantry expiry notifications -->
     <string name="settings_sharing_header">Sharing</string>
@@ -606,7 +609,9 @@
     <string name="pantry_expiry_clear_date">Clear expiry date</string>
     <string name="pantry_expiry_date_format">Expires %1$s</string>
     <string name="pantry_expiry_expired_format">Expired %1$s</string>
-    <string name="desc_set_pantry_expiry">Set expiry date for %1$s</string>
+    <string name="desc_set_pantry_expiry">Set or change expiry date for %1$s</string>
+    <string name="desc_edit_pantry_stock">Edit stock for %1$s</string>
+    <string name="desc_clear_pantry_expiry">Clear expiry date for %1$s</string>
     <string name="settings_backup_reminder_label">Remind me to back up</string>
     <string name="settings_backup_reminder_summary">Get a reminder if you have not exported a backup within the chosen period.</string>
     <string name="settings_backup_last_never">Last backup: never</string>

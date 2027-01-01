@@ -46,10 +46,16 @@ public class MealPlannerActivity extends BaseActivity {
 
     private ActivityMealPlannerBinding binding;
     private String currentDay = "Monday";
+    private volatile String loadedDay;
+    private volatile String loadedWeek;
+    private final java.util.concurrent.atomic.AtomicBoolean groceryGenerateInFlight =
+            new java.util.concurrent.atomic.AtomicBoolean();
     private String weekStartDate;
     private AppDatabase db;
     private ExecutorService diskExecutor;
     private final Map<String, MealPlanEntity> currentDayPlans = new HashMap<>();
+    private final java.util.concurrent.atomic.AtomicInteger dayLoadGeneration =
+            new java.util.concurrent.atomic.AtomicInteger();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -248,15 +254,22 @@ public class MealPlannerActivity extends BaseActivity {
         binding.cardDinner.setOnLongClickListener(v -> confirmClearSingleSlot("Dinner"));
     }
 
+    private boolean isLoadedCurrentDay() {
+        return currentDay.equals(loadedDay) && weekStartDate != null
+                && weekStartDate.equals(loadedWeek);
+    }
+
     private boolean confirmClearSingleSlot(String mealType) {
+        if (!isLoadedCurrentDay()) return false;
+        final String targetDay = currentDay;
         MealPlanEntity plan = currentDayPlans.get(mealType);
         if (plan == null || plan.getRecipeId() <= 0) {
             return false;
         }
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.action_clear_meal_plan)
-                .setMessage(getString(R.string.dialog_clear_slot_message, localizeDay(currentDay), localizeMealType(mealType)))
-                .setPositiveButton(R.string.action_remove, (d, w) -> clearMealSlot(currentDay, mealType))
+                .setMessage(getString(R.string.dialog_clear_slot_message, localizeDay(targetDay), localizeMealType(mealType)))
+                .setPositiveButton(R.string.action_remove, (d, w) -> clearMealSlot(targetDay, mealType))
                 .setNegativeButton(R.string.action_cancel, null)
                 .show();
         return true;
@@ -360,7 +373,8 @@ public class MealPlannerActivity extends BaseActivity {
 
     private void restorePlans(List<MealPlanEntity> plans) {
         diskExecutor.execute(() -> {
-            db.mealPlanDao().insertMealPlans(plans);
+            // Undo snapshots may name recipes deleted since Clear Day.
+            db.mealPlanDao().restoreExistingMealPlans(plans);
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
@@ -371,6 +385,7 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private void openPlannedRecipe(String mealType) {
+        if (!isLoadedCurrentDay()) return;
         MealPlanEntity plan = currentDayPlans.get(mealType);
         if (plan == null || plan.getRecipeId() <= 0) {
             openRecipePickerDialog(mealType);
@@ -382,9 +397,16 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private void loadMealPlansForDay(String day) {
+        // Completion callbacks for a day the user left must refresh the
+        // selected day instead of invalidating its load.
+        if (!day.equals(currentDay)) day = currentDay;
+        if (!day.equals(loadedDay) || !weekStartDate.equals(loadedWeek)) { loadedDay = null; loadedWeek = null; }
+        final String requestedDay = day;
+        final int generation = dayLoadGeneration.incrementAndGet();
+        final String targetWeek = weekStartDate;
         diskExecutor.execute(() -> {
-            List<MealPlanEntity> plans = db.mealPlanDao().getMealPlansForDay(weekStartDate, day);
-            List<MealPlanDao.DayRecipeName> allWeekPlans = db.mealPlanDao().getPlannedDayNames(weekStartDate);
+            List<MealPlanEntity> plans = db.mealPlanDao().getMealPlansForDay(targetWeek, requestedDay);
+            List<MealPlanDao.DayRecipeName> allWeekPlans = db.mealPlanDao().getPlannedDayNames(targetWeek);
             Map<String, Integer> dayFillCounts = new HashMap<>();
             if (allWeekPlans != null) {
                 for (MealPlanDao.DayRecipeName wp : allWeekPlans) {
@@ -438,8 +460,14 @@ public class MealPlannerActivity extends BaseActivity {
 
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
+                // Rapid day or week switching must not paint a stale day.
+                if (generation != dayLoadGeneration.get()
+                        || !requestedDay.equals(currentDay)
+                        || !targetWeek.equals(weekStartDate)) return;
                 currentDayPlans.clear();
                 currentDayPlans.putAll(planMap);
+                loadedDay = requestedDay;
+                loadedWeek = targetWeek;
 
                 updateDayChipDots(dayFillCounts);
                 updateSlotUI("Breakfast", binding.cardBreakfast,
@@ -587,6 +615,8 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private void openRecipePickerDialog(String mealType) {
+        if (!isLoadedCurrentDay()) return;
+        final String targetDay = currentDay;
         diskExecutor.execute(() -> {
             List<RecipeEntity> recipes = db.recipeDao().getAllRecipesList();
             runOnUiThread(() -> {
@@ -636,15 +666,15 @@ public class MealPlannerActivity extends BaseActivity {
                 container.addView(listView, listParams);
 
                 AlertDialog pickerDialog = new MaterialAlertDialogBuilder(this)
-                        .setTitle(getString(R.string.dialog_select_recipe_slot, localizeDay(currentDay), localizeMealType(mealType)))
+                        .setTitle(getString(R.string.dialog_select_recipe_slot, localizeDay(targetDay), localizeMealType(mealType)))
                         .setView(container)
-                        .setNeutralButton(R.string.action_clear_meal_plan, (d, w) -> clearMealSlot(currentDay, mealType))
+                        .setNeutralButton(R.string.action_clear_meal_plan, (d, w) -> clearMealSlot(targetDay, mealType))
                         .setNegativeButton(R.string.action_cancel, null)
                         .create();
 
                 listView.setOnItemClickListener((parent, view, position, id) -> {
                     if (position >= 0 && position < visibleRecipes.size()) {
-                        assignRecipeToSlot(currentDay, mealType, visibleRecipes.get(position));
+                        assignRecipeToSlot(targetDay, mealType, visibleRecipes.get(position));
                         pickerDialog.dismiss();
                     }
                 });
@@ -680,6 +710,7 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private void openCopyDayDialog() {
+        if (!isLoadedCurrentDay()) return;
         if (currentDayPlans.isEmpty()) {
             Toast.makeText(this, R.string.toast_no_meals_to_copy, Toast.LENGTH_SHORT).show();
             return;
@@ -839,7 +870,7 @@ public class MealPlannerActivity extends BaseActivity {
                 }
                 copyPlan[0] = MealPlanCopyUtil.createCopyPlan(
                         latestSource, latestDestination, destinationWeek, overwriteExisting);
-                db.mealPlanDao().insertMealPlans(copyPlan[0].getPlansToCopy());
+                db.mealPlanDao().restoreExistingMealPlans(copyPlan[0].getPlansToCopy());
             });
 
             runOnUiThread(() -> {
@@ -960,8 +991,11 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private void generateGroceryListFromWeekPlan() {
+        if (!groceryGenerateInFlight.compareAndSet(false, true)) return;
+        final String targetWeek = weekStartDate;
         diskExecutor.execute(() -> {
-            List<MealPlanEntity> allPlans = db.mealPlanDao().getMealPlansForWeek(weekStartDate);
+          try {
+            List<MealPlanEntity> allPlans = db.mealPlanDao().getMealPlansForWeek(targetWeek);
             if (allPlans.isEmpty()) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
@@ -990,11 +1024,12 @@ public class MealPlannerActivity extends BaseActivity {
                 }
             }
 
-            if (!itemsToAdd.isEmpty()) {
-                db.groceryDao().insertGroceryItems(itemsToAdd);
+            int actuallyAdded = 0;
+            for (GroceryItemEntity item : itemsToAdd) {
+                if (db.groceryDao().insertGroceryItemIfAbsent(item)) actuallyAdded++;
             }
 
-            final int addedCount = itemsToAdd.size();
+            final int addedCount = actuallyAdded;
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 String message = getResources().getQuantityString(
@@ -1007,6 +1042,9 @@ public class MealPlannerActivity extends BaseActivity {
                         .setNegativeButton(R.string.action_ok, null)
                         .show();
             });
+          } finally {
+            groceryGenerateInFlight.set(false);
+          }
         });
     }
 

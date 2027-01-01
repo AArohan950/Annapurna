@@ -271,4 +271,17 @@ public class RecipeScalerUtilTest {
             assertTrue(recipe.getServings() >= 1);
         }
     }
+
+    @Test
+    public void testHugeQuantityNeverScalesToInfinity() {
+        String huge = "9".repeat(400) + " cup rice";
+        assertEquals(huge, RecipeScalerUtil.scaleIngredientLine(huge, 2, 4));
+        assertEquals(huge, RecipeScalerUtil.convertIngredientLineToMetric(huge));
+        String range = "9".repeat(400) + " - " + "9".repeat(400) + " cup rice";
+        assertFalse(RecipeScalerUtil.scaleIngredientLine(range, 2, 4).contains("Infinity"));
+        // Finite but beyond long rounding range must not saturate.
+        String finiteHuge = "100000000000000000000 cup rice";
+        assertEquals("200000000000000000000 cup rice",
+                RecipeScalerUtil.scaleIngredientLine(finiteHuge, 2, 4));
+    }
 }

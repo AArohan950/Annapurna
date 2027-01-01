@@ -298,4 +298,15 @@ public class RecipeDetailHelperTest {
         assertEquals("2 hr 5 mins", RecipeDetailHelper.calculateTotalTimeMinutes(65, 60));
         assertEquals("10 mins", RecipeDetailHelper.calculateTotalTimeMinutes(-5, 10));
     }
+
+    @Test
+    public void testTotalTimeOverflowSaturates() {
+        RecipeEntity recipe = new RecipeEntity();
+        recipe.setPrepTimeMinutes(Integer.MAX_VALUE);
+        recipe.setCookTimeMinutes(Integer.MAX_VALUE);
+        assertEquals(Integer.MAX_VALUE, RecipeDetailHelper.totalTimeMinutes(recipe));
+        assertEquals(Integer.MAX_VALUE, RecipeDetailHelper.displayTotalMinutes(recipe));
+        assertFalse(RecipeDetailHelper.calculateTotalTimeMinutes(
+                Integer.MAX_VALUE, Integer.MAX_VALUE).startsWith("-"));
+    }
 }
