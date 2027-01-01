@@ -1154,6 +1154,10 @@ public class BackupHelper {
         });
     }
 
+    static void addUniqueRecipeNameForRestore(Map<String, Integer> idsByName, String recipeName, int id) {
+        addUniqueRecipeName(idsByName, recipeName, id);
+    }
+
     private static void addUniqueRecipeName(Map<String, Integer> idsByName, String recipeName, int id) {
         if (recipeName == null) return;
         String name = recipeName.trim().toLowerCase(Locale.ROOT);

@@ -23,6 +23,16 @@ public class RecipeScalerUtilTest {
                 RecipeScalerUtil.scaleIngredientLine("2 cups Rice", -2, 4));
     }
     @Test
+        public void testEmptyQuantityReturnsUnchanged() {
+        // blank input has nothing to scale, so it comes back as it was
+        assertEquals("", RecipeScalerUtil.scaleIngredientLine("", 2, 4));
+        assertEquals("   ", RecipeScalerUtil.scaleIngredientLine("   ", 2, 4));
+        assertEquals("  ", RecipeScalerUtil.convertIngredientLineToMetric("  "));
+        assertEquals("", RecipeScalerUtil.scaleNutritionValue("", 2, 4));
+        assertEquals(" ", RecipeScalerUtil.scaleNutritionValue(" ", 2, 4));
+    }
+
+    @Test
     public void testScaleNutritionWithInvalidBaseServings() {
         assertEquals("250 kcal",
                 RecipeScalerUtil.scaleNutritionValue("250 kcal", 0, 4));
@@ -117,7 +127,7 @@ public class RecipeScalerUtilTest {
     @Test
     public void testNonNumericIngredientRemainsUnchanged() {
         assertEquals("Salt to taste", RecipeScalerUtil.scaleIngredientLine("Salt to taste", 2, 6));
-        assertEquals("", RecipeScalerUtil.scaleIngredientLine("   ", 2, 6));
+        assertEquals("   ", RecipeScalerUtil.scaleIngredientLine("   ", 2, 6));
     }
 
     @Test
@@ -260,5 +270,18 @@ public class RecipeScalerUtilTest {
             assertFalse(recipe.getInstructions().trim().isEmpty());
             assertTrue(recipe.getServings() >= 1);
         }
+    }
+
+    @Test
+    public void testHugeQuantityNeverScalesToInfinity() {
+        String huge = "9".repeat(400) + " cup rice";
+        assertEquals(huge, RecipeScalerUtil.scaleIngredientLine(huge, 2, 4));
+        assertEquals(huge, RecipeScalerUtil.convertIngredientLineToMetric(huge));
+        String range = "9".repeat(400) + " - " + "9".repeat(400) + " cup rice";
+        assertFalse(RecipeScalerUtil.scaleIngredientLine(range, 2, 4).contains("Infinity"));
+        // Finite but beyond long rounding range must not saturate.
+        String finiteHuge = "100000000000000000000 cup rice";
+        assertEquals("200000000000000000000 cup rice",
+                RecipeScalerUtil.scaleIngredientLine(finiteHuge, 2, 4));
     }
 }
