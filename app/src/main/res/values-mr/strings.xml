@@ -485,6 +485,8 @@
     <string name="action_duplicate">प्रत तयार करा</string>
     <string name="duplicate_recipe_name_format">%1$s (प्रत)</string>
     <string name="toast_recipe_duplicated">प्रत तयार केली: %1$s</string>
+    <string name="toast_recipe_duplicate_failed">या पाककृतीची प्रत तयार करता आली नाही. कृपया पुन्हा प्रयत्न करा.</string>
+    <string name="desc_recipe_options">%1$s पाककृतीसाठी पर्याय</string>
     <string name="notification_channel_timer_name">स्वयंपाक टाइमर</string>
     <string name="notification_channel_timer_desc">पाककृतीचा काउंटडाउन टाइमर पूर्ण झाल्यावर सूचना देते</string>
     <string name="timer_notification_title">टाइमर पूर्ण झाला!</string>

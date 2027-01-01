@@ -495,6 +495,8 @@
     <string name="action_duplicate">Duplicate</string>
     <string name="duplicate_recipe_name_format">%1$s (Copy)</string>
     <string name="toast_recipe_duplicated">Created copy: %1$s</string>
+    <string name="toast_recipe_duplicate_failed">Could not duplicate this recipe. Please try again.</string>
+    <string name="desc_recipe_options">Options for %1$s</string>
     <string name="notification_channel_timer_name">Cooking Timers</string>
     <string name="notification_channel_timer_desc">Alerts when a recipe countdown timer finishes</string>
     <string name="timer_notification_title">Timer Done!</string>

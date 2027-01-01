@@ -6,6 +6,7 @@ package com.example.annapurna;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -45,6 +46,7 @@ import java.util.Random;
 
 public class MainActivity extends BaseActivity {
 
+    private static final String TAG = "MainActivity";
     // Sort modes and category keys live in RecipeFilterHelper.
     private static final int SORT_NEWEST = RecipeFilterHelper.SORT_NEWEST;
     private static final int SORT_AZ = RecipeFilterHelper.SORT_AZ;
@@ -169,6 +171,11 @@ public class MainActivity extends BaseActivity {
                                     : R.string.announce_favorite_added,
                             recipe.getName()));
                 }
+            }
+
+            @Override
+            public void onDuplicateRecipe(RecipeEntity recipe) {
+                duplicateRecipe(recipe);
             }
         });
         boolean compactPref = getSharedPreferences("annapurna_ui_prefs", MODE_PRIVATE)
@@ -414,6 +421,39 @@ public class MainActivity extends BaseActivity {
                         }
                     })
                     .show();
+        });
+    }
+
+    private void duplicateRecipe(RecipeEntity recipe) {
+        if (recipe == null) return;
+
+        String copyName = getString(R.string.duplicate_recipe_name_format, recipe.getName());
+        RecipeEntity copy = RecipeDetailHelper.duplicateOf(recipe, copyName);
+        int sourceId = recipe.getId();
+
+        ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+            long insertedId;
+            try {
+                AppDatabase database = AppDatabase.getInstance(getApplicationContext());
+                insertedId = RecipeRepository.insertDuplicate(database, copy, sourceId);
+            } catch (RuntimeException e) {
+                Log.e(TAG, "Failed to duplicate recipe", e);
+                insertedId = -1L;
+            }
+
+            long resultId = insertedId;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed() || binding == null) return;
+                int messageRes = resultId > 0
+                        ? R.string.toast_recipe_duplicated
+                        : R.string.toast_recipe_duplicate_failed;
+                String message = resultId > 0
+                        ? getString(messageRes, copyName)
+                        : getString(messageRes);
+                Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG)
+                        .setAnchorView(binding.fabAddRecipe)
+                        .show();
+            });
         });
     }
 
