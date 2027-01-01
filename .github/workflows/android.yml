@@ -100,8 +100,8 @@ jobs:
         run: ./gradlew testDebugUnitTest testDebugUnitTestCoverage testDebugUnitTestCoverageVerification :app:testDebugUnitTestCoverage
       - name: Build and check FOSS release APK
         run: |
-          ./gradlew assembleRelease -Pfoss=true -PuniversalOnly=true --stacktrace
-          cp app/build/outputs/apk/release/app-universal-release.apk Annapurna-foss.apk
+          ./gradlew assembleRelease -Pfoss=true --stacktrace
+          cp app/build/outputs/apk/release/app-universal-release*.apk Annapurna-foss.apk
           python3 scripts/check_foss_apk.py Annapurna-foss.apk
       - name: Upload FOSS APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
