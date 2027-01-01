@@ -936,7 +936,7 @@ public class GroceryListActivity extends BaseActivity {
                                 : getString(R.string.pantry_stock_values, item.getQuantity(), limit);
                         stock.setText(stockLabel);
                         stock.setContentDescription(getString(
-                                R.string.desc_edit_pantry_stock, item.getName()));
+                                R.string.desc_edit_pantry_stock, item.getName()) + ". " + stockLabel);
                         stock.setOnClickListener(v -> editPantryStock(item, refreshRef[0]));
                         row.addView(stock);
                         TextView expiryLabel = new TextView(this);
