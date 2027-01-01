@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <!-- App Information -->
     <string name="app_name">अन्नपूर्णा</string>
@@ -535,7 +535,7 @@
     <string name="hint_label_name">लेबलचे नाव</string>
     <string name="action_rename">नाव बदला</string>
     <string name="dialog_delete_label_title">लेबल हटवा</string>
-    <string name="dialog_delete_label_message">\"%1$s\" लेबल हटवायचे? या लेबलच्या रेसिपी तशाच राहतील.</string>
+    <string name="dialog_delete_label_message">"%1$s" लेबल हटवायचे? या लेबलच्या रेसिपी तशाच राहतील.</string>
     <string name="toast_label_name_required">लेबलचे नाव टाका.</string>
     <!-- Accessibility: core flows -->
     <string name="desc_sort_recipes_current">पाककृती क्रमवारी लावा. सध्याचे: %1$s</string>
@@ -1276,12 +1276,12 @@
     <string name="planner_target_carbs_hint">कार्ब्स लक्ष्य (ग्रॅम)</string>
     <string name="planner_target_fats_hint">चरबी लक्ष्य (ग्रॅम)</string>
     <string name="planner_target_fiber_hint">फायबर लक्ष्य (ग्रॅम)</string>
-    <string name="planner_targets_progress_format">लक्ष्य: %1$d/%2$d kcal (%3$d%%) · प्रथिने %4$d/%5$dg (%6$d%%) · कार्ब्स %7$d/%8$dg (%9$d%%) · चरबी %10$d/%11$dg (%12$d%%) · फायबर %13$d/%14$dg (%15$d%%)</string>
-    <string name="planner_macro_adherence_format">कॅलरी: %1$d%% | प्रथिने: %2$d%% | कार्ब्स: %3$d%% | चरबी: %4$d%% | फायबर: %5$d%%</string>
-    <string name="planner_macro_weekly_format">आठवड्याची एकूण: %1$.0f kcal | प्रथिने %2$.0fg | कार्ब्स %3$.0fg | चरबी %4$.0fg | फायबर %5$.0fg\n\nतुमच्या %6$d kcal लक्ष्याच्या तुलनेत दैनंदिन सरासरी:\n%7$s</string>
+    <string name="planner_targets_progress_format" tools:ignore="PluralsCandidate">लक्ष्य: %1$d/%2$d kcal (%3$d%%) · प्रथिने %4$d/%5$dg (%6$d%%) · कार्ब्स %7$d/%8$dg (%9$d%%) · चरबी %10$d/%11$dg (%12$d%%) · फायबर %13$d/%14$dg (%15$d%%)</string>
+    <string name="planner_macro_adherence_format" tools:ignore="PluralsCandidate">कॅलरी: %1$d%% | प्रथिने: %2$d%% | कार्ब्स: %3$d%% | चरबी: %4$d%% | फायबर: %5$d%%</string>
+    <string name="planner_macro_weekly_format" tools:ignore="PluralsCandidate">आठवड्याची एकूण: %1$.0f kcal | प्रथिने %2$.0fg | कार्ब्स %3$.0fg | चरबी %4$.0fg | फायबर %5$.0fg\n\nतुमच्या %6$d kcal लक्ष्याच्या तुलनेत दैनंदिन सरासरी:\n%7$s</string>
     <string name="receipt_batch_pick_btn">अनेक फोटो निवडा</string>
-    <string name="receipt_batch_diag_format">%2$d फोटोंमधून %1$d वस्तू मिळाल्या</string>
-    <string name="receipt_batch_failed_format">%1$d फोटो वाचता आले नाहीत</string>
+    <string name="receipt_batch_diag_format" tools:ignore="PluralsCandidate">%2$d फोटोंमधून %1$d वस्तू मिळाल्या</string>
+    <string name="receipt_batch_failed_format" tools:ignore="PluralsCandidate">%1$d फोटो वाचता आले नाहीत</string>
     <string name="dialog_first_launch_samples_title">स्टार्टर रेसिपींनी सुरुवात करायची?</string>
     <string name="dialog_first_launch_samples_message">तुमची रेसिपी यादी रिकामी आहे. हवे असल्यास फोटोंसह 58 रोजच्या भारतीय स्टार्टर रेसिपी जोडू शकता. नंतर सेटिंग्जमधूनही जोडता येतील.</string>
 </resources>
