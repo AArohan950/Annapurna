@@ -31,6 +31,8 @@ public final class RecipeDetailHelper {
     public static final int FALLBACK_TOTAL_MINUTES = 15;
     public static final int MIN_SERVINGS = 1;
     public static final int MAX_SERVINGS = 50;
+    /** Quick portion sizes, in the order their chips are shown. */
+    public static final double[] PORTION_MULTIPLIERS = {0.5, 1, 2, 3};
 
     private RecipeDetailHelper() {
     }
@@ -64,6 +66,29 @@ public final class RecipeDetailHelper {
         return Math.max(MIN_SERVINGS, Math.min(MAX_SERVINGS, servingCount));
     }
 
+    /**
+     * Servings for a portion chip. Rounds up so that nobody gets less food, and
+     * stops at {@link #MAX_SERVINGS}, or at the recipe's own size if that is larger.
+     */
+    public static int servingsForMultiplier(int baseServings, double multiplier) {
+        int limit = Math.max(baseServings, MAX_SERVINGS);
+        int servings = (int) Math.ceil(baseServings * multiplier);
+        return Math.max(MIN_SERVINGS, Math.min(limit, servings));
+    }
+
+    /** Index in {@link #PORTION_MULTIPLIERS} that matches the servings shown, or -1 if none does. */
+    public static int selectedPortionIndex(int baseServings, int servingCount) {
+        int match = -1;
+        for (int i = 0; i < PORTION_MULTIPLIERS.length; i++) {
+            // Rounding and the limit can give two chips the same servings; the original size wins.
+            if (PORTION_MULTIPLIERS[i] == 1 && servingCount == baseServings) return i;
+            if (match < 0 && servingsForMultiplier(baseServings, PORTION_MULTIPLIERS[i]) == servingCount) {
+                match = i;
+            }
+        }
+        return match;
+    }
+
     /** Clamps a step index into range; an empty step list clamps to 0. */
     public static int clampStepIndex(int index, int stepCount) {
         if (stepCount <= 0) {
@@ -91,7 +116,7 @@ public final class RecipeDetailHelper {
                 if (numStr != null && fullMatch != null) {
                     int val = Integer.parseInt(numStr);
                     if (fullMatch.toLowerCase(Locale.US).contains("hr") || fullMatch.toLowerCase(Locale.US).contains("hour")) {
-                        return val * 60;
+                        return (int) Math.min(Integer.MAX_VALUE, (long) val * 60);
                     }
                     return val;
                 }
@@ -102,7 +127,9 @@ public final class RecipeDetailHelper {
     }
 
     public static int totalTimeMinutes(RecipeEntity recipe) {
-        return recipe.getPrepTimeMinutes() + recipe.getCookTimeMinutes();
+        long total = (long) Math.max(0, recipe.getPrepTimeMinutes())
+                + Math.max(0, recipe.getCookTimeMinutes());
+        return (int) Math.min(Integer.MAX_VALUE, total);
     }
 
     /**
@@ -110,7 +137,8 @@ public final class RecipeDetailHelper {
      * Negative values are treated as zero; a zero total formats as "0 mins".
      */
     public static String calculateTotalTimeMinutes(int prepMinutes, int cookMinutes) {
-        int total = Math.max(0, prepMinutes) + Math.max(0, cookMinutes);
+        long totalLong = (long) Math.max(0, prepMinutes) + Math.max(0, cookMinutes);
+        int total = (int) Math.min(Integer.MAX_VALUE, totalLong);
         int hours = total / 60;
         int minutes = total % 60;
         if (hours == 0) {
