@@ -349,38 +349,6 @@ public final class RecipeDetailHelper {
         return states;
     }
 
-    /** Outcome of planning a grocery insert: rows to add plus duplicates skipped. */
-    public static final class GroceryInsertPlan {
-        public final List<GroceryItemEntity> itemsToAdd;
-        public final int skippedDuplicates;
-
-        GroceryInsertPlan(List<GroceryItemEntity> itemsToAdd, int skippedDuplicates) {
-            this.itemsToAdd = itemsToAdd;
-            this.skippedDuplicates = skippedDuplicates;
-        }
-    }
-
-    /**
-     * Picks which selected names still need inserting. {@code existingKeys}
-     * is updated as names are accepted, so duplicates inside the selection
-     * itself are skipped too.
-     */
-    public static GroceryInsertPlan planGroceryInsert(
-            List<String> selectedNames, Set<String> existingKeys, String recipeName) {
-        List<GroceryItemEntity> itemsToAdd = new ArrayList<>();
-        int skipped = 0;
-        if (selectedNames != null) {
-            for (String candidate : selectedNames) {
-                if (existingKeys.add(candidate.trim().toLowerCase(Locale.ROOT))) {
-                    itemsToAdd.add(new GroceryItemEntity(candidate, recipeName));
-                } else {
-                    skipped++;
-                }
-            }
-        }
-        return new GroceryInsertPlan(itemsToAdd, skipped);
-    }
-
     /**
      * Scans recipe ingredients for common allergen keywords.
      */
