@@ -177,6 +177,11 @@
     <string name="action_pause">थांबवा</string>
     <string name="action_reset">रीसेट</string>
     <string name="label_serving_size">सर्व्हिंग प्रमाण:</string>
+    <string name="portion_multiplier_half">0.5x</string>
+    <string name="portion_multiplier_1x">1x</string>
+    <string name="portion_multiplier_2x">2x</string>
+    <string name="portion_multiplier_3x">3x</string>
+    <string name="desc_portion_multiplier">वाढपाचा आकार: %1$s</string>
     <string name="action_scale_by_available">उपलब्ध प्रमाणानुसार स्केल करा</string>
     <string name="dialog_scale_by_available_title">उपलब्ध घटकानुसार स्केल करा</string>
     <string name="dialog_scale_by_available_pick">तुमच्याकडे ठराविक प्रमाणात असलेला घटक निवडा.</string>

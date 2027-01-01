@@ -177,6 +177,11 @@
     <string name="action_pause">रोकें</string>
     <string name="action_reset">रीसेट</string>
     <string name="label_serving_size">सर्विंग आकार:</string>
+    <string name="portion_multiplier_half">0.5x</string>
+    <string name="portion_multiplier_1x">1x</string>
+    <string name="portion_multiplier_2x">2x</string>
+    <string name="portion_multiplier_3x">3x</string>
+    <string name="desc_portion_multiplier">ભાગનું માપ: %1$s</string>
     <string name="action_scale_by_available">ઉપલબ્ધ જથ્થા પ્રમાણે સ્કેલ કરો</string>
     <string name="dialog_scale_by_available_title">ઉપલબ્ધ ઘટક પ્રમાણે સ્કેલ કરો</string>
     <string name="dialog_scale_by_available_pick">તમારી પાસે નક્કી જથ્થામાં હોય તે ઘટક પસંદ કરો.</string>
