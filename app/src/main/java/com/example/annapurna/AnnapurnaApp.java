@@ -104,6 +104,8 @@ public class AnnapurnaApp extends Application {
                     ImportQueueStore.remove(this, item.url);
                     continue;
                 }
+                // A retry started from the screen owns this link until it is saved or fails.
+                if (!ImportQueueStore.beginRetry(item.url)) continue;
                 try {
                     String source = LinkParserUtil.detectSource(cleanUrl);
                     WebRecipeParserUtil.ParsedWebRecipe parsed =
@@ -178,6 +180,8 @@ public class AnnapurnaApp extends Application {
                 } catch (Exception e) {
                     ImportQueueStore.recordFailure(this, item.url, "network_error", 0L);
                     failed++;
+                } finally {
+                    ImportQueueStore.endRetry(item.url);
                 }
             }
         } finally {
