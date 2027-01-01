@@ -602,7 +602,9 @@
     <string name="pantry_expiry_clear_date">एक्सपायरी तारीख काढा</string>
     <string name="pantry_expiry_date_format">%1$s रोजी एक्सपायर होईल</string>
     <string name="pantry_expiry_expired_format">%1$s रोजी एक्सपायर झाले</string>
-    <string name="desc_set_pantry_expiry">%1$s ची एक्सपायरी तारीख सेट करा</string>
+    <string name="desc_set_pantry_expiry">%1$s ची एक्सपायरी तारीख सेट करा किंवा बदला</string>
+    <string name="desc_edit_pantry_stock">%1$s साठी साठा बदला</string>
+    <string name="desc_clear_pantry_expiry">%1$s ची एक्सपायरी तारीख काढा</string>
     <string name="settings_backup_reminder_label">बॅकअपची आठवण करून द्या</string>
     <string name="settings_backup_reminder_summary">तुम्ही निवडलेल्या कालावधीत बॅकअप निर्यात केला नसेल तर आठवण मिळवा.</string>
     <string name="settings_backup_last_never">शेवटचा बॅकअप: कधीही नाही</string>

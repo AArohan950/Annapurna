@@ -121,9 +121,9 @@ public class RecipeScalerUtil {
             Pattern.compile("\\s*(?:[-–]|to)\\s*", Pattern.CASE_INSENSITIVE);
 
     public static String scaleIngredientLine(String line, int baseServings, int targetServings) {
-        if (line == null) return "";
+        if (line == null || line.trim().isEmpty()) return line == null ? "" : line;
         String trimmed = line.trim();
-        if (trimmed.isEmpty() || baseServings <= 0 || targetServings <= 0 || baseServings == targetServings) {
+        if (baseServings <= 0 || targetServings <= 0 || baseServings == targetServings) {
             return trimmed;
         }
 
@@ -158,9 +158,8 @@ public class RecipeScalerUtil {
      * in a single ingredient line to metric equivalents (ml or g) using linear scanning.
      */
     public static String convertIngredientLineToMetric(String line) {
-        if (line == null) return "";
+        if (line == null || line.trim().isEmpty()) return line == null ? "" : line;
         String trimmed = line.trim();
-        if (trimmed.isEmpty()) return "";
 
         Matcher matcher = LEADING_QUANTITY_PATTERN.matcher(trimmed);
         if (!matcher.matches()) {
@@ -205,9 +204,9 @@ public class RecipeScalerUtil {
     }
 
     public static String scaleNutritionValue(String rawValue, int baseServings, int targetServings) {
-        if (rawValue == null) return "";
+        if (rawValue == null || rawValue.trim().isEmpty()) return rawValue == null ? "" : rawValue;
         String trimmed = rawValue.trim();
-        if (trimmed.isEmpty() || baseServings <= 0 || targetServings <= 0 || baseServings == targetServings) {
+        if (baseServings <= 0 || targetServings <= 0 || baseServings == targetServings) {
             return trimmed;
         }
         Matcher matcher = NUTRITION_VALUE_PATTERN.matcher(trimmed);
@@ -229,7 +228,7 @@ public class RecipeScalerUtil {
     }
 
     static Double parseQuantity(String token) {
-        if (token == null) return null;
+        if (token == null || token.trim().isEmpty()) return null;
         String clean = expandVulgarFractions(token).trim().replaceAll("\\s+", " ");
         try {
             if (clean.contains(" ") && clean.contains("/")) {
