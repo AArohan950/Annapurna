@@ -51,23 +51,23 @@
 
 ### Light Mode Gallery
 
-| Recipe Vault | Recipe Detail & Timers | Weekly Meal Planner | Grocery & Shopping Progress |
-| :---: | :---: | :---: | :---: |
-| ![Recipe Vault Light](docs/screenshots/1.png) | ![Recipe Detail Light](docs/screenshots/2.png) | ![Weekly Meal Planner Light](docs/screenshots/9_light_meal_planner.png) | ![Grocery List Light](docs/screenshots/10_light_grocery_list.png) |
+| Recipe Vault | Recipe Detail & Timers | Weekly Meal Planner |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/1.png" width="220" alt="Recipe Vault Light" /> | <img src="docs/screenshots/2.png" width="220" alt="Recipe Detail Light" /> | <img src="docs/screenshots/9_light_meal_planner.png" width="220" alt="Weekly Meal Planner Light" /> |
 
-| Thermal Receipt OCR | Pantry & What Can I Cook |
-| :---: | :---: |
-| ![Thermal Receipt OCR Light](docs/screenshots/11_light_receipt_scan.png) | ![Pantry Intelligence Light](docs/screenshots/12_light_pantry_matcher.png) |
+| Grocery & Progress | Thermal Receipt OCR | Pantry & What Can I Cook |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/10_light_grocery_list.png" width="220" alt="Grocery List Light" /> | <img src="docs/screenshots/11_light_receipt_scan.png" width="220" alt="Thermal Receipt OCR Light" /> | <img src="docs/screenshots/12_light_pantry_matcher.png" width="220" alt="Pantry Intelligence Light" /> |
 
 ### Dark Mode Gallery
 
-| Dark Recipe Vault | Dark Meal Planner | Dark Grocery List | Compose M3 About Screen |
-| :---: | :---: | :---: | :---: |
-| ![Recipe Vault Dark](docs/screenshots/13_dark_recipe_vault.png) | ![Weekly Meal Planner Dark](docs/screenshots/14_dark_meal_planner.png) | ![Grocery List Dark](docs/screenshots/15_dark_grocery_list.png) | ![About Screen Dark](docs/screenshots/16_dark_about_compose.png) |
-
-| Hands-Free Cooking Mode | Add & Auto-Import Recipe | Settings & Spice Themes |
+| Dark Recipe Vault | Dark Meal Planner | Dark Grocery List |
 | :---: | :---: | :---: |
-| ![Hands-Free Cooking Mode Dark](docs/screenshots/5.png) | ![Add and Auto-Import Recipe Dark](docs/screenshots/6.png) | ![Settings and Spice Themes Dark](docs/screenshots/7.png) |
+| <img src="docs/screenshots/13_dark_recipe_vault.png" width="220" alt="Recipe Vault Dark" /> | <img src="docs/screenshots/14_dark_meal_planner.png" width="220" alt="Weekly Meal Planner Dark" /> | <img src="docs/screenshots/15_dark_grocery_list.png" width="220" alt="Grocery List Dark" /> |
+
+| Compose M3 About Screen | Hands-Free Cooking Mode | Add & Auto-Import Recipe |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/16_dark_about_compose.png" width="220" alt="About Screen Dark" /> | <img src="docs/screenshots/5.png" width="220" alt="Hands-Free Cooking Mode Dark" /> | <img src="docs/screenshots/6.png" width="220" alt="Add and Auto-Import Recipe Dark" /> |
 
 ---
 
