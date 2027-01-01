@@ -1062,7 +1062,7 @@ public class MealPlannerActivity extends BaseActivity {
             if (!resolved.plans.isEmpty()) {
                 db.runInTransaction(() -> {
                     previousPlans.addAll(db.mealPlanDao().getMealPlansForWeek(destinationWeek));
-                    replaceWeek(destinationWeek, resolved.plans);
+                    db.mealPlanDao().replaceWeekWithExistingPlans(destinationWeek, resolved.plans);
                 });
                 TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             }
@@ -1086,7 +1086,7 @@ public class MealPlannerActivity extends BaseActivity {
 
     private void undoApplyTemplate(String destinationWeek, List<MealPlanEntity> previousPlans) {
         diskExecutor.execute(() -> {
-            db.runInTransaction(() -> replaceWeek(destinationWeek, previousPlans));
+            db.mealPlanDao().replaceWeekWithExistingPlans(destinationWeek, previousPlans);
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
@@ -1094,11 +1094,6 @@ public class MealPlannerActivity extends BaseActivity {
                 }
             });
         });
-    }
-
-    private void replaceWeek(String week, List<MealPlanEntity> plans) {
-        db.mealPlanDao().deleteMealPlansForWeek(week);
-        db.mealPlanDao().insertMealPlans(plans);
     }
 
     private void assignRecipeToSlot(String day, String mealType, RecipeEntity recipe) {
