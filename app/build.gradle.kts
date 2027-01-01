@@ -248,7 +248,14 @@ tasks.register<JacocoReport>("testDebugUnitTestCoverage") {
     }
     sourceDirectories.setFrom(files("$projectDir/src/main/java"))
     classDirectories.setFrom(files(javaClasses))
-    executionData.setFrom(files(layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")))
+    executionData.setFrom(
+        fileTree(layout.buildDirectory.dir("outputs/unit_test_code_coverage")) {
+            include("**/*.exec", "**/*.ec")
+        },
+        fileTree(layout.buildDirectory.dir("jacoco")) {
+            include("**/*.exec", "**/*.ec")
+        }
+    )
 }
 
 tasks.register<JacocoCoverageVerification>("testDebugUnitTestCoverageVerification") {
@@ -262,7 +269,14 @@ tasks.register<JacocoCoverageVerification>("testDebugUnitTestCoverageVerificatio
     }
     sourceDirectories.setFrom(files("$projectDir/src/main/java"))
     classDirectories.setFrom(files(javaClasses))
-    executionData.setFrom(files(layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")))
+    executionData.setFrom(
+        fileTree(layout.buildDirectory.dir("outputs/unit_test_code_coverage")) {
+            include("**/*.exec", "**/*.ec")
+        },
+        fileTree(layout.buildDirectory.dir("jacoco")) {
+            include("**/*.exec", "**/*.ec")
+        }
+    )
 
     violationRules {
         rule {
