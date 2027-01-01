@@ -688,7 +688,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private void showSortMenu(View anchor) {
-        PopupMenu popup = new PopupMenu(this, anchor);
+        PopupMenu popup = DialogUi.popupMenu(this, anchor);
         Menu menu = popup.getMenu();
         menu.add(0, SORT_NEWEST, 0, R.string.sort_newest);
         menu.add(0, SORT_AZ, 1, R.string.sort_az);
