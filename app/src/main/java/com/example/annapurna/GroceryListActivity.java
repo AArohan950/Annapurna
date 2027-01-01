@@ -932,8 +932,11 @@ public class GroceryListActivity extends BaseActivity {
                         }
                         MaterialButton stock = new MaterialButton(this, null,
                                 com.google.android.material.R.attr.materialButtonOutlinedStyle);
-                        stock.setText(limit.isEmpty() ? getString(R.string.pantry_stock_edit)
-                                : getString(R.string.pantry_stock_values, item.getQuantity(), limit));
+                        String stockLabel = limit.isEmpty() ? getString(R.string.pantry_stock_edit)
+                                : getString(R.string.pantry_stock_values, item.getQuantity(), limit);
+                        stock.setText(stockLabel);
+                        stock.setContentDescription(getString(
+                                R.string.desc_edit_pantry_stock, item.getName()));
                         stock.setOnClickListener(v -> editPantryStock(item, refreshRef[0]));
                         row.addView(stock);
                         TextView expiryLabel = new TextView(this);
@@ -978,6 +981,8 @@ public class GroceryListActivity extends BaseActivity {
                             MaterialButton btnClearItemExpiry = new MaterialButton(this, null,
                                     com.google.android.material.R.attr.materialButtonOutlinedStyle);
                             btnClearItemExpiry.setText(R.string.pantry_expiry_clear_date);
+                            btnClearItemExpiry.setContentDescription(getString(
+                                    R.string.desc_clear_pantry_expiry, item.getName()));
                             btnClearItemExpiry.setMinHeight((int) (44 * density));
                             LinearLayout.LayoutParams clrLp = new LinearLayout.LayoutParams(
                                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
