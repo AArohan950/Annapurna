@@ -41,6 +41,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.annapurna.databinding.ActivityGroceryListBinding;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -409,7 +410,7 @@ public class GroceryListActivity extends BaseActivity {
             return true;
         });
         menu.add(R.string.desc_clear_purchased).setOnMenuItemClickListener(item -> {
-            clearPurchasedItems();
+            confirmClearPurchasedItems();
             return true;
         });
         menu.add(R.string.action_clear_expired_pantry).setOnMenuItemClickListener(item -> {
@@ -520,31 +521,88 @@ public class GroceryListActivity extends BaseActivity {
         });
     }
 
-    private void clearPurchasedItems() {
+    private void confirmClearPurchasedItems() {
+        if (GroceryGroupingHelper.countPurchased(currentGroceryItems) == 0) {
+            clearPurchasedItems(false);
+            return;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.desc_clear_purchased)
+                .setMessage(R.string.dialog_clear_purchased_message)
+                .setPositiveButton(R.string.action_clear_and_add_to_pantry,
+                        (dialog, which) -> clearPurchasedItems(true))
+                .setNegativeButton(R.string.action_clear_only,
+                        (dialog, which) -> clearPurchasedItems(false))
+                .setNeutralButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private void clearPurchasedItems(boolean addToPantry) {
         diskExecutor.execute(() -> {
-            List<GroceryItemEntity> clearedItems =
-                    db.groceryDao().getPurchasedItems();
-            if (!clearedItems.isEmpty()) {
-                db.groceryDao().deletePurchasedItems();
-            }
+            ClearedPurchases cleared = clearPurchased(db, addToPantry);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) {
                     return;
                 }
-                if (clearedItems.isEmpty()) {
+                if (cleared.groceryItems.isEmpty()) {
                     Toast.makeText(GroceryListActivity.this, R.string.toast_cleared_purchased, Toast.LENGTH_SHORT).show();
                     return;
                 }
-                Snackbar.make(
-                        binding.getRoot(),
-                        R.string.toast_cleared_purchased,
-                        Snackbar.LENGTH_LONG
-                )
+                int added = cleared.pantryItems.size();
+                String message;
+                if (!addToPantry) {
+                    message = getString(R.string.toast_cleared_purchased);
+                } else if (added == 0) {
+                    message = getString(R.string.toast_cleared_purchased_already_in_pantry);
+                } else {
+                    message = getResources().getQuantityString(
+                            R.plurals.toast_cleared_purchased_to_pantry_plurals, added, added);
+                }
+                Snackbar.make(binding.getRoot(), message, Snackbar.LENGTH_LONG)
                         .setAction(R.string.action_undo, v ->
-                                diskExecutor.execute(() ->
-                                        db.groceryDao().insertGroceryItems(clearedItems)))
+                                diskExecutor.execute(() -> undoClearPurchased(db, cleared)))
                         .show();
             });
+        });
+    }
+
+    /** What one clear removed from the grocery list and added to the pantry, so it can be undone. */
+    static final class ClearedPurchases {
+        final List<GroceryItemEntity> groceryItems;
+        final List<PantryItemEntity> pantryItems;
+
+        ClearedPurchases(List<GroceryItemEntity> groceryItems, List<PantryItemEntity> pantryItems) {
+            this.groceryItems = groceryItems;
+            this.pantryItems = pantryItems;
+        }
+    }
+
+    /** Clears purchased items, first adding those the pantry lacks when asked. Runs on the disk executor. */
+    static ClearedPurchases clearPurchased(AppDatabase db, boolean addToPantry) {
+        return db.runInTransaction(() -> {
+            List<GroceryItemEntity> purchased =
+                    snapshotPurchasedItems(db.groceryDao().getAllGroceryItemsList());
+            List<PantryItemEntity> added = addToPantry
+                    ? GroceryGroupingHelper.newPantryItemsFor(
+                            purchased, db.pantryDao().getAllPantryItemsList())
+                    : new ArrayList<>();
+            for (PantryItemEntity item : added) {
+                item.setId((int) db.pantryDao().insertPantryItem(item));
+            }
+            if (!purchased.isEmpty()) {
+                db.groceryDao().deletePurchasedItems();
+            }
+            return new ClearedPurchases(purchased, added);
+        });
+    }
+
+    /** Restores the cleared groceries and removes only the pantry rows that clear added. */
+    static void undoClearPurchased(AppDatabase db, ClearedPurchases cleared) {
+        db.runInTransaction(() -> {
+            db.groceryDao().insertGroceryItems(cleared.groceryItems);
+            for (PantryItemEntity item : cleared.pantryItems) {
+                db.pantryDao().deletePantryItem(item);
+            }
         });
     }
 
@@ -851,6 +909,26 @@ public class GroceryListActivity extends BaseActivity {
         expiryRow.addView(btnClearExpiry);
         root.addView(expiryRow);
 
+        // One-tap dates for common cases; the calendar above still sets any other date.
+        String[] presets = {"3_days", "1_week", "1_month"};
+        int[] presetLabels = {R.string.pantry_expiry_preset_3_days,
+                R.string.pantry_expiry_preset_1_week, R.string.pantry_expiry_preset_1_month};
+        ChipGroup presetGroup = new ChipGroup(this);
+        for (int i = 0; i < presets.length; i++) {
+            String preset = presets[i];
+            Chip chip = new Chip(this);
+            chip.setText(presetLabels[i]);
+            chip.setContentDescription(
+                    getString(R.string.desc_pantry_expiry_preset, getString(presetLabels[i])));
+            chip.setOnClickListener(v -> {
+                selectedExpiryMillis[0] = PantryExpiryUtil.getPresetExpiryMillis(
+                        System.currentTimeMillis(), preset);
+                updateExpiryButtons.run();
+            });
+            presetGroup.addView(chip);
+        }
+        root.addView(presetGroup);
+
         TextView txtHelp = new TextView(this);
         txtHelp.setText(R.string.pantry_dialog_hint);
         txtHelp.setTextSize(12f);
@@ -894,9 +972,11 @@ public class GroceryListActivity extends BaseActivity {
         root.addView(undoRow);
 
         ScrollView scrollView = new ScrollView(this);
+        // The weight lets the list shrink on short screens, so the buttons below keep their full height.
         LinearLayout.LayoutParams scrollParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                (int) (260 * density)
+                (int) (260 * density),
+                1f
         );
         scrollView.setLayoutParams(scrollParams);
 
