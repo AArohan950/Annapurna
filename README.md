@@ -146,13 +146,13 @@ graph TD
 ### 3. Hands-Free Cooking Assistant & Voice Command Parser
 * **Full-Screen Step-by-Step Cooking Mode:** Distraction-free step reader with Previous/Next step navigation, TextToSpeech (`Read Step`), wake-lock toggle, synced timer bar, step duration predictor (`RecipeDetailHelper.predictAdjustedCookTime`), and an **Ingredients** quick-view bottom sheet showing scaled & converted checklists.
 * **Hands-Free Speech Command Parser:** Voice recognition listener parsing commands ("next", "previous", "start", "pause", "reset") in English, Hindi, and Marathi (`CookingTimerController.parseVoiceCommand`).
-* **Dynamic Serving Size Scaler & Unit Converter:** Adjust servings on the fly and toggle ingredients between original kitchen units (cups, tbsp, tsp, fl oz, oz, lb) and metric equivalents (`ml`, `g`) in `RecipeDetailActivity`, sending only missing ingredients to your grocery list.
+* **Dynamic Serving Size Scaler & Unit Converter:** Adjust servings on the fly, or scale the whole recipe with one-tap portion chips (0.5x, 1x, 2x, 3x), and toggle ingredients between original kitchen units (cups, tbsp, tsp, fl oz, oz, lb) and metric equivalents (`ml`, `g`) in `RecipeDetailActivity`, sending only missing ingredients to your grocery list.
 * **Markdown, Printable HTML & Recipe Bundle Export:** Share any scaled recipe as plain text, Markdown, or a standalone `.zip` recipe bundle (with local media), or export styled `.md` / `.html` files via Android Storage Access Framework.
 * **Background-Safe Countdown & Stopwatch Timers:** Built-in timer supporting `elapsedRealtime` accuracy, quick countdown presets (`5m`, `10m`, `15m`, or custom duration), foreground alarm chime, and `TimerAlertReceiver` completion notifications when backgrounded.
 
 ### 4. Weekly Meal Planner & Home Screen Widget
 * **7-Day Schedule:** Plan Breakfast, Lunch, Snacks, and Dinner for every day of the week with live daily calorie, protein, carb, and fat totals and macro calorie percentage distributions (`RecipeDetailHelper.calculateMacroPercentages`).
-* **Searchable Planner & Quick Controls:** Search recipes directly inside slot pickers, duplicate a full day's meals with **Copy Day**, swipe/clear planned slots with Undo Snackbar recovery, clear the entire week with confirmation and Undo, or share either a single day or the weekly plan.
+* **Searchable Planner & Quick Controls:** Search recipes directly inside slot pickers, duplicate a full day's meals with **Copy Day**, save a favorite week and reapply it with **Weekly Templates**, swipe/clear planned slots with Undo Snackbar recovery, clear the entire week with confirmation and Undo, or share either a single day or the weekly plan.
 * **Spice-Themed Actionable Widget:** AppWidget (`TodayMealWidgetProvider` & `GlanceWidgetHelper`) showing today's planned meals on the Android home screen, automatically styled to match your active Spice Theme and opening planned recipes directly on tap.
 
 ### 5. Smart Grocery List, Supermarket Aisle Route & Pantry Expiry Alerts
