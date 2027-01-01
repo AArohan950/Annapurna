@@ -719,7 +719,7 @@ public class MealPlannerActivity extends BaseActivity {
                 }
 
                 float density = getResources().getDisplayMetrics().density;
-                int pad = (int) (16 * density);
+                int pad = (int) (24 * density);
 
                 LinearLayout container = new LinearLayout(this);
                 container.setOrientation(LinearLayout.VERTICAL);
@@ -1331,14 +1331,14 @@ public class MealPlannerActivity extends BaseActivity {
         MealPlannerNutritionHelper.DailyTargets current =
                 MealPlannerNutritionHelper.loadTargets(this);
         float density = getResources().getDisplayMetrics().density;
-        int pad = (int) (16 * density);
+        int pad = (int) (24 * density);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(pad, pad / 2, pad, 0);
+        box.setPadding(pad, (int) (8 * density), pad, (int) (8 * density));
 
         TextView message = new TextView(this);
         message.setText(R.string.planner_targets_message);
-        message.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        androidx.core.widget.TextViewCompat.setTextAppearance(message, R.style.TextAppearance_Annapurna_DialogBody);
         message.setPadding(0, 0, 0, pad / 2);
         box.addView(message);
 
@@ -1347,11 +1347,11 @@ public class MealPlannerActivity extends BaseActivity {
         EditText edtCarbs = makeTargetInput(R.string.planner_target_carbs_hint, current.carbs);
         EditText edtFats = makeTargetInput(R.string.planner_target_fats_hint, current.fats);
         EditText edtFiber = makeTargetInput(R.string.planner_target_fiber_hint, current.fiber);
-        box.addView(edtCalories);
-        box.addView(edtProtein);
-        box.addView(edtCarbs);
-        box.addView(edtFats);
-        box.addView(edtFiber);
+        box.addView(DialogUi.label(this, getString(R.string.planner_target_calories_hint))); box.addView(edtCalories);
+        box.addView(DialogUi.label(this, getString(R.string.planner_target_protein_hint))); box.addView(edtProtein);
+        box.addView(DialogUi.label(this, getString(R.string.planner_target_carbs_hint))); box.addView(edtCarbs);
+        box.addView(DialogUi.label(this, getString(R.string.planner_target_fat_hint))); box.addView(edtFats);
+        box.addView(DialogUi.label(this, getString(R.string.planner_target_fiber_hint))); box.addView(edtFiber);
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(box);
@@ -1387,7 +1387,7 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private EditText makeTargetInput(int hintRes, int value) {
-        EditText edit = new EditText(this);
+        EditText edit = DialogUi.input(this, getString(hintRes), String.valueOf(value), InputType.TYPE_CLASS_NUMBER);
         edit.setInputType(InputType.TYPE_CLASS_NUMBER);
         edit.setHint(hintRes);
         edit.setText(String.valueOf(value));
@@ -1463,17 +1463,7 @@ public class MealPlannerActivity extends BaseActivity {
                 getString(R.string.option_share_full_week)
         };
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.dialog_share_meal_plan_title)
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) {
-                        shareSelectedDayMealPlan();
-                    } else {
-                        shareWeeklyMealPlan();
-                    }
-                })
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
+        DialogUi.showOptions(this, getString(R.string.dialog_share_meal_plan_title), options, which -> { if (which == 0) { shareSelectedDayMealPlan(); } else { shareWeeklyMealPlan(); } });
     }
 
     private final MealPlanFormatterUtil.LocalizationProvider shareLocalizer =
