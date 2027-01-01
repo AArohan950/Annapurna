@@ -24,6 +24,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.OneShotPreDrawListener;
 
 import com.example.annapurna.databinding.ActivityMealPlannerBinding;
 import com.google.android.material.button.MaterialButton;
@@ -51,6 +52,7 @@ public class MealPlannerActivity extends BaseActivity {
     private static final String[] WIDGET_MEAL_TYPES = {"Breakfast", "Lunch", "Snacks", "Dinner"};
 
     private static final String STATE_CURRENT_DAY = "current_day";
+    private static final String STATE_SCROLL_POSITIONS = "meal_planner_scroll_positions";
 
     private ActivityMealPlannerBinding binding;
     private String currentDay = "Monday";
@@ -62,6 +64,7 @@ public class MealPlannerActivity extends BaseActivity {
     private AppDatabase db;
     private ExecutorService diskExecutor;
     private final Map<String, MealPlanEntity> currentDayPlans = new HashMap<>();
+    private final MealPlannerScrollState scrollState = new MealPlannerScrollState(CANONICAL_DAYS);
     private final java.util.concurrent.atomic.AtomicInteger dayLoadGeneration =
             new java.util.concurrent.atomic.AtomicInteger();
     private TextView tvDailyTargetProgress;
@@ -85,6 +88,9 @@ public class MealPlannerActivity extends BaseActivity {
         String savedDay = savedInstanceState != null
                 ? savedInstanceState.getString(STATE_CURRENT_DAY) : null;
         currentDay = isCanonicalDay(savedDay) ? savedDay : getTodayCanonicalDay();
+        if (savedInstanceState != null) {
+            scrollState.restorePositions(savedInstanceState.getIntArray(STATE_SCROLL_POSITIONS));
+        }
         applyAdaptivePlannerLayout();
         binding.tvSelectedDayHeader.setText(getString(R.string.day_meal_schedule, localizeDay(currentDay)));
         selectChipForDay(binding.cgDaysOfWeek, currentDay);
@@ -179,6 +185,8 @@ public class MealPlannerActivity extends BaseActivity {
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_CURRENT_DAY, currentDay);
+        scrollState.remember(currentDay, binding.mealPlannerScroll.getScrollY());
+        outState.putIntArray(STATE_SCROLL_POSITIONS, scrollState.snapshot());
     }
 
     private static boolean isCanonicalDay(String day) {
@@ -277,13 +285,20 @@ public class MealPlannerActivity extends BaseActivity {
 
         cgDaysOfWeek.setOnCheckedStateChangeListener((group, checkedIds) -> {
             int checkedId = checkedIds.isEmpty() ? View.NO_ID : checkedIds.get(0);
-            if (checkedId == R.id.chipMonday) currentDay = "Monday";
-            else if (checkedId == R.id.chipTuesday) currentDay = "Tuesday";
-            else if (checkedId == R.id.chipWednesday) currentDay = "Wednesday";
-            else if (checkedId == R.id.chipThursday) currentDay = "Thursday";
-            else if (checkedId == R.id.chipFriday) currentDay = "Friday";
-            else if (checkedId == R.id.chipSaturday) currentDay = "Saturday";
-            else if (checkedId == R.id.chipSunday) currentDay = "Sunday";
+            final String selectedDay;
+            if (checkedId == R.id.chipMonday) selectedDay = "Monday";
+            else if (checkedId == R.id.chipTuesday) selectedDay = "Tuesday";
+            else if (checkedId == R.id.chipWednesday) selectedDay = "Wednesday";
+            else if (checkedId == R.id.chipThursday) selectedDay = "Thursday";
+            else if (checkedId == R.id.chipFriday) selectedDay = "Friday";
+            else if (checkedId == R.id.chipSaturday) selectedDay = "Saturday";
+            else if (checkedId == R.id.chipSunday) selectedDay = "Sunday";
+            else return;
+
+            if (selectedDay.equals(currentDay)) return;
+            scrollState.remember(currentDay, binding.mealPlannerScroll.getScrollY());
+            scrollState.beginRestore();
+            currentDay = selectedDay;
 
             binding.tvSelectedDayHeader.setText(getString(R.string.day_meal_schedule, localizeDay(currentDay)));
             AccessibilityUtils.announce(binding.getRoot(), getString(
@@ -544,8 +559,22 @@ public class MealPlannerActivity extends BaseActivity {
                 lastDailyTotals = dailyTotals;
                 updateDailyTargetProgress();
                 updateMealSlotPacingUi(pacing);
+                restoreDayScrollAfterLayout(requestedDay, targetWeek, generation);
             });
         });
+    }
+
+    private void restoreDayScrollAfterLayout(String day, String week, int generation) {
+        if (!scrollState.needsRestore(day)) return;
+        // Wait for remeasured recipe cards; restoring earlier may clamp against the old content.
+        OneShotPreDrawListener.add(binding.mealPlannerScroll, () -> {
+            if (isFinishing() || isDestroyed() || generation != dayLoadGeneration.get()
+                    || !day.equals(currentDay) || !week.equals(weekStartDate)
+                    || !scrollState.needsRestore(day)) return;
+            binding.mealPlannerScroll.scrollTo(0, scrollState.positionFor(day));
+            scrollState.markRestored(day);
+        });
+        binding.mealPlannerScroll.postInvalidateOnAnimation();
     }
 
     private void updateMealSlotPacingUi(SmartPairingAndSwapUtil.MealSlotPacing pacing) {
@@ -1206,7 +1235,7 @@ public class MealPlannerActivity extends BaseActivity {
                     Toast.makeText(this,
                             getString(R.string.toast_meal_planned, recipe.getName(), localizeDay(day), localizeMealType(mealType)),
                             Toast.LENGTH_SHORT).show();
-                    loadMealPlansForDay(day);
+                    loadMealPlansForDay(currentDay);
                 }
             });
         });
@@ -1220,7 +1249,7 @@ public class MealPlannerActivity extends BaseActivity {
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
-                    loadMealPlansForDay(day);
+                    loadMealPlansForDay(currentDay);
                     if (removedPlan != null && removedPlan.getRecipeId() > 0) {
                         Snackbar.make(
                                 binding.getRoot(),
@@ -1231,7 +1260,7 @@ public class MealPlannerActivity extends BaseActivity {
                             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
                             runOnUiThread(() -> {
                                 if (!isFinishing() && !isDestroyed()) {
-                                    loadMealPlansForDay(day);
+                                    loadMealPlansForDay(currentDay);
                                 }
                             });
                         })).show();
