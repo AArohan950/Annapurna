@@ -500,6 +500,7 @@ public class GroceryListActivity extends BaseActivity {
         binding.etAddGroceryItem.setText("");
 
         diskExecutor.execute(() -> {
+            try {
             GroceryRepository.AddResult result = new GroceryRepository(db)
                     .addOrMerge(name, getString(R.string.source_manual_add));
             runOnUiThread(() -> {
