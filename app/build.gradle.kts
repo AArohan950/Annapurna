@@ -40,8 +40,8 @@ android {
         applicationId = "io.github.shashanks1011.annapurna"
         minSdk = 24
         targetSdk = 37
-        versionCode = 37
-        versionName = "3.0.0"
+        versionCode = 38
+        versionName = "3.0.1"
         buildConfigField("boolean", "IS_FOSS_BUILD", "$isFossBuild")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

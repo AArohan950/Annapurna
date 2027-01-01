@@ -231,7 +231,7 @@ public final class UpdateChecker {
             if (!name.toLowerCase(Locale.US).endsWith(".apk") || !isAllowedUrl(url)) {
                 continue;
             }
-            if (name.equalsIgnoreCase("Annapurna.apk")) { return url; } if (isUniversalApkName(name) && universalUrl == null) { universalUrl = url; }
+            String preferredApkName = BuildConfig.IS_FOSS_BUILD ? "Annapurna-foss.apk" : "Annapurna.apk"; if (name.equalsIgnoreCase(preferredApkName)) { return url; } if (name.equalsIgnoreCase("Annapurna.apk") || name.equalsIgnoreCase("Annapurna-foss.apk")) { continue; } if (isUniversalApkName(name) && universalUrl == null) { universalUrl = url; }
             if (firstApkUrl == null) {
                 firstApkUrl = url;
             }
