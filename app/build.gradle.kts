@@ -40,8 +40,8 @@ android {
         applicationId = "io.github.shashanks1011.annapurna"
         minSdk = 24
         targetSdk = 37
-        versionCode = 37
-        versionName = "3.0.0"
+        versionCode = 38
+        versionName = "3.0.1"
         buildConfigField("boolean", "IS_FOSS_BUILD", "$isFossBuild")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -68,8 +68,8 @@ android {
         debug {
             // No package suffix in any build type: one stable applicationId so updates install over the existing app and keep its data (see docs/UPDATING.md).
             isDebuggable = true
-            // JaCoCo coverage for unit tests; report via
-            // createDebugUnitTestCoverageReport (uploaded as a CI
+            // JaCoCo coverage for unit tests; report via the custom
+            // testDebugUnitTestCoverage task (uploaded as a CI
             // artifact). No coverage threshold gate yet: establish a
             // baseline first, then ratchet.
             enableUnitTestCoverage = true
