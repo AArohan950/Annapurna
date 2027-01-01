@@ -23,6 +23,16 @@ public class RecipeScalerUtilTest {
                 RecipeScalerUtil.scaleIngredientLine("2 cups Rice", -2, 4));
     }
     @Test
+        public void testEmptyQuantityReturnsUnchanged() {
+        // blank input has nothing to scale, so it comes back as it was
+        assertEquals("", RecipeScalerUtil.scaleIngredientLine("", 2, 4));
+        assertEquals("   ", RecipeScalerUtil.scaleIngredientLine("   ", 2, 4));
+        assertEquals("  ", RecipeScalerUtil.convertIngredientLineToMetric("  "));
+        assertEquals("", RecipeScalerUtil.scaleNutritionValue("", 2, 4));
+        assertEquals(" ", RecipeScalerUtil.scaleNutritionValue(" ", 2, 4));
+    }
+
+    @Test
     public void testScaleNutritionWithInvalidBaseServings() {
         assertEquals("250 kcal",
                 RecipeScalerUtil.scaleNutritionValue("250 kcal", 0, 4));
@@ -117,7 +127,7 @@ public class RecipeScalerUtilTest {
     @Test
     public void testNonNumericIngredientRemainsUnchanged() {
         assertEquals("Salt to taste", RecipeScalerUtil.scaleIngredientLine("Salt to taste", 2, 6));
-        assertEquals("", RecipeScalerUtil.scaleIngredientLine("   ", 2, 6));
+        assertEquals("   ", RecipeScalerUtil.scaleIngredientLine("   ", 2, 6));
     }
 
     @Test
