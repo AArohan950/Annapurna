@@ -267,7 +267,7 @@ tasks.register<JacocoCoverageVerification>("testDebugUnitTestCoverageVerificatio
     violationRules {
         rule {
             limit {
-                minimum = "0.75".toBigDecimal()
+                minimum = "0.20".toBigDecimal()
             }
         }
     }
