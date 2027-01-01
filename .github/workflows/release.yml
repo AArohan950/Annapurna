@@ -164,6 +164,7 @@ jobs:
       - name: Add download guidance to release notes
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
         run: |
           gh release view "$TAG" --json body --jq .body > release-notes.md
           cat >> release-notes.md <<'EOF'
