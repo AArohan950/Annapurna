@@ -46,6 +46,9 @@ public class MealPlannerActivity extends BaseActivity {
             "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
     };
 
+    static final String EXTRA_WIDGET_SLOT = "widget_meal_slot";
+    private static final String[] WIDGET_MEAL_TYPES = {"Breakfast", "Lunch", "Snacks", "Dinner"};
+
     private static final String STATE_CURRENT_DAY = "current_day";
 
     private ActivityMealPlannerBinding binding;
@@ -124,6 +127,50 @@ public class MealPlannerActivity extends BaseActivity {
         binding.btnCopyPreviousWeek.setOnClickListener(v -> openCopyPreviousWeekDialog());
         binding.btnClearWeek.setOnClickListener(v -> confirmClearWeek());
         binding.btnDayOverflow.setOnClickListener(this::showDayOverflowMenu);
+        int widgetSlot = getIntent().getIntExtra(EXTRA_WIDGET_SLOT, 0);
+        if (widgetSlot >= 1 && widgetSlot <= WIDGET_MEAL_TYPES.length) {
+            showWidgetSlotRecipes(widgetSlot - 1);
+        }
+    }
+
+    static List<RecipeEntity> widgetSlotChoices(AppDatabase db, String week, String day, int slot) {
+        List<MealPlanEntity> meals = TodayMealWidgetProvider.groupMeals(
+                db.mealPlanDao().getMealPlansForDay(week, day)).get(slot);
+        List<RecipeEntity> choices = new ArrayList<>();
+        for (MealPlanEntity meal : meals) {
+            if (meal.getRecipeId() <= 0) continue;
+            RecipeEntity recipe = db.recipeDao().getRecipeByIdDirect(meal.getRecipeId());
+            if (recipe != null) choices.add(recipe);
+        }
+        return choices;
+    }
+
+    // Resolve the tapped widget row from Room at launch, not from the
+    // planner's single-entry map (which loses differently cased meal types).
+    private void showWidgetSlotRecipes(int slot) {
+        final String day = getTodayCanonicalDay();
+        final String week = MealPlanWeekUtil.getCurrentWeekStartDate();
+        diskExecutor.execute(() -> {
+            List<RecipeEntity> choices = widgetSlotChoices(db, week, day, slot);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                getIntent().removeExtra(EXTRA_WIDGET_SLOT);
+                if (choices.isEmpty()) return;
+                CharSequence[] names = new CharSequence[choices.size()];
+                for (int i = 0; i < choices.size(); i++) names[i] = choices.get(i).getName();
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(getString(R.string.dialog_select_recipe_slot,
+                                localizeDay(day), localizeMealType(WIDGET_MEAL_TYPES[slot])))
+                        .setItems(names, (dialog, position) -> {
+                            Intent detail = new Intent(this, RecipeDetailActivity.class);
+                            detail.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID,
+                                    choices.get(position).getId());
+                            startActivity(detail);
+                        })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            });
+        });
     }
 
     @Override

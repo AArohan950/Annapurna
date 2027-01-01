@@ -529,6 +529,17 @@
     <string name="detail_pane_placeholder">Select a recipe to see it here</string>
     <string name="action_open_full_recipe">Open Full Recipe</string>
     <string name="hint_recipe_labels">Labels (comma-separated, e.g. Festival, Kids favorites)</string>
+    <string name="action_select_recipes">Select recipes</string>
+    <plurals name="recipes_selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <string name="action_add_to_collection">Add to collection</string>
+    <string name="action_create_collection">Create new collection</string>
+    <string name="hint_collection_name">Collection name</string>
+    <string name="error_collection_name">Enter a name without commas.</string>
+    <string name="collection_result">Added %1$d, skipped %2$d</string>
+    <string name="collection_add_failed">Could not add recipes. Please try again.</string>
     <string name="cat_all_labels">All Labels</string>
     <string name="action_manage_labels">Manage Labels</string>
     <string name="action_add_label">Add Label</string>
