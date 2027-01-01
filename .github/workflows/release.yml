@@ -75,6 +75,9 @@ jobs:
           rm -rf release-assets
           mkdir -p release-assets
           cp app/build/outputs/apk/release/app-universal-release.apk release-assets/Annapurna.apk
+          ./gradlew assembleRelease -Pfoss=true --stacktrace
+          cp app/build/outputs/apk/release/app-universal-release*.apk release-assets/Annapurna-foss.apk
+          python3 scripts/check_foss_apk.py release-assets/Annapurna-foss.apk --require-signed --expected-fingerprint "0F:21:1C:FB:33:4C:34:0E:9A:8A:2E:61:57:38:E3:41:8D:E5:29:F7:03:14:6E:3B:2E:B6:93:1F:89:37:64:18"
           cd release-assets
           sha256sum -- *.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -87,7 +90,7 @@ jobs:
           aapt="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name aapt -type f 2>/dev/null | sort -V | tail -n1)"
           
           expected="${TAG_NAME#v}"; fp=
-          test "$(find release-assets -maxdepth 1 -name '*.apk' | wc -l)" -eq 1 && for apk in release-assets/*.apk; do
+          test "$(find release-assets -maxdepth 1 -name '*.apk' | wc -l)" -eq 2 && for apk in release-assets/*.apk; do
             badging="$("$aapt" dump badging "$apk" | head -n1)"
             echo "$apk: $badging"
             grep -q "versionName='$expected'" <<<"$badging" || { echo "::error::$apk versionName does not match tag $TAG_NAME"; exit 1; }
@@ -101,6 +104,8 @@ jobs:
               with zipfile.ZipFile(p) as z:
                   return z.namelist()
           universal = names('release-assets/Annapurna.apk')
+          foss = names('release-assets/Annapurna-foss.apk')
+          assert not any(n.startswith('lib/') and not n.endswith('/libandroidx.graphics.path.so') for n in foss), 'FOSS APK contains an unexpected native library'
           for required in ('AndroidManifest.xml', 'classes.dex'):
               assert any(n == required or n.endswith('/' + required) for n in universal), f'universal missing {required}'
           for abi in abis:
@@ -136,6 +141,23 @@ jobs:
         run: >-
           gh release create "$GITHUB_REF_NAME"
           release-assets/Annapurna.apk
+          release-assets/Annapurna-foss.apk
           release-assets/annapurna-sbom.spdx.json
           release-assets/SHA256SUMS.txt
           --generate-notes --verify-tag
+      - name: Add download guidance to release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" --json body --jq .body > release-notes.md
+          cat >> release-notes.md <<'EOF'
+
+          ## Which file should I download
+
+          Most people should download Annapurna.apk. It is the main build and includes every feature.
+
+          Annapurna-foss.apk is the free and open source build for IzzyOnDroid and F-Droid users. It leaves out Google ML Kit, so imported recipe metadata translation and receipt photo text recognition are not available in that build. Plain text bill import, the Hindi interface, sample recipes and read aloud still work.
+
+          Both builds use the same package name and signing key, so they cannot sit side by side on one phone. Installing one replaces the other.
+          EOF
+          gh release edit "$TAG" --notes-file release-notes.md
