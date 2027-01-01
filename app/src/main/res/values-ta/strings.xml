@@ -660,6 +660,10 @@
     <string name="desc_set_pantry_expiry">%1$s-க்கான காலாவதி தேதியை அமைக்கவும் அல்லது மாற்றவும்</string>
     <string name="desc_edit_pantry_stock">%1$s-இன் இருப்பை மாற்றவும்</string>
     <string name="desc_clear_pantry_expiry">%1$s-க்கான காலாவதி தேதியை அகற்று</string>
+    <string name="pantry_expiry_preset_3_days">3 நாட்கள்</string>
+    <string name="pantry_expiry_preset_1_week">1 வாரம்</string>
+    <string name="pantry_expiry_preset_1_month">1 மாதம்</string>
+    <string name="desc_pantry_expiry_preset">காலாவதி தேதியை அமை: %1$s</string>
     <string name="settings_backup_reminder_label">बैकअप की याद दिलाएँ</string>
     <string name="settings_backup_reminder_summary">यदि आपने चुनी गई अवधि में बैकअप निर्यात नहीं किया है तो अनुस्मारक पाएँ।</string>
     <string name="settings_backup_last_never">अंतिम बैकअप: कभी नहीं</string>
