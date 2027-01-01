@@ -674,6 +674,10 @@
     <string name="desc_set_pantry_expiry">Set or change expiry date for %1$s</string>
     <string name="desc_edit_pantry_stock">Edit stock for %1$s</string>
     <string name="desc_clear_pantry_expiry">Clear expiry date for %1$s</string>
+    <string name="pantry_expiry_preset_3_days">3 days</string>
+    <string name="pantry_expiry_preset_1_week">1 week</string>
+    <string name="pantry_expiry_preset_1_month">1 month</string>
+    <string name="desc_pantry_expiry_preset">Set expiry date: %1$s</string>
     <string name="settings_backup_reminder_label">Remind me to back up</string>
     <string name="settings_backup_reminder_summary">Get a reminder if you have not exported a backup within the chosen period.</string>
     <string name="settings_backup_last_never">Last backup: never</string>
