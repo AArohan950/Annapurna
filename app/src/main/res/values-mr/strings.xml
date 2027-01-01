@@ -51,7 +51,7 @@
     <string name="empty_recipes_subtitle">तुमचे पाककृती संग्रहालय रिकामे आहे. तुमची पहिली कौटुंबिक पाककृती जतन करण्यासाठी खाली टॅप करा!</string>
     <string name="empty_filtered_title">जुळणाऱ्या पाककृती नाहीत</string>
     <string name="empty_filtered_subtitle">कृपया तुमचा शोध किंवा श्रेणी फिल्टर साफ करून पहा.</string>
-    <string name="action_clear_filters">शोध आणि फिल्टर साफ करा</string>
+    <string name="action_add_first_recipe">तुमची पहिली पाककृती जोडा</string> <string name="action_clear_filters">शोध आणि फिल्टर साफ करा</string>
     <string name="label_by_chef">%1$s कडून</string>
     <string name="desc_sort_recipes">पाककृती क्रमवारी लावा</string>
     <string name="desc_surprise_me">यादृच्छिक पाककृती निवडा</string>
@@ -148,6 +148,7 @@
     <string name="label_chef_prefix">शेफ: %1$s</string>
     <string name="meta_prep_mins">तयारी: %1$dमि</string>
     <string name="meta_cook_mins">शिजवणे: %1$dमि</string>
+    <string name="meta_total_mins">%1$dमि</string>
     <string name="meta_servings">%1$d सर्व्हिंग्ज</string>
     <string name="meta_occasion">प्रसंग: %1$s</string>
     <string name="label_moms_secret_tip">आईची खास टीप</string>
@@ -232,6 +233,7 @@
     <string name="toast_recipe_deleted">पाककृती हटवली</string>
     <string name="toast_local_video_access_error">स्थानिक व्हिडिओ फाइल उघडता आली नाही.</string>
     <string name="toast_local_video_load_error">स्थानिक व्हिडिओ फाइल लोड करण्यात अयशस्वी</string>
+    <string name="share_video_link_label">व्हिडिओ / लिंक</string>
     <string name="share_footer">अन्नपूर्णा ॲपद्वारे शेअर केले</string>
     <string name="share_recipe_chooser">पाककृती शेअर करा</string>
     <string name="unit_toggle_original">एकक: मूळ</string>
@@ -310,6 +312,7 @@
     <string name="grocery_category_spices">मसाले</string>
     <string name="grocery_category_grains">धान्ये आणि कडधान्ये</string>
     <string name="grocery_category_general">इतर</string>
+    <string name="grocery_filter_empty">या वर्गात कोणतीही वस्तू नाही.</string>
     <string name="grocery_category_purchased">खरेदी केलेले · %1$s</string>
 
     <!-- Meal Planner & Widget -->
@@ -1094,6 +1097,13 @@
     <string name="smart_lab_chapters_title">प्रकरणावर जा</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
+    <string name="recipe_reorder_ingredients">साहित्याचा क्रम बदला</string>
+    <string name="recipe_reorder_steps">कृतीच्या टप्प्यांचा क्रम बदला</string>
+    <string name="recipe_reorder_drag_handle">क्रम बदलण्यासाठी ओढा</string>
+    <string name="recipe_reorder_move_up">वर हलवा</string>
+    <string name="recipe_reorder_move_down">खाली हलवा</string>
+    <string name="recipe_reorder_row">ओळ %1$d: %2$s</string>
+    <string name="action_done">पूर्ण</string>
     <string name="action_clear_day">दिवस साफ करा</string>
     <string name="dialog_clear_day_message">%1$s साठी नियोजित सर्व जेवण काढायचे?</string>
     <string name="toast_day_cleared">%1$s चे सर्व जेवण काढले</string>
@@ -1223,4 +1233,7 @@
     <string name="kitchen_tools_leftover_banana">पिकलेली केळी</string>
     <string name="kitchen_tools_leftover_whey">आंबट दूध / पाणी</string>
     <string name="kitchen_tools_leftover_sabzi">उरलेली भाजी</string>
+    <string name="action_add_recipes">रेसिपी जोडा</string>
+    <string name="empty_label_title">येथे अजून कोणतीही रेसिपी नाही</string>
+    <string name="empty_label_subtitle">रेसिपी येथे पाहण्यासाठी त्या या लेबलमध्ये जोडा.</string>
 </resources>

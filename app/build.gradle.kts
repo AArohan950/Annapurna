@@ -2,7 +2,7 @@ import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
-    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21"
+    id("org.jetbrains.kotlin.plugin.compose") version "2.5.0"
     jacoco
 }
 
@@ -35,7 +35,7 @@ val isFossBuild = project.findProperty("foss")?.toString()?.toBoolean() == true
 android {
     namespace = "com.example.annapurna"
     compileSdk = 37
-
+        compileSdkMinor = 1
     defaultConfig {
         applicationId = "io.github.shashanks1011.annapurna"
         minSdk = 24

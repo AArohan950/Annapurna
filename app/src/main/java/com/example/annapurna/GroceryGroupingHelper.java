@@ -53,6 +53,21 @@ public final class GroceryGroupingHelper {
         return sorted;
     }
 
+    /** Items in the given aisle category; a null category keeps the whole list. */
+    public static List<GroceryItemEntity> filterByCategory(
+            List<GroceryItemEntity> items, String category) {
+        List<GroceryItemEntity> filtered = new ArrayList<>();
+        if (items != null) {
+            for (GroceryItemEntity item : items) {
+                if (item != null && (category == null
+                        || category.equals(classifyAisleCategory(item.getName())))) {
+                    filtered.add(item);
+                }
+            }
+        }
+        return filtered;
+    }
+
     // Include the heading in the diff so deleting or moving the first item
     // rebinds its successor even if that item's contents have not changed.
     static final class Row {
