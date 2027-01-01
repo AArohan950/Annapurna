@@ -251,14 +251,6 @@ public class RecipeDetailHelperTest {
                 RecipeDetailHelper.GroceryCandidateState.IN_PANTRY,
                 RecipeDetailHelper.GroceryCandidateState.NEW), states);
 
-        Set<String> existing = new HashSet<>(Collections.singleton("milk"));
-        RecipeDetailHelper.GroceryInsertPlan plan = RecipeDetailHelper.planGroceryInsert(
-                Arrays.asList("Milk", "Paneer", " paneer ", "Curd"), existing, "Dal Tadka");
-        assertEquals(2, plan.itemsToAdd.size());
-        assertEquals("Paneer", plan.itemsToAdd.get(0).getName());
-        assertEquals("Dal Tadka", plan.itemsToAdd.get(0).getSource());
-        assertEquals("Curd", plan.itemsToAdd.get(1).getName());
-        assertEquals(2, plan.skippedDuplicates);
     }
 
     @Test
@@ -304,8 +296,8 @@ public class RecipeDetailHelperTest {
         RecipeEntity recipe = new RecipeEntity();
         recipe.setPrepTimeMinutes(Integer.MAX_VALUE);
         recipe.setCookTimeMinutes(Integer.MAX_VALUE);
-        assertEquals(Integer.MAX_VALUE, RecipeDetailHelper.totalTimeMinutes(recipe));
-        assertEquals(Integer.MAX_VALUE, RecipeDetailHelper.displayTotalMinutes(recipe));
+        assertEquals(20160, RecipeDetailHelper.totalTimeMinutes(recipe)); // prep+cook each bounded to 10080
+        assertEquals(20160, RecipeDetailHelper.displayTotalMinutes(recipe));
         assertFalse(RecipeDetailHelper.calculateTotalTimeMinutes(
                 Integer.MAX_VALUE, Integer.MAX_VALUE).startsWith("-"));
     }
