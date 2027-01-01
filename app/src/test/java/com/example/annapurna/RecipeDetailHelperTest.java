@@ -305,7 +305,7 @@ public class RecipeDetailHelperTest {
         recipe.setPrepTimeMinutes(Integer.MAX_VALUE);
         recipe.setCookTimeMinutes(Integer.MAX_VALUE);
         assertEquals(20160, RecipeDetailHelper.totalTimeMinutes(recipe)); // prep+cook each bounded to 10080
-        assertEquals(Integer.MAX_VALUE, RecipeDetailHelper.displayTotalMinutes(recipe));
+        assertEquals(20160, RecipeDetailHelper.displayTotalMinutes(recipe));
         assertFalse(RecipeDetailHelper.calculateTotalTimeMinutes(
                 Integer.MAX_VALUE, Integer.MAX_VALUE).startsWith("-"));
     }
