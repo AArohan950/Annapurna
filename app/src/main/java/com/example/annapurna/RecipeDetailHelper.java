@@ -31,6 +31,8 @@ public final class RecipeDetailHelper {
     public static final int FALLBACK_TOTAL_MINUTES = 15;
     public static final int MIN_SERVINGS = 1;
     public static final int MAX_SERVINGS = 50;
+    /** Quick portion sizes, in the order their chips are shown. */
+    public static final double[] PORTION_MULTIPLIERS = {0.5, 1, 2, 3};
 
     private RecipeDetailHelper() {
     }
@@ -62,6 +64,29 @@ public final class RecipeDetailHelper {
 
     public static int clampServingCount(int servingCount) {
         return Math.max(MIN_SERVINGS, Math.min(MAX_SERVINGS, servingCount));
+    }
+
+    /**
+     * Servings for a portion chip. Rounds up so that nobody gets less food, and
+     * stops at {@link #MAX_SERVINGS}, or at the recipe's own size if that is larger.
+     */
+    public static int servingsForMultiplier(int baseServings, double multiplier) {
+        int limit = Math.max(baseServings, MAX_SERVINGS);
+        int servings = (int) Math.ceil(baseServings * multiplier);
+        return Math.max(MIN_SERVINGS, Math.min(limit, servings));
+    }
+
+    /** Index in {@link #PORTION_MULTIPLIERS} that matches the servings shown, or -1 if none does. */
+    public static int selectedPortionIndex(int baseServings, int servingCount) {
+        int match = -1;
+        for (int i = 0; i < PORTION_MULTIPLIERS.length; i++) {
+            // Rounding and the limit can give two chips the same servings; the original size wins.
+            if (PORTION_MULTIPLIERS[i] == 1 && servingCount == baseServings) return i;
+            if (match < 0 && servingsForMultiplier(baseServings, PORTION_MULTIPLIERS[i]) == servingCount) {
+                match = i;
+            }
+        }
+        return match;
     }
 
     /** Clamps a step index into range; an empty step list clamps to 0. */
@@ -347,6 +372,38 @@ public final class RecipeDetailHelper {
                     : GroceryCandidateState.NEW);
         }
         return states;
+    }
+
+    /** Outcome of planning a grocery insert: rows to add plus duplicates skipped. */
+    public static final class GroceryInsertPlan {
+        public final List<GroceryItemEntity> itemsToAdd;
+        public final int skippedDuplicates;
+
+        GroceryInsertPlan(List<GroceryItemEntity> itemsToAdd, int skippedDuplicates) {
+            this.itemsToAdd = itemsToAdd;
+            this.skippedDuplicates = skippedDuplicates;
+        }
+    }
+
+    /**
+     * Picks which selected names still need inserting. {@code existingKeys}
+     * is updated as names are accepted, so duplicates inside the selection
+     * itself are skipped too.
+     */
+    public static GroceryInsertPlan planGroceryInsert(
+            List<String> selectedNames, Set<String> existingKeys, String recipeName) {
+        List<GroceryItemEntity> itemsToAdd = new ArrayList<>();
+        int skipped = 0;
+        if (selectedNames != null) {
+            for (String candidate : selectedNames) {
+                if (existingKeys.add(candidate.trim().toLowerCase(Locale.ROOT))) {
+                    itemsToAdd.add(new GroceryItemEntity(candidate, recipeName));
+                } else {
+                    skipped++;
+                }
+            }
+        }
+        return new GroceryInsertPlan(itemsToAdd, skipped);
     }
 
     /**

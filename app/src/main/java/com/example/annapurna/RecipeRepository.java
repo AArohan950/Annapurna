@@ -11,7 +11,9 @@ import android.os.Looper;
 import androidx.lifecycle.LiveData;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -95,7 +97,27 @@ public class RecipeRepository {
     public void createLabel(String rawName) {
         String name = RecipeLabelUtil.normalizeName(rawName);
         if (name.isEmpty()) return;
-        executorService.execute(() -> ensureLabelId(name));
+        executorService.execute(() -> labelDao.ensureLabelId(name));
+    }
+
+    public interface CollectionCallback {
+        void onComplete(int added, int skipped);
+        void onError();
+    }
+
+    /** A collection is a vault label. Add memberships without replacing other labels. */
+    public void addToCollection(Set<Integer> recipeIds, int labelId, String newName,
+                                CollectionCallback callback) {
+        Set<Integer> ids = new HashSet<>(recipeIds);
+        executorService.execute(() -> {
+            try {
+                int added = labelDao.addToCollection(ids, labelId, newName);
+                mainHandler.post(() -> callback.onComplete(added, ids.size() - added));
+            } catch (RuntimeException error) {
+                AppLog.warn("RecipeRepository", "Could not add recipes to collection", error);
+                mainHandler.post(callback::onError);
+            }
+        });
     }
 
     /** Renames a label; renaming onto an existing label merges assignments into it. */
@@ -212,11 +234,14 @@ public class RecipeRepository {
             AppDatabase db, int recipeId, List<String> selectedNames, String recipeName) {
         return db.runInTransaction(() -> {
             if (!db.recipeDao().recipeExists(recipeId)) return null;
-            List<GroceryItemEntity> selectedItems = new ArrayList<>();
-            for (String selectedName : selectedNames) {
-                selectedItems.add(new GroceryItemEntity(selectedName, recipeName));
+            java.util.Set<String> existingKeys = RecipeDetailHelper.groceryNameKeys(
+                    db.groceryDao().getUnpurchasedNames());
+            RecipeDetailHelper.GroceryInsertPlan plan =
+                    RecipeDetailHelper.planGroceryInsert(selectedNames, existingKeys, recipeName);
+            if (!plan.itemsToAdd.isEmpty()) {
+                db.groceryDao().insertGroceryItems(plan.itemsToAdd);
             }
-            return new GroceryRepository(db).addOrMerge(selectedItems);
+            return new GroceryRepository.AddResult(plan.itemsToAdd.size(), 0, plan.skippedDuplicates);
         });
     }
 
@@ -233,7 +258,7 @@ public class RecipeRepository {
         labelDao.deleteCrossRefsForRecipe(recipeId);
         List<RecipeLabelCrossRef> refs = new ArrayList<>();
         for (String name : RecipeLabelUtil.normalizeNames(labelNames)) {
-            int labelId = ensureLabelId(name);
+            int labelId = labelDao.ensureLabelId(name);
             if (labelId > 0) refs.add(new RecipeLabelCrossRef(recipeId, labelId));
         }
         if (!refs.isEmpty()) labelDao.insertCrossRefs(refs);
