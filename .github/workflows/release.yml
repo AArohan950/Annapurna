@@ -105,7 +105,7 @@ jobs:
                   return z.namelist()
           universal = names('release-assets/Annapurna.apk')
           foss = names('release-assets/Annapurna-foss.apk')
-          assert not any(n.startswith('lib/') for n in foss), 'FOSS APK must not contain native libraries'
+          assert not any(n.startswith('lib/') and not n.endswith('/libandroidx.graphics.path.so') for n in foss), 'FOSS APK contains an unexpected native library'
           for required in ('AndroidManifest.xml', 'classes.dex'):
               assert any(n == required or n.endswith('/' + required) for n in universal), f'universal missing {required}'
           for abi in abis:

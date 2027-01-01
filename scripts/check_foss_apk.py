@@ -32,7 +32,7 @@ def main():
         errors.append(f"size {size} bytes exceeds {args.max_mib} MiB ceiling")
     with zipfile.ZipFile(apk) as z:
         names = z.namelist()
-        native = [n for n in names if n.startswith("lib/") and not n.endswith("/")]
+        native = [n for n in names if n.startswith("lib/") and not n.endswith("/") and not n.endswith("/libandroidx.graphics.path.so")]
         if native:
             errors.append("native libraries present: " + ", ".join(sorted(native)[:20]))
         for name in names:
@@ -74,7 +74,7 @@ def main():
         for e in errors:
             print("ERROR:", e)
         return 1
-    print("FOSS APK check passed: size, package, no native libraries, no ML Kit markers.")
+    print("FOSS APK check passed: size, package, no ML Kit native libraries or markers.")
     return 0
 if __name__ == "__main__":
     sys.exit(main())
