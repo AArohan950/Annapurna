@@ -73,7 +73,7 @@ public final class DialogUi {
 
     public static TextView label(Context base, CharSequence text) {
         TextView view = new TextView(context(base));
-        TextViewCompat.setTextAppearance(view, R.style.TextAppearance_Annapurna_DialogLabel);
+        TextViewCompat.setTextAppearance(view, R.style.TextAppearance_Annapurna_DialogLabel); view.setPadding(0, dp(base, 16), 0, dp(base, 8));
         view.setText(text);
         return view;
     }
@@ -84,6 +84,7 @@ public final class DialogUi {
         edit.setHint(hint);
         edit.setInputType(inputType);
         edit.setSingleLine(true);
+        edit.setMinHeight(dp(base, 56));
         edit.setSelectAllOnFocus(true);
         if (value != null) {
             edit.setText(value);
@@ -98,8 +99,8 @@ public final class DialogUi {
         Context base = box.getContext();
         TextView labelView = label(base, label);
         LinearLayout.LayoutParams labelParams = matchWrap();
-        labelParams.topMargin = dp(base, box.getChildCount() == 0 ? 8 : 16);
-        labelParams.bottomMargin = dp(base, 8);
+        labelParams.topMargin = 0;
+        labelParams.bottomMargin = 0;
         box.addView(labelView, labelParams);
         EditText edit = input(base, label, value, inputType);
         edit.setContentDescription(label);

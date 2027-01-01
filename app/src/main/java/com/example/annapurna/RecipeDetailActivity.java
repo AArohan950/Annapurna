@@ -512,7 +512,7 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private void showAvailableAmountDialog(String ingredientLine, double recipeQuantity) {
         float density = getResources().getDisplayMetrics().density;
-        EditText input = new EditText(this);
+        EditText input = DialogUi.input(this, "", null, InputType.TYPE_CLASS_TEXT);
         input.setHint(R.string.hint_available_quantity);
         input.setContentDescription(getString(R.string.hint_available_quantity));
         input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
@@ -867,7 +867,7 @@ public class RecipeDetailActivity extends BaseActivity {
 
     private void showCookingIngredientsSheet() {
         if (currentRecipe == null) return;
-        BottomSheetDialog sheet = new BottomSheetDialog(this);
+        BottomSheetDialog sheet = DialogUi.bottomSheet(this);
         float density = getResources().getDisplayMetrics().density;
         int pad = (int) (20 * density);
 
@@ -943,7 +943,7 @@ public class RecipeDetailActivity extends BaseActivity {
                 }
                 String scaled = RecipeScalerUtil.scaleAndConvertIngredientLine(
                         line, baseServings, servingCount, useMetricUnits);
-                CheckBox cb = new CheckBox(this);
+                CheckBox cb = DialogUi.checkBox(this, "");
                 cb.setText(scaled);
                 cb.setTextSize(16f);
                 cb.setTextColor(mainColor);
@@ -1890,7 +1890,7 @@ public class RecipeDetailActivity extends BaseActivity {
             String scaledText = RecipeScalerUtil.scaleAndConvertIngredientLine(
                     trimmed, baseServings, servingCount, useMetricUnits);
 
-            CheckBox checkBox = new CheckBox(this);
+            CheckBox checkBox = DialogUi.checkBox(this, "");
             checkBox.setText(scaledText);
             checkBox.setTextColor(mainTextColor);
             checkBox.setPadding(8, 8, 8, 8);

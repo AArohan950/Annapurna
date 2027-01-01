@@ -393,7 +393,7 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private void showDayOverflowMenu(View anchor) {
-        PopupMenu menu = new PopupMenu(this, anchor);
+        PopupMenu menu = DialogUi.popupMenu(this, anchor);
         menu.getMenu().add(R.string.action_clear_day);
         menu.setOnMenuItemClickListener(item -> {
             confirmClearDay(currentDay);
@@ -1350,7 +1350,7 @@ public class MealPlannerActivity extends BaseActivity {
         box.addView(DialogUi.label(this, getString(R.string.planner_target_calories_hint))); box.addView(edtCalories);
         box.addView(DialogUi.label(this, getString(R.string.planner_target_protein_hint))); box.addView(edtProtein);
         box.addView(DialogUi.label(this, getString(R.string.planner_target_carbs_hint))); box.addView(edtCarbs);
-        box.addView(DialogUi.label(this, getString(R.string.planner_target_fat_hint))); box.addView(edtFats);
+        box.addView(DialogUi.label(this, getString(R.string.planner_target_fats_hint))); box.addView(edtFats);
         box.addView(DialogUi.label(this, getString(R.string.planner_target_fiber_hint))); box.addView(edtFiber);
 
         ScrollView scroll = new ScrollView(this);

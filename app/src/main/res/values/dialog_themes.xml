@@ -6,12 +6,12 @@
 -->
 <resources>
 
-    <style name="ShapeAppearance.Annapurna.Dialog">
+    <style name="ShapeAppearance.Annapurna.Dialog" parent="ShapeAppearance.Material3.MediumComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">20dp</item>
     </style>
 
-    <style name="ShapeAppearance.Annapurna.BottomSheet">
+    <style name="ShapeAppearance.Annapurna.BottomSheet" parent="ShapeAppearance.Material3.LargeComponent">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSizeTopLeft">24dp</item>
         <item name="cornerSizeTopRight">24dp</item>
@@ -125,7 +125,7 @@
         <item name="colorOnSurfaceVariant">?attr/kitchenTextSecondary</item>
         <item name="colorOutline">?attr/kitchenOutline</item>
         <item name="colorOutlineVariant">?attr/kitchenOutline</item>
-        <item name="shapeAppearanceMedium">@style/ShapeAppearance.Annapurna.Dialog</item>
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Annapurna.Dialog</item>
         <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Annapurna.DialogTitle</item>
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Annapurna.DialogBody</item>
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Annapurna.DialogListItem</item>
