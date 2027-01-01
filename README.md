@@ -25,7 +25,7 @@
 
 ## Download & Install
 
-[![Download Universal APK](https://img.shields.io/badge/Download_APK-v3.0.2-2EA44F?style=for-the-badge&logo=android&logoColor=white)](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna.apk) [![Obtainium 1-Tap](https://img.shields.io/badge/Obtainium-Add_App-6750A4?style=for-the-badge&logo=android&logoColor=white)](obtainium://app?r=https://github.com/ShashankS1011/Annapurna) [![F-Droid RFP](https://img.shields.io/badge/F--Droid-RFP_%235117-37474F?style=for-the-badge&logo=f-droid&logoColor=white)](https://gitlab.com/fdroid/rfp/-/work_items/5117) [![IzzyOnDroid](https://img.shields.io/badge/IzzyOnDroid-Issue_%231306-2E7D32?style=for-the-badge&logo=f-droid&logoColor=white)](https://codeberg.org/IzzyOnDroid/repodata/issues/1306)
+[![Download Universal APK](https://img.shields.io/badge/Download_APK-v3.0.2-2EA44F?style=flat-square&logo=android&logoColor=white)](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna.apk) [![Obtainium 1-Tap](https://img.shields.io/badge/Obtainium-Add_App-6750A4?style=flat-square&logo=android&logoColor=white)](obtainium://app?r=https://github.com/ShashankS1011/Annapurna) [![F-Droid RFP](https://img.shields.io/badge/F--Droid-RFP_%235117-37474F?style=flat-square&logo=f-droid&logoColor=white)](https://gitlab.com/fdroid/rfp/-/work_items/5117) [![IzzyOnDroid](https://img.shields.io/badge/IzzyOnDroid-%231306-2E7D32?style=flat-square&logo=f-droid&logoColor=white)](https://codeberg.org/IzzyOnDroid/repodata/issues/1306)
 
 ### How to Install on Android in 3 Easy Steps:
 1. **Tap Download**: Tap [Download Direct APK (v3.0.2)](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna.apk) on your phone.
