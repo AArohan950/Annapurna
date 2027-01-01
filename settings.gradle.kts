@@ -39,9 +39,9 @@ gradle.beforeProject {
         "com.google.guava:guava:33.8.0-jre",
         "org.bitbucket.b_c:jose4j:0.9.7",
         "org.apache.commons:commons-lang3:3.22.0",
-        "org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0",
+        "org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21",
         "org.apache.httpcomponents:httpclient:4.5.14",
-        "com.squareup.okhttp3:okhttp:4.12.0",
+        "com.squareup.okhttp3:okhttp:5.5.1",
         "com.squareup.okio:okio:3.19.0"
     )
     buildscript.configurations.configureEach {
