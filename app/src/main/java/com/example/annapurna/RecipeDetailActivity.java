@@ -1306,7 +1306,6 @@ public class RecipeDetailActivity extends BaseActivity {
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()
                         || currentRecipe == null || currentRecipe.getId() != sourceRecipeId) {
-                    setGroceryAddInFlight(false);
                     return;
                 }
                 new MaterialAlertDialogBuilder(this)
@@ -1321,7 +1320,6 @@ public class RecipeDetailActivity extends BaseActivity {
                                 }
                             }
                             if (selectedNames.isEmpty()) {
-                                setGroceryAddInFlight(false);
                                 Toast.makeText(this, R.string.toast_no_ingredients_selected, Toast.LENGTH_SHORT).show();
                                 return;
                             }
@@ -1349,7 +1347,6 @@ public class RecipeDetailActivity extends BaseActivity {
             } catch (Exception e) { Log.w(TAG, "Grocery insert failed", e); failed=true; }
             final boolean insertFailed=failed; final GroceryRepository.AddResult resultAdd=addResult;
             runOnUiThread(() -> {
-                setGroceryAddInFlight(false);
                 if (isFinishing() || isDestroyed() || insertFailed) return;
                 if (resultAdd == null) {
                     Toast.makeText(this, R.string.toast_recipe_not_found, Toast.LENGTH_SHORT).show();
