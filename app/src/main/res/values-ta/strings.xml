@@ -585,8 +585,8 @@
     <string name="notification_channel_pantry_expiry_name">पैंट्री एक्सपायरी</string>
     <string name="notification_channel_pantry_expiry_desc">जब पैंट्री वस्तुएं एक्सपायर होने वाली हों तो याद दिलाता है</string>
     <plurals name="pantry_expiry_notification_title_plurals">
-        <item quantity="one">%1$d पैंट्री वस्तु जल्द एक्सपायर होगी</item>
-        <item quantity="other">%1$d पैंट्री वस्तुएं जल्द एक्सपायर होंगी</item>
+        <item quantity="one">%1$d சமையலறைப் பொருள் விரைவில் காலாவதியாகும்</item>
+        <item quantity="other">%1$d சமையலறைப் பொருட்கள் விரைவில் காலாவதியாகும்</item>
     </plurals>
     <string name="pantry_expiry_notification_body">%1$s — तुमची पँट्री जांचें</string>
     <string name="pantry_expiry_dialog_hint">விருப்பம்: காலாவதி தேதியை அமைக்கவும்; பொருள் காலாவதியாகும் முன் உங்களுக்கு நினைவூட்டப்படும்.</string>
