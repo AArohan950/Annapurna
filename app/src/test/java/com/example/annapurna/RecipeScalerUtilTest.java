@@ -127,7 +127,7 @@ public class RecipeScalerUtilTest {
     @Test
     public void testNonNumericIngredientRemainsUnchanged() {
         assertEquals("Salt to taste", RecipeScalerUtil.scaleIngredientLine("Salt to taste", 2, 6));
-        assertEquals("", RecipeScalerUtil.scaleIngredientLine("   ", 2, 6));
+        assertEquals("   ", RecipeScalerUtil.scaleIngredientLine("   ", 2, 6));
     }
 
     @Test
