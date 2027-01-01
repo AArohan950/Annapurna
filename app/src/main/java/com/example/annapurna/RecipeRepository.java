@@ -212,11 +212,14 @@ public class RecipeRepository {
             AppDatabase db, int recipeId, List<String> selectedNames, String recipeName) {
         return db.runInTransaction(() -> {
             if (!db.recipeDao().recipeExists(recipeId)) return null;
-            List<GroceryItemEntity> selectedItems = new ArrayList<>();
-            for (String selectedName : selectedNames) {
-                selectedItems.add(new GroceryItemEntity(selectedName, recipeName));
+            java.util.Set<String> existingKeys = RecipeDetailHelper.groceryNameKeys(
+                    db.groceryDao().getUnpurchasedNames());
+            RecipeDetailHelper.GroceryInsertPlan plan =
+                    RecipeDetailHelper.planGroceryInsert(selectedNames, existingKeys, recipeName);
+            if (!plan.itemsToAdd.isEmpty()) {
+                db.groceryDao().insertGroceryItems(plan.itemsToAdd);
             }
-            return new GroceryRepository(db).addOrMerge(selectedItems);
+            return new GroceryRepository.AddResult(plan.itemsToAdd.size(), 0, plan.skippedDuplicates);
         });
     }
 
