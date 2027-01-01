@@ -68,6 +68,15 @@ public class BackupReminderReceiverTest {
     }
 
     @Test
+    public void setEnabled_whenTurnedOff_cancelsArmedAlarm() {
+        BackupReminderHelper.setEnabled(app, true);
+        assertNotNull(shadowAlarmManager.peekNextScheduledAlarm());
+
+        BackupReminderHelper.setEnabled(app, false);
+        assertNull(shadowAlarmManager.peekNextScheduledAlarm());
+    }
+
+    @Test
     public void showNotification_postsReminderTargetingSettings() {
         BackupReminderReceiver.showNotification(app);
         assertEquals(1, shadowNm.getAllNotifications().size());
@@ -81,5 +90,52 @@ public class BackupReminderReceiverTest {
         BackupReminderHelper.setEnabled(app, true);
         new BackupReminderReceiver().onReceive(app, new Intent(app, BackupReminderReceiver.class));
         assertTrue(shadowNm.getAllNotifications().isEmpty());
+    }
+
+    @Test
+    public void onReceive_whenNotDue_armsNextAlarm() {
+        BackupReminderHelper.setEnabled(app, true);
+        // Take out the alarm that setEnabled armed, as if it had just fired.
+        assertNotNull(shadowAlarmManager.getNextScheduledAlarm());
+        assertNull(shadowAlarmManager.peekNextScheduledAlarm());
+
+        new BackupReminderReceiver().onReceive(app, new Intent(app, BackupReminderReceiver.class));
+
+        assertNotNull(shadowAlarmManager.peekNextScheduledAlarm());
+    }
+
+    @Test
+    public void onReceive_whenDue_postsReminderMarksShownAndRearms() {
+        makeReminderDue();
+
+        new BackupReminderReceiver().onReceive(app, new Intent(app, BackupReminderReceiver.class));
+
+        assertEquals(1, shadowNm.getAllNotifications().size());
+        long shownAt = BackupReminderHelper.getLastShownAtMs(app);
+        assertTrue(shownAt > 0L);
+        ShadowAlarmManager.ScheduledAlarm next = shadowAlarmManager.peekNextScheduledAlarm();
+        assertNotNull(next);
+        assertEquals(shownAt + BackupReminderHelper.SNOOZE_MS, next.getTriggerAtMs());
+    }
+
+    @Test
+    public void onReceive_whenDueWithoutPermission_doesNotPostOrMarkShown() {
+        Shadows.shadowOf(app).denyPermissions(Manifest.permission.POST_NOTIFICATIONS);
+        makeReminderDue();
+
+        new BackupReminderReceiver().onReceive(app, new Intent(app, BackupReminderReceiver.class));
+
+        assertTrue(shadowNm.getAllNotifications().isEmpty());
+        assertEquals(0L, BackupReminderHelper.getLastShownAtMs(app));
+    }
+
+    /** Turns reminders on with a last backup one day older than the default interval. */
+    private void makeReminderDue() {
+        long daysAgo = BackupReminderHelper.DEFAULT_INTERVAL_DAYS + 1L;
+        ThemeHelper.getPrefs(app).edit()
+                .putLong(BackupReminderHelper.KEY_LAST_BACKUP_AT_MS,
+                        System.currentTimeMillis() - daysAgo * BackupReminderHelper.DAY_MS)
+                .commit();
+        BackupReminderHelper.setEnabled(app, true);
     }
 }
