@@ -131,6 +131,7 @@
     <string name="error_unsupported_social_link">किसी खास YouTube, Instagram, TikTok, Facebook, X या Pinterest पोस्ट का लिंक डालें — चैनल, प्रोफ़ाइल और सर्च लिंक आयात नहीं हो सकते</string>
     <string name="error_recipe_title_required">व्यंजन का नाम आवश्यक है</string>
     <string name="error_chef_required">शेफ / लेखक का नाम आवश्यक है</string>
+    <string name="error_invalid_number_range">%1$d থেকে %2$d পর্যন্ত একটি পূর্ণ সংখ্যা দিন</string>
     <string name="toast_recipe_updated">व्यंजन अपडेट हो गया!</string>
     <string name="toast_recipe_saved">व्यंजन वॉल्ट में सहेजा गया!</string>
     <string name="toast_invalid_web_url">कृपया पहले एक मान्य वेब लिंक दर्ज करें</string>
@@ -169,6 +170,7 @@
     <string name="timer_preset_custom">कस्टम</string>
     <string name="dialog_custom_timer_title">काउंटडाउन टाइमर सेट करें</string>
     <string name="hint_minutes">मिनट (उदा. 20)</string>
+    <string name="error_custom_timer_minutes">1 থেকে 600 পর্যন্ত পূর্ণ মিনিট লিখুন।</string>
     <string name="action_set">सेट करें</string>
     <string name="timer_finished_title">টাইমার শেষ হয়েছে!</string>
     <string name="timer_finished_toast">%1$s-এর রান্নার টাইমার শেষ হয়েছে!</string>
@@ -574,6 +576,7 @@
     <string name="settings_import_header">आयातित रेसिपी</string>
     <string name="settings_translate_imports_label">आयातित रेसिपी का ऐप की भाषा में अनुवाद करें</string>
     <string name="settings_translate_imports_summary">दूसरी भाषा के शीर्षक, सामग्री और चरण इस डिवाइस पर चुनी हुई ऐप भाषा में अनुवादित होते हैं; मूल पाठ नोट्स में रखा जाता है। भाषा पैक (लगभग 30 MB) Wi-Fi पर डाउनलोड हो सकता है।</string>
+    <string name="settings_translate_imports_foss_summary">এই বিল্ডে আমদানি অনুবাদ উপলব্ধ নয়, তাই আমদানি করা রেসিপি তাদের মূল ভাষাতেই থাকে।</string>
     <string name="import_original_text_header">मूल पाठ (%1$s), संदर्भ के लिए रखा गया:</string>
     <!-- Pantry expiry notifications -->
     <string name="settings_sharing_header">শেয়ারিং</string>
@@ -582,8 +585,8 @@
     <string name="settings_pantry_expiry_header">पैंट्री एक्सपायरी</string>
     <string name="settings_pantry_expiry_label">एक्सपायरी सूचनाएं</string>
     <string name="settings_pantry_expiry_summary">जब पैंट्री वस्तुएं 3 दिनों के भीतर एक्सपायर हों तो दैनिक रिमाइंडर पाएं। पैंट्री प्रबंधन में हर वस्तु की एक्सपायरी तारीख सेट करें।</string>
-    <string name="notification_channel_pantry_expiry_name">पैंट्री एक्सपायरी</string>
-    <string name="notification_channel_pantry_expiry_desc">जब पैंट्री वस्तुएं एक्सपायर होने वाली हों तो याद दिलाता है</string>
+    <string name="notification_channel_pantry_expiry_name">প্যান্ট্রি মেয়াদ</string>
+    <string name="notification_channel_pantry_expiry_desc">প্যান্ট্রির জিনিসের মেয়াদ শেষ হওয়ার আগে মনে করিয়ে দেয়</string>
     <plurals name="pantry_expiry_notification_title_plurals">
         <item quantity="one">%1$dটি প্যান্ট্রির জিনিস শীঘ্রই মেয়াদ শেষ হবে</item>
         <item quantity="other">%1$dটি প্যান্ট্রির জিনিস শীঘ্রই মেয়াদ শেষ হবে</item>

@@ -82,7 +82,16 @@ public class RecipeViewModel extends AndroidViewModel {
         repository.cleanupOrphanedMedia();
     }
 
+    /**
+     * The stored value is flipped atomically in SQL, so the snapshot a caller
+     * passes in is never written back over a newer state.
+     */
     public void toggleFavorite(int recipeId, boolean currentFavoriteStatus) {
-        repository.updateFavoriteStatus(recipeId, !currentFavoriteStatus);
+        repository.toggleFavoriteStatus(recipeId, null);
+    }
+
+    /** Same atomic toggle, with a main thread callback once the write settles. */
+    public void toggleFavorite(int recipeId, Runnable onComplete) {
+        repository.toggleFavoriteStatus(recipeId, onComplete);
     }
 }

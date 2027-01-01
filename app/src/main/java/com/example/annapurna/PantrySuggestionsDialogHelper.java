@@ -657,8 +657,12 @@ public final class PantrySuggestionsDialogHelper {
                         if (existingKeys.contains(key)) {
                             skipped++;
                         } else {
-                            db.groceryDao().insertGroceryItem(
-                                    new GroceryItemEntity(item, match.recipe.getName()));
+                            if (!db.groceryDao().insertGroceryItemIfAbsent(
+                                    new GroceryItemEntity(item, match.recipe.getName()))) {
+                                skipped++;
+                                existingKeys.add(key);
+                                continue;
+                            }
                             existingKeys.add(key);
                             added++;
                         }
