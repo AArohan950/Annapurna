@@ -12,6 +12,11 @@ updates:
         update-types:
           - "minor"
           - "patch"
+        # Hold Kotlin below 2.5 until CodeQL supports it. CodeQL currently
+        # supports Kotlin versions below 2.4.30, and 2.5.0 breaks analysis.
+        ignore:
+          - dependency-name: "org.jetbrains.kotlin*"
+            versions: [">= 2.5.0"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
