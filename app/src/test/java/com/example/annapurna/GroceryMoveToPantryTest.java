@@ -101,6 +101,31 @@ public class GroceryMoveToPantryTest {
     }
 
     @Test
+    public void clearAndAdd_whenEverythingPurchasedIsAlreadyInPantry_addsNothing() {
+        db.pantryDao().insertPantryItem(new PantryItemEntity("Milk", "1 L", null));
+
+        GroceryListActivity.ClearedPurchases cleared = GroceryListActivity.clearPurchased(db, true);
+
+        assertEquals(2, cleared.groceryItems.size());
+        assertTrue(cleared.pantryItems.isEmpty());
+        assertEquals(Collections.singletonList("Apples"), groceryNames());
+        assertEquals(Arrays.asList("Milk", "Rice"), pantryNames());
+    }
+
+    @Test
+    public void clearPurchased_whenNothingIsPurchased_isANoOp() {
+        db.groceryDao().deleteAllGroceryItems();
+        db.groceryDao().insertGroceryItem(grocery("Apples", false));
+
+        GroceryListActivity.ClearedPurchases cleared = GroceryListActivity.clearPurchased(db, true);
+
+        assertTrue(cleared.groceryItems.isEmpty());
+        assertTrue(cleared.pantryItems.isEmpty());
+        assertEquals(Collections.singletonList("Apples"), groceryNames());
+        assertEquals(Collections.singletonList("Rice"), pantryNames());
+    }
+
+    @Test
     public void newPantryItemsFor_skipsBlanksAndRepeats() {
         List<PantryItemEntity> added = GroceryGroupingHelper.newPantryItemsFor(
                 Arrays.asList(grocery(" Milk ", true), grocery("milk", true),
