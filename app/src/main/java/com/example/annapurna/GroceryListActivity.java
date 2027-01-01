@@ -327,7 +327,7 @@ public class GroceryListActivity extends BaseActivity {
                 } else if (result.mergedCount > 0) {
                     runOnUiThread(() -> Toast.makeText(this,
                             R.string.toast_grocery_item_merged, Toast.LENGTH_SHORT).show());
-            } finally { runOnUiThread(() -> chip.setEnabled(true)); }
+            } } finally { runOnUiThread(() -> chip.setEnabled(true)); }
                 }
             });
             UiPolishHelper.performGentleHaptic(v);
@@ -500,6 +500,7 @@ public class GroceryListActivity extends BaseActivity {
         binding.etAddGroceryItem.setText("");
 
         diskExecutor.execute(() -> {
+            try {
             GroceryRepository.AddResult result = new GroceryRepository(db)
                     .addOrMerge(name, getString(R.string.source_manual_add));
             runOnUiThread(() -> {
