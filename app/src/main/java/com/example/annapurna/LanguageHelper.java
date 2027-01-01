@@ -40,7 +40,25 @@ public final class LanguageHelper {
     public static String getSavedLanguage(Context context) {
         SharedPreferences prefs =
                 context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        String saved = prefs.getString(KEY_LANGUAGE, LANGUAGE_SYSTEM);
+        String saved = prefs.getString(KEY_LANGUAGE, null);
+        if (saved == null) {
+            LocaleListCompat appLocales = AppCompatDelegate.getApplicationLocales();
+            if (!appLocales.isEmpty()) {
+                Locale first = appLocales.get(0);
+                if (first != null) {
+                    String lang = first.getLanguage();
+                    if (LANGUAGE_HINDI.equals(lang)
+                            || LANGUAGE_MARATHI.equals(lang)
+                            || LANGUAGE_GUJARATI.equals(lang)
+                            || LANGUAGE_TAMIL.equals(lang)
+                            || LANGUAGE_BENGALI.equals(lang)
+                            || LANGUAGE_ENGLISH.equals(lang)) {
+                        return lang;
+                    }
+                }
+            }
+            return LANGUAGE_SYSTEM;
+        }
         if (LANGUAGE_ENGLISH.equals(saved)
                 || LANGUAGE_HINDI.equals(saved)
                 || LANGUAGE_MARATHI.equals(saved)

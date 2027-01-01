@@ -70,6 +70,7 @@ public class MainActivity extends BaseActivity {
     private List<RecipeEntity> fullRecipeList = new ArrayList<>();
     private final List<RecipeEntity> filteredRecipeList = new ArrayList<>();
     private final Random randomPicker = new Random();
+    public static final String EXTRA_SEARCH_QUERY = "searchQuery";
     private static final String STATE_SELECTED_CATEGORY = "selected_category";
     private static final String STATE_SEARCH_QUERY = "search_query";
     private static final String STATE_SELECTED_RECIPE_ID = "selected_recipe_id";
@@ -84,6 +85,8 @@ public class MainActivity extends BaseActivity {
     private int selectedRecipeId = -1;
     private boolean twoPane;
     private boolean checkedCookingSession;
+    private boolean checkedSampleRecipeOffer;
+    private boolean sampleRecipeOfferAllowed;
     private boolean suppressCategoryAnnouncement;
     private boolean suppressFilterUpdates;
 
@@ -108,6 +111,8 @@ public class MainActivity extends BaseActivity {
         if (getResources().getConfiguration().keyboard == Configuration.KEYBOARD_QWERTY) {
             binding.etSearch.setHint(R.string.search_recipes_shortcut);
         }
+        sampleRecipeOfferAllowed = savedInstanceState == null
+                && (getIntent() == null || getIntent().getStringExtra(EXTRA_SEARCH_QUERY) == null);
         handleShortcutIntent(getIntent());
         registerDynamicTonightDinnerShortcut();
         if (savedInstanceState == null) {
@@ -130,6 +135,8 @@ public class MainActivity extends BaseActivity {
                 binding.etSearch.setText(savedQuery);
                 binding.etSearch.setSelection(savedQuery.length());
             }
+        } else {
+            applySearchQueryFromIntent(getIntent());
         }
         selectCategoryChip(selectedCategory);
 
@@ -195,7 +202,6 @@ public class MainActivity extends BaseActivity {
         binding.rvRecipes.setAdapter(recipeAdapter);
         AccessibilityUtils.setHeading(binding.txtGreetingHeader);
         AccessibilityUtils.setHeading(binding.txtEmptyTitle);
-        updateThemeToggleDescription();
         updateSortDescription();
 
         final boolean[] headerCollapsed = {false};
@@ -228,13 +234,13 @@ public class MainActivity extends BaseActivity {
         recipeViewModel.getAllRecipes().observe(this, recipes -> {
             fullRecipeList = recipes != null ? recipes : new ArrayList<>();
             if (recipes != null) offerCookingSession();
+            if (recipes != null) maybeOfferSampleRecipes(recipes.size());
             updateCategoryChipCounts();
             rebuildLabelChips();
             filterRecipes(binding.etSearch.getText() != null ? binding.etSearch.getText().toString() : "");
             refreshDetailPane();
         });
 
-        binding.btnClearFilters.setOnClickListener(v -> clearSearchAndFilters());
         binding.btnManageLabels.setOnClickListener(v -> showManageLabelsDialog());
         recipeViewModel.getAllLabels().observe(this, labels -> {
             allLabels = labels != null ? labels : new ArrayList<>();
@@ -271,39 +277,21 @@ public class MainActivity extends BaseActivity {
             ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_ADD_RECIPE);
             startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
         });
-        binding.btnEmptyAddRecipe.setOnClickListener(v -> {
+        binding.btnClearFilters.setOnClickListener(v -> { binding.etSearch.setText(""); selectedCategory = RecipeFilterHelper.CATEGORY_ALL; selectCategoryChip(selectedCategory); selectedLabelId = 0; filterRecipes(""); }); binding.btnEmptyAddRecipe.setOnClickListener(v -> {
+            if (!fullRecipeList.isEmpty() && isSelectedLabelEmpty()) {
+                showAddRecipesToLabelDialog();
+                return;
+            }
             ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_ADD_RECIPE);
             startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
         });
-        binding.btnSettings
-                .setOnClickListener(v -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
+        binding.btnSettings.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, SettingsActivity.class)));
         binding.navRecipes.setOnClickListener(v -> binding.rvRecipes.smoothScrollToPosition(0));
         binding.btnGrocery.setOnClickListener(v -> {
             ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_GROCERY_LIST);
             startActivity(new Intent(MainActivity.this, GroceryListActivity.class));
         });
-        binding.btnMealPlanner
-                .setOnClickListener(v -> startActivity(new Intent(MainActivity.this, MealPlannerActivity.class)));
-
-        binding.btnThemeToggle.setOnClickListener(v -> {
-            int currentMode = ThemeHelper.getSavedAppearance(this);
-            int nextMode;
-            int modeLabelRes;
-            if (currentMode == ThemeHelper.APPEARANCE_LIGHT) {
-                nextMode = ThemeHelper.APPEARANCE_DARK;
-                modeLabelRes = R.string.theme_mode_dark;
-            } else if (currentMode == ThemeHelper.APPEARANCE_DARK) {
-                nextMode = ThemeHelper.APPEARANCE_SYSTEM;
-                modeLabelRes = R.string.theme_mode_system;
-            } else {
-                nextMode = ThemeHelper.APPEARANCE_LIGHT;
-                modeLabelRes = R.string.theme_mode_light;
-            }
-            ThemeHelper.saveAppearance(this, nextMode);
-            Toast.makeText(this, getString(R.string.toast_switched_theme, getString(modeLabelRes)), Toast.LENGTH_SHORT)
-                    .show();
-            recreate();
-        });
+        binding.btnMealPlanner.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, MealPlannerActivity.class)));
 
         binding.chipGroupCategories.setOnCheckedStateChangeListener((group, checkedIds) -> {
             int checkedId = checkedIds.isEmpty() ? View.NO_ID : checkedIds.get(0);
@@ -491,6 +479,69 @@ public class MainActivity extends BaseActivity {
         } else {
             launchRecipeDetail(recipe.getId());
         }
+    }
+
+    /**
+     * Opt in starter recipes on first launch (item 15). The offer is shown
+     * once, only for an empty vault on a fresh start; choosing Not now
+     * leaves the Settings load path available. Nothing is seeded without
+     * the user tapping Load Recipes.
+     */
+    private void maybeOfferSampleRecipes(int recipeCount) {
+        if (checkedSampleRecipeOffer || !sampleRecipeOfferAllowed
+                || isFinishing() || isDestroyed()) {
+            return;
+        }
+        checkedSampleRecipeOffer = true;
+        android.content.SharedPreferences prefs =
+                getSharedPreferences("annapurna_ui_prefs", MODE_PRIVATE);
+        boolean promptSeen = prefs.getBoolean("sample_recipes_offer_seen", false);
+        if (!SampleRecipeSeeder.shouldOfferOnFirstLaunch(promptSeen, recipeCount)) {
+            if (!promptSeen && recipeCount > 0) {
+                prefs.edit().putBoolean("sample_recipes_offer_seen", true).apply();
+            }
+            return;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.dialog_first_launch_samples_title)
+                .setMessage(R.string.dialog_first_launch_samples_message)
+                .setPositiveButton(R.string.action_load_recipes, (dialog, which) -> {
+                    prefs.edit().putBoolean("sample_recipes_offer_seen", true).apply();
+                    loadSampleRecipesFromOffer();
+                })
+                .setNegativeButton(R.string.action_not_now, (dialog, which) ->
+                        prefs.edit().putBoolean("sample_recipes_offer_seen", true).apply())
+                .setOnCancelListener(dialog ->
+                        prefs.edit().putBoolean("sample_recipes_offer_seen", true).apply())
+                .show();
+    }
+
+    private void loadSampleRecipesFromOffer() {
+        ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+            AppDatabase db = AppDatabase.getInstance(getApplicationContext());
+            List<RecipeDao.RecipeIdentity> existing = db.recipeDao().getRecipeIdentities();
+            List<RecipeEntity> starters = SampleRecipeSeeder.createStarterRecipes(
+                    LanguageHelper.effectiveAppLanguageCode(this));
+            List<RecipeEntity> unique = BackupHelper.deduplicateByIdentity(existing, starters);
+            for (RecipeEntity recipe : unique) {
+                db.recipeDao().insertRecipe(recipe);
+            }
+            if (!unique.isEmpty()) {
+                TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+            }
+            final int added = unique.size();
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (added == 0) {
+                    Toast.makeText(this, R.string.toast_sample_recipes_already_exist,
+                            Toast.LENGTH_SHORT).show();
+                } else {
+                    Toast.makeText(this, getResources().getQuantityString(
+                            R.plurals.toast_sample_recipes_loaded_plurals, added, added),
+                            Toast.LENGTH_SHORT).show();
+                }
+            });
+        });
     }
 
     private void offerCookingSession() {
@@ -703,17 +754,6 @@ public class MainActivity extends BaseActivity {
                 R.string.desc_sort_recipes_current, getString(sortLabelRes(currentSortMode))));
     }
 
-    private void updateThemeToggleDescription() {
-        int mode = ThemeHelper.getSavedAppearance(this);
-        int labelRes = mode == ThemeHelper.APPEARANCE_LIGHT
-                ? R.string.theme_mode_light
-                : mode == ThemeHelper.APPEARANCE_DARK
-                        ? R.string.theme_mode_dark
-                        : R.string.theme_mode_system;
-        binding.btnThemeToggle.setContentDescription(
-                getString(R.string.desc_theme_current, getString(labelRes)));
-    }
-
     private void clearSearchAndFilters() {
         suppressFilterUpdates = true;
         suppressCategoryAnnouncement = true;
@@ -748,12 +788,12 @@ public class MainActivity extends BaseActivity {
                 }
             }
             filtered = RecipeFilterHelper.filterRecipes(
-                    readyPool, query, RecipeFilterHelper.CATEGORY_ALL, selectedLabelId,
-                    labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
+                    readyPool, query, RecipeFilterHelper.CATEGORY_ALL, RecipeFilterHelper.SOURCE_ALL,
+                    selectedLabelId, labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
         } else {
             filtered = RecipeFilterHelper.filterRecipes(
-                    fullRecipeList, query, selectedCategory, selectedLabelId,
-                    labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
+                    fullRecipeList, query, selectedCategory, RecipeFilterHelper.SOURCE_ALL,
+                    selectedLabelId, labelCrossRefs, allLabels, currentSortMode, Locale.getDefault());
         }
         filteredRecipeList.clear();
         filteredRecipeList.addAll(filtered);
@@ -1098,11 +1138,27 @@ public class MainActivity extends BaseActivity {
         chip.setText(getString(R.string.cat_with_count, getString(labelRes), count));
     }
 
+    private void updateChipFilterStateDescription(Chip chip, boolean isSelected) {
+        AccessibilityUtils.setStateDescription(chip, getString(
+                isSelected ? R.string.a11y_filter_selected : R.string.a11y_filter_not_selected));
+    }
+
     @Override
-    protected void onNewIntent(Intent intent) {
+    protected void onNewIntent(@NonNull Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        applySearchQueryFromIntent(intent);
         handleShortcutIntent(intent);
+    }
+
+    private void applySearchQueryFromIntent(Intent intent) {
+        if (intent == null || !intent.hasExtra(EXTRA_SEARCH_QUERY)) {
+            return;
+        }
+        String query = AppFunctionDispatcher.normalizeSearchQuery(
+                intent.getStringExtra(EXTRA_SEARCH_QUERY));
+        binding.etSearch.setText(query);
+        binding.etSearch.setSelection(query.length());
     }
 
     /**
@@ -1162,8 +1218,35 @@ public class MainActivity extends BaseActivity {
             binding.txtActiveFilterBadge.setVisibility(View.GONE);
         }
     }
+        private boolean isSelectedLabelEmpty() {
+        return selectedLabelId > 0 && labelCrossRefs.stream()
+                .noneMatch(ref -> ref.getLabelId() == selectedLabelId);
+    }
 
-    private void updateRecipeListVisibility(List<RecipeEntity> recipes) {
+    private void showAddRecipesToLabelDialog() {
+        int labelId = selectedLabelId;
+        List<RecipeEntity> recipes = new ArrayList<>(fullRecipeList);
+        CharSequence[] names = new CharSequence[recipes.size()];
+        for (int i = 0; i < recipes.size(); i++) {
+            names[i] = recipes.get(i).getName();
+        }
+        boolean[] checked = new boolean[recipes.size()];
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.action_add_recipes)
+                .setMultiChoiceItems(names, checked,
+                        (dialog, which, isChecked) -> checked[which] = isChecked)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.action_add_recipes, (dialog, which) -> {
+                    List<Integer> ids = new ArrayList<>();
+                    for (int i = 0; i < checked.length; i++) {
+                        if (checked[i]) ids.add(recipes.get(i).getId());
+                    }
+                    recipeViewModel.addRecipesToLabel(labelId, ids);
+                })
+                .show();
+    }
+        private void updateRecipeListVisibility(List<RecipeEntity> recipes) {
         updateActiveFilterBadge();
         if (recipes == null || recipes.isEmpty()) {
             binding.rvRecipes.setVisibility(View.GONE);
@@ -1174,12 +1257,23 @@ public class MainActivity extends BaseActivity {
                     .setText(hasAnyRecipes ? R.string.empty_filtered_subtitle : R.string.empty_recipes_subtitle);
             binding.btnEmptyAddRecipe.setVisibility(hasAnyRecipes ? View.GONE : View.VISIBLE);
             binding.btnClearFilters.setVisibility(hasAnyRecipes ? View.VISIBLE : View.GONE);
+
+           boolean emptyLabel = hasAnyRecipes && isSelectedLabelEmpty()
+                && currentSearchQuery().trim().isEmpty()
+                && RecipeFilterHelper.CATEGORY_ALL.equals(selectedCategory);
+            binding.btnEmptyAddRecipe.setText(emptyLabel
+                    ? R.string.action_add_recipes : R.string.action_add_first_recipe);
+            if (emptyLabel) {
+                binding.txtEmptyTitle.setText(R.string.empty_label_title);
+                binding.txtEmptySubtitle.setText(R.string.empty_label_subtitle);
+                binding.btnEmptyAddRecipe.setVisibility(View.VISIBLE);
+              binding.btnClearFilters.setVisibility(View.GONE);
+            }
         } else {
             binding.rvRecipes.setVisibility(View.VISIBLE);
             binding.layoutEmptyState.setVisibility(View.GONE);
         }
     }
-
     private void registerDynamicTonightDinnerShortcut() {
         try {
             Intent plannerIntent = new Intent(this, MealPlannerActivity.class);

@@ -40,15 +40,17 @@ public class BackupReminderReceiver extends BroadcastReceiver {
         long now = System.currentTimeMillis();
         BackupReminderHelper.ensureBaseline(context, now);
         if (BackupReminderHelper.shouldShowNow(context, now)) {
-            showNotification(context);
-            BackupReminderHelper.markShown(context, now);
+            boolean shown = showNotification(context);
+            if (shown) {
+                BackupReminderHelper.markShown(context, now);
+            }
         }
         // Always re-arm: the next trigger is either the next due date or the
         // end of the snooze gap after the reminder just shown.
         schedule(context);
     }
 
-    public static void showNotification(Context context) {
+    public static boolean showNotification(Context context) {
         ensureNotificationChannel(context);
         Intent openIntent = new Intent(context, SettingsActivity.class);
         openIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -74,7 +76,9 @@ public class BackupReminderReceiver extends BroadcastReceiver {
                 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
                 == PackageManager.PERMISSION_GRANTED) {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, builder.build());
+            return true;
         }
+        return false;
     }
 
     public static void ensureNotificationChannel(Context context) {

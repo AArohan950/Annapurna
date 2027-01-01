@@ -81,10 +81,7 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_garnish),
                 activity.getString(R.string.kitchen_tools_opt_math_guides),
                 activity.getString(R.string.kitchen_tools_opt_pairings),
-                activity.getString(R.string.smart_hub_title),
-                activity.getString(R.string.kitchen_tools_opt_suite_hub),
                 activity.getString(R.string.smart_lab_title),
-                activity.getString(R.string.gym_hub_title)
         };
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.kitchen_tools_group_cooking)
@@ -130,16 +127,7 @@ public final class KitchenToolsDialogHelper {
                             showPairingsDialog(activity, recipe);
                             break;
                         case 13:
-                            SmartIntelligenceDialogHelper.showHub(activity, recipe, currentStepIndex);
-                            break;
-                        case 14:
-                            showKitchenSuiteHubDialog(activity, recipe);
-                            break;
-                        case 15:
                             SmartLabDialogHelper.showRecipeLabMenu(activity, recipe, currentStepIndex);
-                            break;
-                        case 16:
-                            GymCompanionDialogHelper.showRecipeGymMenu(activity, recipe);
                             break;
                         default:
                             break;
@@ -155,7 +143,6 @@ public final class KitchenToolsDialogHelper {
                 activity.getString(R.string.kitchen_tools_opt_portion_calc),
                 activity.getString(R.string.kitchen_tools_opt_hydration),
                 activity.getString(R.string.kitchen_tools_opt_seasons),
-                activity.getString(R.string.gym_hub_title)
         };
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.kitchen_tools_group_nutrition)
@@ -172,9 +159,6 @@ public final class KitchenToolsDialogHelper {
                             break;
                         case 3:
                             showSeasonsAndMilestonesDialog(activity);
-                            break;
-                        case 4:
-                            GymCompanionDialogHelper.showRecipeGymMenu(activity, recipe);
                             break;
                         default:
                             break;
@@ -966,7 +950,7 @@ public final class KitchenToolsDialogHelper {
             String title = s.isInVault()
                     ? activity.getString(R.string.pairing_in_vault_label, s.matchedRecipeName, s.category)
                     : activity.getString(R.string.pairing_idea_label, s.label, s.category);
-            items[i] = title + "\n" + s.reason;
+            items[i] = title + "\n" + SmartGeneratedTextLocalizer.localize(activity, s.reason);
         }
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.kitchen_tools_opt_pairings)
@@ -998,7 +982,7 @@ public final class KitchenToolsDialogHelper {
         }
         MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.kitchen_tools_opt_grain_swaps)
-                .setMessage(sb.toString().trim())
+                .setMessage(SmartGeneratedTextLocalizer.localize(context, sb.toString().trim()))
                 .setPositiveButton(android.R.string.ok, null);
         if (!matched.isEmpty()) {
             builder.setNeutralButton(R.string.grain_swap_show_all, (d, w) -> {
@@ -1010,7 +994,7 @@ public final class KitchenToolsDialogHelper {
                 }
                 new MaterialAlertDialogBuilder(context)
                         .setTitle(R.string.kitchen_tools_opt_grain_swaps)
-                        .setMessage(all.toString().trim())
+                        .setMessage(SmartGeneratedTextLocalizer.localize(context, all.toString().trim()))
                         .setPositiveButton(android.R.string.ok, null)
                         .show();
             });
