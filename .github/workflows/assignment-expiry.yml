@@ -1,0 +1,123 @@
+name: Assignment Expiry (WOCS)
+
+# Warns assignees of WOCS issues after inactivity, then unassigns only after
+# a further grace period. Activity = assignment, an assignee comment, or a
+# cross-referenced pull request authored by an assignee. A warning is always
+# posted before any unassignment, even for issues already past both limits
+# when this workflow first runs.
+on:
+  schedule:
+    - cron: "17 4 * * *" # daily 04:17 UTC
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only report what would happen"
+        type: boolean
+        default: true
+
+permissions:
+  issues: write
+
+concurrency:
+  group: assignment-expiry
+  cancel-in-progress: false
+
+env:
+  WARN_AFTER_DAYS: "10"
+  GRACE_DAYS: "3"
+  LABEL: wocs
+  DRY_RUN: ${{ inputs.dry_run || false }}
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Warn, then unassign after grace
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          # shellcheck disable=SC1039,SC1072,SC1073
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          from datetime import datetime, timezone, timedelta
+          API = "https://api.github.com"
+          REPO, OWNER = os.environ["REPO"], os.environ["OWNER"]
+          WARN = int(os.environ["WARN_AFTER_DAYS"])
+          GRACE = int(os.environ["GRACE_DAYS"])
+          DRY = os.environ.get("DRY_RUN") == "true"
+          MARKER = "<!-- assignment-expiry-warning -->"
+          now = datetime.now(timezone.utc)
+          def call(method, path, body=None):
+              req = urllib.request.Request(API + path, method=method,
+                  data=json.dumps(body).encode() if body is not None else None,
+                  headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                           "Accept": "application/vnd.github+json",
+                           "X-GitHub-Api-Version": "2022-11-28"})
+              try:
+                  with urllib.request.urlopen(req) as r:
+                      data = r.read()
+                      return json.loads(data) if data else None
+              except urllib.error.HTTPError as e:
+                  print(f"::warning::{method} {path} -> {e.code}")
+                  return None
+          def paged(path):
+              out, page = [], 1
+              while True:
+                  sep = "&" if "?" in path else "?"
+                  data = call("GET", f"{path}{sep}per_page=100&page={page}")
+                  if not data:
+                      return out
+                  out += data
+                  if len(data) < 100:
+                      return out
+                  page += 1
+          def parse(ts):
+              return datetime.fromisoformat(ts.replace("Z", "+00:00"))
+          issues = paged(f"/repos/{REPO}/issues?state=open&labels={os.environ['LABEL']}&assignee=*")
+          for issue in issues:
+              if "pull_request" in issue:
+                  continue
+              num = issue["number"]
+              assignees = [a["login"] for a in issue.get("assignees", [])
+                           if a["login"].lower() != OWNER.lower() and a["type"] != "Bot"]
+              if not assignees:
+                  continue
+              timeline = paged(f"/repos/{REPO}/issues/{num}/timeline")
+                  last, warning_at = parse(issue["created_at"]), None
+                  for ev in timeline:
+                      src = ((ev.get("source") or {}).get("issue") or {})
+                      when = ev.get("created_at") or src.get("created_at")
+                      if not when:
+                          continue
+                      actor = (ev.get("actor") or ev.get("user") or {}).get("login", "")
+                      if ev.get("event") == "assigned" and (ev.get("assignee") or {}).get("login") in assignees:
+                          last = max(last, parse(when))
+                      elif ev.get("event") == "commented" and actor in assignees:
+                          last = max(last, parse(when))
+                      elif ev.get("event") == "cross-referenced" and "pull_request" in src and (src.get("user") or {}).get("login") in assignees:
+                          last = max(last, parse(when))
+                      if ev.get("event") == "commented" and MARKER in (ev.get("body") or ""):
+                          warning_at = parse(when)
+                      if warning_at and warning_at < last:
+                          warning_at = None
+                      idle = now - last
+                      mentions = " ".join("@" + a for a in assignees)
+                      if idle < timedelta(days=WARN):
+                          continue
+                      if warning_at and now - warning_at >= timedelta(days=GRACE):
+                          print(f"#{num}: unassigning {assignees} (idle {idle.days}d)")
+                          if DRY:
+                              continue
+                          call("DELETE", f"/repos/{REPO}/issues/{num}/assignees", {"assignees": assignees})
+                          call("POST", f"/repos/{REPO}/issues/{num}/comments", {"body": f"{mentions} this WOCS assignment has expired after {idle.days} days without activity and a {GRACE}-day grace period, so it has been unassigned and is open for someone else to take up. Thank you for your interest - please comment if you would like to be reassigned or pick another issue."})
+                      elif not warning_at:
+                          print(f"#{num}: warning {assignees} (idle {idle.days}d)")
+                          if DRY:
+                              continue
+                          call("POST", f"/repos/{REPO}/issues/{num}/comments", {"body": f"{MARKER}\n{mentions} gentle reminder: this WOCS issue has had no activity from its assignee(s) for {idle.days} days. Please comment with a progress update or open a pull request within {GRACE} days, otherwise it will be unassigned so another contributor can take it up. If you need more time or help, just say so here."})
+                      else:
+                          print(f"#{num}: in grace period")
+                  PY

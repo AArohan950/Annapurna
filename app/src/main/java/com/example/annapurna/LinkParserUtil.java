@@ -105,16 +105,21 @@ public class LinkParserUtil {
 
     // Extract raw HTTP/HTTPS URL (or bare YouTube/Instagram link) from text shared by external apps
     public static String extractUrl(String text) {
-        if (text == null) return "";
-        Matcher matcher = URL_PATTERN.matcher(text);
+        if (text == null || text.trim().isEmpty()) return "";
+        String trimmed = text.trim();
+        Matcher matcher = URL_PATTERN.matcher(trimmed);
         if (matcher.find()) {
             return trimTrailingPunctuation(matcher.group(1));
         }
-        Matcher bareMatcher = BARE_SOCIAL_URL_PATTERN.matcher(text);
+        Matcher bareMatcher = BARE_SOCIAL_URL_PATTERN.matcher(trimmed);
         if (bareMatcher.find()) {
             return "https://" + trimTrailingPunctuation(bareMatcher.group(1));
         }
-        return text.trim();
+        String lower = trimmed.toLowerCase(Locale.ROOT);
+        if (lower.startsWith("content://") || lower.startsWith("file://") || lower.startsWith("/")) {
+            return trimmed;
+        }
+        return "";
     }
 
     /**
@@ -461,10 +466,46 @@ public class LinkParserUtil {
             if (!"https".equalsIgnoreCase(scheme)) {
                 return false;
             }
-            return ALLOWED_EMBED_HOSTS.contains(host.toLowerCase(Locale.ROOT));
+            String lowerHost = host.toLowerCase(Locale.ROOT);
+            if (isLocalOrPrivateHost(lowerHost)) {
+                return false;
+            }
+            return ALLOWED_EMBED_HOSTS.contains(lowerHost);
         } catch (IllegalArgumentException e) {
             return false;
         }
+    }
+
+    public static boolean isLocalOrPrivateHost(String host) {
+        if (host == null || host.isEmpty()) return true;
+        String lower = host.toLowerCase(Locale.ROOT).trim();
+        if ("localhost".equals(lower) || lower.endsWith(".local") || lower.endsWith(".internal")) return true;
+        if ("127.0.0.1".equals(lower) || "0.0.0.0".equals(lower) || "::1".equals(lower)) return true;
+        if (lower.startsWith("10.") || lower.startsWith("192.168.") || lower.startsWith("169.254.")) return true;
+        if (lower.startsWith("172.")) {
+            try {
+                String[] parts = lower.split("\\.");
+                if (parts.length >= 2) {
+                    int sec = Integer.parseInt(parts[1]);
+                    if (sec >= 16 && sec <= 31) return true;
+                }
+            } catch (Exception ignored) {}
+        }
+        return false;
+    }
+
+    public static String sanitizeSpreadsheetFormula(String value) {
+        if (value == null || value.isEmpty()) return "";
+        String trimmed = value.trim();
+        if (trimmed.startsWith("=") || trimmed.startsWith("+") || trimmed.startsWith("-") || trimmed.startsWith("@")) {
+            return "'" + value;
+        }
+        return value;
+    }
+
+    public static String sanitizeYamlValue(String value) {
+        if (value == null) return "";
+        return value.replace("\r", "").replace("\n", " ");
     }
 
     // Extract YouTube video ID from watch, youtu.be, Shorts, live, mobile, music, or embed URLs

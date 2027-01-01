@@ -91,7 +91,7 @@ public final class RecipeDetailHelper {
                 if (numStr != null && fullMatch != null) {
                     int val = Integer.parseInt(numStr);
                     if (fullMatch.toLowerCase(Locale.US).contains("hr") || fullMatch.toLowerCase(Locale.US).contains("hour")) {
-                        return val * 60;
+                        return (int) Math.min(Integer.MAX_VALUE, (long) val * 60);
                     }
                     return val;
                 }
@@ -102,7 +102,27 @@ public final class RecipeDetailHelper {
     }
 
     public static int totalTimeMinutes(RecipeEntity recipe) {
-        return recipe.getPrepTimeMinutes() + recipe.getCookTimeMinutes();
+        long total = (long) Math.max(0, recipe.getPrepTimeMinutes())
+                + Math.max(0, recipe.getCookTimeMinutes());
+        return (int) Math.min(Integer.MAX_VALUE, total);
+    }
+
+    /**
+     * Formats prep + cook time for display, e.g. "45 mins" or "1 hr 15 mins".
+     * Negative values are treated as zero; a zero total formats as "0 mins".
+     */
+    public static String calculateTotalTimeMinutes(int prepMinutes, int cookMinutes) {
+        long totalLong = (long) Math.max(0, prepMinutes) + Math.max(0, cookMinutes);
+        int total = (int) Math.min(Integer.MAX_VALUE, totalLong);
+        int hours = total / 60;
+        int minutes = total % 60;
+        if (hours == 0) {
+            return minutes + " mins";
+        }
+        if (minutes == 0) {
+            return hours + " hr";
+        }
+        return hours + " hr " + minutes + " mins";
     }
 
     public static int displayTotalMinutes(RecipeEntity recipe) {
@@ -143,8 +163,8 @@ public final class RecipeDetailHelper {
 
     /**
      * Field-by-field copy for the duplicate action. The copy is a new row:
-     * no id, not a favourite, playback position reset, and label assignments
-     * are not carried over, matching the previous inline copy exactly.
+     * no id, not a favourite, playback position reset. Label assignments live
+     * in another table; {@link RecipeRepository#insertDuplicate} copies them.
      */
     public static RecipeEntity duplicateOf(RecipeEntity source, String copyName) {
         if (source == null) {
@@ -161,6 +181,20 @@ public final class RecipeDetailHelper {
         copy.setProtein(source.getProtein());
         copy.setCarbs(source.getCarbs());
         copy.setFats(source.getFats());
+        copy.setFiber(source.getFiber());
+        copy.setSugar(source.getSugar());
+        copy.setSodium(source.getSodium());
+        copy.setSaturatedFat(source.getSaturatedFat());
+        copy.setServingWeightGrams(source.getServingWeightGrams());
+        copy.setNutritionSource(source.getNutritionSource());
+        copy.setSourceLanguage(source.getSourceLanguage());
+        copy.setOriginalName(source.getOriginalName());
+        copy.setOriginalIngredients(source.getOriginalIngredients());
+        copy.setOriginalInstructions(source.getOriginalInstructions());
+        copy.setCookware(source.getCookware());
+        copy.setDietaryTags(source.getDietaryTags());
+        copy.setYieldText(source.getYieldText());
+        copy.setIntroSkipSeconds(source.getIntroSkipSeconds());
         copy.setPrepTimeMinutes(source.getPrepTimeMinutes());
         copy.setCookTimeMinutes(source.getCookTimeMinutes());
         copy.setDifficulty(source.getDifficulty());
@@ -186,6 +220,7 @@ public final class RecipeDetailHelper {
     /** Already-localised labels for {@link #buildPlainTextShare}. */
     public static final class ShareLabels {
         public final String chefLabel;
+        public final String videoLinkLabel;
         public final String ingredientsHeader;
         public final String instructionsLabel;
         /** Formatted occasion line, or null when the recipe has no occasion. */
@@ -194,10 +229,11 @@ public final class RecipeDetailHelper {
         public final String notesLabel;
         public final String footer;
 
-        public ShareLabels(String chefLabel, String ingredientsHeader, String instructionsLabel,
-                           String occasionLabel, String secretTipLabel, String notesLabel,
-                           String footer) {
+        public ShareLabels(String chefLabel, String videoLinkLabel, String ingredientsHeader,
+                           String instructionsLabel, String occasionLabel, String secretTipLabel,
+                           String notesLabel, String footer) {
             this.chefLabel = chefLabel;
+            this.videoLinkLabel = videoLinkLabel;
             this.ingredientsHeader = ingredientsHeader;
             this.instructionsLabel = instructionsLabel;
             this.occasionLabel = occasionLabel;
@@ -218,7 +254,7 @@ public final class RecipeDetailHelper {
         String sourceUrl = includeSourceLink
                 ? getShareableSourceUrl(recipe.getVideoPath()) : null;
         if (sourceUrl != null) {
-            shareText.append("Video / Link: ").append(sourceUrl).append("\n\n");
+            shareText.append(labels.videoLinkLabel).append(": ").append(sourceUrl).append("\n\n");
         }
         if (scaledIngredients != null && !scaledIngredients.isEmpty()) {
             shareText.append("*").append(labels.ingredientsHeader).append(":*\n");
@@ -260,6 +296,14 @@ public final class RecipeDetailHelper {
         return keys;
     }
 
+    static Set<String> groceryNameKeys(List<String> names) {
+        Set<String> keys = new HashSet<>();
+        for (String name : names) {
+            if (name != null) keys.add(name.trim().toLowerCase(Locale.ROOT));
+        }
+        return keys;
+    }
+
     public enum GroceryCandidateState {
         NEW, ON_LIST, IN_PANTRY
     }
@@ -271,6 +315,17 @@ public final class RecipeDetailHelper {
     public static List<GroceryCandidateState> classifyGroceryCandidates(
             List<String> candidateNames, Set<String> existingKeys,
             List<PantryItemEntity> pantryItems) {
+        List<String> pantryNames = new ArrayList<>();
+        if (pantryItems != null) {
+            for (PantryItemEntity item : pantryItems) {
+                if (item != null) pantryNames.add(item.getName());
+            }
+        }
+        return classifyGroceryCandidatesByPantryNames(candidateNames, existingKeys, pantryNames);
+    }
+
+    static List<GroceryCandidateState> classifyGroceryCandidatesByPantryNames(
+            List<String> candidateNames, Set<String> existingKeys, List<String> pantryNames) {
         List<GroceryCandidateState> states = new ArrayList<>();
         if (candidateNames == null) {
             return states;
@@ -279,10 +334,9 @@ public final class RecipeDetailHelper {
             boolean onList = existingKeys != null
                     && existingKeys.contains(candidate.trim().toLowerCase(Locale.ROOT));
             boolean inPantry = false;
-            if (pantryItems != null) {
-                for (PantryItemEntity pantryItem : pantryItems) {
-                    if (pantryItem != null
-                            && RecipeScalerUtil.matchesPantryItem(candidate, pantryItem.getName())) {
+            if (pantryNames != null) {
+                for (String pantryName : pantryNames) {
+                    if (RecipeScalerUtil.matchesPantryItem(candidate, pantryName)) {
                         inPantry = true;
                         break;
                     }
@@ -335,16 +389,16 @@ public final class RecipeDetailHelper {
         if (ingredients == null || ingredients.trim().isEmpty()) return allergens;
         String lower = ingredients.toLowerCase(Locale.ROOT);
 
-        if (lower.contains("milk") || lower.contains("paneer") || lower.contains("curd") || lower.contains("ghee") || lower.contains("cheese") || lower.contains("butter")) {
+        if (java.util.regex.Pattern.compile("\\b(?:milk|paneer|curd|ghee|cheese|butter|cream|dahi|yogurt|whey|malai|khoya)s?\\b").matcher(lower).find()) {
             allergens.add("Dairy");
         }
-        if (lower.contains("peanut") || lower.contains("almond") || lower.contains("cashew") || lower.contains("walnut") || lower.contains("nut")) {
+        if (java.util.regex.Pattern.compile("(?<!coco|butter|chest|donut|minute|nutmeg)\\b(?:peanuts?|groundnuts?|almonds?|badam|cashews?|kaju|walnuts?|pistachios?|pista|hazelnuts?|pecans?|macadamia|nuts?)\\b").matcher(lower).find()) {
             allergens.add("Nuts");
         }
-        if (lower.contains("wheat") || lower.contains("maida") || lower.contains("atta") || lower.contains("barley") || lower.contains("flour")) {
+        if (java.util.regex.Pattern.compile("\\b(?:wheat|maida|atta|barley|flour|semolina|sooji|rava|bread|pasta|roti|rye)s?\\b").matcher(lower).find()) {
             allergens.add("Gluten");
         }
-        if (lower.contains("soy") || lower.contains("tofu") || lower.contains("soya")) {
+        if (java.util.regex.Pattern.compile("\\b(?:soy|tofu|soya|edamame|miso)s?\\b").matcher(lower).find()) {
             allergens.add("Soy");
         }
         return allergens;

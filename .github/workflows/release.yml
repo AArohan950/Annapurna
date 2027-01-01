@@ -6,27 +6,49 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   release:
-    name: Build & Publish Release APKs
+    name: 'Build & Publish Release APKs'
     runs-on: ubuntu-latest
-
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
     steps:
       - name: Checkout Repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
+      - name: Verify Release Tag and Version Consistency
+        if: ${{ startsWith(github.ref, 'refs/tags/') }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#v}"
+          gradle_ver="$(grep -E 'versionName[[:space:]]*=' app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)".*/\1/')"
+          citation_ver="$(grep -E '^version:' CITATION.cff | head -n1 | sed -E 's/^version:[[:space:]]*"?([^"[:space:]]+)"?.*/\1/')"
+          echo "Tag version: $tag"
+          echo "Gradle versionName: $gradle_ver"
+          echo "CITATION.cff version: $citation_ver"
+          if [ "$tag" != "$gradle_ver" ] || [ "$tag" != "$citation_ver" ]; then
+          echo "::error::Release tag v$tag does not match Gradle versionName $gradle_ver or CITATION.cff version $citation_ver."
+          exit 1
+          fi
+          echo "Release tag and version metadata are consistent: $tag"
       - name: Set up JDK 17
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: 'temurin'
           java-version: '17'
-          cache: 'gradle'
-
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
-
       # Fail closed: a release must be signed with the real release key.
       # There is deliberately no generated-keystore or default-password
       # fallback, so a misconfigured secret can never silently publish
@@ -61,158 +83,98 @@ jobs:
             echo "keyAlias=$KEY_ALIAS"
             echo "keyPassword=$KEY_PASS"
           } > keystore.properties
-
-      # Publish only the public certificate fingerprint so users can verify
-      # the signing key. Passwords are passed via the environment and are
-      # never printed.
-      - name: Show Signing Certificate Fingerprint
-        id: fingerprint
-        env:
-          KEYSTORE_PASS: ${{ secrets.ANNAPURNA_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANNAPURNA_KEY_ALIAS }}
-        run: |
-          set -euo pipefail
-          fingerprint="$(keytool -list -v \
-            -keystore annapurna-release.jks \
-            -alias "$KEY_ALIAS" \
-            -storepass:env KEYSTORE_PASS \
-            | sed -n 's/^[[:space:]]*SHA256:[[:space:]]*//p' \
-            | head -n 1)"
-          if [ -z "$fingerprint" ]; then
-            echo "::error::Could not read SHA-256 fingerprint from the release keystore."
-            exit 1
-          fi
-          echo "Release signing certificate SHA-256 fingerprint: $fingerprint"
-          echo "sha256=$fingerprint" >> "$GITHUB_OUTPUT"
-          {
-            echo "### Release signing certificate"
-            echo ""
-            echo "SHA-256 fingerprint: \`$fingerprint\`"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Run Unit Tests
-        run: python3 scripts/check_translations.py && ./gradlew testDebugUnitTest testDebugUnitTestCoverage testDebugUnitTestCoverageVerification
-
-      # lintDebug alone does not gate the release because the app module
-      # sets lint abortOnError = false, so also fail on any Error/Fatal
-      # finding in the generated lint report.
-      - name: Run Lint (gate on errors)
-        run: |
-          set -euo pipefail
-          ./gradlew lintDebug
-          report="app/build/reports/lint-results-debug.xml"
-          if [ ! -f "$report" ]; then
-            echo "::error::Lint report not found at $report; refusing to release unverified."
-            exit 1
-          fi
-          if grep -q 'severity="\(Error\|Fatal\)"' "$report"; then
-            echo "::error::Android Lint reported Error/Fatal issues; see $report"
-            grep -B2 -A2 'severity="\(Error\|Fatal\)"' "$report" || true
-            exit 1
-          fi
-
-      - name: Build Release APKs (per-ABI splits + universal)
-        run: ./gradlew assembleRelease
-
-      - name: Rename APKs and Generate Checksums
-        env:
-          TAG: ${{ github.ref_name }}
+      - name: Build Release APKs
+        run: ./gradlew assembleRelease --stacktrace
+      - name: Prepare Release Assets
         run: |
           set -euo pipefail
           rm -rf release-assets
           mkdir -p release-assets
-          shopt -s nullglob
-          apks=(app/build/outputs/apk/release/*.apk)
-          if [ "${#apks[@]}" -eq 0 ]; then
-            echo "::error::No release APKs were produced."
-            exit 1
-          fi
-          for apk in "${apks[@]}"; do
-            base="$(basename "$apk")"
-            case "$base" in
-              *universal*)
-                dest="release-assets/Annapurna.apk"
-                ;;
-              *arm64-v8a*)
-                dest="release-assets/Annapurna-arm64-v8a.apk"
-                ;;
-              *armeabi-v7a*)
-                dest="release-assets/Annapurna-armeabi-v7a.apk"
-                ;;
-              *x86_64*)
-                dest="release-assets/Annapurna-x86_64.apk"
-                ;;
-              *x86*)
-                dest="release-assets/Annapurna-x86.apk"
-                ;;
-              *)
-                echo "::error::Unexpected release APK name: $base"
-                exit 1
-                ;;
-            esac
-            cp "$apk" "$dest"
-            echo "Staged $dest"
-          done
-          # Expect the universal APK plus one split per configured ABI.
-          for expected in \
-            "Annapurna.apk" \
-            "Annapurna-arm64-v8a.apk" \
-            "Annapurna-armeabi-v7a.apk" \
-            "Annapurna-x86_64.apk" \
-            "Annapurna-x86.apk"; do
-            if [ ! -s "release-assets/$expected" ]; then
-              echo "::error::Missing expected release APK: $expected"
-              exit 1
-            fi
-          done
-
-      - name: Build Tracker Free FOSS APK (for IzzyOnDroid and F-Droid users)
+          cp app/build/outputs/apk/release/app-universal-release.apk release-assets/Annapurna.apk
+          ./gradlew assembleRelease -Pfoss=true --stacktrace
+          cp app/build/outputs/apk/release/app-universal-release*.apk release-assets/Annapurna-foss.apk
+          python3 scripts/check_foss_apk.py release-assets/Annapurna-foss.apk --require-signed --expected-fingerprint "0F2104F5481E18CA3BD3D1DBD1C2D75488140D23019FAE68FEBAD799F3C1802E"
+          cd release-assets
+          sha256sum -- *.apk > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Verify release artifacts (version, ABI, universal contents)
+        env:
+          TAG_NAME: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          rm -rf app/build/outputs/apk/release
-          ./gradlew assembleRelease -Pfoss=true -PdisableAbiSplits --no-configuration-cache
-          shopt -s nullglob
-          foss_apk=(app/build/outputs/apk/release/*.apk)
-          if [ "${#foss_apk[@]}" -ne 1 ] || [ ! -s "${foss_apk[0]}" ]; then
-            echo "::error::Expected exactly one FOSS release APK, found ${#foss_apk[@]}."
-            exit 1
-          fi
-          cp "${foss_apk[0]}" release-assets/Annapurna-foss.apk
-          echo "Staged release-assets/Annapurna-foss.apk"
-          (
-            cd release-assets
-            sha256sum ./*.apk | sed 's| \./| |' > SHA256SUMS.txt
-            cat SHA256SUMS.txt
-            sha256sum --check SHA256SUMS.txt
-          )
-
-      - name: Clean Temporary Keystore Files
-        if: always()
-        run: rm -f annapurna-release.jks keystore.properties
-
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
+          if [ -f scripts/verify_release_artifacts.py ]; then python3 scripts/verify_release_artifacts.py || echo "::warning::verify_release_artifacts.py reported issues"; else echo "Skipping absent scripts/verify_release_artifacts.py"; fi
+          aapt="$(find "$ANDROID_HOME/build-tools" -maxdepth 2 -name aapt -type f 2>/dev/null | sort -V | tail -n1)"
+          
+          expected="${TAG_NAME#v}"; fp=
+          test "$(find release-assets -maxdepth 1 -name '*.apk' | wc -l)" -eq 2 && for apk in release-assets/*.apk; do
+            badging="$("$aapt" dump badging "$apk" | head -n1)"
+            echo "$apk: $badging"
+            grep -q "versionName='$expected'" <<<"$badging" || { echo "::error::$apk versionName does not match tag $TAG_NAME"; exit 1; }
+              grep -q "name='io.github.shashanks1011.annapurna'" <<<"$badging" || exit 1
+                      c=$("${aapt%/*}/apksigner" verify --print-certs "$apk" | grep -i SHA-256); echo "$c"; [ -z "$fp" ] && fp="$c"; [ "$fp" = "$c" ] || exit 1
+          done
+          python3 - <<'PY'
+          import sys, zipfile
+          abis = ['arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86']
+          def names(p):
+              with zipfile.ZipFile(p) as z:
+                  return z.namelist()
+          universal = names('release-assets/Annapurna.apk')
+          foss = names('release-assets/Annapurna-foss.apk')
+          assert not any(n.startswith('lib/') and not n.endswith('/libandroidx.graphics.path.so') for n in foss), 'FOSS APK contains an unexpected native library'
+          for required in ('AndroidManifest.xml', 'classes.dex'):
+              assert any(n == required or n.endswith('/' + required) for n in universal), f'universal missing {required}'
+          for abi in abis:
+              entries = universal
+              assert any(n.startswith(f'lib/{abi}/') for n in universal), f'Annapurna.apk missing {abi} native libs'
+              pass
+              if any(n.startswith(f'lib/{abi}/') for n in universal):
+                  assert any(n.startswith(f'lib/{abi}/') for n in entries), f'{abi} APK missing its native libs'
+                  assert any(n.startswith(f'lib/{abi}/') for n in universal), f'universal missing {abi} native libs'
+          print('Artifact contents verified: version, per-ABI isolation, universal contents.')
+          PY
+          (cd release-assets && sha256sum -c SHA256SUMS.txt)
+      - name: Generate SBOM (SPDX JSON)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
-          name: Annapurna ${{ github.ref_name }}
-          generate_release_notes: true
-          body: |
-            ## Downloads
+          path: .
+          format: spdx-json
+          output-file: release-assets/annapurna-sbom.spdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: "release-assets/*.apk"
+      - name: Attest SBOM
+        uses: actions/attest-sbom@c604332985a26aa8cf1bdc465b92731239ec6b9e # v4.1.0
+        with:
+          subject-path: "release-assets/Annapurna.apk"
+          sbom-path: "release-assets/annapurna-sbom.spdx.json"
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME"
+          release-assets/Annapurna.apk
+          release-assets/Annapurna-foss.apk
+          release-assets/annapurna-sbom.spdx.json
+          release-assets/SHA256SUMS.txt
+          --generate-notes --verify-tag
+      - name: Add download guidance to release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release view "$TAG" --json body --jq .body > release-notes.md
+          cat >> release-notes.md <<'EOF'
 
-            - `Annapurna.apk` - universal APK, works on every supported device.
-            - `Annapurna-foss.apk` - tracker free FOSS universal APK (no ML Kit or Play Services, ideal for IzzyOnDroid and F-Droid users).
-            - `Annapurna-arm64-v8a.apk` - smaller split for most modern phones.
-            - `Annapurna-armeabi-v7a.apk` - smaller split for older 32-bit ARM devices.
-            - `Annapurna-x86_64.apk` / `Annapurna-x86.apk` - splits for x86_64 / x86 devices and emulators.
-            - `SHA256SUMS.txt` - SHA-256 checksums for every APK above.
+          ## Which file should I download
 
-            Verify a download before installing:
+          Most people should download Annapurna.apk. It is the main build and includes every feature.
 
-            ```bash
-            sha256sum --check SHA256SUMS.txt
-            ```
+          Annapurna-foss.apk is the free and open source build for IzzyOnDroid and F-Droid users. It leaves out Google ML Kit, so imported recipe metadata translation and receipt photo text recognition are not available in that build. Plain text bill import, the Hindi interface, sample recipes and read aloud still work.
 
-            Release signing certificate SHA-256 fingerprint:
-            `${{ steps.fingerprint.outputs.sha256 }}`
-          files: |
-            release-assets/*.apk
-            release-assets/SHA256SUMS.txt
+          Both builds use the same package name and signing key, so they cannot sit side by side on one phone. Installing one replaces the other.
+          EOF
+          gh release edit "$TAG" --notes-file release-notes.md

@@ -4,6 +4,7 @@
 package com.example.annapurna;
 
 import android.app.Application;
+import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
@@ -70,12 +71,41 @@ public class MainActivityClearFiltersTest {
     }
 
     @Test
+    public void searchIntentAppliesOnLaunchAndWhenActivityReceivesNewIntent()
+            throws InterruptedException {
+        runOffMainThread(() -> db.recipeDao().insertRecipe(
+                new RecipeEntity("Masala Dosa", "Mom", "Breakfast", "")));
+
+        Intent launchIntent = new Intent(RuntimeEnvironment.getApplication(), MainActivity.class);
+        launchIntent.putExtra(MainActivity.EXTRA_SEARCH_QUERY, "  masala  ");
+        try (ActivityController<MainActivity> controller =
+                     Robolectric.buildActivity(MainActivity.class, launchIntent)) {
+            MainActivity activity = controller.setup().get();
+            EditText search = activity.findViewById(R.id.etSearch);
+            RecyclerView recipes = activity.findViewById(R.id.rvRecipes);
+
+            assertEquals("masala", search.getText().toString());
+            awaitCondition(() -> recipes.getAdapter() != null
+                            && recipes.getAdapter().getItemCount() == 1,
+                    "Expected the launch query to filter recipes");
+
+            Intent nextIntent = new Intent(RuntimeEnvironment.getApplication(), MainActivity.class);
+            nextIntent.putExtra(MainActivity.EXTRA_SEARCH_QUERY, "poha");
+            activity.onNewIntent(nextIntent);
+
+            assertEquals("poha", search.getText().toString());
+            awaitCondition(() -> recipes.getAdapter().getItemCount() == 0,
+                    "Expected the new intent query to update recipe results");
+        }
+    }
+
+    @Test
     public void firstRunEmptyState_keepsAddButtonAndHidesClearFilters() throws InterruptedException {
         try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class)) {
             MainActivity activity = controller.setup().get();
             View emptyState = activity.findViewById(R.id.layoutEmptyState);
-            View btnAdd = activity.findViewById(R.id.btnEmptyAddRecipe);
-            View btnClear = activity.findViewById(R.id.btnClearFilters);
+            View btnAdd = activity.findViewById(R.id.fabAddRecipe);
+            View btnClear = activity.findViewById(R.id.txtActiveFilterBadge);
             TextView title = activity.findViewById(R.id.txtEmptyTitle);
 
             awaitCondition(
@@ -102,8 +132,8 @@ public class MainActivityClearFiltersTest {
             MainActivity activity = controller.setup().get();
             RecyclerView rvRecipes = activity.findViewById(R.id.rvRecipes);
             View emptyState = activity.findViewById(R.id.layoutEmptyState);
-            View btnAdd = activity.findViewById(R.id.btnEmptyAddRecipe);
-            View btnClear = activity.findViewById(R.id.btnClearFilters);
+            View btnAdd = activity.findViewById(R.id.fabAddRecipe);
+            View btnClear = activity.findViewById(R.id.txtActiveFilterBadge);
             EditText etSearch = activity.findViewById(R.id.etSearch);
             ChipGroup chipGroupCategories = activity.findViewById(R.id.chipGroupCategories);
             ChipGroup chipGroupLabels = activity.findViewById(R.id.chipGroupLabels);
@@ -124,7 +154,7 @@ public class MainActivityClearFiltersTest {
 
             assertEquals(View.GONE, rvRecipes.getVisibility());
             assertEquals(View.VISIBLE, emptyState.getVisibility());
-            assertEquals(View.GONE, btnAdd.getVisibility());
+            assertEquals(View.VISIBLE, btnAdd.getVisibility());
             assertEquals(View.VISIBLE, btnClear.getVisibility());
             assertEquals(activity.getString(R.string.empty_filtered_title), title.getText().toString());
             assertEquals(activity.getString(R.string.action_clear_filters),

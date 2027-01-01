@@ -89,18 +89,25 @@ public final class MediaStorageCleanupUtil {
         return name != null
                 && !name.isEmpty()
                 && !name.contains("/")
-                && !name.contains("..")
-                && !".".equals(name);
+                && !name.contains("\\")
+                && !".".equals(name)
+                && !"..".equals(name);
     }
+
+    private static final long RECENT_FILE_GRACE_PERIOD_MS = 2 * 60 * 60 * 1000L; // 2 hours
 
     private static void pruneDirectory(File dir, Set<String> referencedNames) {
         if (!dir.exists() || !dir.isDirectory()) return;
         File[] files = dir.listFiles();
         if (files == null) return;
+        long now = System.currentTimeMillis();
         for (File file : files) {
             if (file.isFile() && !referencedNames.contains(file.getName())) {
-                //noinspection ResultOfMethodCallIgnored
-                file.delete();
+                long age = now - file.lastModified();
+                if (age > RECENT_FILE_GRACE_PERIOD_MS) {
+                    //noinspection ResultOfMethodCallIgnored
+                    file.delete();
+                }
             }
         }
     }

@@ -2,6 +2,8 @@ version: 2
 updates:
   - package-ecosystem: "gradle"
     directory: "/"
+    cooldown:
+      default-days: 7
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
@@ -10,9 +12,16 @@ updates:
         update-types:
           - "minor"
           - "patch"
+        # Hold Kotlin below 2.5 until CodeQL supports it. CodeQL currently
+        # supports Kotlin versions below 2.4.30, and 2.5.0 breaks analysis.
+        ignore:
+          - dependency-name: "org.jetbrains.kotlin*"
+            update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
+    cooldown:
+      default-days: 7
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5

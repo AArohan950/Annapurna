@@ -3,15 +3,11 @@
 
 package com.example.annapurna;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-import static org.robolectric.Shadows.shadowOf;
+import android.app.Application;
 
-import android.os.Looper;
+import androidx.room.Room;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -21,125 +17,160 @@ import org.robolectric.annotation.Config;
 
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.concurrent.Future;
-import java.util.concurrent.Callable;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(application = TodayMealWidgetProviderTest.WidgetApp.class, sdk = 35)
+@Config(application = Application.class, sdk = 35)
 public class RecipeRepositoryTest {
-    private TodayMealWidgetProviderTest.WidgetApp app;
     private AppDatabase db;
-    private RecipeRepository repository;
+    private int sourceId;
 
     @Before
     public void setUp() {
-        app = (TodayMealWidgetProviderTest.WidgetApp) RuntimeEnvironment.getApplication();
-        db = AppDatabase.getInstance(app);
-        // Robolectric may reuse the on-disk Room database within this sandbox.
-        // Each test must start with its own empty data set.
-        app.disk.execute(db::clearAllTables);
-        app.disk.runAll();
-        repository = new RecipeRepository(app);
+        db = Room.inMemoryDatabaseBuilder(RuntimeEnvironment.getApplication(), AppDatabase.class)
+                .allowMainThreadQueries().build();
+        sourceId = (int) db.recipeDao().insertRecipe(new RecipeEntity("Dal", "Chef", "Dinner", ""));
     }
 
-    private <T> T read(Callable<T> query) throws Exception {
-        Future<T> result = app.disk.submit(query);
-        app.disk.runAll();
-        return result.get();
+    @After
+    public void tearDown() {
+        db.close();
     }
 
-    private RecipeEntity insert(String name, String url, String... labels) {
-        RecipeEntity recipe = new RecipeEntity(name, "Chef", "Dinner", url);
-        repository.insertWithLabels(recipe, Arrays.asList(labels));
-        app.disk.runAll();
-        assertTrue(recipe.getId() > 0);
-        return recipe;
+    private int addLabel(String name) {
+        return (int) db.recipeLabelDao().insertLabel(new RecipeLabelEntity(name));
+    }
+
+    private int duplicateSource() {
+        RecipeEntity source = db.recipeDao().getAllRecipesList().get(0);
+        return (int) RecipeRepository.insertDuplicate(
+                db, RecipeDetailHelper.duplicateOf(source, "Dal (Copy)"), sourceId);
     }
 
     @Test
-    public void insertAndUpdateNormalizeLabelsAndPropagateMealPlanName() throws Exception {
-        RecipeEntity recipe = insert("Rice", "", " Dinner ", "dinner", "");
-        assertEquals(1, (int) read(() -> db.recipeLabelDao()
-                .getLabelsForRecipeList(recipe.getId()).size()));
-        read(() -> db.mealPlanDao().insertOrUpdateMealPlan(
-                new MealPlanEntity("Monday", "Dinner", recipe.getId(), "Rice")));
-        recipe.setName("Lemon rice");
-        repository.updateWithLabels(recipe, Collections.singletonList("Quick"));
-        app.disk.runAll();
+    public void insertDuplicate_copiesSameLabelsAndKeepsOriginalOnes() {
+        int family = addLabel("Family");
+        int quick = addLabel("Quick");
+        db.recipeLabelDao().insertCrossRefs(Arrays.asList(
+                new RecipeLabelCrossRef(sourceId, family), new RecipeLabelCrossRef(sourceId, quick)));
 
-        assertEquals("Lemon rice", read(() -> db.recipeDao().getRecipeByIdDirect(recipe.getId())).getName());
-        assertEquals("Lemon rice", read(() -> db.mealPlanDao()
-                .getMealPlansByRecipeId(recipe.getId())).get(0).getRecipeName());
-        assertEquals("Quick", read(() -> db.recipeLabelDao()
-                .getLabelsForRecipeList(recipe.getId())).get(0).getName());
-        repository.updateFavoriteStatus(recipe.getId(), true);
-        app.disk.runAll();
-        assertTrue(read(() -> db.recipeDao().getRecipeByIdDirect(recipe.getId())).isFavorite());
+        int copyId = duplicateSource();
+
+        for (int id : new int[]{sourceId, copyId}) {
+            List<RecipeLabelEntity> labels = db.recipeLabelDao().getLabelsForRecipeList(id);
+            assertEquals(2, labels.size());
+            assertEquals(family, labels.get(0).getId());
+            assertEquals(quick, labels.get(1).getId());
+        }
     }
 
     @Test
-    public void duplicateLinkMatchesCanonicalUrlButExcludesEditedRecipe() {
-        RecipeEntity recipe = insert("Pasta", "https://youtu.be/aBcDeFgHiJk");
-        AtomicReference<RecipeEntity> found = new AtomicReference<>();
-        AtomicInteger callbacks = new AtomicInteger();
-        RecipeRepository.DuplicateRecipeCallback callback = item -> {
-            found.set(item);
-            callbacks.incrementAndGet();
-            assertEquals(Looper.getMainLooper(), Looper.myLooper());
-        };
+    public void insertDuplicate_withoutLabelsAddsNone() {
+        int copyId = duplicateSource();
 
-        repository.findDuplicateRecipeByImportUrl(
-                "https://www.youtube.com/watch?v=aBcDeFgHiJk&feature=share", -1, callback);
-        app.disk.runAll();
-        shadowOf(Looper.getMainLooper()).idle();
-        assertNotNull(found.get());
-        assertEquals(recipe.getId(), found.get().getId());
-
-        repository.findDuplicateRecipeByImportUrl(
-                "https://youtu.be/aBcDeFgHiJk", recipe.getId(), callback);
-        app.disk.runAll();
-        shadowOf(Looper.getMainLooper()).idle();
-        assertNull(found.get());
-        repository.findDuplicateRecipeByImportUrl("", -1, callback);
-        shadowOf(Looper.getMainLooper()).idle();
-        assertEquals(3, callbacks.get());
+        assertEquals(2, db.recipeDao().getAllRecipesList().size());
+        assertTrue(db.recipeLabelDao().getCrossRefsForRecipe(copyId).isEmpty());
     }
 
     @Test
-    public void deleteSnapshotRestoresRecipeMealPlanAndLabel() throws Exception {
-        RecipeEntity recipe = insert("Soup", "", "Family");
-        read(() -> db.mealPlanDao().insertOrUpdateMealPlan(
-                new MealPlanEntity("Tuesday", "Lunch", recipe.getId(), recipe.getName())));
-        AtomicReference<RecipeDeletionSnapshot> deleted = new AtomicReference<>();
-        repository.deleteWithSnapshot(recipe, deleted::set);
-        app.disk.runAll();
-        shadowOf(Looper.getMainLooper()).idle();
-        assertNotNull(deleted.get());
-        assertNull(read(() -> db.recipeDao().getRecipeByIdDirect(recipe.getId())));
-        assertTrue(read(() -> db.mealPlanDao().getMealPlansByRecipeId(recipe.getId())).isEmpty());
-        assertTrue(read(() -> db.recipeLabelDao().getLabelsForRecipeList(recipe.getId())).isEmpty());
+    public void insertDuplicate_deletedSourceReturnsMinusOneAndAddsNoRow() {
+        RecipeEntity source = db.recipeDao().getRecipeByIdDirect(sourceId);
+        db.recipeDao().deleteRecipe(source);
 
-        repository.restoreDeletedRecipe(deleted.get());
-        app.disk.runAll();
-        assertEquals("Soup", read(() -> db.recipeDao().getRecipeByIdDirect(recipe.getId())).getName());
-        assertFalse(read(() -> db.mealPlanDao().getMealPlansByRecipeId(recipe.getId())).isEmpty());
-        assertEquals("Family", read(() -> db.recipeLabelDao()
-                .getLabelsForRecipeList(recipe.getId())).get(0).getName());
+        long copyId = RecipeRepository.insertDuplicate(
+                db, RecipeDetailHelper.duplicateOf(source, "Dal (Copy)"), sourceId);
+
+        assertEquals(-1L, copyId);
+        assertTrue(db.recipeDao().getAllRecipesList().isEmpty());
     }
 
     @Test
-    public void blankLabelDoesNotCreateRowAndRenamingMergesExistingLabels() throws Exception {
-        RecipeEntity recipe = insert("Salad", "", "Lunch", "Fresh");
-        int lunch = read(() -> db.recipeLabelDao().getLabelByName("Lunch")).getId();
-        repository.createLabel("   ");
-        repository.renameLabel(lunch, "Fresh");
-        app.disk.runAll();
+    public void toggleFavoriteStatus_twiceReturnsToOriginalValue() {
+        assertFalse(db.recipeDao().getRecipeByIdDirect(sourceId).isFavorite());
 
-        assertNull(read(() -> db.recipeLabelDao().getLabelByName("Lunch")));
-        assertEquals(1, (int) read(() -> db.recipeLabelDao().getAllLabelsList().size()));
-        assertEquals("Fresh", read(() -> db.recipeLabelDao()
-                .getLabelsForRecipeList(recipe.getId())).get(0).getName());
+        assertEquals(1, db.recipeDao().toggleFavoriteStatus(sourceId));
+        assertTrue(db.recipeDao().getRecipeByIdDirect(sourceId).isFavorite());
+
+        assertEquals(1, db.recipeDao().toggleFavoriteStatus(sourceId));
+        assertFalse(db.recipeDao().getRecipeByIdDirect(sourceId).isFavorite());
+
+        assertEquals(0, db.recipeDao().toggleFavoriteStatus(sourceId + 1000));
+    }
+
+    @Test
+    public void insertGroceryItemIfAbsent_secondAddLeavesOneRow() {
+        assertTrue(db.groceryDao().insertGroceryItemIfAbsent(
+                new GroceryItemEntity("Rice", "Manual")));
+        assertFalse(db.groceryDao().insertGroceryItemIfAbsent(
+                new GroceryItemEntity("rice", "Manual")));
+
+        assertEquals(1, db.groceryDao().getAllGroceryItemsList().size());
+    }
+
+    @Test
+    public void insertPantryItemIfAbsent_secondAddLeavesOneRow() {
+        assertTrue(db.pantryDao().insertPantryItemIfAbsent(
+                new PantryItemEntity("Rice", "1 kg")));
+        assertFalse(db.pantryDao().insertPantryItemIfAbsent(
+                new PantryItemEntity("RICE", "2 kg")));
+
+        assertEquals(1, db.pantryDao().getAllPantryItemsList().size());
+    }
+
+    @Test
+    public void insertSelectedIngredientsToGrocery_deletedRecipeAddsNothing() {
+        GroceryRepository.AddResult plan =
+                RecipeRepository.insertSelectedIngredientsToGrocery(
+                        db, sourceId + 1000, Collections.singletonList("Rice"), "Dal");
+
+        assertNull(plan);
+        assertTrue(db.groceryDao().getAllGroceryItemsList().isEmpty());
+    }
+
+    @Test
+    public void insertSelectedIngredientsToGrocery_repeatSkipsDuplicates() {
+        GroceryRepository.AddResult first =
+                RecipeRepository.insertSelectedIngredientsToGrocery(
+                        db, sourceId, Arrays.asList("Rice", "rice"), "Dal");
+        GroceryRepository.AddResult second =
+                RecipeRepository.insertSelectedIngredientsToGrocery(
+                        db, sourceId, Collections.singletonList("Rice"), "Dal");
+
+        assertEquals(1, first.changedCount());
+        assertEquals(1, first.duplicateCount);
+        assertEquals(0, second.changedCount());
+        assertEquals(1, second.duplicateCount);
+        assertEquals(1, db.groceryDao().getAllGroceryItemsList().size());
+    }
+
+    @Test
+    public void updateWithLabels_deletedRecipeWritesNothing() {
+        RecipeEntity ghost = new RecipeEntity("Dal", "Chef", "Dinner", "");
+        ghost.setId(sourceId + 1000);
+
+        boolean updated = RecipeRepository.updateWithLabelsIfExists(
+                db, ghost, Collections.singletonList("Family"));
+
+        assertFalse(updated);
+        assertTrue(db.recipeLabelDao().getCrossRefsForRecipe(ghost.getId()).isEmpty());
+        assertEquals(1, db.recipeDao().getAllRecipesList().size());
+    }
+
+    @Test
+    public void updateWithLabels_existingRecipeUpdatesAndLabels() {
+        RecipeEntity recipe = db.recipeDao().getAllRecipesList().get(0);
+        recipe.setName("Dal Fry");
+
+        boolean updated = RecipeRepository.updateWithLabelsIfExists(
+                db, recipe, Collections.singletonList("Family"));
+
+        assertTrue(updated);
+        assertEquals("Dal Fry", db.recipeDao().getAllRecipesList().get(0).getName());
+        assertEquals(1, db.recipeLabelDao().getLabelsForRecipeList(sourceId).size());
     }
 }

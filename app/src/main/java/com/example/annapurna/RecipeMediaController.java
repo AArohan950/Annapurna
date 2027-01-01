@@ -194,8 +194,10 @@ public class RecipeMediaController {
                 }
 
                 customView = null;
-                if (customViewCallback != null) {
-                    customViewCallback.onCustomViewHidden();
+                CustomViewCallback callback = customViewCallback;
+                customViewCallback = null;
+                if (callback != null) {
+                    callback.onCustomViewHidden();
                 }
             }
         };

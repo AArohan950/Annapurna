@@ -11,6 +11,8 @@ SCRIPTS_DIR = ROOT / "scripts"
 
 AUDIT_SCRIPTS = [
     "check_translations.py",
+    "check_version_consistency.py",
+    "check_room_schema.py",
     "validate_format_specifiers.py",
     "validate_vector_tints.py",
     "verify_room_migration_diff.py",
@@ -23,10 +25,8 @@ AUDIT_SCRIPTS = [
     "check_exoplayer_cleanup.py",
     "audit_accessibility_targets.py",
     "audit_apk_size_breakdown.py",
-    "generate_license_attribution.py",
     "test_import_parsers.py",
     "check_dependency_updates.py",
-    "generate_sample_recipe_vault.py",
     "run_fastlane_screengrab.py",
     "check_markdown_links.py",
     "verify_dependency_lockfile.py",
@@ -49,7 +49,6 @@ AUDIT_SCRIPTS = [
     "profile_adapter_viewholders.py",
     "check_manifest_permissions.py",
     "check_activity_intent_safety.py",
-    "install_git_hooks.py",
     "profile_room_dao_queries.py",
     "check_shared_pref_keys.py",
     "check_glide_cache_caps.py",
@@ -58,13 +57,13 @@ AUDIT_SCRIPTS = [
     "check_accessibility_focus_order.py",
     "check_wear_companion_sync.py",
     "check_fastlane_metadata.py",
-    "sideload_to_connected_device.py",
-    "bump_version_code.py",
+    "check_codeowners.py",
+    "check_manifest_security.py",
 ]
 
 def main():
     print("==================================================")
-    print("🚀 Starting Annapurna Master Audit Suite")
+    print("Starting Annapurna Master Audit Suite")
     print("==================================================\n")
 
     start_total = time.time()
@@ -74,24 +73,24 @@ def main():
     for script_name in AUDIT_SCRIPTS:
         script_path = SCRIPTS_DIR / script_name
         if not script_path.is_file():
-            print(f"⚠️  Skipping {script_name} (File not found)")
+            print(f"Skipping {script_name} (File not found)")
             continue
 
-        print(f"▶ Running {script_name}...")
+        print(f"Running {script_name}...")
         t0 = time.time()
         res = subprocess.run([sys.executable, str(script_path)], cwd=ROOT)
         t_elapsed = time.time() - t0
 
         if res.returncode == 0:
-            print(f"✅ {script_name} PASSED ({t_elapsed:.2f}s)\n")
+            print(f"{script_name} PASSED ({t_elapsed:.2f}s)\n")
             passed += 1
         else:
-            print(f"❌ {script_name} FAILED ({t_elapsed:.2f}s)\n")
+            print(f"{script_name} FAILED ({t_elapsed:.2f}s)\n")
             failed += 1
 
     total_time = time.time() - start_total
     print("==================================================")
-    print(f"📊 MASTER AUDIT SUMMARY: {passed} PASSED, {failed} FAILED in {total_time:.2f}s")
+    print(f"MASTER AUDIT SUMMARY: {passed} PASSED, {failed} FAILED in {total_time:.2f}s")
     print("==================================================")
 
     if failed > 0:
@@ -99,3 +98,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+    "check_version_consistency.py",    
+    
