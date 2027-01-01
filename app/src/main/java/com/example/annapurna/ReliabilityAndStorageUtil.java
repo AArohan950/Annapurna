@@ -144,10 +144,10 @@ public final class ReliabilityAndStorageUtil {
 
     public static StorageBreakdown computeStorageBreakdown(Context context) {
         if (context == null) return new StorageBreakdown(0L, 0L, 0L);
-        long thumbs = directorySize(new File(context.getFilesDir(), "thumbnails"));
-        long videos = directorySize(new File(context.getFilesDir(), "recipe_videos"));
+        long photos = directorySize(new File(context.getFilesDir(), MediaStorageCleanupUtil.DIR_RECIPE_PHOTOS));
+        long videos = directorySize(new File(context.getFilesDir(), MediaStorageCleanupUtil.DIR_RECIPE_VIDEOS));
         long cache = directorySize(context.getCacheDir());
-        return new StorageBreakdown(thumbs, videos, cache);
+        return new StorageBreakdown(photos, videos, cache);
     }
 
     private static long directorySize(File dir) {

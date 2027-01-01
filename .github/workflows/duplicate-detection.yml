@@ -1,0 +1,120 @@
+name: Duplicate PR Detection
+
+# Comment-only: never closes, labels, or blocks a pull request. Flags open PRs
+# that reference the same issue, or overlap heavily in changed files and title.
+# pull_request_target is safe here because no PR code is checked out or run.
+on:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] -- no PR code is checked out or run; API-only, see header
+    types: [opened, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Pull request number to check"
+        type: number
+        required: true
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: duplicate-detection-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Compare with open pull requests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request, urllib.error
+          API = "https://api.github.com"
+          REPO = os.environ["REPO"]
+          NUM = int(os.environ["PR_NUMBER"])
+          MARKER = "<!-- duplicate-detection -->"
+          STOP = set("the a an and or of to in for on with fix feat add update change".split())
+          def call(method, path, body=None):
+              req = urllib.request.Request(API + path, method=method,
+                  data=json.dumps(body).encode() if body is not None else None,
+                  headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                           "Accept": "application/vnd.github+json",
+                           "X-GitHub-Api-Version": "2022-11-28"})
+              try:
+                  with urllib.request.urlopen(req) as r:
+                      data = r.read()
+                      return json.loads(data) if data else None
+              except urllib.error.HTTPError as e:
+                  print(f"::warning::{method} {path} -> {e.code}")
+                  return None
+          def paged(path):
+              out, page = [], 1
+              while True:
+                  sep = "&" if "?" in path else "?"
+                  data = call("GET", f"{path}{sep}per_page=100&page={page}")
+                  if not data:
+                      return out
+                  out += data
+                  if len(data) < 100:
+                      return out
+                  page += 1
+          def tokens(title):
+              words = re.findall(r"[a-z0-9]+", title.lower())
+              return {w for w in words if w not in STOP and len(w) > 2}
+          def issues_refd(pr):
+              text = (pr.get("title") or "") + "\n" + (pr.get("body") or "")
+              refs = {int(n) for n in re.findall(r"#([0-9]+)", text)}
+              return refs - {pr["number"]}
+          def files(num):
+              return {f["filename"] for f in paged(f"/repos/{REPO}/pulls/{num}/files")}
+          def jaccard(a, b):
+              return len(a & b) / len(a | b) if a and b else 0.0
+          current = call("GET", f"/repos/{REPO}/pulls/{NUM}")
+          if not current or current["state"] != "open":
+              print("PR is not open; nothing to do.")
+              raise SystemExit(0)
+          cur_files, cur_tokens, cur_refs = files(NUM), tokens(current["title"]), issues_refd(current)
+          matches = []
+          for pr in paged(f"/repos/{REPO}/pulls?state=open"):
+              if pr["number"] == NUM:
+                  continue
+              shared_refs = cur_refs & issues_refd(pr)
+              title_sim = jaccard(cur_tokens, tokens(pr["title"]))
+              # Only fetch file lists when the cheap signals suggest a match.
+              file_sim = 0.0
+              if shared_refs or title_sim >= 0.3:
+                  file_sim = jaccard(cur_files, files(pr["number"]))
+              if shared_refs or title_sim >= 0.8 or (file_sim >= 0.5 and title_sim >= 0.3):
+                  reasons = []
+                  if shared_refs:
+                      reasons.append("same referenced issue(s): " + ", ".join(f"#{n}" for n in sorted(shared_refs)))
+                  if file_sim:
+                      reasons.append(f"{file_sim:.0%} changed-file overlap")
+                  if title_sim:
+                      reasons.append(f"{title_sim:.0%} title similarity")
+                  matches.append((pr["number"], pr["title"], "; ".join(reasons)))
+          comments = paged(f"/repos/{REPO}/issues/{NUM}/comments")
+          existing = next((c for c in comments if MARKER in (c.get("body") or "")), None)
+          if not matches:
+              print("No likely duplicates found.")
+              if existing:
+                  call("PATCH", f"/repos/{REPO}/issues/comments/{existing['id']}",
+                       {"body": MARKER + "\nNo likely duplicate open pull requests found anymore."})
+              raise SystemExit(0)
+          lines = [MARKER, "**Possible duplicate pull request(s)** - please check before continuing:", ""]
+          for num, title, why in sorted(matches):
+              lines.append(f"- #{num} {title} ({why})")
+          lines += ["", "This is an automated heads-up only: nothing has been closed or blocked. "
+                    "If these are intentionally separate, please say so here and carry on; "
+                    "if they overlap, coordinating in one PR saves everyone review time."]
+          body = "\n".join(lines)
+          if existing:
+              call("PATCH", f"/repos/{REPO}/issues/comments/{existing['id']}", {"body": body})
+          else:
+              call("POST", f"/repos/{REPO}/issues/{NUM}/comments", {"body": body})
+          print(f"Flagged {len(matches)} possible duplicate(s).")
+          PY

@@ -12,6 +12,7 @@ import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -85,15 +86,15 @@ public class MealPlannerActivity extends BaseActivity {
         binding.btnGenerateGroceryList.setOnClickListener(v -> generateGroceryListFromWeekPlan());
         binding.btnShareMealPlan.setOnClickListener(v -> showShareMealPlanDialog());
         binding.btnShareMealPlan.setOnLongClickListener(v -> {
+            final String targetWeek = weekStartDate;
             diskExecutor.execute(() -> {
-                List<MealPlanEntity> plans = db.mealPlanDao().getMealPlansForWeek(weekStartDate);
+                List<MealPlanEntity> plans = db.mealPlanDao().getMealPlansForWeek(targetWeek);
                 List<RecipeEntity> recipes = db.recipeDao().getAllRecipesList();
                 runOnUiThread(() -> {
                     if (isFinishing() || isDestroyed()) return;
                     MealPlannerToolsDialogHelper.showMenu(this, plans, recipes, shifted ->
                             diskExecutor.execute(() -> {
-                                db.mealPlanDao().deleteMealPlansForWeek(weekStartDate);
-                                db.mealPlanDao().insertMealPlans(shifted);
+                                db.mealPlanDao().replaceWeekWithExistingPlans(targetWeek, shifted);
                                 TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
                                 runOnUiThread(() -> {
                                     if (!isFinishing() && !isDestroyed()) {
@@ -110,6 +111,7 @@ public class MealPlannerActivity extends BaseActivity {
         binding.btnCopyPreviousWeek.setOnClickListener(v -> openCopyPreviousWeekDialog());
         binding.btnWeeklyTemplates.setOnClickListener(v -> openWeeklyTemplatesDialog());
         binding.btnClearWeek.setOnClickListener(v -> confirmClearWeek());
+        binding.btnDayOverflow.setOnClickListener(this::showDayOverflowMenu);
     }
 
     @Override
@@ -263,8 +265,9 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private void confirmClearWeek() {
+        final String targetWeek = weekStartDate;
         diskExecutor.execute(() -> {
-            List<MealPlanEntity> all = db.mealPlanDao().getMealPlansForWeek(weekStartDate);
+            List<MealPlanEntity> all = db.mealPlanDao().getMealPlansForWeek(targetWeek);
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 if (all.isEmpty()) {
@@ -277,7 +280,7 @@ public class MealPlannerActivity extends BaseActivity {
                         .setPositiveButton(R.string.action_clear_week, (d, w) -> {
                             final List<MealPlanEntity> backup = new ArrayList<>(all);
                             diskExecutor.execute(() -> {
-                                db.mealPlanDao().deleteMealPlansForWeek(weekStartDate);
+                                db.mealPlanDao().deleteMealPlansForWeek(targetWeek);
                                 TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
                                 runOnUiThread(() -> {
                                     if (!isFinishing() && !isDestroyed()) {
@@ -287,7 +290,7 @@ public class MealPlannerActivity extends BaseActivity {
                                                 R.string.toast_week_cleared,
                                                 com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
                                                 .setAction(R.string.action_undo, v -> diskExecutor.execute(() -> {
-                                                    db.mealPlanDao().insertMealPlans(backup);
+                                                    db.mealPlanDao().restoreExistingMealPlans(backup);
                                                     TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
                                                     runOnUiThread(() -> {
                                                         if (!isFinishing() && !isDestroyed()) {
@@ -306,6 +309,69 @@ public class MealPlannerActivity extends BaseActivity {
         });
     }
 
+    private void showDayOverflowMenu(View anchor) {
+        PopupMenu menu = new PopupMenu(this, anchor);
+        menu.getMenu().add(R.string.action_clear_day);
+        menu.setOnMenuItemClickListener(item -> {
+            confirmClearDay(currentDay);
+            return true;
+        });
+        menu.show();
+    }
+
+    private void confirmClearDay(String day) {
+        diskExecutor.execute(() -> {
+            List<MealPlanEntity> toClear = MealPlanFormatterUtil.getPlansToClear(
+                    db.mealPlanDao().getMealPlansForWeek(weekStartDate), day);
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (toClear.isEmpty()) {
+                    Toast.makeText(this, getString(R.string.toast_no_meals_planned_day, localizeDay(day)),
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                new MaterialAlertDialogBuilder(this)
+                        .setTitle(R.string.action_clear_day)
+                        .setMessage(getString(R.string.dialog_clear_day_message, localizeDay(day)))
+                        .setPositiveButton(R.string.action_clear_day, (d, w) -> clearDay(day, toClear))
+                        .setNegativeButton(R.string.action_cancel, null)
+                        .show();
+            });
+        });
+    }
+
+    private void clearDay(String day, List<MealPlanEntity> removedPlans) {
+        diskExecutor.execute(() -> {
+            db.runInTransaction(() -> {
+                for (MealPlanEntity plan : removedPlans) {
+                    db.mealPlanDao().deleteMealPlan(plan.getWeekStartDate(), plan.getDayOfWeek(), plan.getMealType());
+                }
+            });
+            TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                loadMealPlansForDay(currentDay);
+                Snackbar.make(binding.getRoot(),
+                                getString(R.string.toast_day_cleared, localizeDay(day)),
+                                Snackbar.LENGTH_LONG)
+                        .setAction(R.string.action_undo, v -> restorePlans(removedPlans))
+                        .show();
+            });
+        });
+    }
+
+    private void restorePlans(List<MealPlanEntity> plans) {
+        diskExecutor.execute(() -> {
+            db.mealPlanDao().insertMealPlans(plans);
+            TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
+            runOnUiThread(() -> {
+                if (!isFinishing() && !isDestroyed()) {
+                    loadMealPlansForDay(currentDay);
+                }
+            });
+        });
+    }
+
     private void openPlannedRecipe(String mealType) {
         MealPlanEntity plan = currentDayPlans.get(mealType);
         if (plan == null || plan.getRecipeId() <= 0) {
@@ -320,14 +386,14 @@ public class MealPlannerActivity extends BaseActivity {
     private void loadMealPlansForDay(String day) {
         diskExecutor.execute(() -> {
             List<MealPlanEntity> plans = db.mealPlanDao().getMealPlansForDay(weekStartDate, day);
-            List<MealPlanEntity> allWeekPlans = db.mealPlanDao().getMealPlansForWeek(weekStartDate);
+            List<MealPlanDao.DayRecipeName> allWeekPlans = db.mealPlanDao().getPlannedDayNames(weekStartDate);
             Map<String, Integer> dayFillCounts = new HashMap<>();
             if (allWeekPlans != null) {
-                for (MealPlanEntity wp : allWeekPlans) {
-                    if (wp.getDayOfWeek() != null && wp.getRecipeName() != null && !wp.getRecipeName().trim().isEmpty()) {
-                        Integer prevObj = dayFillCounts.get(wp.getDayOfWeek());
+                for (MealPlanDao.DayRecipeName wp : allWeekPlans) {
+                    if (!wp.recipeName.trim().isEmpty()) {
+                        Integer prevObj = dayFillCounts.get(wp.dayOfWeek);
                         int prev = prevObj != null ? prevObj : 0;
-                        dayFillCounts.put(wp.getDayOfWeek(), prev + 1);
+                        dayFillCounts.put(wp.dayOfWeek, prev + 1);
                     }
                 }
             }
@@ -454,11 +520,22 @@ public class MealPlannerActivity extends BaseActivity {
         Integer countObj = dayFillCounts.get(dayKey);
         int count = countObj != null ? countObj : 0;
         String dots = UiPolishHelper.formatDayFillDots(count);
-        String shortLabel = localizeDay(dayKey);
-        if (shortLabel.length() > 3) {
-            shortLabel = shortLabel.substring(0, 3);
-        }
+        String shortLabel = truncateToGraphemes(localizeDay(dayKey), 3);
         chip.setText(dots.isEmpty() ? shortLabel : shortLabel + " " + dots);
+    }
+
+    private String truncateToGraphemes(String text, int maxGraphemes) {
+        if (text == null || text.isEmpty()) return "";
+        java.text.BreakIterator it = java.text.BreakIterator.getCharacterInstance(Locale.getDefault());
+        it.setText(text);
+        int count = 0;
+        int end = 0;
+        while (it.next() != java.text.BreakIterator.DONE) {
+            count++;
+            end = it.current();
+            if (count == maxGraphemes) break;
+        }
+        return text.substring(0, end);
     }
 
     private void updateSlotUI(String mealType, View card,
@@ -627,23 +704,26 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private void copyDayMealsToTarget(String sourceDay, String targetDay) {
+        final String targetWeek = weekStartDate;
         diskExecutor.execute(() -> {
-            List<MealPlanEntity> sourcePlans = db.mealPlanDao().getMealPlansForDay(weekStartDate, sourceDay);
-            String[] canonicalMeals = new String[]{"Breakfast", "Lunch", "Snacks", "Dinner"};
-            Map<String, MealPlanEntity> byMeal = new HashMap<>();
-            for (MealPlanEntity plan : sourcePlans) {
-                if (plan.getMealType() != null) {
-                    byMeal.put(plan.getMealType().toLowerCase(Locale.ROOT), plan);
+            db.runInTransaction(() -> {
+                List<MealPlanEntity> sourcePlans = db.mealPlanDao().getMealPlansForDay(targetWeek, sourceDay);
+                String[] canonicalMeals = new String[]{"Breakfast", "Lunch", "Snacks", "Dinner"};
+                Map<String, MealPlanEntity> byMeal = new HashMap<>();
+                for (MealPlanEntity plan : sourcePlans) {
+                    if (plan.getMealType() != null) {
+                        byMeal.put(plan.getMealType().toLowerCase(Locale.ROOT), plan);
+                    }
                 }
-            }
-            for (String mealType : canonicalMeals) {
-                MealPlanEntity sourcePlan = byMeal.get(mealType.toLowerCase(Locale.ROOT));
-                if (sourcePlan == null) { db.mealPlanDao().deleteMealPlan(weekStartDate, targetDay, mealType); } else {
-                    db.mealPlanDao().insertOrUpdateMealPlan(new MealPlanEntity(
-                            weekStartDate, targetDay, mealType,
-                            sourcePlan.getRecipeId(), sourcePlan.getRecipeName()));
+                for (String mealType : canonicalMeals) {
+                    MealPlanEntity sourcePlan = byMeal.get(mealType.toLowerCase(Locale.ROOT));
+                    if (sourcePlan == null) { db.mealPlanDao().deleteMealPlan(targetWeek, targetDay, mealType); } else {
+                        db.mealPlanDao().insertOrUpdateMealPlan(new MealPlanEntity(
+                                targetWeek, targetDay, mealType,
+                                sourcePlan.getRecipeId(), sourcePlan.getRecipeName()));
+                    }
                 }
-            }
+            });
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
@@ -808,7 +888,10 @@ public class MealPlannerActivity extends BaseActivity {
                                 previous.getRecipeName()
                         );
                         restored.setId(previous.getId());
-                        db.mealPlanDao().insertOrUpdateMealPlan(restored);
+                        if (!db.mealPlanDao().insertIfRecipeExists(restored)) {
+                            db.mealPlanDao().deleteMealPlan(
+                                    destinationWeek, change.getDayOfWeek(), change.getMealType());
+                        }
                     }
                 }
             });
@@ -1019,10 +1102,17 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private void assignRecipeToSlot(String day, String mealType, RecipeEntity recipe) {
+        final String targetWeek = weekStartDate;
         diskExecutor.execute(() -> {
-            MealPlanEntity plan = new MealPlanEntity(
-                    weekStartDate, day, mealType, recipe.getId(), recipe.getName());
-            db.mealPlanDao().insertOrUpdateMealPlan(plan);
+            MealPlanEntity plan = new MealPlanEntity(targetWeek, day, mealType, recipe.getId(), recipe.getName());
+            if (!db.mealPlanDao().insertIfRecipeExists(plan)) {
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        Toast.makeText(this, R.string.toast_recipe_not_found, Toast.LENGTH_SHORT).show();
+                    }
+                });
+                return;
+            }
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
@@ -1036,9 +1126,10 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private void clearMealSlot(String day, String mealType) {
+        final String targetWeek = weekStartDate;
         final MealPlanEntity removedPlan = currentDayPlans.get(mealType);
         diskExecutor.execute(() -> {
-            db.mealPlanDao().deleteMealPlan(weekStartDate, day, mealType);
+            db.mealPlanDao().deleteMealPlan(targetWeek, day, mealType);
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
@@ -1049,11 +1140,7 @@ public class MealPlannerActivity extends BaseActivity {
                                 getString(R.string.toast_meal_cleared_undo, localizeMealType(mealType), localizeDay(day)),
                                 Snackbar.LENGTH_LONG
                         ).setAction(R.string.action_undo, v -> diskExecutor.execute(() -> {
-                            MealPlanEntity restored = new MealPlanEntity(
-                                    weekStartDate, removedPlan.getDayOfWeek(), removedPlan.getMealType(),
-                                    removedPlan.getRecipeId(), removedPlan.getRecipeName());
-                            restored.setId(removedPlan.getId());
-                            db.mealPlanDao().insertOrUpdateMealPlan(restored);
+                            db.mealPlanDao().insertIfRecipeExists(removedPlan);
                             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
                             runOnUiThread(() -> {
                                 if (!isFinishing() && !isDestroyed()) {
@@ -1084,10 +1171,8 @@ public class MealPlannerActivity extends BaseActivity {
             }
 
             Set<String> existingKeys = new HashSet<>();
-            for (GroceryItemEntity g : db.groceryDao().getAllGroceryItemsList()) {
-                if (!g.isPurchased() && g.getName() != null) {
-                    existingKeys.add(g.getName().trim().toLowerCase(Locale.ROOT));
-                }
+            for (String name : db.groceryDao().getUnpurchasedNames()) {
+                existingKeys.add(name.trim().toLowerCase(Locale.ROOT));
             }
 
             List<GroceryItemEntity> itemsToAdd = new ArrayList<>();

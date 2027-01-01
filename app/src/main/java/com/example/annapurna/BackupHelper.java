@@ -62,6 +62,8 @@ public class BackupHelper {
     public static class BackupBundle {
         public final List<RecipeEntity> recipes = new ArrayList<>();
         public final List<MealPlanEntity> mealPlans = new ArrayList<>();
+        // Source IDs belong to the backup only, never assign them as local Room IDs.
+        final Map<Integer, RecipeEntity> recipesBySourceId = new HashMap<>();
         public final List<GroceryItemEntity> groceryItems = new ArrayList<>();
         public final List<PantryItemEntity> pantryItems = new ArrayList<>();
         // Imported rows have no database IDs until Room inserts them.
@@ -145,6 +147,18 @@ public class BackupHelper {
         File outFile = new File(shareDir, safeName);
         BackupBundle singleBundle = new BackupBundle();
         singleBundle.recipes.add(recipe);
+        if (recipe.getId() > 0) {
+            try {
+                AppDatabase db = AppDatabase.getInstance(context.getApplicationContext());
+                List<RecipeLabelEntity> labels = db.recipeLabelDao().getLabelsForRecipeList(recipe.getId());
+                if (labels != null) {
+                    singleBundle.labels.addAll(labels);
+                    List<String> names = new ArrayList<>();
+                    for (RecipeLabelEntity l : labels) names.add(l.getName());
+                    recipe.setLabelNames(names);
+                }
+            } catch (Exception ignored) {}
+        }
 
         File photosDir = new File(context.getFilesDir(), MediaStorageCleanupUtil.DIR_RECIPE_PHOTOS);
         File videosDir = includeVideos
@@ -598,6 +612,8 @@ public class BackupHelper {
         return dir.getCanonicalPath() + File.separator;
     }
 
+    private static final java.util.concurrent.atomic.AtomicLong RESTORE_SEQ = new java.util.concurrent.atomic.AtomicLong(0);
+
     private static void extractBoundedMediaEntry(
             InputStream entryStream,
             String entryName,
@@ -609,18 +625,33 @@ public class BackupHelper {
             List<File> extractedFiles
     ) throws IOException {
         String relativeName = entryName.substring(prefix.length());
-        if (!isSafeSingleFilename(relativeName)) return;
-        String uniqueName = "restored_" + System.currentTimeMillis() + "_" + relativeName;
+        String decodedRelativeName = relativeName;
+        try {
+            decodedRelativeName = Uri.decode(relativeName);
+        } catch (Exception ignored) {}
+        if (!isSafeSingleFilename(relativeName) && !isSafeSingleFilename(decodedRelativeName)) return;
+
+        String safeBaseName = sanitizeMediaFilename(decodedRelativeName);
+        String uniqueName = "restored_" + System.currentTimeMillis() + "_" + RESTORE_SEQ.incrementAndGet() + "_" + safeBaseName;
         File outFile = new File(targetDir, uniqueName);
         if (outFile.getCanonicalPath().startsWith(canonicalRoot)) {
             if (!outFile.createNewFile()) throw new IOException("Restore filename already in use");
-            // Track before writing so a partially written file is also
-            // removed if the archive is rejected partway through.
             extractedFiles.add(outFile);
             if (writeStreamBounded(entryStream, outFile, maxBytes)) {
-                outUris.put(entryName, toFileUriString(outFile));
+                String uriStr = toFileUriString(outFile);
+                outUris.put(entryName, uriStr);
+                outUris.put(prefix + relativeName, uriStr);
+                outUris.put(prefix + decodedRelativeName, uriStr);
+                outUris.put(relativeName, uriStr);
+                outUris.put(decodedRelativeName, uriStr);
             }
         }
+    }
+
+    private static String sanitizeMediaFilename(String filename) {
+        if (filename == null || filename.isEmpty()) return "media.dat";
+        String clean = filename.replaceAll("[^a-zA-Z0-9._-]", "_");
+        return clean.isEmpty() ? "media.dat" : clean;
     }
 
     /**
@@ -652,8 +683,8 @@ public class BackupHelper {
                 && !name.isEmpty()
                 && !name.contains("/")
                 && !name.contains("\\")
-                && !name.contains("..")
-                && !".".equals(name);
+                && !".".equals(name)
+                && !"..".equals(name);
     }
 
     /**
@@ -748,6 +779,7 @@ public class BackupHelper {
             for (int i = 0; i < bundle.recipes.size(); i++) {
                 RecipeEntity recipe = bundle.recipes.get(i);
                 JSONObject obj = new JSONObject();
+                if (recipe.getId() > 0) obj.put("recipeId", recipe.getId());
                 obj.put("name", nonNull(recipe.getName()));
                 obj.put("chef", nonNull(recipe.getChef()));
                 obj.put("category", nonNull(recipe.getCategory()));
@@ -964,6 +996,10 @@ public class BackupHelper {
                 recipe.setThumbnailUrl(obj.optString("thumbnailUrl", ""));
                 recipe.setVideoPlaybackPosition(obj.optLong("videoPlaybackPosition", 0L));
                 recipe.setLabelNames(parseLabelNames(optionalArray(obj, "labels")));
+                int sourceId = obj.optInt("recipeId", 0);
+                if (sourceId > 0 && bundle.recipesBySourceId.put(sourceId, recipe) != null) {
+                    throw new JSONException("Duplicate backup recipe ID");
+                }
                 bundle.recipes.add(recipe);
             } else {
                 throw new JSONException("Missing recipe name or chef");
@@ -1062,6 +1098,17 @@ public class BackupHelper {
                 seenKeys.add(recipeDedupKey(r));
             }
         }
+        return deduplicateIncoming(seenKeys, incoming);
+    }
+
+    static List<RecipeEntity> deduplicateByIdentity(List<RecipeDao.RecipeIdentity> existing,
+                                                     List<RecipeEntity> incoming) {
+        Set<String> seenKeys = new HashSet<>();
+        for (RecipeDao.RecipeIdentity r : existing) seenKeys.add(recipeDedupKey(r.name, r.chef));
+        return deduplicateIncoming(seenKeys, incoming);
+    }
+
+    private static List<RecipeEntity> deduplicateIncoming(Set<String> seenKeys, List<RecipeEntity> incoming) {
         List<RecipeEntity> unique = new ArrayList<>();
         if (incoming != null) {
             for (RecipeEntity r : incoming) {
@@ -1074,11 +1121,60 @@ public class BackupHelper {
         return unique;
     }
 
+    /**
+     * Restore children only after parent recipes exist. Newer backups carry a source ID
+     * per recipe; older ones can be mapped only by an unambiguous recipe name.
+     */
+    static void restoreMealPlans(AppDatabase db, BackupBundle bundle,
+                                 List<RecipeDao.RecipeIdentity> existing, List<RecipeEntity> inserted,
+                                 Map<String, Integer> recipeIdsByKey) {
+        Map<String, Integer> idsByName = new HashMap<>();
+        for (RecipeDao.RecipeIdentity recipe : existing) addUniqueRecipeName(idsByName, recipe.name, recipe.id);
+        for (RecipeEntity recipe : inserted) addUniqueRecipeName(idsByName, recipe.getName(), recipe.getId());
+        db.runInTransaction(() -> {
+            MealPlanDao dao = db.mealPlanDao();
+            for (MealPlanEntity plan : bundle.mealPlans) {
+                if (dao.getMealPlan(plan.getWeekStartDate(), plan.getDayOfWeek(), plan.getMealType()) != null) continue;
+                Integer targetId;
+                if (!bundle.recipesBySourceId.isEmpty()) {
+                    RecipeEntity source = bundle.recipesBySourceId.get(plan.getRecipeId());
+                    targetId = source == null ? null
+                            : recipeIdsByKey.get(recipeDedupKeyForRestore(source));
+                } else {
+                    String name = plan.getRecipeName() == null ? ""
+                            : plan.getRecipeName().trim().toLowerCase(Locale.ROOT);
+                    targetId = idsByName.get(name);
+                }
+                // Never trust a numeric ID from a different database, nor restore an orphan.
+                if (targetId != null && targetId > 0) {
+                    dao.insertIfRecipeExists(new MealPlanEntity(plan.getWeekStartDate(), plan.getDayOfWeek(),
+                            plan.getMealType(), targetId, plan.getRecipeName()));
+                }
+            }
+        });
+    }
+
+    private static void addUniqueRecipeName(Map<String, Integer> idsByName, String recipeName, int id) {
+        if (recipeName == null) return;
+        String name = recipeName.trim().toLowerCase(Locale.ROOT);
+        if (name.isEmpty()) return;
+        Integer previous = idsByName.putIfAbsent(name, id);
+        if (previous != null && previous != id) idsByName.put(name, 0);
+    }
+
     static String recipeDedupKeyForRestore(RecipeEntity r) { return recipeDedupKey(r); }
 
+    static String recipeDedupKeyForRestore(RecipeDao.RecipeIdentity r) {
+        return recipeDedupKey(r.name, r.chef);
+    }
+
     private static String recipeDedupKey(RecipeEntity r) {
-        String name = r.getName() != null ? r.getName().trim().toLowerCase(Locale.ROOT) : "";
-        String chef = r.getChef() != null ? r.getChef().trim().toLowerCase(Locale.ROOT) : "";
+        return recipeDedupKey(r.getName(), r.getChef());
+    }
+
+    private static String recipeDedupKey(String recipeName, String chefName) {
+        String name = recipeName != null ? recipeName.trim().toLowerCase(Locale.ROOT) : "";
+        String chef = chefName != null ? chefName.trim().toLowerCase(Locale.ROOT) : "";
         return name + "|" + chef;
     }
 

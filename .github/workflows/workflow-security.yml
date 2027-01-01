@@ -1,0 +1,59 @@
+name: Workflow Security (actionlint + zizmor)
+
+on:
+  push:
+    branches: ["master", "main"]
+    paths: [".github/workflows/**", ".github/actions/**"]
+  pull_request:
+    paths: [".github/workflows/**", ".github/actions/**"]
+  schedule:
+    - cron: "43 3 * * 1" # weekly Monday 03:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  actionlint:
+    name: actionlint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: reviewdog/action-actionlint@d45c560fb3782db3d1dfa463ee1922f9ece3efa5 # v1
+        with:
+          reporter: github-check
+          fail_level: error
+  zizmor:
+    name: zizmor
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@1e39f8d373aa54ec2f761ee0c382a90848d21b38 # v0.10.0
+        with:
+          advanced-security: false
+          annotations: true
+      - name: Audit SHA-pinned actions (warning only for legacy workflows)
+        if: always()
+        run: |
+          unpinned="$(grep -RhoE 'uses:[[:space:]]*[^[:space:]#]+' .github/workflows | grep -vE '@[0-9a-f]{40}([[:space:]]|$)' | grep -v 'uses: ./' || true)"
+          if [ -n "$unpinned" ]; then
+            echo "::warning::Unpinned action references found (pin to full commit SHA):"
+            echo "$unpinned" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "All action references are SHA-pinned." >> "$GITHUB_STEP_SUMMARY"
+          fi

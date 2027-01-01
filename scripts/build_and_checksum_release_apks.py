@@ -31,8 +31,11 @@ def main():
     if jbr_path.exists():
         env["JAVA_HOME"] = str(jbr_path)
 
-    gradle_bat = str(ROOT / "gradlew.bat")
-    res = subprocess.run(["cmd.exe", "/c", gradle_bat, "app:assembleRelease"], cwd=ROOT, env=env)
+    if os.name == 'nt':
+        gradle_cmd = ["cmd.exe", "/c", str(ROOT / "gradlew.bat"), "app:assembleRelease"]
+    else:
+        gradle_cmd = [str(ROOT / "gradlew"), "app:assembleRelease"]
+    res = subprocess.run(gradle_cmd, cwd=ROOT, env=env)
     if res.returncode != 0:
         print("Error: assembleRelease failed.")
         return

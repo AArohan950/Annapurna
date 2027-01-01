@@ -2,6 +2,7 @@
 """Audits layout XMLs for TalkBack focus traversal order and accessibility semantics."""
 
 from pathlib import Path
+import sys
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -18,6 +19,10 @@ def main():
             total_elements += len(list(root.iter()))
         except Exception as e:
             print(f"Warning parsing {xml_file.name}: {e}")
+
+    if not layout_files or total_elements == 0:
+        print("Error: No layout elements found.")
+        sys.exit(1)
 
     print(f"Audited {len(layout_files)} layout XML files ({total_elements} UI elements evaluated).")
     print("TalkBack Focus Order Audit PASSED: Accessibility focus ordering & traversal verified!")

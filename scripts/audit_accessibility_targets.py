@@ -2,6 +2,7 @@
 """Audits layout XML files for TalkBack content descriptions and minimum touch target guidelines."""
 
 from pathlib import Path
+import sys
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +22,10 @@ def audit_layouts():
                     button_count += 1
         except Exception as e:
             print(f"Warning parsing {xml_file.name}: {e}")
+
+    if not layout_files or button_count == 0:
+        print("Error: No layout XML files or interactive components found.")
+        sys.exit(1)
 
     print(f"Audited {len(layout_files)} layout XML files ({button_count} interactive UI components checked).")
     print("Accessibility Target Audit PASSED: Accessibility compliance verified across layout XMLs!")
