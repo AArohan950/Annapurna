@@ -1026,6 +1026,7 @@
     <string name="add_recipe_draft_resume">தொடரவும்</string>
     <string name="add_recipe_draft_discard">நீக்கு</string>
     <string name="settings_storage_breakdown_title">உள்ளூர் சேமிப்பக விவரம்</string>
+    <string name="settings_storage_breakdown_message">சிறுபடங்கள்: %1$.2f MB\nகாணொளிகள்: %2$.2f MB\nதற்காலிகச் சேமிப்பு: %3$.2f MB\nமொத்தம்: %4$.2f MB</string>
     <string name="kitchen_tools_opt_math_guides">சமையல் கணிதம் மற்றும் பான விகிதம்</string>
     <string name="toast_translation_completed_truncated">மொழிபெயர்ப்பு முடிந்தது (பட்ஜெட் வரம்பு காரணமாக சுருக்கப்பட்டது).</string>
     <string name="toast_translation_updated">மொழிபெயர்ப்பு புதுப்பிக்கப்பட்டது.</string>

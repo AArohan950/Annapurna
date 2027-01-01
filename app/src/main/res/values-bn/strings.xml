@@ -1026,6 +1026,7 @@
     <string name="add_recipe_draft_resume">চালিয়ে যান</string>
     <string name="add_recipe_draft_discard">বাদ দিন</string>
     <string name="settings_storage_breakdown_title">স্থানীয় স্টোরেজ বিবরণ</string>
+    <string name="settings_storage_breakdown_message">থাম্বনেল: %1$.2f MB\nভিডিও: %2$.2f MB\nক্যাশ: %3$.2f MB\nমোট: %4$.2f MB</string>
     <string name="kitchen_tools_opt_math_guides">রান্নার হিসাব ও পানীয়ের অনুপাত</string>
     <string name="toast_translation_completed_truncated">অনুবাদ সম্পন্ন হয়েছে (বাজেট সীমার কারণে সংক্ষিপ্ত করা হয়েছে)।</string>
     <string name="toast_translation_updated">অনুবাদ আপডেট করা হয়েছে।</string>

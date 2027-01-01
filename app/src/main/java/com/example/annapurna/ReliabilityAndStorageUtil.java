@@ -64,9 +64,8 @@ public final class ReliabilityAndStorageUtil {
             this.totalBytes = this.thumbnailsBytes + this.videosBytes + this.cacheBytes;
         }
 
-        public String summaryText() {
-            return String.format(Locale.ROOT,
-                    "Thumbnails: %.2f MB | Videos: %.2f MB | Cache: %.2f MB | Total: %.2f MB",
+        public String summaryText(Context context) {
+            return context.getString(R.string.settings_storage_breakdown_message,
                     toMb(thumbnailsBytes), toMb(videosBytes), toMb(cacheBytes), toMb(totalBytes));
         }
 
