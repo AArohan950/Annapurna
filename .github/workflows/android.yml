@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-v2
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   APK_SIZE_BUDGET_BYTES: "146800640" # 140 MiB universal debug ceiling: bundles ML Kit native libs for arm64-v8a, armeabi-v7a and x86_64 (measured 127201856 bytes); per-ABI splits are the download artifact
@@ -89,13 +89,7 @@ jobs:
           else
             echo "::warning::gradle/verification-metadata.xml missing; run the Gradle Dependencies workflow (workflow_dispatch, generate-verification) to create it."
           fi
-      - name: Check Translation Parity (en/hi/mr/gu/ta)
-        run: python3 scripts/check_translations.py
-      - name: Batch A script hooks (graceful if absent)
-        run: |
-          for s in scripts/check_migration_continuity.py scripts/check_room_schema_diff.py; do
-            if [ -f "$s" ]; then echo "Running $s"; python3 "$s" || echo "::warning::$s reported issues"; else echo "Skipping absent $s"; fi
-          done
+      # Translation parity and Room schema audits run in PR Quality (scripts/run_all_audits.py) on the same push and pull request.
       - name: Run Unit Tests with Coverage Gate
         run: ./gradlew testDebugUnitTest testDebugUnitTestCoverage testDebugUnitTestCoverageVerification :app:testDebugUnitTestCoverage
       - name: Build and check FOSS release APK
