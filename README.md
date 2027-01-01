@@ -28,10 +28,6 @@
 <a href="https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna.apk"><img alt="Download Universal APK" width="23.8%" src="https://img.shields.io/badge/Download_APK-v3.1.0-2EA44F?style=for-the-badge&logo=android&logoColor=white"></a> <a href="obtainium://app?r=https://github.com/ShashankS1011/Annapurna"><img alt="Obtainium 1-Tap" width="22.5%" src="https://img.shields.io/badge/Obtainium-Add_App-6750A4?style=for-the-badge&logo=android&logoColor=white"></a> <a href="https://gitlab.com/fdroid/rfp/-/work_items/5117"><img alt="F-Droid RFP" width="22%" src="https://img.shields.io/badge/F--Droid-RFP_%235117-37474F?style=for-the-badge&logo=f-droid&logoColor=white"></a> <a href="https://codeberg.org/IzzyOnDroid/repodata/issues/1306"><img alt="IzzyOnDroid" width="27.5%" src="https://img.shields.io/badge/IzzyOnDroid-Issue_%231306-2E7D32?style=for-the-badge&logo=f-droid&logoColor=white"></a>
 
 ### How to Install on Android in 3 Easy Steps:
-> **v3.1.0:** Settings now uses a clean, modern Jetpack Compose design matching About, with accessible Material dialogs. Language (including Hindi), appearance, spice themes, cooking, import, sharing, pantry, backup, data, and update behavior are preserved.
->
-> **Direct downloads:** [Main APK](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna.apk) · [FOSS APK](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna-foss.apk) · [SHA-256 checksums](https://github.com/ShashankS1011/Annapurna/releases/latest/download/SHA256SUMS.txt) · [v3.1.0 release](https://github.com/ShashankS1011/Annapurna/releases/tag/v3.1.0)
-
 1. **Tap Download**: Tap [Download Direct APK (v3.1.0)](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna.apk) on your phone.
 2. **Open Downloaded File**: Tap **Open** in your browser's download notification when complete.
 3. **Allow & Install**: If Android prompts *"For your security, your phone is not allowed to install unknown apps"*, tap **Settings → Allow from this source**, then tap **Install**.
