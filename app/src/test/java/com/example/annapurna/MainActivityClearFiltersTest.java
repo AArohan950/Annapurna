@@ -7,10 +7,13 @@ import android.app.Application;
 import android.content.Intent;
 import android.os.Looper;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.inputmethod.EditorInfo;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.chip.Chip;
@@ -26,10 +29,13 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BooleanSupplier;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
@@ -68,6 +74,63 @@ public class MainActivityClearFiltersTest {
     @After
     public void tearDown() throws InterruptedException {
         runOffMainThread(db::clearAllTables);
+    }
+
+    @Test
+    public void bulkSelection_canCancelThenAddAndClearsAfterSuccess() throws InterruptedException {
+        runOffMainThread(() -> {
+            db.recipeDao().insertRecipe(new RecipeEntity("Dal", "", "", ""));
+            db.recipeDao().insertRecipe(new RecipeEntity("Rice", "", "", ""));
+        });
+        try (ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class)) {
+            MainActivity activity = controller.setup().get();
+            RecyclerView list = activity.findViewById(R.id.rvRecipes);
+            RecipeAdapter adapter = (RecipeAdapter) list.getAdapter();
+            awaitCondition(() -> adapter.getItemCount() == 2, "Expected two recipes");
+            RecipeAdapter.RecipeViewHolder card = adapter.onCreateViewHolder(list, 0);
+            adapter.onBindViewHolder(card, 0);
+            assertTrue(card.itemView.createAccessibilityNodeInfo().getActionList().stream()
+                    .anyMatch(action -> action.getId() == AccessibilityNodeInfo.ACTION_LONG_CLICK
+                            && activity.getString(R.string.action_select_recipes).equals(action.getLabel())));
+            assertTrue(card.itemView.performAccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, null));
+            adapter.onBindViewHolder(card, 1);
+            assertTrue(card.itemView.performClick());
+            adapter.onBindViewHolder(card, 1);
+            assertTrue(card.itemView.isSelected());
+            assertTrue(((CheckBox) card.itemView.findViewById(R.id.checkRecipeSelected)).isChecked());
+
+            AlertDialog first = openCollectionDialog(activity);
+            first.getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            adapter.onBindViewHolder(card, 0);
+            assertTrue(card.itemView.isSelected());
+            assertTrue(((CheckBox) card.itemView.findViewById(R.id.checkRecipeSelected)).isChecked());
+
+            AlertDialog picker = openCollectionDialog(activity);
+            EditText name = picker.findViewById(R.id.etCollectionName);
+            assertEquals(View.VISIBLE, name.getVisibility());
+            picker.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            assertTrue(picker.isShowing());
+            name.setText("Dinner");
+            picker.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+            awaitCondition(() -> !picker.isShowing(), "Expected bulk add to complete");
+
+            adapter.onBindViewHolder(card, 0);
+            assertFalse(card.itemView.isSelected());
+            assertEquals(View.GONE, card.itemView.findViewById(R.id.checkRecipeSelected).getVisibility());
+            assertEquals(View.VISIBLE, card.itemView.findViewById(R.id.btnItemFavorite).getVisibility());
+            AtomicInteger count = new AtomicInteger();
+            runOffMainThread(() -> count.set(db.recipeLabelDao().getAllCrossRefsList().size()));
+            assertEquals(2, count.get());
+        }
+    }
+
+    private static AlertDialog openCollectionDialog(MainActivity activity) {
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        TextView action = activity.findViewById(R.id.actionAddToCollection);
+        assertEquals(activity.getString(R.string.action_add_to_collection), action.getText().toString());
+        assertTrue(action.performClick());
+        return (AlertDialog) ShadowDialog.getLatestDialog();
     }
 
     @Test
