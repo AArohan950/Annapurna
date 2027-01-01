@@ -509,6 +509,30 @@
     <string name="dialog_copy_week_entry">%1$s, %2$s: %3$s</string>
     <string name="dialog_copy_week_conflict">%1$s, %2$s: %3$s-ஐ வைத்திருக்கவும் அல்லது அதற்குப் பதிலாக %4$s-ஐ இடவும்</string>
     <string name="action_copy_week">வாரத்தை நகலெடு</string>
+    <string name="action_weekly_templates">வாராந்திர வார்ப்புருக்கள்</string>
+    <string name="action_save_week_template">இந்த வாரத்தைச் சேமி</string>
+    <string name="empty_weekly_templates">சேமித்த வார்ப்புருக்கள் இன்னும் இல்லை. உங்கள் வாரத்தைத் திட்டமிட்டு, மீண்டும் பயன்படுத்த இங்கே சேமிக்கவும்.</string>
+    <string name="hint_template_name">வார்ப்புருவின் பெயர்</string>
+    <string name="error_template_name_required">வார்ப்புருவின் பெயரை உள்ளிடவும்</string>
+    <string name="action_replace_template">மாற்று</string>
+    <string name="dialog_replace_template_message">%1$s என்ற பெயரில் வார்ப்புரு ஏற்கனவே உள்ளது. அதை மாற்றவா?</string>
+    <string name="dialog_delete_template_message">இந்த வார்ப்புருவை நீக்கவா? நீங்கள் திட்டமிட்ட உணவுகள் மாறாது.</string>
+    <string name="toast_template_saved">வார்ப்புரு %1$s சேமிக்கப்பட்டது</string>
+    <string name="toast_template_deleted">வார்ப்புரு %1$s நீக்கப்பட்டது</string>
+    <string name="toast_template_applied">வார்ப்புரு %1$s பயன்படுத்தப்பட்டது</string>
+    <string name="toast_template_recipes_deleted">இந்த வார்ப்புருவில் உள்ள எல்லா சமையல் குறிப்புகளும் நீக்கப்பட்டுள்ளன. உங்கள் வாரம் மாற்றப்படவில்லை.</string>
+    <plurals name="weekly_template_meals">
+        <item quantity="one">%1$d உணவு</item>
+        <item quantity="other">%1$d உணவுகள்</item>
+    </plurals>
+    <plurals name="dialog_apply_template_conflict">
+        <item quantity="one">இந்த வாரத்தில் ஏற்கனவே %1$d உணவு திட்டமிடப்பட்டுள்ளது. இந்த வார்ப்புருவைப் பயன்படுத்தினால் அது மாற்றப்படும்.</item>
+        <item quantity="other">இந்த வாரத்தில் ஏற்கனவே %1$d உணவுகள் திட்டமிடப்பட்டுள்ளன. இந்த வார்ப்புருவைப் பயன்படுத்தினால் அவை மாற்றப்படும்.</item>
+    </plurals>
+    <plurals name="toast_template_applied_skipped">
+        <item quantity="one">வார்ப்புரு %2$s பயன்படுத்தப்பட்டது. சமையல் குறிப்பு நீக்கப்பட்டதால் %1$d உணவு தவிர்க்கப்பட்டது.</item>
+        <item quantity="other">வார்ப்புரு %2$s பயன்படுத்தப்பட்டது. சமையல் குறிப்புகள் நீக்கப்பட்டதால் %1$d உணவுகள் தவிர்க்கப்பட்டன.</item>
+    </plurals>
     <string name="action_copy_to_empty_slots">காலியான இடங்களுக்கு நகலெடு</string>
     <string name="action_overwrite_meals">பட்டியலிட்ட உணவுகளை மாற்று</string>
     <string name="toast_week_copy_complete">முந்தைய வாரத்திலிருந்து %1$d உணவுகள் நகலெடுக்கப்பட்டன.</string>
