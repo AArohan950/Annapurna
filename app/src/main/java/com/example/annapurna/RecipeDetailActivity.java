@@ -1353,7 +1353,7 @@ public class RecipeDetailActivity extends BaseActivity {
                     return;
                 }
                 int added = resultAdd.changedCount();
-                int dupSkipped = resultAdd.duplicateCount();
+                int dupSkipped = resultAdd.duplicateCount;
                 if (dupSkipped > 0) {
                     String msg = getResources().getQuantityString(
                             R.plurals.toast_grocery_skipped_duplicates_plurals, added, added, dupSkipped);
