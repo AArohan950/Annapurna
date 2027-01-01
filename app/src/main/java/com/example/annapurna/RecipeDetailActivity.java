@@ -1052,7 +1052,7 @@ public class RecipeDetailActivity extends BaseActivity {
             addCookingCueChip(getString(R.string.smart_lab_cue_glossary, first.labelForLocale(lang)), v ->
                     new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                             .setTitle(R.string.smart_lab_glossary)
-                            .setMessage(first.fullCardText())
+                            .setMessage(SmartGeneratedTextLocalizer.localize(this, first.fullCardText()))
                             .setPositiveButton(android.R.string.ok, null)
                             .show());
             count++;
