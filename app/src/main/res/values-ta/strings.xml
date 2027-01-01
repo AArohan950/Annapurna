@@ -752,7 +752,6 @@
     <string name="import_tools_queue_copy_url">இணைப்பை நகலெடு</string>
     <string name="import_tools_queue_copied">இணைப்பு நகலெடுக்கப்பட்டது.</string>
     <string name="import_tools_queue_remove">நீக்கு</string>
-    <string name="import_tools_queue_item_meta">முயற்சி: %1$d | %2$s</string>
     <string name="import_tools_queue_status_failed">தோல்வி (%1$d): %2$s</string>
     <string name="import_tools_history_search_title">இறக்குமதி வரலாறு தேடு</string>
     <string name="import_tools_history_search_hint">பெயர் அல்லது இணைப்பால் தேடு</string>
@@ -1655,4 +1654,7 @@
     <string name="smart_gen_375" tools:ignore="PluralsCandidate">"சோயா"</string>
     <string name="smart_gen_376" tools:ignore="PluralsCandidate">"குறைவு"</string>
     <string name="smart_gen_377" tools:ignore="PluralsCandidate">"அணைந்தது"</string>
+    <string name="import_tools_queue_status_waiting">இறக்குமதிக்காகக் காத்திருக்கிறது</string>
+    <string name="import_tools_queue_status_retrying">மீண்டும் முயற்சிக்கிறது…</string>
+    <string name="import_tools_queue_retry_busy">இந்த இணைப்பு ஏற்கனவே மீண்டும் முயற்சிக்கப்படுகிறது.</string>
 </resources>
