@@ -62,6 +62,7 @@ import java.util.concurrent.ExecutorService;
 
 public class GroceryListActivity extends BaseActivity {
 
+    private static final String TAG = "ReceiptOcr";
     static final int SORT_DEFAULT = GroceryGroupingHelper.SORT_DEFAULT;
     static final int SORT_AZ = GroceryGroupingHelper.SORT_AZ;
     static final int SORT_CATEGORY = GroceryGroupingHelper.SORT_CATEGORY;
@@ -1252,7 +1253,7 @@ public class GroceryListActivity extends BaseActivity {
                     this, getPackageName() + ".fileprovider", photoFile);
             receiptCameraLauncher.launch(pendingReceiptCameraUri);
         } catch (Exception e) {
-            AppLog.warn("ReceiptOcr", "Failed launching receipt camera capture", e);
+            AppLog.warn(TAG, "Failed launching receipt camera capture", e);
             Toast.makeText(this, R.string.bill_import_ocr_failed, Toast.LENGTH_SHORT).show();
         }
     }

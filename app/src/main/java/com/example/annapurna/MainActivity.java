@@ -45,6 +45,7 @@ import java.util.Random;
 
 public class MainActivity extends BaseActivity {
 
+    private static final String TAG = "Shortcuts";
     // Sort modes and category keys live in RecipeFilterHelper.
     private static final int SORT_NEWEST = RecipeFilterHelper.SORT_NEWEST;
     private static final int SORT_AZ = RecipeFilterHelper.SORT_AZ;
@@ -1153,7 +1154,7 @@ public class MainActivity extends BaseActivity {
                             .build();
             ShortcutManagerCompat.pushDynamicShortcut(this, shortcut);
         } catch (Exception e) {
-            AppLog.warn("Shortcuts", "Failed registering Tonight Dinner dynamic shortcut", e);
+            AppLog.warn(TAG, "Failed registering Tonight Dinner dynamic shortcut", e);
         }
     }
 }

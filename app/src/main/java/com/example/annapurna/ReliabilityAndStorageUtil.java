@@ -19,6 +19,8 @@ import java.util.zip.ZipFile;
  */
 public final class ReliabilityAndStorageUtil {
 
+    private static final String TAG_STORAGE_CHECK = "StorageCheck";
+    private static final String TAG_BACKUP_DRY_RUN = "BackupDryRun";
     private static final String PREFS_DRAFT = "unsaved_recipe_draft";
     private static final String KEY_TITLE = "draft_title";
     private static final String KEY_CHEF = "draft_chef";
@@ -137,7 +139,7 @@ public final class ReliabilityAndStorageUtil {
             StatFs stats = new StatFs(target.getAbsolutePath());
             return stats.getAvailableBytes() >= requiredBytes;
         } catch (Exception e) {
-            AppLog.warn("StorageCheck", "Could not inspect free disk space", e);
+            AppLog.warn(TAG_STORAGE_CHECK, "Could not inspect free disk space", e);
             return true;
         }
     }
@@ -187,7 +189,7 @@ public final class ReliabilityAndStorageUtil {
             }
             return new DryRunReport(true, count, "Backup archive passed dry run check.");
         } catch (Exception e) {
-            AppLog.warn("BackupDryRun", "Backup ZIP dry run validation failed", e);
+            AppLog.warn(TAG_BACKUP_DRY_RUN, "Backup ZIP dry run validation failed", e);
             return new DryRunReport(false, count, "Corrupted or unreadable ZIP archive.");
         }
     }
