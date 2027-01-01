@@ -61,7 +61,7 @@ public class DialogUiTest {
     @Test
     @Config(qualifiers = "hi")
     public void labelledInputKeepsHindiLabelVisibleAboveOutlinedField() {
-        Context context = RuntimeEnvironment.getApplication();
+        android.content.res.Configuration hindi = new android.content.res.Configuration(RuntimeEnvironment.getApplication().getResources().getConfiguration()); hindi.setLocale(new java.util.Locale("hi")); Context context = RuntimeEnvironment.getApplication().createConfigurationContext(hindi);
         context.setTheme(R.style.Theme_Annapurna);
         LinearLayout box = DialogUi.container(context);
         String label = context.getString(R.string.planner_target_calories_hint);
