@@ -1372,7 +1372,7 @@
     <string name="smart_gen_094" tools:ignore="PluralsCandidate">"તાપીય આંચકાથી તિરાડ રોકવા હંમેશા ધીમી આંચથી શરૂ કરો."</string>
     <string name="smart_gen_095" tools:ignore="PluralsCandidate">"જણાવેલી %d kcal, મેક્રો ઊર્જા %d kcal થી %.0f%%% અલગ છે."</string>
     <string name="smart_gen_096" tools:ignore="PluralsCandidate">"ઠંડું દહીં અને કકરું કાકડું ગરમ મસાલાને સરસ રીતે હળવા કરે છે."</string>
-    <string name="smart_gen_097" tools:ignore="PluralsCandidate">"પહેલા 3 મિનિટ સૂકું શેકો અને દર કપે 1/4 કપ વધારાનું પાણી ઉમેરો."</string>
+    <string name="smart_gen_097" tools:ignore="PluralsCandidate,TypographyFractions">"પહેલા 3 મિનિટ સૂકું શેકો અને દર કપે 1/4 કપ વધારાનું પાણી ઉમેરો."</string>
     <string name="smart_gen_098" tools:ignore="PluralsCandidate">"આગળનું પગલું, ફરી કહો, કેટલો સમય બાકી છે, અથવા કેટલું મીઠું પૂછી જુઓ."</string>
     <string name="smart_gen_099" tools:ignore="PluralsCandidate">"ખીર રાતભરમાં ઘટ્ટ થઈ જાય તો થોડું હૂંફાળું દૂધ ભેળવો."</string>
     <string name="smart_gen_100" tools:ignore="PluralsCandidate">"આ રેસિપીમાં તેલ અને સોડિયમના સંતુલિત સંકેતો મળ્યા."</string>
@@ -1408,7 +1408,7 @@
     <string name="smart_gen_130" tools:ignore="PluralsCandidate">"આજે વધુ %d ગ્લાસ પીવાનું લક્ષ્ય રાખો (%d/%d લક્ષ્ય%s)."</string>
     <string name="smart_gen_131" tools:ignore="PluralsCandidate">"લાંબો રાંધવાનો સમય (%d મિનિટ): મિનિટ અને કલાક ચકાસો."</string>
     <string name="smart_gen_132" tools:ignore="PluralsCandidate">"લોટ સાથે 50:50 થી શરૂ કરો, અભ્યાસથી 100%% સુધી જાઓ"</string>
-    <string name="smart_gen_133" tools:ignore="PluralsCandidate">"1 કપ ખાંડ માટે 3/4 કપ ખજૂર પેસ્ટ અથવા ગોળ વાપરો"</string>
+    <string name="smart_gen_133" tools:ignore="PluralsCandidate,TypographyFractions">"1 કપ ખાંડ માટે 3/4 કપ ખજૂર પેસ્ટ અથવા ગોળ વાપરો"</string>
     <string name="smart_gen_134" tools:ignore="PluralsCandidate">"સ્કોર: %1$d/100\nવપરાયેલા: %2$d | બગાડ/સમાપ્ત: %3$d"</string>
     <string name="smart_gen_135" tools:ignore="PluralsCandidate">"નરમ માણેક રંગ સાથે દરિયાકાંઠાના ફળ જેવી તાજી ખટાશ."</string>
     <string name="smart_gen_136" tools:ignore="PluralsCandidate">"પાકેલું લાગે છે અને આજે અથવા કાલે માણવા માટે તૈયાર છે."</string>
@@ -1439,7 +1439,7 @@
     <string name="smart_gen_161" tools:ignore="PluralsCandidate">"%1$d મિનિટ અને %2$d સેકન્ડ બાકી છે."</string>
     <string name="smart_gen_162" tools:ignore="PluralsCandidate">"આયોજિત ભોજન માટે પેન્ટ્રી પૂરતી લાગે છે."</string>
     <string name="smart_gen_163" tools:ignore="PluralsCandidate">"દૂધની મીઠાઈઓ 2 કલાકની અંદર ફ્રિજમાં મૂકો"</string>
-    <string name="smart_gen_164" tools:ignore="PluralsCandidate">"1 કપ ક્રમ્બ્સ માટે 3/4 કપ બેસન અથવા ઓટ્સ"</string>
+    <string name="smart_gen_164" tools:ignore="PluralsCandidate,TypographyFractions">"1 કપ ક્રમ્બ્સ માટે 3/4 કપ બેસન અથવા ઓટ્સ"</string>
     <string name="smart_gen_165" tools:ignore="PluralsCandidate">"T+%1$dm (%2$dm) [%3$s]\nપગલું %4$d: %5$s"</string>
     <string name="smart_gen_166" tools:ignore="PluralsCandidate">"ફ્રિજ: %1$d દિવસ | ફ્રીઝર: %2$d દિવસ"</string>
     <string name="smart_gen_167" tools:ignore="PluralsCandidate">"પાણી પીવાનું લક્ષ્ય પૂરું થયું (%d/%d ગ્લાસ)."</string>

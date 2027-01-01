@@ -1376,7 +1376,7 @@
     <string name="smart_gen_094" tools:ignore="PluralsCandidate">"तापीय झटके से दरार रोकने के लिए हमेशा धीमी आँच से शुरू करें।"</string>
     <string name="smart_gen_095" tools:ignore="PluralsCandidate">"बताई गई %d kcal, मैक्रो ऊर्जा %d kcal से %.0f%%% अलग है।"</string>
     <string name="smart_gen_096" tools:ignore="PluralsCandidate">"ठंडा दही और कुरकुरा खीरा गर्म मसालों को साफ़ तौर पर हल्का करते हैं।"</string>
-    <string name="smart_gen_097" tools:ignore="PluralsCandidate">"पहले 3 मिनट सूखा भूनें और प्रति कप 1/4 कप अतिरिक्त पानी डालें।"</string>
+    <string name="smart_gen_097" tools:ignore="PluralsCandidate,TypographyFractions">"पहले 3 मिनट सूखा भूनें और प्रति कप 1/4 कप अतिरिक्त पानी डालें।"</string>
     <string name="smart_gen_098" tools:ignore="PluralsCandidate">"अगला चरण, दोहराएं, कितना समय बचा है, या कितना नमक पूछकर देखें।"</string>
     <string name="smart_gen_099" tools:ignore="PluralsCandidate">"खीर रात भर में गाढ़ी हो जाए तो थोड़ा गुनगुना दूध मिलाएँ।"</string>
     <string name="smart_gen_100" tools:ignore="PluralsCandidate">"इस रेसिपी में तेल और सोडियम के संतुलित संकेत मिले।"</string>
@@ -1412,7 +1412,7 @@
     <string name="smart_gen_130" tools:ignore="PluralsCandidate">"आज %d गिलास और पीने का लक्ष्य रखें (%d/%d लक्ष्य%s)।"</string>
     <string name="smart_gen_131" tools:ignore="PluralsCandidate">"लंबा पकाने का समय (%d मिनट): मिनट और घंटे की पुष्टि करें।"</string>
     <string name="smart_gen_132" tools:ignore="PluralsCandidate">"आटे के साथ 50:50 से शुरू करें, अभ्यास से 100%% तक जाएं"</string>
-    <string name="smart_gen_133" tools:ignore="PluralsCandidate">"1 कप चीनी के लिए 3/4 कप खजूर पेस्ट या गुड़ उपयोग करें"</string>
+    <string name="smart_gen_133" tools:ignore="PluralsCandidate,TypographyFractions">"1 कप चीनी के लिए 3/4 कप खजूर पेस्ट या गुड़ उपयोग करें"</string>
     <string name="smart_gen_134" tools:ignore="PluralsCandidate">"स्कोर: %1$d/100\nउपयोग: %2$d | बर्बाद/समाप्त: %3$d"</string>
     <string name="smart_gen_135" tools:ignore="PluralsCandidate">"हल्के माणिक रंग के साथ तटीय फलों जैसी ताज़ा खटास।"</string>
     <string name="smart_gen_136" tools:ignore="PluralsCandidate">"पका हुआ लगता है और आज या कल खाने के लिए तैयार है।"</string>
@@ -1443,7 +1443,7 @@
     <string name="smart_gen_161" tools:ignore="PluralsCandidate">"%1$d मिनट और %2$d सेकंड शेष हैं।"</string>
     <string name="smart_gen_162" tools:ignore="PluralsCandidate">"योजनाबद्ध भोजन के लिए पेंट्री पर्याप्त लगती है।"</string>
     <string name="smart_gen_163" tools:ignore="PluralsCandidate">"दूध की मिठाइयाँ 2 घंटे के अंदर फ्रिज में रखें"</string>
-    <string name="smart_gen_164" tools:ignore="PluralsCandidate">"1 कप क्रम्ब्स के लिए 3/4 कप बेसन या ओट्स"</string>
+    <string name="smart_gen_164" tools:ignore="PluralsCandidate,TypographyFractions">"1 कप क्रम्ब्स के लिए 3/4 कप बेसन या ओट्स"</string>
     <string name="smart_gen_165" tools:ignore="PluralsCandidate">"T+%1$dm (%2$dm) [%3$s]\nचरण %4$d: %5$s"</string>
     <string name="smart_gen_166" tools:ignore="PluralsCandidate">"फ्रिज: %1$d दिन | फ्रीज़र: %2$d दिन"</string>
     <string name="smart_gen_167" tools:ignore="PluralsCandidate">"पानी पीने का लक्ष्य पूरा हुआ (%d/%d गिलास)।"</string>

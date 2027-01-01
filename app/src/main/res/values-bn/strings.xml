@@ -1376,7 +1376,7 @@
     <string name="smart_gen_094" tools:ignore="PluralsCandidate">"তাপীয় ধাক্কায় ফাটল রোধে সবসময় কম আঁচে শুরু করুন।"</string>
     <string name="smart_gen_095" tools:ignore="PluralsCandidate">"উল্লেখিত %d kcal, ম্যাক্রো শক্তি %d kcal থেকে %.0f%%% আলাদা।"</string>
     <string name="smart_gen_096" tools:ignore="PluralsCandidate">"ঠান্ডা দই ও কচকচে শসা গরম মশলার ঝাঁঝ সুন্দরভাবে কমায়।"</string>
-    <string name="smart_gen_097" tools:ignore="PluralsCandidate">"আগে 3 মিনিট শুকনো ভাজুন এবং প্রতি কাপে 1/4 কাপ অতিরিক্ত জল দিন।"</string>
+    <string name="smart_gen_097" tools:ignore="PluralsCandidate,TypographyFractions">"আগে 3 মিনিট শুকনো ভাজুন এবং প্রতি কাপে 1/4 কাপ অতিরিক্ত জল দিন।"</string>
     <string name="smart_gen_098" tools:ignore="PluralsCandidate">"পরের ধাপ, আবার বলুন, কত সময় বাকি, বা কতটা লবণ জিজ্ঞাসা করে দেখুন।"</string>
     <string name="smart_gen_099" tools:ignore="PluralsCandidate">"পায়েস রাতারাতি ঘন হয়ে গেলে সামান্য হালকা গরম দুধ মেশান।"</string>
     <string name="smart_gen_100" tools:ignore="PluralsCandidate">"এই রেসিপিতে তেল ও সোডিয়ামের ভারসাম্যপূর্ণ ইঙ্গিত পাওয়া গেছে।"</string>
@@ -1412,7 +1412,7 @@
     <string name="smart_gen_130" tools:ignore="PluralsCandidate">"আজ আরও %d গ্লাস পান করার লক্ষ্য রাখুন (%d/%d লক্ষ্য%s)।"</string>
     <string name="smart_gen_131" tools:ignore="PluralsCandidate">"দীর্ঘ রান্নার সময় (%d মিনিট): মিনিট না ঘণ্টা যাচাই করুন।"</string>
     <string name="smart_gen_132" tools:ignore="PluralsCandidate">"আটার সঙ্গে 50:50 দিয়ে শুরু করুন, অভ্যাসে 100%% পর্যন্ত যান"</string>
-    <string name="smart_gen_133" tools:ignore="PluralsCandidate">"1 কাপ চিনির জন্য 3/4 কাপ খেজুর পেস্ট বা গুড় ব্যবহার করুন"</string>
+    <string name="smart_gen_133" tools:ignore="PluralsCandidate,TypographyFractions">"1 কাপ চিনির জন্য 3/4 কাপ খেজুর পেস্ট বা গুড় ব্যবহার করুন"</string>
     <string name="smart_gen_134" tools:ignore="PluralsCandidate">"স্কোর: %1$d/100\nব্যবহৃত: %2$d | নষ্ট/মেয়াদোত্তীর্ণ: %3$d"</string>
     <string name="smart_gen_135" tools:ignore="PluralsCandidate">"নরম চুনি রঙের সঙ্গে উপকূলীয় ফলের মতো সতেজ টক স্বাদ।"</string>
     <string name="smart_gen_136" tools:ignore="PluralsCandidate">"পাকা মনে হচ্ছে এবং আজ বা কাল খাওয়ার জন্য প্রস্তুত।"</string>
@@ -1443,7 +1443,7 @@
     <string name="smart_gen_161" tools:ignore="PluralsCandidate">"%1$d মিনিট ও %2$d সেকেন্ড বাকি আছে।"</string>
     <string name="smart_gen_162" tools:ignore="PluralsCandidate">"পরিকল্পিত খাবারের জন্য প্যান্ট্রি যথেষ্ট মনে হচ্ছে।"</string>
     <string name="smart_gen_163" tools:ignore="PluralsCandidate">"দুধের মিষ্টি 2 ঘণ্টার মধ্যে ফ্রিজে রাখুন"</string>
-    <string name="smart_gen_164" tools:ignore="PluralsCandidate">"1 কাপ ক্রাম্বের জন্য 3/4 কাপ বেসন বা ওটস"</string>
+    <string name="smart_gen_164" tools:ignore="PluralsCandidate,TypographyFractions">"1 কাপ ক্রাম্বের জন্য 3/4 কাপ বেসন বা ওটস"</string>
     <string name="smart_gen_165" tools:ignore="PluralsCandidate">"T+%1$dm (%2$dm) [%3$s]\nধাপ %4$d: %5$s"</string>
     <string name="smart_gen_166" tools:ignore="PluralsCandidate">"ফ্রিজ: %1$d দিন | ফ্রিজার: %2$d দিন"</string>
     <string name="smart_gen_167" tools:ignore="PluralsCandidate">"জল পানের লক্ষ্য পূরণ হয়েছে (%d/%d গ্লাস)।"</string>

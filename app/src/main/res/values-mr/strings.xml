@@ -1372,7 +1372,7 @@
     <string name="smart_gen_094" tools:ignore="PluralsCandidate">"उष्णता धक्क्याने तडा जाऊ नये म्हणून नेहमी मंद आचेपासून सुरुवात करा."</string>
     <string name="smart_gen_095" tools:ignore="PluralsCandidate">"नमूद केलेल्या %d kcal, मॅक्रो ऊर्जेच्या %d kcal पेक्षा %.0f%%% वेगळ्या आहेत."</string>
     <string name="smart_gen_096" tools:ignore="PluralsCandidate">"थंड दही आणि कुरकुरीत काकडी उष्ण मसाल्यांचा तिखटपणा सौम्य करतात."</string>
-    <string name="smart_gen_097" tools:ignore="PluralsCandidate">"आधी 3 मिनिटे कोरडे भाजा आणि प्रति कप 1/4 कप अतिरिक्त पाणी घाला."</string>
+    <string name="smart_gen_097" tools:ignore="PluralsCandidate,TypographyFractions">"आधी 3 मिनिटे कोरडे भाजा आणि प्रति कप 1/4 कप अतिरिक्त पाणी घाला."</string>
     <string name="smart_gen_098" tools:ignore="PluralsCandidate">"पुढील पायरी, पुन्हा सांगा, किती वेळ शिल्लक आहे, किंवा किती मीठ असे विचारून पहा."</string>
     <string name="smart_gen_099" tools:ignore="PluralsCandidate">"खीर रात्रभरात घट्ट झाली तर थोडे कोमट दूध मिसळा."</string>
     <string name="smart_gen_100" tools:ignore="PluralsCandidate">"या रेसिपीमध्ये तेल आणि सोडियमचे संतुलित संकेत आढळले."</string>
@@ -1408,7 +1408,7 @@
     <string name="smart_gen_130" tools:ignore="PluralsCandidate">"आज आणखी %d ग्लास पिण्याचे लक्ष्य ठेवा (%d/%d लक्ष्य%s)."</string>
     <string name="smart_gen_131" tools:ignore="PluralsCandidate">"जास्त शिजवण्याचा वेळ (%d मिनिटे): मिनिटे आणि तास तपासा."</string>
     <string name="smart_gen_132" tools:ignore="PluralsCandidate">"पिठासोबत 50:50 ने सुरुवात करा, सरावाने 100%% पर्यंत जा"</string>
-    <string name="smart_gen_133" tools:ignore="PluralsCandidate">"1 कप साखरेसाठी 3/4 कप खजूर पेस्ट किंवा गूळ वापरा"</string>
+    <string name="smart_gen_133" tools:ignore="PluralsCandidate,TypographyFractions">"1 कप साखरेसाठी 3/4 कप खजूर पेस्ट किंवा गूळ वापरा"</string>
     <string name="smart_gen_134" tools:ignore="PluralsCandidate">"गुण: %1$d/100\nवापरले: %2$d | वाया/कालबाह्य: %3$d"</string>
     <string name="smart_gen_135" tools:ignore="PluralsCandidate">"मऊ माणिक रंगासह किनारी फळांसारखी ताजी आंबट चव."</string>
     <string name="smart_gen_136" tools:ignore="PluralsCandidate">"पिकलेले दिसते आणि आज किंवा उद्या खाण्यासाठी तयार आहे."</string>
@@ -1439,7 +1439,7 @@
     <string name="smart_gen_161" tools:ignore="PluralsCandidate">"%1$d मिनिटे आणि %2$d सेकंद शिल्लक आहेत."</string>
     <string name="smart_gen_162" tools:ignore="PluralsCandidate">"नियोजित जेवणांसाठी पॅन्ट्री पुरेशी दिसते."</string>
     <string name="smart_gen_163" tools:ignore="PluralsCandidate">"दुधाच्या मिठाया 2 तासांच्या आत फ्रिजमध्ये ठेवा"</string>
-    <string name="smart_gen_164" tools:ignore="PluralsCandidate">"1 कप क्रम्ब्ससाठी 3/4 कप बेसन किंवा ओट्स"</string>
+    <string name="smart_gen_164" tools:ignore="PluralsCandidate,TypographyFractions">"1 कप क्रम्ब्ससाठी 3/4 कप बेसन किंवा ओट्स"</string>
     <string name="smart_gen_165" tools:ignore="PluralsCandidate">"T+%1$dm (%2$dm) [%3$s]\nपायरी %4$d: %5$s"</string>
     <string name="smart_gen_166" tools:ignore="PluralsCandidate">"फ्रिज: %1$d दिवस | फ्रीझर: %2$d दिवस"</string>
     <string name="smart_gen_167" tools:ignore="PluralsCandidate">"पाणी पिण्याचे लक्ष्य पूर्ण झाले (%d/%d ग्लास)."</string>

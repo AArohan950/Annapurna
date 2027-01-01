@@ -1374,7 +1374,7 @@
     <string name="smart_gen_094" tools:ignore="PluralsCandidate">"வெப்ப அதிர்ச்சியால் விரிசலைத் தடுக்க எப்போதும் குறைந்த வெப்பத்தில் தொடங்கவும்."</string>
     <string name="smart_gen_095" tools:ignore="PluralsCandidate">"குறிப்பிட்ட %d kcal, மேக்ரோ ஆற்றல் %d kcal இலிருந்து %.0f%%% வேறுபடுகிறது."</string>
     <string name="smart_gen_096" tools:ignore="PluralsCandidate">"குளிர்ந்த தயிரும் மொறுமொறுப்பான வெள்ளரியும் சூடான மசாலாக்களை மென்மையாக்குகின்றன."</string>
-    <string name="smart_gen_097" tools:ignore="PluralsCandidate">"முதலில் 3 நிமிடம் உலர வறுத்து ஒரு கப்புக்கு 1/4 கப் கூடுதல் நீர் சேர்க்கவும்."</string>
+    <string name="smart_gen_097" tools:ignore="PluralsCandidate,TypographyFractions">"முதலில் 3 நிமிடம் உலர வறுத்து ஒரு கப்புக்கு 1/4 கப் கூடுதல் நீர் சேர்க்கவும்."</string>
     <string name="smart_gen_098" tools:ignore="PluralsCandidate">"அடுத்த படி, மீண்டும் சொல், எவ்வளவு நேரம் மீதம், அல்லது எவ்வளவு உப்பு என்று கேட்டுப் பார்க்கவும்."</string>
     <string name="smart_gen_099" tools:ignore="PluralsCandidate">"பாயசம் இரவில் கெட்டியானால் சிறிது வெதுவெதுப்பான பால் கலக்கவும்."</string>
     <string name="smart_gen_100" tools:ignore="PluralsCandidate">"இந்த சமையல் குறிப்பில் எண்ணெய் மற்றும் சோடியத்தின் சமநிலையான அறிகுறிகள் கண்டறியப்பட்டன."</string>
@@ -1410,7 +1410,7 @@
     <string name="smart_gen_130" tools:ignore="PluralsCandidate">"இன்று மேலும் %d கிளாஸ் குடிக்க இலக்கு வைக்கவும் (%d/%d இலக்கு%s)."</string>
     <string name="smart_gen_131" tools:ignore="PluralsCandidate">"நீண்ட சமையல் நேரம் (%d நிமிடம்): நிமிடங்களா மணிநேரமா எனச் சரிபார்க்கவும்."</string>
     <string name="smart_gen_132" tools:ignore="PluralsCandidate">"மாவுடன் 50:50 இல் தொடங்கி, பயிற்சியுடன் 100%% வரை செல்லவும்"</string>
-    <string name="smart_gen_133" tools:ignore="PluralsCandidate">"1 கப் சர்க்கரைக்கு 3/4 கப் பேரிச்சை பசை அல்லது வெல்லம் பயன்படுத்தவும்"</string>
+    <string name="smart_gen_133" tools:ignore="PluralsCandidate,TypographyFractions">"1 கப் சர்க்கரைக்கு 3/4 கப் பேரிச்சை பசை அல்லது வெல்லம் பயன்படுத்தவும்"</string>
     <string name="smart_gen_134" tools:ignore="PluralsCandidate">"மதிப்பெண்: %1$d/100\nபயன்படுத்தியவை: %2$d | வீண்/காலாவதி: %3$d"</string>
     <string name="smart_gen_135" tools:ignore="PluralsCandidate">"மென்மையான மாணிக்க நிறத்துடன் கடலோரப் பழம் போன்ற புதிய புளிப்பு."</string>
     <string name="smart_gen_136" tools:ignore="PluralsCandidate">"பழுத்ததாகத் தெரிகிறது, இன்று அல்லது நாளை சாப்பிடத் தயாராக உள்ளது."</string>
@@ -1441,7 +1441,7 @@
     <string name="smart_gen_161" tools:ignore="PluralsCandidate">"%1$d நிமிடம் மற்றும் %2$d வினாடி மீதமுள்ளது."</string>
     <string name="smart_gen_162" tools:ignore="PluralsCandidate">"திட்டமிடப்பட்ட உணவுகளுக்கு சமையலறை சேமிப்பு போதுமானதாகத் தெரிகிறது."</string>
     <string name="smart_gen_163" tools:ignore="PluralsCandidate">"பால் இனிப்புகளை 2 மணி நேரத்திற்குள் குளிர்சாதனப் பெட்டியில் வையுங்கள்"</string>
-    <string name="smart_gen_164" tools:ignore="PluralsCandidate">"1 கப் தூளுக்கு 3/4 கப் கடலை மாவு அல்லது ஓட்ஸ்"</string>
+    <string name="smart_gen_164" tools:ignore="PluralsCandidate,TypographyFractions">"1 கப் தூளுக்கு 3/4 கப் கடலை மாவு அல்லது ஓட்ஸ்"</string>
     <string name="smart_gen_165" tools:ignore="PluralsCandidate">"T+%1$dm (%2$dm) [%3$s]\nபடி %4$d: %5$s"</string>
     <string name="smart_gen_166" tools:ignore="PluralsCandidate">"குளிர்சாதன பெட்டி: %1$d நாட்கள் | உறைவிப்பான்: %2$d நாட்கள்"</string>
     <string name="smart_gen_167" tools:ignore="PluralsCandidate">"நீர் அருந்தும் இலக்கு எட்டப்பட்டது (%d/%d கிளாஸ்)."</string>
