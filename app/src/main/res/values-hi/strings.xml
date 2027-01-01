@@ -1272,12 +1272,12 @@
     <string name="planner_target_carbs_hint">कार्ब्स लक्ष्य (ग्राम)</string>
     <string name="planner_target_fats_hint">वसा लक्ष्य (ग्राम)</string>
     <string name="planner_target_fiber_hint">फाइबर लक्ष्य (ग्राम)</string>
-    <string name="planner_targets_progress_format">लक्ष्य: %1$d/%2$d kcal (%3$d%%) · प्रोटीन %4$d/%5$dg (%6$d%%) · कार्ब्स %7$d/%8$dg (%9$d%%) · वसा %10$d/%11$dg (%12$d%%) · फाइबर %13$d/%14$dg (%15$d%%)</string>
-    <string name="planner_macro_adherence_format">कैलोरी: %1$d%% | प्रोटीन: %2$d%% | कार्ब्स: %3$d%% | वसा: %4$d%% | फाइबर: %5$d%%</string>
-    <string name="planner_macro_weekly_format">साप्ताहिक कुल: %1$.0f kcal | प्रोटीन %2$.0fg | कार्ब्स %3$.0fg | वसा %4$.0fg | फाइबर %5$.0fg\n\nआपके %6$d kcal लक्ष्य के मुकाबले रोज़ का औसत:\n%7$s</string>
+    <string name="planner_targets_progress_format" tools:ignore=\"PluralsCandidate\">लक्ष्य: %1$d/%2$d kcal (%3$d%%) · प्रोटीन %4$d/%5$dg (%6$d%%) · कार्ब्स %7$d/%8$dg (%9$d%%) · वसा %10$d/%11$dg (%12$d%%) · फाइबर %13$d/%14$dg (%15$d%%)</string>
+    <string name="planner_macro_adherence_format" tools:ignore=\"PluralsCandidate\">कैलोरी: %1$d%% | प्रोटीन: %2$d%% | कार्ब्स: %3$d%% | वसा: %4$d%% | फाइबर: %5$d%%</string>
+    <string name="planner_macro_weekly_format" tools:ignore=\"PluralsCandidate\">साप्ताहिक कुल: %1$.0f kcal | प्रोटीन %2$.0fg | कार्ब्स %3$.0fg | वसा %4$.0fg | फाइबर %5$.0fg\n\nआपके %6$d kcal लक्ष्य के मुकाबले रोज़ का औसत:\n%7$s</string>
     <string name="receipt_batch_pick_btn">कई फ़ोटो चुनें</string>
-    <string name="receipt_batch_diag_format">%2$d फ़ोटो से %1$d आइटम मिले</string>
-    <string name="receipt_batch_failed_format">%1$d फ़ोटो पढ़ी नहीं जा सकीं</string>
+    <string name="receipt_batch_diag_format" tools:ignore=\"PluralsCandidate\">%2$d फ़ोटो से %1$d आइटम मिले</string>
+    <string name="receipt_batch_failed_format" tools:ignore=\"PluralsCandidate\">%1$d फ़ोटो पढ़ी नहीं जा सकीं</string>
     <string name="dialog_first_launch_samples_title">स्टार्टर रेसिपी से शुरुआत करें?</string>
     <string name="dialog_first_launch_samples_message">आपकी रेसिपी सूची खाली है। चाहें तो 58 रोज़मर्रा की भारतीय स्टार्टर रेसिपी फ़ोटो के साथ जोड़ सकते हैं। बाद में सेटिंग्स से भी जोड़ सकते हैं।</string>
 </resources>

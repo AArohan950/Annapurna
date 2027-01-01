@@ -1272,12 +1272,12 @@
     <string name="planner_target_carbs_hint">Carbs target (g)</string>
     <string name="planner_target_fats_hint">Fats target (g)</string>
     <string name="planner_target_fiber_hint">Fiber target (g)</string>
-    <string name="planner_targets_progress_format">Targets: %1$d/%2$d kcal (%3$d%%) · Protein %4$d/%5$dg (%6$d%%) · Carbs %7$d/%8$dg (%9$d%%) · Fats %10$d/%11$dg (%12$d%%) · Fiber %13$d/%14$dg (%15$d%%)</string>
-    <string name="planner_macro_adherence_format">Calories: %1$d%% | Protein: %2$d%% | Carbs: %3$d%% | Fats: %4$d%% | Fiber: %5$d%%</string>
-    <string name="planner_macro_weekly_format">Weekly total: %1$.0f kcal | Protein %2$.0fg | Carbs %3$.0fg | Fats %4$.0fg | Fiber %5$.0fg\n\nDaily average against your %6$d kcal target:\n%7$s</string>
+    <string name="planner_targets_progress_format" tools:ignore=\"PluralsCandidate\">Targets: %1$d/%2$d kcal (%3$d%%) · Protein %4$d/%5$dg (%6$d%%) · Carbs %7$d/%8$dg (%9$d%%) · Fats %10$d/%11$dg (%12$d%%) · Fiber %13$d/%14$dg (%15$d%%)</string>
+    <string name="planner_macro_adherence_format" tools:ignore=\"PluralsCandidate\">Calories: %1$d%% | Protein: %2$d%% | Carbs: %3$d%% | Fats: %4$d%% | Fiber: %5$d%%</string>
+    <string name="planner_macro_weekly_format" tools:ignore=\"PluralsCandidate\">Weekly total: %1$.0f kcal | Protein %2$.0fg | Carbs %3$.0fg | Fats %4$.0fg | Fiber %5$.0fg\n\nDaily average against your %6$d kcal target:\n%7$s</string>
     <string name="receipt_batch_pick_btn">Pick multiple photos</string>
-    <string name="receipt_batch_diag_format">%1$d items from %2$d photos</string>
-    <string name="receipt_batch_failed_format">%1$d photos could not be read</string>
+    <string name="receipt_batch_diag_format" tools:ignore=\"PluralsCandidate\">%1$d items from %2$d photos</string>
+    <string name="receipt_batch_failed_format" tools:ignore=\"PluralsCandidate\">%1$d photos could not be read</string>
     <string name="dialog_first_launch_samples_title">Start with starter recipes?</string>
     <string name="dialog_first_launch_samples_message">Your recipe list is empty. You can add 58 everyday Indian starter recipes with photos, or add them later from Settings.</string>
 </resources>
