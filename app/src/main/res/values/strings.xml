@@ -288,6 +288,14 @@
     <string name="label_source_prefix">Source: %1$s</string>
     <string name="toast_item_added">Item added</string>
     <string name="toast_cleared_purchased">Cleared purchased items</string>
+    <string name="dialog_clear_purchased_message">Also add these items to your pantry? Items already there are skipped.</string>
+    <string name="action_clear_and_add_to_pantry">Clear and add to pantry</string>
+    <string name="action_clear_only">Clear only</string>
+    <string name="toast_cleared_purchased_already_in_pantry">Cleared purchased items. All were already in your pantry.</string>
+    <plurals name="toast_cleared_purchased_to_pantry_plurals">
+        <item quantity="one">Cleared purchased items. Added %1$d item to pantry.</item>
+        <item quantity="other">Cleared purchased items. Added %1$d items to pantry.</item>
+    </plurals>
     <string name="dialog_clear_grocery_title">Clear Shopping List</string>
     <string name="dialog_clear_grocery_message">Are you sure you want to delete all items from your grocery list?</string>
     <string name="toast_shopping_list_cleared">Shopping list cleared</string>
