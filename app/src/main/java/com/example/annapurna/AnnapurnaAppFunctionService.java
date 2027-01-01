@@ -50,7 +50,7 @@ public class AnnapurnaAppFunctionService extends Service {
                 app.getDiskIOExecutor(),
                 item -> AppDatabase.getInstance(getApplicationContext())
                         .groceryDao()
-                        .insertGroceryItem(new GroceryItemEntity(item, "Voice Assistant")),
+                        .insertGroceryItemIfAbsent(new GroceryItemEntity(item, "Voice Assistant")),
                 query -> {
                     Intent searchIntent = new Intent(this, MainActivity.class);
                     searchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);

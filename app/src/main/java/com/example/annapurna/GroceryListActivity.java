@@ -77,6 +77,8 @@ public class GroceryListActivity extends BaseActivity {
     private PantryStockAlerts stockAlerts;
     private ExecutorService diskExecutor;
     private boolean askedNotificationPermissionThisSession = false;
+    private final java.util.concurrent.atomic.AtomicBoolean groceryAddInFlight =
+            new java.util.concurrent.atomic.AtomicBoolean();
 
     private Runnable pendingBillAddedCallback;
     private android.net.Uri pendingReceiptCameraUri;
@@ -295,14 +297,16 @@ public class GroceryListActivity extends BaseActivity {
 
     private void wireQuickStapleChip(com.google.android.material.chip.Chip chip, String label) {
         chip.setOnClickListener(v -> {
+            if (!chip.isEnabled()) return;
+            chip.setEnabled(false);
             diskExecutor.execute(() -> {
-                List<GroceryItemEntity> existing = db.groceryDao().getAllGroceryItemsList();
-                java.util.Set<String> keys = RecipeDetailHelper.unpurchasedGroceryKeys(existing);
-                if (!keys.contains(label.trim().toLowerCase(java.util.Locale.ROOT))) {
+                try {
                     GroceryItemEntity item = new GroceryItemEntity(label, getString(R.string.source_manual_add));
-                    db.groceryDao().insertGroceryItem(item);
-                } else {
-                    runOnUiThread(() -> android.widget.Toast.makeText(this, R.string.toast_item_already_in_list, android.widget.Toast.LENGTH_SHORT).show());
+                    if (!db.groceryDao().insertGroceryItemIfAbsent(item)) {
+                        runOnUiThread(() -> android.widget.Toast.makeText(this, R.string.toast_item_already_in_list, android.widget.Toast.LENGTH_SHORT).show());
+                    }
+                } finally {
+                    runOnUiThread(() -> chip.setEnabled(true));
                 }
             });
             UiPolishHelper.performGentleHaptic(v);
@@ -469,25 +473,24 @@ public class GroceryListActivity extends BaseActivity {
             Toast.makeText(this, R.string.toast_enter_item_name, Toast.LENGTH_SHORT).show();
             return;
         }
+        if (!groceryAddInFlight.compareAndSet(false, true)) return;
+        binding.etAddGroceryItem.setText("");
 
         diskExecutor.execute(() -> {
-            if (db.groceryDao().hasUnpurchasedName(name)) {
+            try {
+                GroceryItemEntity newItem = new GroceryItemEntity(name, getString(R.string.source_manual_add));
+                boolean added = db.groceryDao().insertGroceryItemIfAbsent(newItem);
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
-                        Toast.makeText(GroceryListActivity.this, R.string.toast_item_already_in_list, Toast.LENGTH_SHORT).show();
+                        if (!added) binding.etAddGroceryItem.setText(name);
+                        Toast.makeText(GroceryListActivity.this,
+                                added ? R.string.toast_item_added : R.string.toast_item_already_in_list,
+                                Toast.LENGTH_SHORT).show();
                     }
                 });
-                return;
+            } finally {
+                groceryAddInFlight.set(false);
             }
-
-            GroceryItemEntity newItem = new GroceryItemEntity(name, getString(R.string.source_manual_add));
-            db.groceryDao().insertGroceryItem(newItem);
-            runOnUiThread(() -> {
-                if (!isFinishing() && !isDestroyed()) {
-                    binding.etAddGroceryItem.setText("");
-                    Toast.makeText(GroceryListActivity.this, R.string.toast_item_added, Toast.LENGTH_SHORT).show();
-                }
-            });
         });
     }
 
@@ -1061,30 +1064,34 @@ public class GroceryListActivity extends BaseActivity {
             });
         });
 
+        java.util.concurrent.atomic.AtomicBoolean pantryAddInFlight =
+                new java.util.concurrent.atomic.AtomicBoolean();
         Runnable addAction = () -> {
             String itemName = etPantryName.getText() != null ? etPantryName.getText().toString().trim() : "";
             if (itemName.isEmpty()) return;
+            if (!pantryAddInFlight.compareAndSet(false, true)) return;
+            etPantryName.setText("");
             diskExecutor.execute(() -> {
-                if (db.pantryDao().hasName(itemName)) {
+                try {
+                    Long expiryMillis = selectedExpiryMillis[0];
+                    boolean added = db.pantryDao().insertPantryItemIfAbsent(
+                            new PantryItemEntity(itemName, GroceryGroupingHelper.PANTRY_IN_STOCK, expiryMillis));
+                    if (added && expiryMillis != null) onPantryExpiryChanged();
                     runOnUiThread(() -> {
                         if (!isFinishing() && !isDestroyed()) {
-                            Toast.makeText(this, R.string.toast_pantry_already_exists, Toast.LENGTH_SHORT).show();
+                            if (!added) {
+                                etPantryName.setText(itemName);
+                                Toast.makeText(this, R.string.toast_pantry_already_exists, Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            selectedExpiryMillis[0] = null;
+                            updateExpiryButtons.run();
+                            refreshRef[0].run();
                         }
                     });
-                    return;
+                } finally {
+                    pantryAddInFlight.set(false);
                 }
-                Long expiryMillis = selectedExpiryMillis[0];
-                db.pantryDao().insertPantryItem(
-                        new PantryItemEntity(itemName, GroceryGroupingHelper.PANTRY_IN_STOCK, expiryMillis));
-                if (expiryMillis != null) onPantryExpiryChanged();
-                runOnUiThread(() -> {
-                    if (!isFinishing() && !isDestroyed()) {
-                        etPantryName.setText("");
-                        selectedExpiryMillis[0] = null;
-                        updateExpiryButtons.run();
-                        refreshRef[0].run();
-                    }
-                });
             });
         };
 

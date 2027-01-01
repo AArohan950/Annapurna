@@ -9,6 +9,7 @@ import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Transaction;
 import androidx.room.Update;
 
 import java.util.List;
@@ -51,6 +52,18 @@ public interface PantryDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insertPantryItem(PantryItemEntity item);
+
+    /**
+     * Inserts only when no pantry item already carries this name. The check
+     * and the insert share one transaction, so rapid repeated adds cannot
+     * both pass the check. Returns true when a row was inserted.
+     */
+    @Transaction
+    default boolean insertPantryItemIfAbsent(PantryItemEntity item) {
+        if (item == null || hasName(item.getName())) return false;
+        insertPantryItem(item);
+        return true;
+    }
 
     @Query("SELECT * FROM pantry_items WHERE id = :id")
     PantryItemEntity findPantryItem(int id);

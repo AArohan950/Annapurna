@@ -130,6 +130,7 @@
     <string name="error_unsupported_social_link">एखाद्या विशिष्ट YouTube, Instagram, TikTok, Facebook, X किंवा Pinterest पोस्टची लिंक टाका — चॅनेल, प्रोफाइल आणि शोध लिंक्स आयात करता येत नाहीत</string>
     <string name="error_recipe_title_required">पाककृतीचे नाव आवश्यक आहे</string>
     <string name="error_chef_required">शेफ / लेखकाचे नाव आवश्यक आहे</string>
+    <string name="error_invalid_number_range">%1$d ते %2$d पर्यंतची पूर्ण संख्या टाका</string>
     <string name="toast_recipe_updated">पाककृती अद्यतनित झाली!</string>
     <string name="toast_recipe_saved">पाककृती संग्रहालयात जतन झाली!</string>
     <string name="toast_invalid_web_url">कृपया प्रथम वैध वेब लिंक प्रविष्ट करा</string>
@@ -168,6 +169,7 @@
     <string name="timer_preset_custom">सानुकूल</string>
     <string name="dialog_custom_timer_title">काउंटडाउन टायमर सेट करा</string>
     <string name="hint_minutes">मिनिटे (उदा. 20)</string>
+    <string name="error_custom_timer_minutes">1 ते 600 पर्यंत पूर्ण मिनिटे प्रविष्ट करा.</string>
     <string name="action_set">सेट करा</string>
     <string name="timer_finished_title">टायमर पूर्ण झाले!</string>
     <string name="timer_finished_toast">%1$s चा स्वयंपाक टायमर पूर्ण झाला आहे!</string>
@@ -581,6 +583,7 @@
     <string name="settings_import_header">आयात केलेल्या रेसिपी</string>
     <string name="settings_translate_imports_label">आयात केलेल्या रेसिपींचे ॲपच्या भाषेत भाषांतर करा</string>
     <string name="settings_translate_imports_summary">दुसऱ्या भाषेतील शीर्षके, साहित्य आणि पायऱ्या या डिव्हाइसवर निवडलेल्या ॲप भाषेत भाषांतरित होतात; मूळ मजकूर नोट्समध्ये ठेवला जातो. भाषा पॅक (सुमारे 30 MB) Wi-Fi वर डाउनलोड होऊ शकतो.</string>
+    <string name="settings_translate_imports_foss_summary">या बिल्डमध्ये आयात भाषांतर उपलब्ध नाही, त्यामुळे आयात केलेल्या रेसिपी त्यांच्या मूळ भाषेत राहतात.</string>
     <string name="import_original_text_header">मूळ मजकूर (%1$s), संदर्भासाठी ठेवला आहे:</string>
     <!-- Pantry expiry notifications -->
     <string name="settings_sharing_header">शेअरिंग</string>
