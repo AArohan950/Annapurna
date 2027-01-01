@@ -35,7 +35,7 @@ jobs:
       - name: Head coverage
         run: |
           chmod +x gradlew
-          ./gradlew :app:testDebugUnitTestCoverage
+          ./gradlew --init-script .github/coverage-data.init.gradle.kts testDebugUnitTest testDebugUnitTestCoverage
           report=app/build/reports/jacoco/testDebugUnitTestCoverage/testDebugUnitTestCoverage.xml
           if [[ ! -s "$report" ]]; then
             echo "::error::Head coverage task did not produce $report"
@@ -52,7 +52,7 @@ jobs:
         working-directory: base
         run: |
           chmod +x gradlew
-          ./gradlew --no-configuration-cache --init-script ../gradle/coverage-delta-base.init.gradle :app:testDebugUnitTestCoverage
+          ./gradlew --init-script ../.github/coverage-data.init.gradle.kts testDebugUnitTest testDebugUnitTestCoverage
           report=app/build/reports/jacoco/testDebugUnitTestCoverage/testDebugUnitTestCoverage.xml
           if [[ ! -s "$report" ]]; then
             echo "::error::Base coverage task did not produce $report"

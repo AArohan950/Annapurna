@@ -66,9 +66,9 @@ RepoType: git
 Repo: https://github.com/ShashankS1011/Annapurna.git
 
 Builds:
-  - versionName: 3.0.0
+  - versionName: 3.0.1
     versionCode: 37
-    commit: v3.0.0
+    commit: v3.0.1
     subdir: app
     gradle:
       - yes

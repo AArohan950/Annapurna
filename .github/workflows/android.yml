@@ -98,9 +98,20 @@ jobs:
           done
       - name: Run Unit Tests with Coverage Gate
         run: ./gradlew testDebugUnitTest testDebugUnitTestCoverage testDebugUnitTestCoverageVerification :app:testDebugUnitTestCoverage
+      - name: Build and check FOSS release APK
+        run: |
+          ./gradlew assembleRelease -Pfoss=true --stacktrace
+          cp app/build/outputs/apk/release/app-universal-release*.apk Annapurna-foss.apk
+          python3 scripts/check_foss_apk.py Annapurna-foss.apk
+      - name: Upload FOSS APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: annapurna-foss-apk
+          path: Annapurna-foss.apk
+          if-no-files-found: error
       - name: Upload Unit Test Coverage Report
         if: always()
-        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unit-test-coverage-${{ github.sha }}
           path: |
@@ -128,7 +139,7 @@ jobs:
 
   instrumented-tests:
     name: Instrumented Tests (Emulator, API ${{ matrix.api-level }})
-    if: needs.changes.outputs.database == 'true' || github.event_name == 'workflow_dispatch'
+    if: needs.changes.outputs.code == 'true' || needs.changes.outputs.database == 'true' || github.event_name == 'workflow_dispatch'
     needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -154,8 +165,8 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Run Instrumented Tests (Room migration + database paths changed)
-        uses: ReactiveCircus/android-emulator-runner@1dcd0090116d15e7c562f8db72807de5e036a4ed # v2.34.0
+      - name: Run Instrumented Tests
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: ${{ matrix.api-level }}
           target: google_apis
@@ -165,10 +176,10 @@ jobs:
           emulator-boot-timeout: 900
           force-avd-creation: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -camera-back none
-          script: ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.annapurna.AppDatabaseMigrationTest --stacktrace; status=$?; mkdir -p button-audit; adb pull /sdcard/Android/data/io.github.shashanks1011.annapurna/files/button-audit button-audit/ || true; find app/build/outputs -name button-audit-results.txt -exec cat {} \; ; grep -R -A 5 -E '<failure|<error' app/build/outputs/androidTest-results/connected/debug/*.xml || true; exit $status
+          script: ./gradlew connectedDebugAndroidTest --stacktrace; status=$?; mkdir -p button-audit; adb pull /sdcard/Android/data/io.github.shashanks1011.annapurna/files/button-audit button-audit/ || true; find app/build/outputs -name button-audit-results.txt -exec cat {} \; ; grep -R -A 5 -E '<failure|<error' app/build/outputs/androidTest-results/connected/debug/*.xml || true; exit $status
       - name: Upload Instrumented Test Reports
         if: always()
-        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: instrumented-reports-api-${{ matrix.api-level }}
           path: |

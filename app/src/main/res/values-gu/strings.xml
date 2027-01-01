@@ -51,7 +51,7 @@
     <string name="empty_recipes_subtitle">आपकी रसोई की किताब खाली है। अपना पहला पारिवारिक व्यंजन सहेजने के लिए नीचे टैप करें!</string>
     <string name="empty_filtered_title">कोई मेल खाने वाला व्यंजन नहीं</string>
     <string name="empty_filtered_subtitle">कृपया अपनी खोज या श्रेणी फ़िल्टर साफ़ करें।</string>
-    <string name="action_clear_filters">फ़िल्टर साफ़ करें</string>
+    <string name="action_add_first_recipe">તમારી પ્રથમ રેસીપી ઉમેરો</string> <string name="action_clear_filters">फ़िल्टर साफ़ करें</string>
     <string name="label_by_chef">द्वारा: %1$s</string>
     <string name="desc_sort_recipes">व्यंजन क्रमबद्ध करें</string>
     <string name="desc_surprise_me">रैंडम व्यंजन चुनें</string>
@@ -148,6 +148,7 @@
     <string name="label_chef_prefix">शेफ: %1$s</string>
     <string name="meta_prep_mins">तैयारी: %1$dमि</string>
     <string name="meta_cook_mins">पकाना: %1$dमि</string>
+    <string name="meta_total_mins">%1$dમિ</string>
     <string name="meta_servings">%1$d सर्विंग्स</string>
     <string name="meta_occasion">अवसर: %1$s</string>
     <string name="label_moms_secret_tip">मम्मी का सीक्रेट नुस्खा</string>
@@ -232,6 +233,7 @@
     <string name="toast_recipe_deleted">व्यंजन हटा दिया गया</string>
     <string name="toast_local_video_access_error">लोकल वीडियो फ़ाइल तक पहुँच नहीं हो सकी।</string>
     <string name="toast_local_video_load_error">लोकल वीडियो फ़ाइल लोड नहीं हो सकी</string>
+    <string name="share_video_link_label">વિડિઓ / લિંક</string>
     <string name="share_footer">अन्नपूर्णा ऐप के माध्यम से साझा किया गया</string>
     <string name="share_recipe_chooser">व्यंजन साझा करें</string>
     <string name="unit_toggle_original">इकाई: मूल</string>
@@ -310,6 +312,7 @@
     <string name="grocery_category_spices">મસાલા</string>
     <string name="grocery_category_grains">અનાજ અને કઠોળ</string>
     <string name="grocery_category_general">અન્ય</string>
+    <string name="grocery_filter_empty">આ શ્રેણીમાં કોઈ વસ્તુ નથી.</string>
     <string name="grocery_category_purchased">ખરીદેલ · %1$s</string>
 
     <!-- Meal Planner & Widget -->
@@ -581,17 +584,19 @@
     <string name="notification_channel_pantry_expiry_name">पैंट्री एक्सपायरी</string>
     <string name="notification_channel_pantry_expiry_desc">जब पैंट्री वस्तुएं एक्सपायर होने वाली हों तो याद दिलाता है</string>
     <plurals name="pantry_expiry_notification_title_plurals">
-        <item quantity="one">%1$d पैंट्री वस्तु जल्द एक्सपायर होगी</item>
-        <item quantity="other">%1$d पैंट्री वस्तुएं जल्द एक्सपायर होंगी</item>
+        <item quantity="one">%1$d પેન્ટ્રી વસ્તુ જલ્દી સમાપ્ત થશે</item>
+        <item quantity="other">%1$d પેન્ટ્રી વસ્તુઓ જલ્દી સમાપ્ત થશે</item>
     </plurals>
-    <string name="pantry_expiry_notification_body">%1$s — अपनी पैंट्री जांचें</string>
-    <string name="pantry_expiry_dialog_hint">वैकल्पिक: एक्सपायरी तारीख सेट करें और वस्तु के एक्सपायर होने से पहले आपको याद दिलाया जाएगा।</string>
-    <string name="pantry_expiry_date_optional">एक्सपायरी तारीख (वैकल्पिक)</string>
-    <string name="pantry_expiry_set_date">एक्सपायरी तारीख सेट करें</string>
-    <string name="pantry_expiry_clear_date">एक्सपायरी तारीख हटाएं</string>
-    <string name="pantry_expiry_date_format">%1$s को एक्सपायर होगा</string>
-    <string name="pantry_expiry_expired_format">%1$s को एक्सपायर हो गया</string>
-    <string name="desc_set_pantry_expiry">%1$s की एक्सपायरी तारीख सेट करें</string>
+    <string name="pantry_expiry_notification_body">%1$s — તમારી પેન્ટ્રી તપાસો</string>
+    <string name="pantry_expiry_dialog_hint">વૈકલ્પિક: સમાપ્તિ તારીખ સેટ કરો; વસ્તુની સમાપ્તિ પહેલાં તમને યાદ અપાવવામાં આવશે.</string>
+    <string name="pantry_expiry_date_optional">સમાપ્તિ તારીખ (વૈકલ્પિક)</string>
+    <string name="pantry_expiry_set_date">સમાપ્તિ તારીખ સેટ કરો</string>
+    <string name="pantry_expiry_clear_date">સમાપ્તિ તારીખ દૂર કરો</string>
+    <string name="pantry_expiry_date_format">%1$sના રોજ સમાપ્ત થશે</string>
+    <string name="pantry_expiry_expired_format">%1$sના રોજ સમાપ્ત થયું</string>
+    <string name="desc_set_pantry_expiry">%1$s માટે સમાપ્તિ તારીખ સેટ કરો અથવા બદલો</string>
+    <string name="desc_edit_pantry_stock">%1$s માટેનો જથ્થો બદલો</string>
+    <string name="desc_clear_pantry_expiry">%1$s માટેની સમાપ્તિ તારીખ દૂર કરો</string>
     <string name="settings_backup_reminder_label">बैकअप की याद दिलाएँ</string>
     <string name="settings_backup_reminder_summary">यदि आपने चुनी गई अवधि में बैकअप निर्यात नहीं किया है तो अनुस्मारक पाएँ।</string>
     <string name="settings_backup_last_never">अंतिम बैकअप: कभी नहीं</string>
@@ -1095,6 +1100,12 @@
     <string name="smart_lab_chapters_title">પ્રકરણ પર જાઓ</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
+    <string name="recipe_reorder_ingredients">ઘટકોનો ક્રમ બદલો</string> <string name="recipe_reorder_steps">પગલાંનો ક્રમ બદલો</string>
+    <string name="recipe_reorder_drag_handle">ક્રમ બદલવા ખેંચો</string>
+    <string name="recipe_reorder_move_up">ઉપર ખસેડો</string>
+    <string name="recipe_reorder_move_down">નીચે ખસેડો</string>
+    <string name="recipe_reorder_row">હરોળ %1$d: %2$s</string>
+    <string name="action_done">પૂર્ણ</string>
     <string name="action_clear_day">દિવસ સાફ કરો</string>
     <string name="dialog_clear_day_message">%1$s માટે આયોજિત બધું ભોજન દૂર કરવું છે?</string>
     <string name="toast_day_cleared">%1$s નું બધું ભોજન દૂર કર્યું</string>
@@ -1224,4 +1235,7 @@
     <string name="kitchen_tools_leftover_banana">પાકા કેળા</string>
     <string name="kitchen_tools_leftover_whey">ખાટું દૂધ / પાણી</string>
     <string name="kitchen_tools_leftover_sabzi">બાકી શાક</string>
+    <string name="action_add_recipes">રેસિપી ઉમેરો</string>
+    <string name="empty_label_title">અહીં હજી કોઈ રેસિપી નથી</string>
+    <string name="empty_label_subtitle">રેસિપી અહીં જોવા માટે તેને આ લેબલમાં ઉમેરો.</string>
 </resources>
