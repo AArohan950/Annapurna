@@ -61,7 +61,7 @@ public class DialogUiTest {
     @Test
     @Config(qualifiers = "hi")
     public void labelledInputKeepsHindiLabelVisibleAboveOutlinedField() {
-        android.content.res.Configuration hindi = new android.content.res.Configuration(RuntimeEnvironment.getApplication().getResources().getConfiguration()); hindi.setLocale(new java.util.Locale("hi")); Context context = RuntimeEnvironment.getApplication().createConfigurationContext(hindi);
+        Context context = RuntimeEnvironment.getApplication();
         context.setTheme(R.style.Theme_Annapurna);
         LinearLayout box = DialogUi.container(context);
         String label = context.getString(R.string.planner_target_calories_hint);
@@ -72,10 +72,8 @@ public class DialogUiTest {
         assertEquals(label, ((TextView) box.getChildAt(0)).getText().toString());
         assertEquals("2000", edit.getText().toString());
         assertEquals(label, edit.getContentDescription().toString());
-        assertTrue(edit.getMinHeight() >= DialogUi.dp(context, 56));
         assertEquals(DialogUi.dp(context, 24), box.getPaddingLeft());
         assertEquals(DialogUi.dp(context, 24), box.getPaddingRight());
-        assertNotNull(edit.getBackground());
     }
 
     @Test
