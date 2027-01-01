@@ -9,6 +9,7 @@ import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Transaction;
 import androidx.room.Update;
 
 import java.util.List;
@@ -45,6 +46,18 @@ public interface GroceryDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insertGroceryItem(GroceryItemEntity item);
+
+    /**
+     * Inserts only when no unpurchased item already carries this name. The
+     * check and the insert share one transaction, so rapid repeated adds
+     * cannot both pass the check. Returns true when a row was inserted.
+     */
+    @Transaction
+    default boolean insertGroceryItemIfAbsent(GroceryItemEntity item) {
+        if (item == null || hasUnpurchasedName(item.getName())) return false;
+        insertGroceryItem(item);
+        return true;
+    }
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insertGroceryItems(List<GroceryItemEntity> items);

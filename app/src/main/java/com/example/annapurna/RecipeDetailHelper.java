@@ -91,7 +91,7 @@ public final class RecipeDetailHelper {
                 if (numStr != null && fullMatch != null) {
                     int val = Integer.parseInt(numStr);
                     if (fullMatch.toLowerCase(Locale.US).contains("hr") || fullMatch.toLowerCase(Locale.US).contains("hour")) {
-                        return val * 60;
+                        return (int) Math.min(Integer.MAX_VALUE, (long) val * 60);
                     }
                     return val;
                 }
@@ -102,7 +102,9 @@ public final class RecipeDetailHelper {
     }
 
     public static int totalTimeMinutes(RecipeEntity recipe) {
-        return recipe.getPrepTimeMinutes() + recipe.getCookTimeMinutes();
+        long total = (long) Math.max(0, recipe.getPrepTimeMinutes())
+                + Math.max(0, recipe.getCookTimeMinutes());
+        return (int) Math.min(Integer.MAX_VALUE, total);
     }
 
     /**
@@ -110,7 +112,8 @@ public final class RecipeDetailHelper {
      * Negative values are treated as zero; a zero total formats as "0 mins".
      */
     public static String calculateTotalTimeMinutes(int prepMinutes, int cookMinutes) {
-        int total = Math.max(0, prepMinutes) + Math.max(0, cookMinutes);
+        long totalLong = (long) Math.max(0, prepMinutes) + Math.max(0, cookMinutes);
+        int total = (int) Math.min(Integer.MAX_VALUE, totalLong);
         int hours = total / 60;
         int minutes = total % 60;
         if (hours == 0) {
