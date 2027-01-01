@@ -49,17 +49,25 @@
 
 ## Screenshots
 
-### Light Mode
+### Light Mode Gallery
 
-| Recipe Vault | Recipe Detail & Timers | Weekly Meal Planner | Grocery & Pantry List |
+| Recipe Vault | Recipe Detail & Timers | Weekly Meal Planner | Grocery & Shopping Progress |
 | :---: | :---: | :---: | :---: |
-| ![Recipe Vault Light](docs/screenshots/1.png) | ![Recipe Detail Light](docs/screenshots/2.png) | ![Weekly Meal Planner Light](docs/screenshots/3.png) | ![Grocery Shopping List Light](docs/screenshots/4.png) |
+| ![Recipe Vault Light](docs/screenshots/1.png) | ![Recipe Detail Light](docs/screenshots/2.png) | ![Weekly Meal Planner Light](docs/screenshots/9_light_meal_planner.png) | ![Grocery List Light](docs/screenshots/10_light_grocery_list.png) |
 
-### Dark Mode
+| Thermal Receipt OCR | Pantry & What Can I Cook |
+| :---: | :---: |
+| ![Thermal Receipt OCR Light](docs/screenshots/11_light_receipt_scan.png) | ![Pantry Intelligence Light](docs/screenshots/12_light_pantry_matcher.png) |
 
-| Hands-Free Cooking Mode | Add & Auto-Import Recipe | Settings & Spice Themes | Recipe Vault (Dark Mode) |
+### Dark Mode Gallery
+
+| Dark Recipe Vault | Dark Meal Planner | Dark Grocery List | Compose M3 About Screen |
 | :---: | :---: | :---: | :---: |
-| ![Hands-Free Cooking Mode Dark](docs/screenshots/5.png) | ![Add and Auto-Import Recipe Dark](docs/screenshots/6.png) | ![Settings and Spice Themes Dark](docs/screenshots/7.png) | ![Recipe Vault Dark](docs/screenshots/8.png) |
+| ![Recipe Vault Dark](docs/screenshots/13_dark_recipe_vault.png) | ![Weekly Meal Planner Dark](docs/screenshots/14_dark_meal_planner.png) | ![Grocery List Dark](docs/screenshots/15_dark_grocery_list.png) | ![About Screen Dark](docs/screenshots/16_dark_about_compose.png) |
+
+| Hands-Free Cooking Mode | Add & Auto-Import Recipe | Settings & Spice Themes |
+| :---: | :---: | :---: |
+| ![Hands-Free Cooking Mode Dark](docs/screenshots/5.png) | ![Add and Auto-Import Recipe Dark](docs/screenshots/6.png) | ![Settings and Spice Themes Dark](docs/screenshots/7.png) |
 
 ---
 
