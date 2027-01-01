@@ -25,6 +25,25 @@ public interface PantryDao {
     @Query("SELECT * FROM pantry_items ORDER BY isAvailable DESC, id DESC")
     List<PantryItemEntity> getAllPantryItemsList();
 
+    @Query("SELECT name FROM pantry_items WHERE name IS NOT NULL")
+    List<String> getNames();
+
+    @Query("SELECT id FROM pantry_items")
+    List<Integer> getIds();
+
+    @Query("SELECT * FROM pantry_items WHERE expiryDateMillis IS NOT NULL "
+            + "AND expiryDateMillis < :startOfTodayMillis ORDER BY isAvailable DESC, id DESC")
+    List<PantryItemEntity> getExpiredItems(long startOfTodayMillis);
+
+    // Do not replace the previous Unicode case-insensitive matching with SQLite NOCASE.
+    default boolean hasName(String name) {
+        if (name == null) return false;
+        for (String existing : getNames()) {
+            if (existing.trim().equalsIgnoreCase(name)) return true;
+        }
+        return false;
+    }
+
     @Query("SELECT * FROM pantry_items WHERE isAvailable = 1 "
             + "AND expiryDateMillis IS NOT NULL AND expiryDateMillis <= :thresholdMillis "
             + "ORDER BY expiryDateMillis ASC, id ASC")

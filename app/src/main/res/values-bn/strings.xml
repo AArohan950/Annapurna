@@ -18,7 +18,6 @@
     <string name="about_license_summary">अन्नपूर्णा MIT लाइसेंस के अंतर्गत जारी एक ओपन-सोर्स सॉफ़्टवेयर है।\nCopyright © 2026 Shashank Singh</string>
     <string name="about_action_view_license">MIT लाइसेंस</string>
     <string name="about_action_source_code">सोर्स कोड</string>
-    <string name="desc_about_developer_profile">GitHub-এ ডেভেলপার প্রোফাইল খুলুন</string>
     <string name="desc_about_open_source_license">ওপেন সোর্স লাইসেন্স দেখুন</string>
     <string name="toast_open_link_failed">लिंक नहीं खुल सका। इसे खोलने के लिए कोई ऐप नहीं मिला।</string>
     <string name="dialog_mit_license_title">MIT लाइसेंस</string>
@@ -53,8 +52,7 @@
     <string name="empty_recipes_subtitle">आपकी रसोई की किताब खाली है। अपना पहला पारिवारिक व्यंजन सहेजने के लिए नीचे टैप करें!</string>
     <string name="empty_filtered_title">कोई मेल खाने वाला व्यंजन नहीं</string>
     <string name="empty_filtered_subtitle">कृपया अपनी खोज या श्रेणी फ़िल्टर साफ़ करें।</string>
-    <string name="action_add_first_recipe">+ पहला व्यंजन जोड़ें</string>
-    <string name="action_clear_filters">फ़िल्टर साफ़ करें</string>
+    <string name="action_add_first_recipe">আপনার প্রথম রেসিপি যোগ করুন</string> <string name="action_clear_filters">फ़िल्टर साफ़ करें</string>
     <string name="label_by_chef">द्वारा: %1$s</string>
     <string name="desc_sort_recipes">व्यंजन क्रमबद्ध करें</string>
     <string name="desc_surprise_me">रैंडम व्यंजन चुनें</string>
@@ -71,7 +69,6 @@
     <string name="theme_mode_light">लाइट मोड</string>
     <string name="theme_mode_dark">डार्क मोड</string>
     <string name="theme_mode_system">सिस्टम थीम</string>
-    <string name="toast_switched_theme">%1$s पर बदला गया</string>
 
     <!-- New / Edit Recipe Screen -->
     <string name="title_new_recipe">नया व्यंजन</string>
@@ -152,6 +149,7 @@
     <string name="label_chef_prefix">शेफ: %1$s</string>
     <string name="meta_prep_mins">तैयारी: %1$dमि</string>
     <string name="meta_cook_mins">पकाना: %1$dमि</string>
+    <string name="meta_total_mins">%1$dমি</string>
     <string name="meta_servings">%1$d सर्विंग्स</string>
     <string name="meta_occasion">अवसर: %1$s</string>
     <string name="label_moms_secret_tip">मम्मी का सीक्रेट नुस्खा</string>
@@ -236,6 +234,7 @@
     <string name="toast_recipe_deleted">व्यंजन हटा दिया गया</string>
     <string name="toast_local_video_access_error">लोकल वीडियो फ़ाइल तक पहुँच नहीं हो सकी।</string>
     <string name="toast_local_video_load_error">लोकल वीडियो फ़ाइल लोड नहीं हो सकी</string>
+    <string name="share_video_link_label">ভিডিও / লিঙ্ক</string>
     <string name="share_footer">अन्नपूर्णा ऐप के माध्यम से साझा किया गया</string>
     <string name="share_recipe_chooser">व्यंजन साझा करें</string>
     <string name="unit_toggle_original">इकाई: मूल</string>
@@ -314,6 +313,7 @@
     <string name="grocery_category_spices">মশলা</string>
     <string name="grocery_category_grains">শস্য ও ডাল</string>
     <string name="grocery_category_general">অন্যান্য</string>
+    <string name="grocery_filter_empty">এই বিভাগে কোনো আইটেম নেই।</string>
     <string name="grocery_category_purchased">কেনা হয়েছে · %1$s</string>
 
     <!-- Meal Planner & Widget -->
@@ -423,7 +423,6 @@
     <string name="desc_back">वापस</string>
     <string name="desc_favorite">पसंदीदा बदलें</string>
     <string name="desc_share">व्यंजन साझा करें</string>
-    <string name="desc_toggle_theme">थीम बदलें</string>
     <string name="desc_meal_planner">भोजन योजनाकार</string>
     <string name="desc_grocery_list">किराना सूची</string>
     <string name="desc_share_grocery">किराना सूची साझा करें</string>
@@ -519,7 +518,6 @@
     <string name="dialog_delete_label_message">\"%1$s\" लेबल हटाएं? इस लेबल वाली रेसिपी बनी रहेंगी।</string>
     <string name="toast_label_name_required">लेबल का नाम दर्ज करें।</string>
     <!-- Accessibility: core flows -->
-    <string name="desc_theme_current">थीम: %1$s। थीम बदलें</string>
     <string name="desc_sort_recipes_current">व्यंजन क्रमबद्ध करें। वर्तमान: %1$s</string>
     <string name="desc_sort_grocery_current">किराना सूची क्रमबद्ध करें। वर्तमान: %1$s</string>
     <string name="announce_sort_changed">%1$s के अनुसार क्रमबद्ध किया गया</string>
@@ -989,7 +987,6 @@
     <string name="grocery_more_options">আরও বিকল্প</string>
     <string name="meal_plan_empty_prompt">খাবার যোগ করতে + ট্যাপ করুন</string>
     <string name="meal_plan_kcal_badge">%d kcal</string>
-    <string name="settings_choose_language">ভাষা নির্বাচন করুন</string>
     <string name="settings_group_personalization">ব্যক্তিগতকরণ</string>
     <string name="settings_group_kitchen">রান্নাঘর ও সতর্কতা</string>
     <string name="import_tools_opt_bookmarks">বুকমার্ক HTML আমদানি করুন</string>
@@ -1102,6 +1099,18 @@
     <string name="smart_lab_chapters_title">অধ্যায়ে যান</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
+    <string name="recipe_reorder_ingredients">উপকরণের ক্রম বদলান</string>
+    <string name="recipe_reorder_steps">ধাপের ক্রম বদলান</string>
+    <string name="recipe_reorder_drag_handle">ক্রম বদলাতে টেনে ধরুন</string>
+    <string name="recipe_reorder_move_up">উপরে সরান</string>
+    <string name="recipe_reorder_move_down">নিচে সরান</string>
+    <string name="recipe_reorder_row">সারি %1$d: %2$s</string>
+    <string name="action_done">সম্পন্ন</string>
+
+    <string name="dialog_clear_day_message">%1$s-এর পরিকল্পিত সব খাবার সরাবেন?</string>
+    <string name="toast_day_cleared">%1$s-এর সব খাবার সরানো হয়েছে</string>
+    <string name="toast_no_meals_planned_day">%1$s-এর জন্য কোনো খাবার পরিকল্পনা করা নেই</string>
+    <string name="desc_day_options">দিনের বিকল্প</string>
 
     <string name="receipt_scan_btn_short">বিল স্ক্যান</string>
     <string name="receipt_scan_paste_btn">পেস্ট</string>
@@ -1225,6 +1234,7 @@
     <string name="kitchen_tools_leftover_curd">বেশি দই</string>
     <string name="kitchen_tools_leftover_banana">পাকা কলা</string>
     <string name="kitchen_tools_leftover_whey">টক দুধ / ছানার জল</string>
+
     <string name="kitchen_tools_leftover_sabzi">বেঁচে যাওয়া সবজি</string>
 
     <string name="action_paste_recipe_text">রেসিপির লেখা পেস্ট করুন</string>
@@ -1245,4 +1255,9 @@
     <string name="action_paste_use_in_form">রেসিপি ফর্মে ব্যবহার করুন</string>
     <string name="toast_paste_recipe_text_empty">আগে রেসিপির লেখা পেস্ট বা লিখুন।</string>
     <string name="toast_paste_review_leftovers">চালিয়ে যাওয়ার আগে চেনা যায়নি এমন লেখা সরান, মুছুন বা সম্পাদনা করুন।</string>
+    <string name="action_add_recipes">রেসিপি যোগ করুন</string>
+    <string name="empty_label_title">এখানে এখনও কোনো রেসিপি নেই</string>
+    <string name="empty_label_subtitle">রেসিপি এখানে দেখতে সেগুলো এই লেবেলে যোগ করুন।</string>
+    <string name="action_clear_day">দিন খালি করুন</string>
+
 </resources>

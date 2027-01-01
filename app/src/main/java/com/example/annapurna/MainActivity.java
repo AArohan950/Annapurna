@@ -61,6 +61,7 @@ public class MainActivity extends BaseActivity {
     private List<RecipeEntity> fullRecipeList = new ArrayList<>();
     private final List<RecipeEntity> filteredRecipeList = new ArrayList<>();
     private final Random randomPicker = new Random();
+    public static final String EXTRA_SEARCH_QUERY = "searchQuery";
     private static final String STATE_SELECTED_CATEGORY = "selected_category";
     private static final String STATE_SEARCH_QUERY = "search_query";
     private static final String STATE_SELECTED_RECIPE_ID = "selected_recipe_id";
@@ -121,6 +122,8 @@ public class MainActivity extends BaseActivity {
                 binding.etSearch.setText(savedQuery);
                 binding.etSearch.setSelection(savedQuery.length());
             }
+        } else {
+            applySearchQueryFromIntent(getIntent());
         }
         selectCategoryChip(selectedCategory);
 
@@ -251,6 +254,14 @@ public class MainActivity extends BaseActivity {
         binding.btnSortRecipes.setOnClickListener(this::showSortMenu);
 
         binding.fabAddRecipe.setOnClickListener(v -> {
+            ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_ADD_RECIPE);
+            startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
+        });
+        binding.btnClearFilters.setOnClickListener(v -> { binding.etSearch.setText(""); selectedCategory = RecipeFilterHelper.CATEGORY_ALL; selectCategoryChip(selectedCategory); selectedLabelId = 0; filterRecipes(""); }); binding.btnEmptyAddRecipe.setOnClickListener(v -> {
+            if (!fullRecipeList.isEmpty() && isSelectedLabelEmpty()) {
+                showAddRecipesToLabelDialog();
+                return;
+            }
             ShortcutManagerCompat.reportShortcutUsed(this, SHORTCUT_ADD_RECIPE);
             startActivity(new Intent(MainActivity.this, AddRecipeActivity.class));
         });
@@ -931,10 +942,21 @@ public class MainActivity extends BaseActivity {
     }
 
     @Override
-    protected void onNewIntent(Intent intent) {
+    protected void onNewIntent(@NonNull Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        applySearchQueryFromIntent(intent);
         handleShortcutIntent(intent);
+    }
+
+    private void applySearchQueryFromIntent(Intent intent) {
+        if (intent == null || !intent.hasExtra(EXTRA_SEARCH_QUERY)) {
+            return;
+        }
+        String query = AppFunctionDispatcher.normalizeSearchQuery(
+                intent.getStringExtra(EXTRA_SEARCH_QUERY));
+        binding.etSearch.setText(query);
+        binding.etSearch.setSelection(query.length());
     }
 
     /**
@@ -994,25 +1016,62 @@ public class MainActivity extends BaseActivity {
             binding.txtActiveFilterBadge.setVisibility(View.GONE);
         }
     }
+        private boolean isSelectedLabelEmpty() {
+        return selectedLabelId > 0 && labelCrossRefs.stream()
+                .noneMatch(ref -> ref.getLabelId() == selectedLabelId);
+    }
 
-    private void updateRecipeListVisibility(List<RecipeEntity> recipes) {
+    private void showAddRecipesToLabelDialog() {
+        int labelId = selectedLabelId;
+        List<RecipeEntity> recipes = new ArrayList<>(fullRecipeList);
+        CharSequence[] names = new CharSequence[recipes.size()];
+        for (int i = 0; i < recipes.size(); i++) {
+            names[i] = recipes.get(i).getName();
+        }
+        boolean[] checked = new boolean[recipes.size()];
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.action_add_recipes)
+                .setMultiChoiceItems(names, checked,
+                        (dialog, which, isChecked) -> checked[which] = isChecked)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.action_add_recipes, (dialog, which) -> {
+                    List<Integer> ids = new ArrayList<>();
+                    for (int i = 0; i < checked.length; i++) {
+                        if (checked[i]) ids.add(recipes.get(i).getId());
+                    }
+                    recipeViewModel.addRecipesToLabel(labelId, ids);
+                })
+                .show();
+    }
+        private void updateRecipeListVisibility(List<RecipeEntity> recipes) {
         updateActiveFilterBadge();
         if (recipes == null || recipes.isEmpty()) {
             binding.rvRecipes.setVisibility(View.GONE);
             binding.layoutEmptyState.setVisibility(View.VISIBLE);
             boolean hasAnyRecipes = !fullRecipeList.isEmpty();
             binding.txtEmptyTitle.setText(hasAnyRecipes ? R.string.empty_filtered_title : R.string.empty_recipes_title);
-            if (!hasAnyRecipes) {
-                binding.txtEmptySubtitle.setText(R.string.empty_recipes_subtitle);
-            } else {
-                binding.txtEmptySubtitle.setText(R.string.empty_filtered_subtitle);
+            binding.txtEmptySubtitle
+                    .setText(hasAnyRecipes ? R.string.empty_filtered_subtitle : R.string.empty_recipes_subtitle);
+            binding.btnEmptyAddRecipe.setVisibility(hasAnyRecipes ? View.GONE : View.VISIBLE);
+            binding.btnClearFilters.setVisibility(hasAnyRecipes ? View.VISIBLE : View.GONE);
+
+           boolean emptyLabel = hasAnyRecipes && isSelectedLabelEmpty()
+                && currentSearchQuery().trim().isEmpty()
+                && RecipeFilterHelper.CATEGORY_ALL.equals(selectedCategory);
+            binding.btnEmptyAddRecipe.setText(emptyLabel
+                    ? R.string.action_add_recipes : R.string.action_add_first_recipe);
+            if (emptyLabel) {
+                binding.txtEmptyTitle.setText(R.string.empty_label_title);
+                binding.txtEmptySubtitle.setText(R.string.empty_label_subtitle);
+                binding.btnEmptyAddRecipe.setVisibility(View.VISIBLE);
+              binding.btnClearFilters.setVisibility(View.GONE);
             }
-            } else {
+        } else {
             binding.rvRecipes.setVisibility(View.VISIBLE);
             binding.layoutEmptyState.setVisibility(View.GONE);
         }
     }
-
     private void registerDynamicTonightDinnerShortcut() {
         try {
             Intent plannerIntent = new Intent(this, MealPlannerActivity.class);
