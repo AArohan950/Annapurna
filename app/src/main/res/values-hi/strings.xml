@@ -263,6 +263,7 @@
     <string name="toast_ingredients_copy_failed">सामग्री कॉपी करने में विफल</string>
     <string name="dialog_share_export_title">व्यंजन साझा या निर्यात करें</string>
     <string name="option_share_plain_text">साधारण टेक्स्ट साझा करें</string>
+    <string name="option_share_image">तस्वीर के रूप में साझा करें</string>
     <string name="option_share_markdown">Markdown साझा करें</string>
     <string name="option_export_markdown">Markdown फ़ाइल (.md) सहेजें</string>
     <string name="option_export_html">प्रिंट योग्य HTML (.html) सहेजें</string>
