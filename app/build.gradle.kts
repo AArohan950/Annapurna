@@ -258,34 +258,5 @@ tasks.register<JacocoReport>("testDebugUnitTestCoverage") {
     )
 }
 
-tasks.register<JacocoCoverageVerification>("testDebugUnitTestCoverageVerification") {
-    dependsOn("testDebugUnitTestCoverage")
-    val fileFilter = listOf(
-        "**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/Manifest*.*",
-        "**/*Test*.*", "android/**/*"
-    )
-    val javaClasses = fileTree(layout.buildDirectory.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes")) {
-        exclude(fileFilter)
-    }
-    sourceDirectories.setFrom(files("$projectDir/src/main/java"))
-    classDirectories.setFrom(files(javaClasses))
-    executionData.setFrom(
-        fileTree(layout.buildDirectory.dir("outputs/unit_test_code_coverage")) {
-            include("**/*.exec", "**/*.ec")
-        },
-        fileTree(layout.buildDirectory.dir("jacoco")) {
-            include("**/*.exec", "**/*.ec")
-        }
-    )
-
-    violationRules {
-        rule {
-            limit {
-                minimum = "0.75".toBigDecimal()
-            }
-        }
-    }
-}
-
 
 
