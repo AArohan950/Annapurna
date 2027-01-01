@@ -91,7 +91,7 @@ jobs:
           fi
       # Translation parity and Room schema audits run in PR Quality (scripts/run_all_audits.py) on the same push and pull request.
       - name: Run Unit Tests with Coverage Gate
-        run: ./gradlew testDebugUnitTest testDebugUnitTestCoverage testDebugUnitTestCoverageVerification :app:testDebugUnitTestCoverage
+        run: ./gradlew testDebugUnitTest testDebugUnitTestCoverage testDebugUnitTestCoverageVerification
       - name: Build and check FOSS release APK
         run: |
           ./gradlew assembleRelease -Pfoss=true --stacktrace
@@ -111,6 +111,7 @@ jobs:
           path: |
             app/build/reports/coverage/**
             app/build/outputs/code-coverage/**
+            app/build/outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec
             app/build/reports/jacoco/**
           if-no-files-found: ignore
           retention-days: 14
