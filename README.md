@@ -114,7 +114,7 @@ graph TD
     end
 
     subgraph Storage["Offline Storage & Platform"]
-        H[("Room SQLite Database v15")]
+        H[("Room SQLite Database v16")]
         I["Media3 ExoPlayer & Speech TTS Voice"]
         J["Spice Themes & 6 Languages"]
     end
@@ -124,6 +124,8 @@ graph TD
 ```
 
 ---
+
+**Database & API Reference:** See [docs/data_models.md](docs/data_models.md) for the Room database schema, entity relationships, DAO operations, and migration history.
 
 ## Key Features
 
