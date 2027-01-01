@@ -52,8 +52,8 @@
     <string name="empty_recipes_subtitle">आपकी रसोई की किताब खाली है। अपना पहला पारिवारिक व्यंजन सहेजने के लिए नीचे टैप करें!</string>
     <string name="empty_filtered_title">कोई मेल खाने वाला व्यंजन नहीं</string>
     <string name="empty_filtered_subtitle">कृपया अपनी खोज या श्रेणी फ़िल्टर साफ़ करें।</string>
-    <string name="action_add_first_recipe">अपना पहला व्यंजन जोड़ें</string> 
-                                                                      
+    <string name="action_add_first_recipe">अपना पहला व्यंजन जोड़ें</string>
+
                                                     <string name="action_clear_filters">खोज और फ़िल्टर साफ़ करें</string>
     <string name="label_by_chef">द्वारा: %1$s</string>
     <string name="desc_sort_recipes">व्यंजन क्रमबद्ध करें</string>
@@ -1165,7 +1165,7 @@
     <string name="smart_lab_chapters_title">अध्याय पर जाएं</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
-    <string name="recipe_reorder_ingredients">सामग्री का क्रम बदलें</string>   
+    <string name="recipe_reorder_ingredients">सामग्री का क्रम बदलें</string>
     <string name="recipe_reorder_steps">चरणों का क्रम बदलें</string>
     <string name="recipe_reorder_drag_handle">क्रम बदलने के लिए खींचें</string>
     <string name="recipe_reorder_move_up">ऊपर ले जाएँ</string>
@@ -1301,9 +1301,29 @@
     <string name="kitchen_tools_leftover_banana">पके केले</string>
     <string name="kitchen_tools_leftover_whey">खट्टा दूध / पानी</string>
     <string name="kitchen_tools_leftover_sabzi">बची सब्ज़ी</string>
+
+    <string name="action_paste_recipe_text">रेसिपी का टेक्स्ट पेस्ट करें</string>
+    <string name="paste_recipe_text_helper">पूरी रेसिपी का टेक्स्ट पेस्ट करें। इसका ऑफ़लाइन विश्लेषण होगा।</string>
+    <string name="hint_paste_recipe_text">रेसिपी का टेक्स्ट पेस्ट करें</string>
+    <string name="dialog_paste_recipe_text_title">रेसिपी टेक्स्ट</string>
+    <string name="action_parse_recipe_text">रेसिपी पार्स करें</string>
+    <string name="action_clear_pasted_recipe_text">टेक्स्ट साफ़ करें</string>
+    <string name="dialog_recipe_text_preview_title">रेसिपी का पूर्वावलोकन</string>
+    <string name="paste_recipe_preview_helper">हर फ़ील्ड देखें और संपादित करें। फ़ॉर्म में सेव करने तक कुछ भी सेव नहीं होगा।</string>
+    <string name="paste_recipe_title_field">रेसिपी का नाम</string>
+    <string name="paste_recipe_ingredients_field">सामग्री</string>
+    <string name="paste_recipe_instructions_field">बनाने की विधि</string>
+    <string name="paste_recipe_leftovers_field">पहचाना नहीं गया टेक्स्ट</string>
+    <string name="action_paste_move_to_ingredients">बचा टेक्स्ट सामग्री में जोड़ें</string>
+    <string name="action_paste_move_to_instructions">बचा टेक्स्ट निर्देशों में जोड़ें</string>
+    <string name="action_paste_clear_leftovers">बचा टेक्स्ट हटाएँ</string>
+    <string name="action_paste_use_in_form">रेसिपी फ़ॉर्म में इस्तेमाल करें</string>
+    <string name="toast_paste_recipe_text_empty">पहले रेसिपी का टेक्स्ट पेस्ट या लिखें।</string>
+    <string name="toast_paste_review_leftovers">आगे बढ़ने से पहले अनपहचाने टेक्स्ट को जोड़ें, हटाएँ या संपादित करें।</string>
     <string name="action_add_recipes">रेसिपी जोड़ें</string>
     <string name="empty_label_title">यहाँ अभी कोई रेसिपी नहीं है</string>
     <string name="empty_label_subtitle">रेसिपी यहाँ देखने के लिए उन्हें इस लेबल में जोड़ें।</string>
+
     <!-- Grocery merge, aisle order, nutrition targets, batch receipt, first launch samples -->
     <string name="grocery_tools_opt_aisle_order">दुकान की गलियों का क्रम बदलें</string>
     <string name="grocery_aisle_order_title">दुकान की गलियों का क्रम</string>

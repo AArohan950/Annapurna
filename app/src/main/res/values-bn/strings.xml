@@ -1298,12 +1298,32 @@
     <string name="kitchen_tools_leftover_curd">বেশি দই</string>
     <string name="kitchen_tools_leftover_banana">পাকা কলা</string>
     <string name="kitchen_tools_leftover_whey">টক দুধ / ছানার জল</string>
-    
+
     <string name="kitchen_tools_leftover_sabzi">বেঁচে যাওয়া সবজি</string>
+
+    <string name="action_paste_recipe_text">রেসিপির লেখা পেস্ট করুন</string>
+    <string name="paste_recipe_text_helper">সম্পূর্ণ রেসিপির লেখা পেস্ট করুন। এটি অফলাইনে বিশ্লেষণ করা হবে।</string>
+    <string name="hint_paste_recipe_text">রেসিপির লেখা পেস্ট করুন</string>
+    <string name="dialog_paste_recipe_text_title">রেসিপির লেখা</string>
+    <string name="action_parse_recipe_text">রেসিপি বিশ্লেষণ করুন</string>
+    <string name="action_clear_pasted_recipe_text">লেখা মুছুন</string>
+    <string name="dialog_recipe_text_preview_title">রেসিপি প্রিভিউ</string>
+    <string name="paste_recipe_preview_helper">প্রতিটি ঘর পর্যালোচনা ও সম্পাদনা করুন। ফর্মে সংরক্ষণ না করা পর্যন্ত কিছুই সংরক্ষিত হবে না।</string>
+    <string name="paste_recipe_title_field">রেসিপির নাম</string>
+    <string name="paste_recipe_ingredients_field">উপকরণ</string>
+    <string name="paste_recipe_instructions_field">রান্নার নির্দেশনা</string>
+    <string name="paste_recipe_leftovers_field">চেনা যায়নি এমন লেখা</string>
+    <string name="action_paste_move_to_ingredients">অবশিষ্ট লেখা উপকরণে নিন</string>
+    <string name="action_paste_move_to_instructions">অবশিষ্ট লেখা নির্দেশনায় নিন</string>
+    <string name="action_paste_clear_leftovers">অবশিষ্ট লেখা মুছুন</string>
+    <string name="action_paste_use_in_form">রেসিপি ফর্মে ব্যবহার করুন</string>
+    <string name="toast_paste_recipe_text_empty">আগে রেসিপির লেখা পেস্ট বা লিখুন।</string>
+    <string name="toast_paste_review_leftovers">চালিয়ে যাওয়ার আগে চেনা যায়নি এমন লেখা সরান, মুছুন বা সম্পাদনা করুন।</string>
     <string name="action_add_recipes">রেসিপি যোগ করুন</string>
     <string name="empty_label_title">এখানে এখনও কোনো রেসিপি নেই</string>
     <string name="empty_label_subtitle">রেসিপি এখানে দেখতে সেগুলো এই লেবেলে যোগ করুন।</string>
     <string name="action_clear_day">দিন খালি করুন</string>
+
     <!-- Grocery merge, aisle order, nutrition targets, batch receipt, first launch samples -->
     <string name="grocery_tools_opt_aisle_order">দোকানের গলির ক্রম বদলান</string>
     <string name="grocery_aisle_order_title">দোকানের গলির ক্রম</string>
