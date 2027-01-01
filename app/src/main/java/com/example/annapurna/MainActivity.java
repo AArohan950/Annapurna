@@ -14,6 +14,8 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.PopupMenu;
 import android.widget.Toast;
@@ -22,6 +24,8 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.view.ActionMode;
 import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.splashscreen.SplashScreen;
@@ -33,15 +37,18 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
 import com.example.annapurna.databinding.ActivityMainBinding;
+import com.example.annapurna.databinding.DialogAddToCollectionBinding;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.chip.Chip;
 
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
+import java.util.Set;
 
 public class MainActivity extends BaseActivity {
 
@@ -58,6 +65,8 @@ public class MainActivity extends BaseActivity {
     private ActivityMainBinding binding;
     private RecipeViewModel recipeViewModel;
     private RecipeAdapter recipeAdapter;
+    private final Set<Integer> selectedIds = new HashSet<>();
+    private ActionMode selectionMode;
     private List<RecipeEntity> fullRecipeList = new ArrayList<>();
     private final List<RecipeEntity> filteredRecipeList = new ArrayList<>();
     private final Random randomPicker = new Random();
@@ -156,7 +165,13 @@ public class MainActivity extends BaseActivity {
         recipeAdapter = new RecipeAdapter(new RecipeAdapter.OnRecipeClickListener() {
             @Override
             public void onRecipeClick(RecipeEntity recipe) {
-                openRecipe(recipe);
+                if (selectionMode == null) openRecipe(recipe);
+                else toggleSelection(recipe.getId());
+            }
+
+            @Override
+            public void onRecipeLongClick(RecipeEntity recipe) {
+                toggleSelection(recipe.getId());
             }
 
             @Override
@@ -782,6 +797,11 @@ public class MainActivity extends BaseActivity {
         }
         filteredRecipeList.clear();
         filteredRecipeList.addAll(filtered);
+        if (!selectedIds.isEmpty()) {
+            Set<Integer> visible = new HashSet<>();
+            for (RecipeEntity recipe : filtered) visible.add(recipe.getId());
+            if (selectedIds.retainAll(visible)) updateSelection();
+        }
         recipeAdapter.submitList(filtered);
         updateRecipeListVisibility(filtered);
         if (announceResults) {
@@ -848,6 +868,120 @@ public class MainActivity extends BaseActivity {
             filterRecipes(currentSearchQuery());
         });
         binding.chipGroupLabels.addView(chip);
+    }
+
+    private void toggleSelection(int id) {
+        if (!selectedIds.add(id)) selectedIds.remove(id);
+        updateSelection();
+    }
+
+    private void updateSelection() {
+        if (selectedIds.isEmpty()) {
+            if (selectionMode != null) selectionMode.finish();
+            return;
+        }
+        if (selectionMode == null) {
+            selectionMode = startSupportActionMode(new ActionMode.Callback() {
+                @Override
+                public boolean onCreateActionMode(ActionMode mode, Menu menu) {
+                    mode.getMenuInflater().inflate(R.menu.vault_selection, menu);
+                    mode.setTitleOptionalHint(true);
+                    return true;
+                }
+
+                @Override
+                public boolean onPrepareActionMode(ActionMode mode, Menu menu) {
+                    return false;
+                }
+
+                @Override
+                public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
+                    if (item.getItemId() != R.id.actionAddToCollection) return false;
+                    showCollectionDialog(mode);
+                    return true;
+                }
+
+                @Override
+                public void onDestroyActionMode(ActionMode mode) {
+                    selectionMode = null;
+                    selectedIds.clear();
+                    recipeAdapter.setSelection(selectedIds);
+                }
+            });
+        }
+        if (selectionMode == null) {
+            selectedIds.clear();
+            return;
+        }
+        selectionMode.setTitle(getResources().getQuantityString(
+                R.plurals.recipes_selected_count, selectedIds.size(), selectedIds.size()));
+        recipeAdapter.setSelection(selectedIds);
+    }
+
+    private void showCollectionDialog(ActionMode mode) {
+        // Keep spinner positions stable if Room refreshes the label list while open.
+        List<RecipeLabelEntity> labels = new ArrayList<>(allLabels);
+        List<String> choices = new ArrayList<>();
+        for (RecipeLabelEntity label : labels) choices.add(label.getName());
+        choices.add(getString(R.string.action_create_collection));
+
+        DialogAddToCollectionBinding picker = DialogAddToCollectionBinding.inflate(getLayoutInflater());
+        ArrayAdapter<String> options = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, choices);
+        options.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        picker.spinnerCollection.setAdapter(options);
+        picker.etCollectionName.setVisibility(labels.isEmpty() ? View.VISIBLE : View.GONE);
+        picker.spinnerCollection.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                picker.etCollectionName.setVisibility(position == labels.size() ? View.VISIBLE : View.GONE);
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.action_add_to_collection)
+                .setView(picker.getRoot())
+                .setNegativeButton(R.string.action_cancel, null)
+                .setPositiveButton(R.string.action_add, null)
+                .create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
+            int position = picker.spinnerCollection.getSelectedItemPosition();
+            int labelId = position == labels.size() ? 0 : labels.get(position).getId();
+            String name = RecipeLabelUtil.normalizeName(picker.etCollectionName.getText().toString());
+            if (labelId == 0 && (name.isEmpty() || name.contains(","))) {
+                picker.etCollectionName.setError(getString(R.string.error_collection_name));
+                picker.etCollectionName.requestFocus();
+                return;
+            }
+            // Keep the selection stable until the transaction commits or rolls back.
+            button.setEnabled(false);
+            dialog.setCancelable(false);
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(false);
+            recipeViewModel.addToCollection(selectedIds, labelId, name,
+                    new RecipeRepository.CollectionCallback() {
+                        @Override
+                        public void onComplete(int added, int skipped) {
+                            if (isFinishing() || isDestroyed()) return;
+                            dialog.dismiss();
+                            mode.finish();
+                            Snackbar.make(binding.getRoot(),
+                                    getString(R.string.collection_result, added, skipped),
+                                    Snackbar.LENGTH_LONG).setAnchorView(binding.fabAddRecipe).show();
+                        }
+
+                        @Override
+                        public void onError() {
+                            if (isFinishing() || isDestroyed()) return;
+                            dialog.dismiss();
+                            Toast.makeText(MainActivity.this, R.string.collection_add_failed,
+                                    Toast.LENGTH_LONG).show();
+                        }
+                    });
+        });
     }
 
     private void showManageLabelsDialog() {
