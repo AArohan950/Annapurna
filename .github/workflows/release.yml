@@ -77,7 +77,7 @@ jobs:
           cp app/build/outputs/apk/release/app-universal-release.apk release-assets/Annapurna.apk
           ./gradlew assembleRelease -Pfoss=true --stacktrace
           cp app/build/outputs/apk/release/app-universal-release*.apk release-assets/Annapurna-foss.apk
-          python3 scripts/check_foss_apk.py release-assets/Annapurna-foss.apk --require-signed --expected-fingerprint "0F:21:1C:FB:33:4C:34:0E:9A:8A:2E:61:57:38:E3:41:8D:E5:29:F7:03:14:6E:3B:2E:B6:93:1F:89:37:64:18"
+          python3 scripts/check_foss_apk.py release-assets/Annapurna-foss.apk --require-signed --expected-fingerprint "0F2104F5481E18CA3BD3D1DBD1C2D75488140D23019FAE68FEBAD799F3C1802E"
           cd release-assets
           sha256sum -- *.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
