@@ -68,11 +68,22 @@ public interface RecipeDao {
     @Query("SELECT * FROM recipes WHERE id = :id LIMIT 1")
     RecipeEntity getRecipeByIdDirect(int id);
 
+    @Query("SELECT EXISTS(SELECT 1 FROM recipes WHERE id = :id)")
+    boolean recipeExists(int id);
+
     @Query("SELECT DISTINCT chef FROM recipes WHERE chef IS NOT NULL AND chef != '' ORDER BY chef ASC")
     LiveData<List<String>> getUniqueChefs();
 
     @Query("UPDATE recipes SET isFavorite = :isFavorite WHERE id = :id")
     void updateFavoriteStatus(int id, boolean isFavorite);
+
+    /**
+     * Flips the stored value in one statement, so a stale snapshot held by a
+     * caller can never overwrite a newer favourite state. Returns the number
+     * of rows updated, which is zero when the recipe no longer exists.
+     */
+    @Query("UPDATE recipes SET isFavorite = NOT isFavorite WHERE id = :id")
+    int toggleFavoriteStatus(int id);
 
     @Query("SELECT COUNT(*) FROM recipes WHERE isFavorite = 1")
     int getFavoriteRecipesCount();
