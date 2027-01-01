@@ -1343,10 +1343,10 @@ public class RecipeDetailActivity extends BaseActivity {
             addResult = RecipeRepository.insertSelectedIngredientsToGrocery(
                     database, sourceRecipeId, selectedNames, recipeName);
 
-            final int dupSkipped = addResult.duplicateCount;
             } catch (Exception e) { Log.w(TAG, "Grocery insert failed", e); failed=true; }
             final boolean insertFailed=failed; final GroceryRepository.AddResult resultAdd=addResult;
             runOnUiThread(() -> {
+                setGroceryAddInFlight(false);
                 if (isFinishing() || isDestroyed() || insertFailed) return;
                 if (resultAdd == null) {
                     Toast.makeText(this, R.string.toast_recipe_not_found, Toast.LENGTH_SHORT).show();
