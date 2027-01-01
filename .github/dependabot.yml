@@ -16,7 +16,7 @@ updates:
         # supports Kotlin versions below 2.4.30, and 2.5.0 breaks analysis.
         ignore:
           - dependency-name: "org.jetbrains.kotlin*"
-            versions: [">= 2.5.0"]
+            update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
