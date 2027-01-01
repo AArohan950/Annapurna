@@ -299,6 +299,15 @@ public class AccessibilityCoreFlowsTest {
                 assertNotEquals("clear-expiry action should be translated for " + language,
                         app.getString(R.string.pantry_expiry_clear_date),
                         localized.getString(R.string.pantry_expiry_clear_date));
+                for (int stringId : new int[]{
+                        R.string.pantry_expiry_dialog_hint,
+                        R.string.pantry_expiry_date_optional,
+                        R.string.pantry_expiry_set_date,
+                        R.string.pantry_expiry_date_format,
+                        R.string.pantry_expiry_expired_format}) {
+                    assertNotEquals("pantry expiry text should be translated for " + language,
+                            app.getString(stringId), localized.getString(stringId));
+                }
             }
         }
     }
