@@ -107,7 +107,7 @@ public final class UpdateChecker {
             if (cachedVersion != null && lastCheckMs > 0
                     && now - lastCheckMs < CHECK_INTERVAL_MS) {
                 String cachedUrl = prefs.getString(PREF_LAST_DOWNLOAD_URL, defaultUrl);
-                if (!isAllowedUrl(cachedUrl)) {
+                String otherFlavorApk = BuildConfig.IS_FOSS_BUILD ? "/Annapurna.apk" : "/Annapurna-foss.apk"; if (!isAllowedUrl(cachedUrl) || cachedUrl.endsWith(otherFlavorApk)) {
                     cachedUrl = defaultUrl;
                 }
                 deliver(callback, isNewerVersion(cachedVersion, BuildConfig.VERSION_NAME),
