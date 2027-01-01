@@ -693,12 +693,13 @@ public final class PantrySuggestionsDialogHelper {
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(recipe.getName())
                 .setItems(labels, (dlg, idx) -> diskExecutor.execute(() -> {
-                    db.mealPlanDao().insertOrUpdateMealPlan(new MealPlanEntity(
+                    boolean inserted = db.mealPlanDao().insertIfRecipeExists(new MealPlanEntity(
                             days[idx], slots[idx], recipe.getId(), recipe.getName()));
                     activity.runOnUiThread(() -> {
                         if (!activity.isFinishing() && !activity.isDestroyed()) {
-                            Toast.makeText(activity, activity.getString(
-                                    R.string.pantry_pro_planned_toast, days[idx], slots[idx]),
+                            Toast.makeText(activity, inserted ? activity.getString(
+                                    R.string.pantry_pro_planned_toast, days[idx], slots[idx])
+                                    : activity.getString(R.string.toast_recipe_not_found),
                                     Toast.LENGTH_SHORT).show();
                         }
                     });

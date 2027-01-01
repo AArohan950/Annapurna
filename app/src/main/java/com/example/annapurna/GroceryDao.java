@@ -22,6 +22,27 @@ public interface GroceryDao {
     @Query("SELECT * FROM grocery_items ORDER BY isPurchased ASC, id DESC")
     List<GroceryItemEntity> getAllGroceryItemsList();
 
+    @Query("SELECT * FROM grocery_items WHERE isPurchased = 1 ORDER BY id DESC")
+    List<GroceryItemEntity> getPurchasedItems();
+
+    @Query("SELECT * FROM grocery_items WHERE isPurchased = 0 ORDER BY id DESC")
+    List<GroceryItemEntity> getUnpurchasedItems();
+
+    @Query("SELECT name FROM grocery_items WHERE isPurchased = 0 AND name IS NOT NULL")
+    List<String> getUnpurchasedNames();
+
+    @Query("SELECT name FROM grocery_items WHERE name IS NOT NULL")
+    List<String> getNames();
+
+    // Keep Java's Unicode equalsIgnoreCase and trim semantics; SQLite NOCASE is ASCII-only.
+    default boolean hasUnpurchasedName(String name) {
+        if (name == null) return false;
+        for (String existing : getUnpurchasedNames()) {
+            if (existing.trim().equalsIgnoreCase(name)) return true;
+        }
+        return false;
+    }
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     long insertGroceryItem(GroceryItemEntity item);
 

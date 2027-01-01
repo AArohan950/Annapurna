@@ -38,7 +38,7 @@ public class MealPlannerViewModel extends AndroidViewModel {
             MealPlanEntity plan = new MealPlanEntity(
                     MealPlanWeekUtil.getCurrentWeekStartDate(),
                     dayOfWeek, mealType, recipeId, recipeTitle);
-            mealPlanDao.insertOrUpdateMealPlan(plan);
+            mealPlanDao.insertIfRecipeExists(plan);
         });
     }
 

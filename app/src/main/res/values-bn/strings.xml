@@ -52,7 +52,7 @@
     <string name="empty_recipes_subtitle">आपकी रसोई की किताब खाली है। अपना पहला पारिवारिक व्यंजन सहेजने के लिए नीचे टैप करें!</string>
     <string name="empty_filtered_title">कोई मेल खाने वाला व्यंजन नहीं</string>
     <string name="empty_filtered_subtitle">कृपया अपनी खोज या श्रेणी फ़िल्टर साफ़ करें।</string>
-    <string name="action_clear_filters">फ़िल्टर साफ़ करें</string>
+    <string name="action_add_first_recipe">আপনার প্রথম রেসিপি যোগ করুন</string> <string name="action_clear_filters">फ़िल्टर साफ़ करें</string>
     <string name="label_by_chef">द्वारा: %1$s</string>
     <string name="desc_sort_recipes">व्यंजन क्रमबद्ध करें</string>
     <string name="desc_surprise_me">रैंडम व्यंजन चुनें</string>
@@ -149,6 +149,7 @@
     <string name="label_chef_prefix">शेफ: %1$s</string>
     <string name="meta_prep_mins">तैयारी: %1$dमि</string>
     <string name="meta_cook_mins">पकाना: %1$dमि</string>
+    <string name="meta_total_mins">%1$dমি</string>
     <string name="meta_servings">%1$d सर्विंग्स</string>
     <string name="meta_occasion">अवसर: %1$s</string>
     <string name="label_moms_secret_tip">मम्मी का सीक्रेट नुस्खा</string>
@@ -233,6 +234,7 @@
     <string name="toast_recipe_deleted">व्यंजन हटा दिया गया</string>
     <string name="toast_local_video_access_error">लोकल वीडियो फ़ाइल तक पहुँच नहीं हो सकी।</string>
     <string name="toast_local_video_load_error">लोकल वीडियो फ़ाइल लोड नहीं हो सकी</string>
+    <string name="share_video_link_label">ভিডিও / লিঙ্ক</string>
     <string name="share_footer">अन्नपूर्णा ऐप के माध्यम से साझा किया गया</string>
     <string name="share_recipe_chooser">व्यंजन साझा करें</string>
     <string name="unit_toggle_original">इकाई: मूल</string>
@@ -311,6 +313,7 @@
     <string name="grocery_category_spices">মশলা</string>
     <string name="grocery_category_grains">শস্য ও ডাল</string>
     <string name="grocery_category_general">অন্যান্য</string>
+    <string name="grocery_filter_empty">এই বিভাগে কোনো আইটেম নেই।</string>
     <string name="grocery_category_purchased">কেনা হয়েছে · %1$s</string>
 
     <!-- Meal Planner & Widget -->
@@ -1100,6 +1103,13 @@
     <string name="smart_lab_chapters_title">অধ্যায়ে যান</string>
     <string name="smart_lab_doneness_format">%1$s: %2$s</string>
 
+    <string name="recipe_reorder_ingredients">উপকরণের ক্রম বদলান</string>
+    <string name="recipe_reorder_steps">ধাপের ক্রম বদলান</string>
+    <string name="recipe_reorder_drag_handle">ক্রম বদলাতে টেনে ধরুন</string>
+    <string name="recipe_reorder_move_up">উপরে সরান</string>
+    <string name="recipe_reorder_move_down">নিচে সরান</string>
+    <string name="recipe_reorder_row">সারি %1$d: %2$s</string>
+    <string name="action_done">সম্পন্ন</string>
 
     <string name="dialog_clear_day_message">%1$s-এর পরিকল্পিত সব খাবার সরাবেন?</string>
     <string name="toast_day_cleared">%1$s-এর সব খাবার সরানো হয়েছে</string>
@@ -1230,5 +1240,8 @@
     <string name="kitchen_tools_leftover_whey">টক দুধ / ছানার জল</string>
     
     <string name="kitchen_tools_leftover_sabzi">বেঁচে যাওয়া সবজি</string>
+    <string name="action_add_recipes">রেসিপি যোগ করুন</string>
+    <string name="empty_label_title">এখানে এখনও কোনো রেসিপি নেই</string>
+    <string name="empty_label_subtitle">রেসিপি এখানে দেখতে সেগুলো এই লেবেলে যোগ করুন।</string>
     <string name="action_clear_day">দিন খালি করুন</string>
 </resources>

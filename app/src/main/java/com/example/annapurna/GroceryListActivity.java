@@ -73,6 +73,7 @@ public class GroceryListActivity extends BaseActivity {
     private GroceryAdapter groceryAdapter;
     private List<GroceryItemEntity> currentGroceryItems = new ArrayList<>();
     private int currentSortMode = SORT_DEFAULT;
+    private String selectedCategory;
     private AppDatabase db;
     private PantryStockAlerts stockAlerts;
     private ExecutorService diskExecutor;
@@ -271,6 +272,12 @@ public class GroceryListActivity extends BaseActivity {
         binding.btnClearAll.setOnClickListener(v -> clearAllItems());
         binding.btnCheckPantry.setOnClickListener(v -> checkPantryItems());
         binding.btnManagePantry.setOnClickListener(v -> showManagePantryDialog());
+        UiPolishHelper.applyHorizontalFadeEdge(binding.scrollCategoryFilter);
+        // Also fires when view state restores the checked chip after recreation.
+        binding.chipGroupCategoryFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            selectedCategory = categoryForChip(group.getCheckedChipId());
+            applySortAndSubmitList();
+        });
 
         observeGroceryItems();
     }
@@ -371,16 +378,6 @@ public class GroceryListActivity extends BaseActivity {
                     ? androidx.core.content.ContextCompat.getColor(this, R.color.success)
                     : ThemeHelper.resolveColorAttr(this, R.attr.kitchenPrimary));
             binding.tvGroceryAllDoneBanner.setVisibility(allDone ? View.VISIBLE : View.GONE);
-            updateStickyAisleHeader();
-
-            if (total == 0) {
-                binding.rvGroceryList.setVisibility(View.GONE);
-                binding.layoutGroceryEmpty.setVisibility(View.VISIBLE);
-                binding.txtStickyAisleHeader.setVisibility(View.GONE);
-            } else {
-                binding.rvGroceryList.setVisibility(View.VISIBLE);
-                binding.layoutGroceryEmpty.setVisibility(View.GONE);
-            }
         });
     }
 
@@ -440,7 +437,25 @@ public class GroceryListActivity extends BaseActivity {
     }
 
     private void applySortAndSubmitList() {
-        groceryAdapter.submitList(GroceryGroupingHelper.displayRows(currentGroceryItems, currentSortMode));
+        List<GroceryItemEntity> visible =
+                GroceryGroupingHelper.filterByCategory(currentGroceryItems, selectedCategory);
+        boolean listEmpty = currentGroceryItems.isEmpty();
+        binding.scrollCategoryFilter.setVisibility(listEmpty ? View.GONE : View.VISIBLE);
+        binding.layoutGroceryEmpty.setVisibility(listEmpty ? View.VISIBLE : View.GONE);
+        binding.tvGroceryFilterEmpty.setVisibility(
+                !listEmpty && visible.isEmpty() ? View.VISIBLE : View.GONE);
+        binding.rvGroceryList.setVisibility(visible.isEmpty() ? View.GONE : View.VISIBLE);
+        groceryAdapter.submitList(GroceryGroupingHelper.displayRows(visible, currentSortMode),
+                this::updateStickyAisleHeader);
+    }
+
+    private static String categoryForChip(int chipId) {
+        if (chipId == R.id.chipFilterProduce) return "Produce";
+        if (chipId == R.id.chipFilterDairy) return "Dairy";
+        if (chipId == R.id.chipFilterSpices) return "Spices";
+        if (chipId == R.id.chipFilterGrains) return "Grains & Pulses";
+        if (chipId == R.id.chipFilterGeneral) return "General";
+        return null;
     }
 
     static List<GroceryItemEntity> sortGroceryItems(List<GroceryItemEntity> items, int sortMode) {
@@ -457,8 +472,7 @@ public class GroceryListActivity extends BaseActivity {
         }
 
         diskExecutor.execute(() -> {
-            if (GroceryGroupingHelper.hasUnpurchasedDuplicate(
-                    db.groceryDao().getAllGroceryItemsList(), name)) {
+            if (db.groceryDao().hasUnpurchasedName(name)) {
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
                         Toast.makeText(GroceryListActivity.this, R.string.toast_item_already_in_list, Toast.LENGTH_SHORT).show();
@@ -481,7 +495,7 @@ public class GroceryListActivity extends BaseActivity {
     private void clearPurchasedItems() {
         diskExecutor.execute(() -> {
             List<GroceryItemEntity> clearedItems =
-                    snapshotPurchasedItems(db.groceryDao().getAllGroceryItemsList());
+                    db.groceryDao().getPurchasedItems();
             if (!clearedItems.isEmpty()) {
                 db.groceryDao().deletePurchasedItems();
             }
@@ -510,8 +524,7 @@ public class GroceryListActivity extends BaseActivity {
     private void clearExpiredPantryItems() {
         diskExecutor.execute(() -> {
             long now = System.currentTimeMillis();
-            List<PantryItemEntity> expiredItems = PantryExpiryUtil.selectExpiredItems(
-                    db.pantryDao().getAllPantryItemsList(), now);
+            List<PantryItemEntity> expiredItems = db.pantryDao().getExpiredItems(PantryExpiryUtil.startOfDayMillis(now));
             if (!expiredItems.isEmpty()) {
                 db.pantryDao().deleteExpiredItems(PantryExpiryUtil.startOfDayMillis(now));
             }
@@ -574,7 +587,7 @@ public class GroceryListActivity extends BaseActivity {
             }
 
             List<Integer> matchedIds = GroceryGroupingHelper.pantryMatchIds(
-                    db.groceryDao().getAllGroceryItemsList(), pantryItems);
+                    db.groceryDao().getUnpurchasedItems(), pantryItems);
             for (int matchedId : matchedIds) {
                 db.groceryDao().updatePurchasedStatus(matchedId, true);
             }
@@ -1013,8 +1026,7 @@ public class GroceryListActivity extends BaseActivity {
             String itemName = etPantryName.getText() != null ? etPantryName.getText().toString().trim() : "";
             if (itemName.isEmpty()) return;
             diskExecutor.execute(() -> {
-                if (GroceryGroupingHelper.hasPantryDuplicate(
-                        db.pantryDao().getAllPantryItemsList(), itemName)) {
+                if (db.pantryDao().hasName(itemName)) {
                     runOnUiThread(() -> {
                         if (!isFinishing() && !isDestroyed()) {
                             Toast.makeText(this, R.string.toast_pantry_already_exists, Toast.LENGTH_SHORT).show();
