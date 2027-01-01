@@ -270,7 +270,7 @@ tasks.register<JacocoCoverageVerification>("testDebugUnitTestCoverageVerificatio
                 minimum = "0.20".toBigDecimal()
             }
         }
-    )
+    }
 }
 
 
