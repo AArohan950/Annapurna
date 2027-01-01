@@ -97,10 +97,16 @@ public class SettingsActivity extends BaseActivity {
                 ThemeHelper.setCookingModeEnabled(this, isChecked)
         );
 
-        binding.switchTranslateImports.setChecked(ThemeHelper.isTranslateImportsEnabled(this));
-        binding.switchTranslateImports.setOnCheckedChangeListener((btn, isChecked) ->
-                ThemeHelper.setTranslateImportsEnabled(this, isChecked)
-        );
+        if (BuildConfig.IS_FOSS_BUILD) {
+            binding.switchTranslateImports.setChecked(false);
+            binding.switchTranslateImports.setEnabled(false);
+            binding.tvTranslateImportsSummary.setText(R.string.settings_translate_imports_foss_summary);
+        } else {
+            binding.switchTranslateImports.setChecked(ThemeHelper.isTranslateImportsEnabled(this));
+            binding.switchTranslateImports.setOnCheckedChangeListener((btn, isChecked) ->
+                    ThemeHelper.setTranslateImportsEnabled(this, isChecked)
+            );
+        }
 
         binding.switchIncludeSourceLink.setChecked(
                 ThemeHelper.isIncludeSourceLinkInTextShareEnabled(this));
@@ -374,19 +380,25 @@ public class SettingsActivity extends BaseActivity {
     private void loadSampleRecipes() {
         diskExecutor.execute(() -> {
             AppDatabase db = AppDatabase.getInstance(getApplicationContext());
-            List<RecipeDao.RecipeIdentity> existing = db.recipeDao().getRecipeIdentities();
+            List<RecipeEntity> existing = db.recipeDao().getAllRecipesList();
             List<RecipeEntity> starters = SampleRecipeSeeder.createStarterRecipes(
                     LanguageHelper.effectiveAppLanguageCode(this));
-            List<RecipeEntity> unique = BackupHelper.deduplicateByIdentity(existing, starters);
+            List<RecipeEntity> unique = SampleRecipeSeeder.filterNewStarters(existing, starters);
+            List<RecipeEntity> relocalized =
+                    SampleRecipeSeeder.relocalizeExistingStarters(existing, starters);
 
             for (RecipeEntity recipe : unique) {
                 db.recipeDao().insertRecipe(recipe);
             }
-            if (!unique.isEmpty()) {
+            for (RecipeEntity recipe : relocalized) {
+                db.recipeDao().updateRecipe(recipe);
+                db.mealPlanDao().updateRecipeNameForMealPlans(recipe.getId(), recipe.getName());
+            }
+            if (!unique.isEmpty() || !relocalized.isEmpty()) {
                 TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             }
 
-            final int added = unique.size();
+            final int added = unique.size() + relocalized.size();
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
                     if (added == 0) {
@@ -621,32 +633,62 @@ public class SettingsActivity extends BaseActivity {
                 counts[0] = uniqueNew.size();
                 counts[1] = bundle.recipes.size() - uniqueNew.size();
 
-                Map<String, Integer> recipeIdsByName = new HashMap<>();
-                for (RecipeEntity existing : existingRecipes) {
-                    if (existing.getName() != null) {
-                        recipeIdsByName.put(existing.getName().trim().toLowerCase(Locale.ROOT), existing.getId());
-                    }
+                // Capture source ids before insert overwrites them, so meal
+                // plans map to the exact recipe even when names duplicate.
+                Map<RecipeEntity, Integer> sourceIds = new java.util.IdentityHashMap<>();
+                for (Map.Entry<Integer, RecipeEntity> entry : bundle.recipesBySourceId.entrySet()) {
+                    sourceIds.put(entry.getValue(), entry.getKey());
                 }
                 for (RecipeEntity recipe : uniqueNew) {
-                    long newId = db.recipeDao().insertRecipe(recipe);
-                    recipe.setId((int) newId);
-                    if (recipe.getName() != null) {
-                        recipeIdsByName.put(recipe.getName().trim().toLowerCase(Locale.ROOT), (int) newId);
-                    }
+                    recipe.setId((int) db.recipeDao().insertRecipe(recipe));
                 }
-
                 Map<String, Integer> recipeIdsByKey = new HashMap<>();
+                Set<String> ambiguousKeys = new HashSet<>();
                 for (RecipeEntity existing : existingRecipes) {
-                    recipeIdsByKey.put(BackupHelper.recipeDedupKeyForRestore(existing), existing.getId());
+                    String key = BackupHelper.recipeDedupKeyForRestore(existing);
+                    Integer previous = recipeIdsByKey.put(key, existing.getId());
+                    if (previous != null && previous != existing.getId()) ambiguousKeys.add(key);
                 }
                 for (RecipeEntity recipe : uniqueNew) {
                     recipeIdsByKey.put(BackupHelper.recipeDedupKeyForRestore(recipe), recipe.getId());
+                }
+                Set<RecipeEntity> insertedSet =
+                        java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+                insertedSet.addAll(uniqueNew);
+                Set<String> existingKeys = new HashSet<>();
+                for (RecipeEntity existing : existingRecipes) {
+                    existingKeys.add(BackupHelper.recipeDedupKeyForRestore(existing));
+                }
+                Set<String> seenIncomingKeys = new HashSet<>();
+                Map<Integer, Integer> targetIdBySourceId = new HashMap<>();
+                for (RecipeEntity recipe : bundle.recipes) {
+                    String key = BackupHelper.recipeDedupKeyForRestore(recipe);
+                    boolean laterIncomingDuplicate = !seenIncomingKeys.add(key);
+                    int sourceId = sourceIds.getOrDefault(recipe, 0);
+                    if (sourceId <= 0) continue;
+                    Integer targetId;
+                    if (insertedSet.contains(recipe)) {
+                        targetId = recipe.getId();
+                    } else if (laterIncomingDuplicate && !existingKeys.contains(key)) {
+                        // Same name and chef as an earlier incoming recipe that
+                        // was inserted instead. Its plans and labels belong to
+                        // the dropped copy, never to the kept one.
+                        targetId = null;
+                    } else {
+                        targetId = ambiguousKeys.contains(key) ? null : recipeIdsByKey.get(key);
+                    }
+                    if (targetId != null && targetId > 0) targetIdBySourceId.put(sourceId, targetId);
                 }
                 for (RecipeLabelEntity label : bundle.labels) {
                     ensureLabel(db, label.getName());
                 }
                 for (RecipeEntity recipe : bundle.recipes) {
-                    Integer targetId = recipeIdsByKey.get(BackupHelper.recipeDedupKeyForRestore(recipe));
+                    int sourceId = sourceIds.getOrDefault(recipe, 0);
+                    Integer targetId = sourceId > 0
+                            ? targetIdBySourceId.get(sourceId)
+                            : (ambiguousKeys.contains(BackupHelper.recipeDedupKeyForRestore(recipe))
+                                    ? null
+                                    : recipeIdsByKey.get(BackupHelper.recipeDedupKeyForRestore(recipe)));
                     if (targetId == null) continue;
                     List<RecipeLabelCrossRef> refs = new ArrayList<>();
                     for (String labelName : RecipeLabelUtil.normalizeNames(recipe.getLabelNames())) {
@@ -658,19 +700,33 @@ public class SettingsActivity extends BaseActivity {
 
                 MediaStorageCleanupUtil.cleanupOrphanedLocalMedia(getApplicationContext());
 
+                // Map plans by source recipe identity, never by name alone:
+                // duplicate names must not steal another recipe plan. Older
+                // backups without source ids fall back to unambiguous names.
+                Map<String, Integer> idsByUniqueName = new HashMap<>();
+                for (RecipeEntity existing : existingRecipes) {
+                    BackupHelper.addUniqueRecipeNameForRestore(idsByUniqueName, existing.getName(), existing.getId());
+                }
+                for (RecipeEntity recipe : uniqueNew) {
+                    BackupHelper.addUniqueRecipeNameForRestore(idsByUniqueName, recipe.getName(), recipe.getId());
+                }
                 for (MealPlanEntity plan : bundle.mealPlans) {
-                    MealPlanEntity existingSlot = db.mealPlanDao().getMealPlan(
-                            plan.getWeekStartDate(), plan.getDayOfWeek(), plan.getMealType());
-                    if (existingSlot == null) {
-                        String nameKey = plan.getRecipeName() != null ? plan.getRecipeName().trim().toLowerCase(Locale.ROOT) : "";
-                        Integer mappedId = recipeIdsByName.get(nameKey);
-                        if (mappedId != null) {
-                            plan.setRecipeId(mappedId);
-                        db.mealPlanDao().insertOrUpdateMealPlan(plan);
+                    if (db.mealPlanDao().getMealPlan(plan.getWeekStartDate(),
+                            plan.getDayOfWeek(), plan.getMealType()) != null) continue;
+                    Integer targetId = targetIdBySourceId.get(plan.getRecipeId());
+                    if (targetId == null && bundle.recipesBySourceId.isEmpty()) {
+                        String name = plan.getRecipeName() == null ? ""
+                                : plan.getRecipeName().trim().toLowerCase(Locale.ROOT);
+                        targetId = idsByUniqueName.get(name);
+                    }
+                    if (targetId != null && targetId > 0) {
+                        db.mealPlanDao().insertIfRecipeExists(new MealPlanEntity(
+                                plan.getWeekStartDate(), plan.getDayOfWeek(), plan.getMealType(),
+                                targetId, plan.getRecipeName()));
                     }
                 }
 
-                }        Set<String> existingGrocery = new HashSet<>();
+                Set<String> existingGrocery = new HashSet<>();
                 for (GroceryItemEntity g : db.groceryDao().getAllGroceryItemsList()) {
                     if (g.getName() != null) existingGrocery.add(g.getName().trim().toLowerCase(Locale.ROOT));
                 }
