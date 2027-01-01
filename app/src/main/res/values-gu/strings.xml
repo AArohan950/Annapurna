@@ -656,6 +656,7 @@
     <string name="pantry_expiry_clear_date">સમાપ્તિ તારીખ દૂર કરો</string>
     <string name="pantry_expiry_date_format">%1$sના રોજ સમાપ્ત થશે</string>
     <string name="pantry_expiry_expired_format">%1$sના રોજ સમાપ્ત થયું</string>
+    <string name="pantry_expiry_line_format">%1$s — %2$s</string>
     <string name="desc_set_pantry_expiry">%1$s માટે સમાપ્તિ તારીખ સેટ કરો અથવા બદલો</string>
     <string name="desc_edit_pantry_stock">%1$s માટેનો જથ્થો બદલો</string>
     <string name="desc_clear_pantry_expiry">%1$s માટેની સમાપ્તિ તારીખ દૂર કરો</string>
@@ -679,6 +680,7 @@
     <string name="notification_channel_backup_desc">आपको अपनी रेसिपी का बैकअप निर्यात करने की याद दिलाता है</string>
     <string name="backup_reminder_notification_title">अपनी रेसिपी का बैकअप लेने का समय</string>
     <string name="backup_reminder_notification_body">आपके अंतिम बैकअप को काफी समय हो गया है। सेटिंग्स से बैकअप निर्यात करने के लिए टैप करें।</string>
+    <string name="action_backup_reminder_snooze">સ્નૂઝ કરો</string>
     <string name="settings_language_header">भाषा</string>
     <string name="language_system">સિસ્ટમ ભાષા</string>
     <string name="language_english">English (અંગ્રેજી)</string>

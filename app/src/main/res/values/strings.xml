@@ -671,6 +671,7 @@
     <string name="pantry_expiry_clear_date">Clear expiry date</string>
     <string name="pantry_expiry_date_format">Expires %1$s</string>
     <string name="pantry_expiry_expired_format">Expired %1$s</string>
+    <string name="pantry_expiry_line_format">%1$s — %2$s</string>
     <string name="desc_set_pantry_expiry">Set or change expiry date for %1$s</string>
     <string name="desc_edit_pantry_stock">Edit stock for %1$s</string>
     <string name="desc_clear_pantry_expiry">Clear expiry date for %1$s</string>
@@ -694,6 +695,7 @@
     <string name="notification_channel_backup_desc">Reminds you to export a backup of your recipes</string>
     <string name="backup_reminder_notification_title">Time to back up your recipes</string>
     <string name="backup_reminder_notification_body">It has been a while since your last backup. Tap to export one from Settings.</string>
+    <string name="action_backup_reminder_snooze">Snooze</string>
     <string name="settings_language_header">Language</string>
     <string name="language_system">System default</string>
     <string name="language_english">English</string>

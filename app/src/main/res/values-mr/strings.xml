@@ -656,6 +656,7 @@
     <string name="pantry_expiry_clear_date">एक्सपायरी तारीख काढा</string>
     <string name="pantry_expiry_date_format">%1$s रोजी एक्सपायर होईल</string>
     <string name="pantry_expiry_expired_format">%1$s रोजी एक्सपायर झाले</string>
+    <string name="pantry_expiry_line_format">%1$s — %2$s</string>
     <string name="desc_set_pantry_expiry">%1$s ची एक्सपायरी तारीख सेट करा किंवा बदला</string>
     <string name="desc_edit_pantry_stock">%1$s साठी साठा बदला</string>
     <string name="desc_clear_pantry_expiry">%1$s ची एक्सपायरी तारीख काढा</string>
@@ -679,6 +680,7 @@
     <string name="notification_channel_backup_desc">तुमच्या पाककृतींचा बॅकअप निर्यात करण्याची आठवण करून देते</string>
     <string name="backup_reminder_notification_title">तुमच्या पाककृतींचा बॅकअप घेण्याची वेळ</string>
     <string name="backup_reminder_notification_body">तुमच्या शेवटच्या बॅकअपला बराच वेळ झाला आहे. सेटिंग्जमधून बॅकअप निर्यात करण्यासाठी टॅप करा.</string>
+    <string name="action_backup_reminder_snooze">स्नूझ करा</string>
     <string name="settings_language_header">भाषा</string>
     <string name="language_system">सिस्टमची भाषा</string>
     <string name="language_english">English (इंग्रजी)</string>
