@@ -277,7 +277,7 @@ val testDebugUnitTestCoverage = tasks.register<JacocoReport>("testDebugUnitTestC
         html.required.set(true)
         html.outputLocation.set(layout.buildDirectory.dir("reports/coverage/debugUnitTest/gate/html"))
     }
-
+}
 tasks.register<JacocoCoverageVerification>("testDebugUnitTestCoverageVerification") {
     dependsOn(testDebugUnitTestCoverage)
     sourceDirectories.setFrom(debugCoverageSources)
