@@ -1306,7 +1306,6 @@ public class RecipeDetailActivity extends BaseActivity {
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()
                         || currentRecipe == null || currentRecipe.getId() != sourceRecipeId) {
-                    setGroceryAddInFlight(false);
                     return;
                 }
                 new MaterialAlertDialogBuilder(this)
@@ -1321,7 +1320,6 @@ public class RecipeDetailActivity extends BaseActivity {
                                 }
                             }
                             if (selectedNames.isEmpty()) {
-                                setGroceryAddInFlight(false);
                                 Toast.makeText(this, R.string.toast_no_ingredients_selected, Toast.LENGTH_SHORT).show();
                                 return;
                             }
@@ -1345,7 +1343,6 @@ public class RecipeDetailActivity extends BaseActivity {
             addResult = RecipeRepository.insertSelectedIngredientsToGrocery(
                     database, sourceRecipeId, selectedNames, recipeName);
 
-            final int dupSkipped = addResult.duplicateCount;
             } catch (Exception e) { Log.w(TAG, "Grocery insert failed", e); failed=true; }
             final boolean insertFailed=failed; final GroceryRepository.AddResult resultAdd=addResult;
             runOnUiThread(() -> {
@@ -1356,7 +1353,7 @@ public class RecipeDetailActivity extends BaseActivity {
                     return;
                 }
                 int added = resultAdd.changedCount();
-                int dupSkipped = resultAdd.duplicateCount();
+                int dupSkipped = resultAdd.duplicateCount;
                 if (dupSkipped > 0) {
                     String msg = getResources().getQuantityString(
                             R.plurals.toast_grocery_skipped_duplicates_plurals, added, added, dupSkipped);
