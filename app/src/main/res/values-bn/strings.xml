@@ -1245,4 +1245,5 @@
     <string name="empty_label_title">এখানে এখনও কোনো রেসিপি নেই</string>
     <string name="empty_label_subtitle">রেসিপি এখানে দেখতে সেগুলো এই লেবেলে যোগ করুন।</string>
     <string name="action_clear_day">দিন খালি করুন</string>
+    <string name="label_last_updated">শেষ আপডেট: %1$s</string>
 </resources>

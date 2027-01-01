@@ -1243,4 +1243,5 @@
     <string name="action_add_recipes">ரெசிபிகளைச் சேர்</string>
     <string name="empty_label_title">இங்கே இன்னும் ரெசிபிகள் இல்லை</string>
     <string name="empty_label_subtitle">ரெசிபிகளை இங்கே காண, அவற்றை இந்த லேபிளில் சேர்க்கவும்.</string>
+    <string name="label_last_updated">கடைசியாகப் புதுப்பித்தது: %1$s</string>
 </resources>

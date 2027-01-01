@@ -1244,5 +1244,6 @@
     <string name="kitchen_tools_leftover_sabzi">Leftover sabzi</string>
     
     <string name="empty_label_title">No recipes here yet</string>
+    <string name="label_last_updated">Last updated: %1$s</string>
     
 </resources>

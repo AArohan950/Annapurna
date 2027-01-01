@@ -1241,4 +1241,5 @@
     <string name="action_add_recipes">રેસિપી ઉમેરો</string>
     <string name="empty_label_title">અહીં હજી કોઈ રેસિપી નથી</string>
     <string name="empty_label_subtitle">રેસિપી અહીં જોવા માટે તેને આ લેબલમાં ઉમેરો.</string>
+    <string name="label_last_updated">છેલ્લે અપડેટ: %1$s</string>
 </resources>

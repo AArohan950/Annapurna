@@ -1357,7 +1357,7 @@ public class AddRecipeActivity extends BaseActivity {
         recipe.setVideoPath(selectedVideoPath);
         recipe.setVideoSource(currentVideoSource);
         recipe.setThumbnailUrl(generatedThumbnailUrl);
-
+        recipe.setUpdatedAtMillis(System.currentTimeMillis());
         List<String> labelNames = RecipeLabelUtil.parseLabelInput(safeText(binding.editLabels));
         if (existingRecipe != null) {
             ReliabilityAndStorageUtil.clearDraft(this);
