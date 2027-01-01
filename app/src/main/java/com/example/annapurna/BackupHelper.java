@@ -5,8 +5,10 @@ package com.example.annapurna;
 
 import android.content.Context;
 import android.net.Uri;
+import android.os.SystemClock;
 import android.util.JsonReader;
 import android.util.JsonToken;
+import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -40,6 +42,8 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 public class BackupHelper {
+
+    private static final String TAG = "BackupHelper";
 
     public static final int BACKUP_VERSION = 3;
     public static final String ZIP_BACKUP_JSON_ENTRY = "backup.json";
@@ -107,6 +111,7 @@ public class BackupHelper {
             BackupBundle bundle,
             boolean includeVideos
     ) {
+        long startTime = SystemClock.elapsedRealtime();
         try (OutputStream outputStream = context.getContentResolver().openOutputStream(destinationUri)) {
             if (outputStream == null) return false;
             File photosDir = new File(context.getFilesDir(), MediaStorageCleanupUtil.DIR_RECIPE_PHOTOS);
@@ -117,6 +122,8 @@ public class BackupHelper {
         } catch (Exception e) {
             e.printStackTrace();
             return false;
+        } finally {
+            logDuration("ZIP backup export", startTime);
         }
     }
 
@@ -323,6 +330,7 @@ public class BackupHelper {
      * Imports either a portable .zip backup (with recipe_photos/ and optional recipe_videos/) or a plain .json backup.
      */
     public static BackupBundle importFullBackup(Context context, Uri sourceUri) {
+        long startTime = SystemClock.elapsedRealtime();
         try (InputStream rawStream = context.getContentResolver().openInputStream(sourceUri)) {
             if (rawStream == null) return new BackupBundle();
             BufferedInputStream bis = new BufferedInputStream(rawStream);
@@ -341,6 +349,8 @@ public class BackupHelper {
         } catch (IOException | JSONException | RuntimeException e) {
             // Settings shows the localized failure dialog for an empty result.
             return new BackupBundle();
+        } finally {
+            logDuration("Backup restore", startTime);
         }
     }
 
@@ -1176,6 +1186,13 @@ public class BackupHelper {
         String name = recipeName != null ? recipeName.trim().toLowerCase(Locale.ROOT) : "";
         String chef = chefName != null ? chefName.trim().toLowerCase(Locale.ROOT) : "";
         return name + "|" + chef;
+    }
+
+    private static void logDuration(String operation, long startTime) {
+        if (BuildConfig.DEBUG) {
+            Log.d(TAG, operation + " took "
+                    + (SystemClock.elapsedRealtime() - startTime) + " ms");
+        }
     }
 
     private static String nonNull(String value) {
