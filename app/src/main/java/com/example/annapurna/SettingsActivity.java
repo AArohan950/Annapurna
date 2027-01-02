@@ -168,7 +168,7 @@ public class SettingsActivity extends BaseActivity {
                 if (!isFinishing() && !isDestroyed()) {
                     new MaterialAlertDialogBuilder(this)
                             .setTitle(R.string.settings_storage_breakdown_title)
-                            .setMessage(info.summaryText())
+                            .setMessage(info.summaryText(this))
                             .setPositiveButton(android.R.string.ok, null)
                             .show();
                 }

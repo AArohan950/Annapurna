@@ -1030,6 +1030,7 @@
     <string name="add_recipe_draft_resume">Resume</string>
     <string name="add_recipe_draft_discard">Discard</string>
     <string name="settings_storage_breakdown_title">Local storage breakdown</string>
+    <string name="settings_storage_breakdown_message">Thumbnails: %1$.2f MB\nVideos: %2$.2f MB\nCache: %3$.2f MB\nTotal: %4$.2f MB</string>
     <string name="kitchen_tools_opt_math_guides">Kitchen math and brew guides</string>
     <string name="toast_translation_completed_truncated">Translation completed (truncated by budget).</string>
     <string name="toast_translation_updated">Translation updated.</string>

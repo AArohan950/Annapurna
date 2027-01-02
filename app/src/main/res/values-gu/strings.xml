@@ -1025,6 +1025,7 @@
     <string name="add_recipe_draft_resume">ચાલુ રાખો</string>
     <string name="add_recipe_draft_discard">દૂર કરો</string>
     <string name="settings_storage_breakdown_title">સ્થાનિક સ્ટોરેજ વિગત</string>
+    <string name="settings_storage_breakdown_message">થંબનેલ: %1$.2f MB\nવીડિયો: %2$.2f MB\nકૅશ: %3$.2f MB\nકુલ: %4$.2f MB</string>
     <string name="kitchen_tools_opt_math_guides">રસોડાનું ગણિત અને પીણાંનું માપ</string>
     <string name="toast_translation_completed_truncated">અનુવાદ પૂર્ણ થયો (બજેટ મર્યાદાને કારણે ટૂંકો કરવામાં આવ્યો).</string>
     <string name="toast_translation_updated">અનુવાદ અપડેટ થયો.</string>
