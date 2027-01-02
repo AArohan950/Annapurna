@@ -42,7 +42,7 @@
 <br />
 
 * **Direct Universal APK:** [Download Latest APK (v3.1.1)](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna.apk) — this is the main build and includes every feature. | [Latest Release Notes](https://github.com/ShashankS1011/Annapurna/releases/latest) | [All Releases](https://github.com/ShashankS1011/Annapurna/releases)
-* **Free and open source build:** [Annapurna-foss.apk](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna-foss.apk) is for IzzyOnDroid and F-Droid users. It leaves out Google ML Kit, so imported recipe metadata translation and receipt photo text recognition are not available in that build. Plain text bill import, the Hindi interface, sample recipes and read aloud still work. Both builds use the same package name and signing key, so they cannot sit side by side on one phone. Installing one replaces the other.
+* **Free and open source build:** [Annapurna-foss.apk](https://github.com/ShashankS1011/Annapurna/releases/latest/download/Annapurna-foss.apk) is for F-Droid and other FOSS users. It leaves out Google ML Kit, so imported recipe metadata translation and receipt photo text recognition are not available in that build. Plain text bill import, the Hindi interface, sample recipes and read aloud still work. Both builds use the same package name and signing key, so they cannot sit side by side on one phone. Installing one replaces the other.
 * **1-Tap Auto-Update with [Obtainium](https://obtainium.imranr.dev/):** Tap [Add to Obtainium](obtainium://app?r=https://github.com/ShashankS1011/Annapurna) on your phone or paste `https://github.com/ShashankS1011/Annapurna` to receive automatic release updates directly.
 
 ---
