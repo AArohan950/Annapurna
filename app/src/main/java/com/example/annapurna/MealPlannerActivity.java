@@ -10,7 +10,7 @@ import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.text.InputType;
 import android.util.TypedValue;
-import android.view.View;
+import android.view.Gravity;import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.CheckBox;
