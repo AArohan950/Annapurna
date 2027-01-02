@@ -1326,6 +1326,7 @@
     <string name="toast_paste_recipe_text_empty">আগে রেসিপির লেখা পেস্ট বা লিখুন।</string>
     <string name="toast_paste_review_leftovers">চালিয়ে যাওয়ার আগে চেনা যায়নি এমন লেখা সরান, মুছুন বা সম্পাদনা করুন।</string>
     <string name="action_clear_day">দিন খালি করুন</string>
+    <string name="label_last_updated">শেষ আপডেট: %1$s</string>
 
     <!-- Grocery merge, aisle order, nutrition targets, batch receipt, first launch samples -->
     <string name="grocery_tools_opt_aisle_order">দোকানের গলির ক্রম বদলান</string>

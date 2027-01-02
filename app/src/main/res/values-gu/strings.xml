@@ -1303,6 +1303,7 @@
     <string name="kitchen_tools_leftover_banana">પાકા કેળા</string>
     <string name="kitchen_tools_leftover_whey">ખાટું દૂધ / પાણી</string>
     <string name="kitchen_tools_leftover_sabzi">બાકી શાક</string>
+    <string name="label_last_updated">છેલ્લે અપડેટ: %1$s</string>
 
     <string name="action_paste_recipe_text">રેસિપીનું લખાણ પેસ્ટ કરો</string>
     <string name="paste_recipe_text_helper">સંપૂર્ણ રેસિપીનું લખાણ પેસ્ટ કરો. તેનું ઑફલાઇન વિશ્લેષણ થશે.</string>

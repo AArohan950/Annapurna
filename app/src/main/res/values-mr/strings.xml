@@ -1303,6 +1303,7 @@
     <string name="kitchen_tools_leftover_banana">पिकलेली केळी</string>
     <string name="kitchen_tools_leftover_whey">आंबट दूध / पाणी</string>
     <string name="kitchen_tools_leftover_sabzi">उरलेली भाजी</string>
+    <string name="label_last_updated">शेवटचे अपडेट: %1$s</string>
 
     <string name="action_paste_recipe_text">रेसिपीचा मजकूर पेस्ट करा</string>
     <string name="paste_recipe_text_helper">संपूर्ण रेसिपीचा मजकूर पेस्ट करा. त्याचे ऑफलाइन विश्लेषण होईल.</string>

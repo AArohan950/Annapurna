@@ -165,6 +165,7 @@ public class AnnapurnaApp extends Application {
                         entity.setIntroSkipSeconds(parsed.introSkipSeconds);
                         entity.setVideoSource(LinkParserUtil.detectSource(parsed.sourceUrl));
                         entity.setThumbnailUrl(thumbUrl);
+                        entity.setUpdatedAtMillis(System.currentTimeMillis());
                         long newId = db.recipeDao().insertRecipe(entity);
                         if (newId > 0) {
                             ImportHistoryStore.record(this, new ImportHistoryStore.Entry(

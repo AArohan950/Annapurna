@@ -1307,6 +1307,8 @@
     <string name="kitchen_tools_leftover_banana">Ripe bananas</string>
     <string name="kitchen_tools_leftover_whey">Sour milk / whey</string>
     <string name="kitchen_tools_leftover_sabzi">Leftover sabzi</string>
+    
+    <string name="label_last_updated">Last updated: %1$s</string>
 
     <string name="action_paste_recipe_text">Paste Recipe Text</string>
     <string name="paste_recipe_text_helper">Paste the complete recipe text below. Parsing works offline.</string>

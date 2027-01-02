@@ -1305,6 +1305,7 @@
     <string name="kitchen_tools_leftover_banana">पके केले</string>
     <string name="kitchen_tools_leftover_whey">खट्टा दूध / पानी</string>
     <string name="kitchen_tools_leftover_sabzi">बची सब्ज़ी</string>
+    <string name="label_last_updated">अंतिम अपडेट: %1$s</string>
 
     <string name="action_paste_recipe_text">रेसिपी का टेक्स्ट पेस्ट करें</string>
     <string name="paste_recipe_text_helper">पूरी रेसिपी का टेक्स्ट पेस्ट करें। इसका ऑफ़लाइन विश्लेषण होगा।</string>
