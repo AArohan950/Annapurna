@@ -22,6 +22,7 @@ import java.util.Set;
  * with canonical URL deduplication.
  */
 public final class ImportQueueStore {
+    private static final String TAG = "ImportQueueStore";
     static final int MAX_QUEUED = 50;
     private static final String PREFS = "import_queue";
     private static final String KEY_URLS = "queued_urls";
@@ -249,7 +250,7 @@ public final class ImportQueueStore {
                 }
                 return out;
             } catch (Exception e) {
-                AppLog.warn("ImportQueueStore", "Corrupt v2 queue JSON; backing up and resetting", e);
+                AppLog.warn(TAG, "Corrupt v2 queue JSON; backing up and resetting", e);
                 p.edit().putString("queued_items_corrupt_backup", rawV2).apply();
                 return new ArrayList<>();
             }
@@ -265,7 +266,7 @@ public final class ImportQueueStore {
                 }
             }
         } catch (Exception e) {
-            AppLog.warn("ImportQueueStore", "Corrupt legacy queue JSON; backing up", e);
+            AppLog.warn(TAG, "Corrupt legacy queue JSON; backing up", e);
             p.edit().putString("queued_urls_corrupt_backup", legacy).apply();
         }
         return out;
