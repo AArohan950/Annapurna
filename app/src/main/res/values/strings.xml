@@ -263,6 +263,7 @@
     <string name="toast_ingredients_copy_failed">Failed to copy ingredients</string>
     <string name="dialog_share_export_title">Share or Export Recipe</string>
     <string name="option_share_plain_text">Share as Plain Text</string>
+    <string name="option_share_image">Share as Image</string>
     <string name="option_share_markdown">Share as Markdown</string>
     <string name="option_export_markdown">Save as Markdown (.md)</string>
     <string name="option_export_html">Save as Printable HTML (.html)</string>
