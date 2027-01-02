@@ -5,7 +5,7 @@ package com.example.annapurna;
 
 import org.json.JSONObject;
 
-import java.util.*;import java.util.regex.*;
+import java.util.*; import java.util.regex.*; import org.json.*;import java.util.regex.*;
 
 /**
  * Parses Schema.org JSON-LD Recipe metadata, YouTube oEmbed/watch metadata,
@@ -15,7 +15,7 @@ import java.util.*;import java.util.regex.*;
  * {@link SchemaOrgRecipeExtractor}, {@link HtmlTextSanitizer},
  * {@link SocialCaptionParser}, and {@link VideoDescriptionRecipeExtractor}.
  */
-public class WebRecipeParserUtil {     static final int MODE_NONE = 0;     static final int MODE_INGREDIENTS = 1;     static final int MODE_INSTRUCTIONS = 2;     static final int MODE_NOTES = 3;     static final Map<String, Integer> SUBSECTION_WORDS = new HashMap<>();     static class SubsectionMatch { final int mode; final String remainder; SubsectionMatch(int mode, String remainder) { this.mode = mode; this.remainder = remainder; } }     static int headerModeForKey(String key) { return VideoDescriptionRecipeExtractor.headerModeForKey(key); }
+public class WebRecipeParserUtil {     static final int MODE_GENERAL = 0; static final int MODE_NONE = 0; static final int MODE_INGREDIENTS = 1; static final int MODE_INSTRUCTIONS = 2; static final int MODE_NOTES = 3; static final int MODE_CHAPTERS = 4; static final Set<String> SUBSECTION_WORDS = new HashSet<>(Arrays.asList("dough", "batter", "filling", "sauce", "tempering", "tadka", "topping", "garnish", "marinade", "masala", "gravy", "frosting", "icing", "syrup", "stuffing", "coating", "salad", "raita", "chutney", "serving", "assembly", "plating", "base", "crust", "glaze", "dip")); static class SubsectionMatch { String title = ""; String inline = ""; boolean qualified; } static int headerModeForKey(String key) { if (key == null || key.isEmpty()) return -1; if (key.contains("ingredient") || key.contains("samagri")) return MODE_INGREDIENTS; if (key.contains("instruction") || key.equals("method") || key.contains("vidhi") || key.equals("steps") || key.equals("directions")) return MODE_INSTRUCTIONS; if (key.contains("note") || key.contains("tip")) return MODE_NOTES; if (key.contains("chapter") || key.contains("timestamp")) return MODE_CHAPTERS; return -1; }
 
     public static class ParsedWebRecipe {
         public String name = "";
@@ -271,32 +271,26 @@ public class WebRecipeParserUtil {     static final int MODE_NONE = 0;     stati
         VideoDescriptionRecipeExtractor.extractRecipeFromVideoDescription(description, result, preferredLanguage);
     }
 
-    static boolean isQuantityFirst(String text) {
-        return VideoDescriptionRecipeExtractor.isQuantityFirst(text);
+    static boolean isQuantityFirstDelegating(String text) { return VideoDescriptionRecipeExtractor.isQuantityFirst(text);
     }
 
-    static int extractServingsHint(String line) {
-        return VideoDescriptionRecipeExtractor.extractServingsHint(line);
+    static int extractServingsHintDelegating(String line) { return VideoDescriptionRecipeExtractor.extractServingsHint(line);
     }
 
-    static void extractTimeHints(String line, ParsedWebRecipe result) {
-        VideoDescriptionRecipeExtractor.extractTimeHints(line, result);
+    static void extractTimeHintsDelegating(String line, ParsedWebRecipe result) { VideoDescriptionRecipeExtractor.extractTimeHints(line, result);
     }
 
     static String stripListNumberingPublic(String text) {
         return VideoDescriptionRecipeExtractor.stripListNumbering(text);
     }
 
-    public static int parseIsoDurationMinutes(String isoDuration) {
-        return SchemaOrgRecipeExtractor.parseIsoDurationMinutes(isoDuration);
+    public static int parseIsoDurationMinutesDelegating(String isoDuration) { return SchemaOrgRecipeExtractor.parseIsoDurationMinutes(isoDuration);
     }
 
-    static String cleanImportedTitle(String title) {
-        return HtmlTextSanitizer.cleanImportedTitle(title);
+    static String cleanImportedTitleDelegating(String title) { return HtmlTextSanitizer.cleanImportedTitle(title);
     }
 
-    static String cleanHtmlTextPreservingNewlines(String text) {
-        return HtmlTextSanitizer.cleanHtmlTextPreservingNewlines(text);
+    static String cleanHtmlTextPreservingNewlinesDelegating(String text) { return HtmlTextSanitizer.cleanHtmlTextPreservingNewlines(text);
     }
     private static boolean isStopSectionHeader(String line) {
         return RecipeDescriptionExtractor.isStopSectionHeader(normalizeHeaderKey(line));
