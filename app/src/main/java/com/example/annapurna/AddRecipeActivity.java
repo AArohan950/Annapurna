@@ -1045,13 +1045,11 @@ public class AddRecipeActivity extends BaseActivity {
         if ("text/plain".equals(type) || "text/html".equals(type)) {
             String sharedText = ReliabilityAndStorageUtil.sanitizeIncomingShareText(rawShared);
             if (!sharedText.isEmpty()) {
-                if (LinkParserUtil.isUnsupportedSocialUrl(sharedText)) {
-                    binding.editVideoUrl.setText(LinkParserUtil.extractUrl(sharedText));
-                    return;
-                }
-                java.util.List<String> allUrls = LinkParserUtil.extractAllUrls(sharedText);
+                List<String> allUrls = LinkParserUtil.extractAllUrls(sharedText);
                 if (allUrls.size() >= 2) {
                     showMultiUrlPicker(allUrls, true);
+                } else if (LinkParserUtil.isUnsupportedSocialUrl(sharedText)) {
+                    binding.editVideoUrl.setText(LinkParserUtil.extractUrl(sharedText));
                 } else {
                     String extractedUrl = LinkParserUtil.normalizeWebUrl(sharedText);
                     if (extractedUrl.startsWith("https://") || extractedUrl.startsWith("http://")) {
