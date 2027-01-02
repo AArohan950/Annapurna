@@ -117,7 +117,7 @@ final class SocialCaptionParser {
         } catch (JSONException | RuntimeException ignored) {
             result.importBlocked = HtmlTextSanitizer.isBlockedOrLoginWallHtml(json.toLowerCase(Locale.ROOT));
         }
-        HtmlTextSanitizer.sanitizeNoiseFields(result);
+        result.name = result.name.replaceAll("(?i)[ ]+(by|via)[ ]+@[A-Za-z][A-Za-z0-9_.]*", "").replaceAll("(?<![^ ])@[A-Za-z][A-Za-z0-9_.]*", "").trim(); HtmlTextSanitizer.sanitizeNoiseFields(result);
         result.needsManualEntry = result.name.isEmpty();
         return result;
     }
@@ -224,7 +224,7 @@ final class SocialCaptionParser {
             }
         }
 
-        HtmlTextSanitizer.sanitizeNoiseFields(result);
+        result.name = result.name.replaceAll("(?i)[ ]+(by|via)[ ]+@[A-Za-z][A-Za-z0-9_.]*", "").replaceAll("(?<![^ ])@[A-Za-z][A-Za-z0-9_.]*", "").trim(); HtmlTextSanitizer.sanitizeNoiseFields(result);
         if (!result.name.isEmpty()) result.importBlocked = false;
         result.needsManualEntry = result.name.isEmpty();
         if (result.category.isEmpty() && (!result.name.isEmpty() || !result.notes.isEmpty())) {
@@ -480,7 +480,7 @@ final class SocialCaptionParser {
             }
         }
 
-        HtmlTextSanitizer.sanitizeNoiseFields(result);
+        result.name = result.name.replaceAll("(?i)[ ]+(by|via)[ ]+@[A-Za-z][A-Za-z0-9_.]*", "").replaceAll("(?<![^ ])@[A-Za-z][A-Za-z0-9_.]*", "").trim(); HtmlTextSanitizer.sanitizeNoiseFields(result);
         if (!result.name.isEmpty()) result.importBlocked = false;
         result.needsManualEntry = result.name.isEmpty();
         if (result.category.isEmpty() && (!result.name.isEmpty() || !result.notes.isEmpty())) {
