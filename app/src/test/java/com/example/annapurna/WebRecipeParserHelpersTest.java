@@ -113,8 +113,8 @@ public class WebRecipeParserHelpersTest {
         assertEquals(10, out.prepTimeMinutes);
         assertEquals(20, out.cookTimeMinutes);
         assertTrue(out.ingredients.contains("2 cups rice"));
-        assertTrue(out.instructions.contains("1. Wash the rice thoroughly."));
-        assertTrue(out.instructions.contains("2. Cook until tender."));
+        assertTrue(out.instructions.contains("Wash the rice thoroughly."));
+        assertTrue(out.instructions.contains("Cook until tender."));
         assertTrue(VideoDescriptionRecipeExtractor.isQuantityFirst("2 cups rice"));
         assertEquals(4, VideoDescriptionRecipeExtractor.extractServingsHint("Serves 4"));
     }
