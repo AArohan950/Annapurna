@@ -1701,7 +1701,7 @@
     <string name="smart_gen_350" tools:ignore="PluralsCandidate">"திங்கள்"</string>
     <string name="smart_gen_351" tools:ignore="PluralsCandidate">"வெள்ளி"</string>
     <string name="smart_gen_352" tools:ignore="PluralsCandidate">"ஞாயிறு"</string><string name="toast_recipe_duplicate_failed">Could not duplicate recipe</string>
-    <string name="desc_recipe_options">Recipe options</string>
+    <string name="desc_recipe_options">Options for %1$s</string>
     <string name="smart_gen_353" tools:ignore="PluralsCandidate">"இரவு உணவு"</string>
     <string name="smart_gen_354" tools:ignore="PluralsCandidate">"குறைந்த GL"</string>
     <string name="smart_gen_355" tools:ignore="PluralsCandidate">"உறுப்பினர்"</string>
