@@ -81,6 +81,8 @@ public class SettingsActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivitySettingsBinding.inflate(getLayoutInflater());
+        rgAppearance = binding.rgAppearance;
+        rgThemes = binding.rgThemes;
         composeView = new ComposeView(this);
         setContentView(composeView);
         restoreScrollPosition(savedInstanceState);
@@ -88,8 +90,7 @@ public class SettingsActivity extends BaseActivity {
 
         diskExecutor = ((AnnapurnaApp) getApplication()).getDiskIOExecutor();
 
-        rgAppearance = binding.rgAppearance;
-        rgThemes = binding.rgThemes;
+
 
         binding.btnBack.setOnClickListener(v -> finish());
 
@@ -167,7 +168,7 @@ public class SettingsActivity extends BaseActivity {
                 if (!isFinishing() && !isDestroyed()) {
                     new MaterialAlertDialogBuilder(this)
                             .setTitle(R.string.settings_storage_breakdown_title)
-                            .setMessage(info.summaryText())
+                            .setMessage(info.summaryText(this))
                             .setPositiveButton(android.R.string.ok, null)
                             .show();
                 }
