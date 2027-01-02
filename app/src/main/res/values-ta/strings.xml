@@ -263,6 +263,7 @@
     <string name="toast_ingredients_copy_failed">பொருட்களை நகலெடுக்க முடியவில்லை</string>
     <string name="dialog_share_export_title">செய்முறையைப் பகிரவும் அல்லது ஏற்றுமதி செய்யவும்</string>
     <string name="option_share_plain_text">எளிய உரையாகப் பகிர்</string>
+    <string name="option_share_image">படமாகப் பகிரவும்</string>
     <string name="option_share_markdown">Markdown ஆகப் பகிர்</string>
     <string name="option_export_markdown">Markdown ஆகச் சேமி (.md)</string>
     <string name="option_export_html">அச்சிடத்தக்க HTML ஆகச் சேமி (.html)</string>
@@ -658,6 +659,7 @@
     <string name="pantry_expiry_clear_date">காலாவதி தேதியை அகற்று</string>
     <string name="pantry_expiry_date_format">%1$s அன்று காலாவதியாகும்</string>
     <string name="pantry_expiry_expired_format">%1$s அன்று காலாவதியானது</string>
+    <string name="pantry_expiry_line_format">%1$s — %2$s</string>
     <string name="desc_set_pantry_expiry">%1$s-க்கான காலாவதி தேதியை அமைக்கவும் அல்லது மாற்றவும்</string>
     <string name="desc_edit_pantry_stock">%1$s-இன் இருப்பை மாற்றவும்</string>
     <string name="desc_clear_pantry_expiry">%1$s-க்கான காலாவதி தேதியை அகற்று</string>
@@ -681,6 +683,7 @@
     <string name="notification_channel_backup_desc">உங்கள் சமையல் குறிப்புகளின் காப்புப் பிரதியை ஏற்றுமதி செய்ய நினைவூட்டும்</string>
     <string name="backup_reminder_notification_title">உங்கள் சமையல் குறிப்புகளைக் காப்புப் பிரதி எடுக்கும் நேரம்</string>
     <string name="backup_reminder_notification_body">கடைசியாகக் காப்புப் பிரதி எடுத்துச் சிறிது காலம் ஆகிவிட்டது. அமைப்புகளிலிருந்து ஏற்றுமதி செய்யத் தட்டவும்.</string>
+    <string name="action_backup_reminder_snooze">ஒத்திவை</string>
     <string name="settings_language_header">மொழி</string>
     <string name="language_system">அமைப்பின் மொழி</string>
     <string name="language_english">English (ஆங்கிலம்)</string>
@@ -1026,6 +1029,7 @@
     <string name="add_recipe_draft_resume">தொடரவும்</string>
     <string name="add_recipe_draft_discard">நீக்கு</string>
     <string name="settings_storage_breakdown_title">உள்ளூர் சேமிப்பக விவரம்</string>
+    <string name="settings_storage_breakdown_message">சிறுபடங்கள்: %1$.2f MB\nகாணொளிகள்: %2$.2f MB\nதற்காலிகச் சேமிப்பு: %3$.2f MB\nமொத்தம்: %4$.2f MB</string>
     <string name="kitchen_tools_opt_math_guides">சமையல் கணிதம் மற்றும் பான விகிதம்</string>
     <string name="toast_translation_completed_truncated">மொழிபெயர்ப்பு முடிந்தது (பட்ஜெட் வரம்பு காரணமாக சுருக்கப்பட்டது).</string>
     <string name="toast_translation_updated">மொழிபெயர்ப்பு புதுப்பிக்கப்பட்டது.</string>

@@ -263,6 +263,7 @@
     <string name="toast_ingredients_copy_failed">सामग्री कॉपी करने में विफल</string>
     <string name="dialog_share_export_title">রেসিপি শেয়ার করুন বা রপ্তানি করুন</string>
     <string name="option_share_plain_text">साधारण टेक्स्ट साझा करें</string>
+    <string name="option_share_image">ছবি হিসেবে শেয়ার করুন</string>
     <string name="option_share_markdown">Markdown साझा करें</string>
     <string name="option_export_markdown">Markdown फ़ाइल (.md) सहेजें</string>
     <string name="option_export_html">प्रिंट योग्य HTML (.html) सहेजें</string>
@@ -658,6 +659,7 @@
     <string name="pantry_expiry_clear_date">মেয়াদ শেষের তারিখ মুছুন</string>
     <string name="pantry_expiry_date_format">%1$s তারিখে মেয়াদ শেষ হবে</string>
     <string name="pantry_expiry_expired_format">%1$s তারিখে মেয়াদ শেষ হয়েছে</string>
+    <string name="pantry_expiry_line_format">%1$s — %2$s</string>
     <string name="desc_set_pantry_expiry">%1$s-এর মেয়াদ শেষের তারিখ সেট বা পরিবর্তন করুন</string>
     <string name="desc_edit_pantry_stock">%1$s-এর মজুত সম্পাদনা করুন</string>
     <string name="desc_clear_pantry_expiry">%1$s-এর মেয়াদ শেষের তারিখ মুছুন</string>
@@ -681,6 +683,7 @@
     <string name="notification_channel_backup_desc">आपको अपनी रेसिपी का बैकअप निर्यात करने की याद दिलाता है</string>
     <string name="backup_reminder_notification_title">अपनी रेसिपी का बैकअप लेने का समय</string>
     <string name="backup_reminder_notification_body">आपके अंतिम बैकअप को काफी समय हो गया है। सेटिंग्स से बैकअप निर्यात करने के लिए टैप करें।</string>
+    <string name="action_backup_reminder_snooze">স্নুজ করুন</string>
     <string name="settings_language_header">भाषा</string>
     <string name="language_system">সিস্টেমের ভাষা</string>
     <string name="language_english">English (अंग्रेज़ी)</string>
@@ -1026,6 +1029,7 @@
     <string name="add_recipe_draft_resume">চালিয়ে যান</string>
     <string name="add_recipe_draft_discard">বাদ দিন</string>
     <string name="settings_storage_breakdown_title">স্থানীয় স্টোরেজ বিবরণ</string>
+    <string name="settings_storage_breakdown_message">থাম্বনেল: %1$.2f MB\nভিডিও: %2$.2f MB\nক্যাশ: %3$.2f MB\nমোট: %4$.2f MB</string>
     <string name="kitchen_tools_opt_math_guides">রান্নার হিসাব ও পানীয়ের অনুপাত</string>
     <string name="toast_translation_completed_truncated">অনুবাদ সম্পন্ন হয়েছে (বাজেট সীমার কারণে সংক্ষিপ্ত করা হয়েছে)।</string>
     <string name="toast_translation_updated">অনুবাদ আপডেট করা হয়েছে।</string>

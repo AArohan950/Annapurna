@@ -6,6 +6,7 @@ package com.example.annapurna;
 import android.Manifest;
 import android.app.AlarmManager;
 import android.app.Application;
+import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Intent;
@@ -19,6 +20,7 @@ import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlarmManager;
 import org.robolectric.shadows.ShadowNotificationManager;
+import org.robolectric.shadows.ShadowPendingIntent;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -83,6 +85,39 @@ public class BackupReminderReceiverTest {
         Intent target = Shadows.shadowOf(shadowNm.getAllNotifications().get(0).contentIntent).getSavedIntent();
         assertNotNull(target.getComponent());
         assertEquals(SettingsActivity.class.getName(), target.getComponent().getClassName());
+    }
+
+    @Test
+    public void showNotification_offersSnoozeThatBroadcastsToReceiver() {
+        BackupReminderReceiver.showNotification(app);
+
+        Notification.Action[] actions = shadowNm.getAllNotifications().get(0).actions;
+        assertEquals(1, actions.length);
+        assertEquals(app.getString(R.string.action_backup_reminder_snooze),
+                actions[0].title.toString());
+        ShadowPendingIntent pending = Shadows.shadowOf(actions[0].actionIntent);
+        assertTrue(pending.isBroadcastIntent());
+        assertEquals(BackupReminderReceiver.ACTION_SNOOZE, pending.getSavedIntent().getAction());
+        assertEquals(BackupReminderReceiver.class.getName(),
+                pending.getSavedIntent().getComponent().getClassName());
+    }
+
+    @Test
+    public void onReceive_snooze_dismissesMarksShownAndRearmsWithoutOpeningApp() {
+        makeReminderDue();
+        BackupReminderReceiver.showNotification(app);
+        long before = System.currentTimeMillis();
+
+        new BackupReminderReceiver().onReceive(app, new Intent(app, BackupReminderReceiver.class)
+                .setAction(BackupReminderReceiver.ACTION_SNOOZE));
+
+        assertTrue(shadowNm.getAllNotifications().isEmpty());
+        long shownAt = BackupReminderHelper.getLastShownAtMs(app);
+        assertTrue(shownAt >= before);
+        ShadowAlarmManager.ScheduledAlarm next = shadowAlarmManager.peekNextScheduledAlarm();
+        assertNotNull(next);
+        assertEquals(shownAt + BackupReminderHelper.SNOOZE_MS, next.getTriggerAtMs());
+        assertNull(Shadows.shadowOf(app).getNextStartedActivity());
     }
 
     @Test

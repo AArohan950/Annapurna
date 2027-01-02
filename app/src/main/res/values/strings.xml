@@ -263,6 +263,7 @@
     <string name="toast_ingredients_copy_failed">Failed to copy ingredients</string>
     <string name="dialog_share_export_title">Share or Export Recipe</string>
     <string name="option_share_plain_text">Share as Plain Text</string>
+    <string name="option_share_image">Share as Image</string>
     <string name="option_share_markdown">Share as Markdown</string>
     <string name="option_export_markdown">Save as Markdown (.md)</string>
     <string name="option_export_html">Save as Printable HTML (.html)</string>
@@ -669,6 +670,7 @@
     <string name="pantry_expiry_clear_date">Clear expiry date</string>
     <string name="pantry_expiry_date_format">Expires %1$s</string>
     <string name="pantry_expiry_expired_format">Expired %1$s</string>
+    <string name="pantry_expiry_line_format">%1$s — %2$s</string>
     <string name="desc_set_pantry_expiry">Set or change expiry date for %1$s</string>
     <string name="desc_edit_pantry_stock">Edit stock for %1$s</string>
     <string name="desc_clear_pantry_expiry">Clear expiry date for %1$s</string>
@@ -692,6 +694,7 @@
     <string name="notification_channel_backup_desc">Reminds you to export a backup of your recipes</string>
     <string name="backup_reminder_notification_title">Time to back up your recipes</string>
     <string name="backup_reminder_notification_body">It has been a while since your last backup. Tap to export one from Settings.</string>
+    <string name="action_backup_reminder_snooze">Snooze</string>
     <string name="settings_language_header">Language</string>
     <string name="language_system">System default</string>
     <string name="language_english">English</string>
@@ -1030,6 +1033,7 @@
     <string name="add_recipe_draft_resume">Resume</string>
     <string name="add_recipe_draft_discard">Discard</string>
     <string name="settings_storage_breakdown_title">Local storage breakdown</string>
+    <string name="settings_storage_breakdown_message">Thumbnails: %1$.2f MB\nVideos: %2$.2f MB\nCache: %3$.2f MB\nTotal: %4$.2f MB</string>
     <string name="kitchen_tools_opt_math_guides">Kitchen math and brew guides</string>
     <string name="toast_translation_completed_truncated">Translation completed (truncated by budget).</string>
     <string name="toast_translation_updated">Translation updated.</string>
