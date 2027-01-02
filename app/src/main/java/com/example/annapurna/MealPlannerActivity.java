@@ -10,7 +10,6 @@ import android.text.InputFilter;
 import android.text.TextWatcher;
 import android.text.InputType;
 import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -25,6 +24,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.view.OneShotPreDrawListener;
 
 import com.example.annapurna.databinding.ActivityMealPlannerBinding;
 import com.google.android.material.button.MaterialButton;
@@ -52,6 +52,7 @@ public class MealPlannerActivity extends BaseActivity {
     private static final String[] WIDGET_MEAL_TYPES = {"Breakfast", "Lunch", "Snacks", "Dinner"};
 
     private static final String STATE_CURRENT_DAY = "current_day";
+    private static final String STATE_SCROLL_POSITIONS = "meal_planner_scroll_positions";
 
     private ActivityMealPlannerBinding binding;
     private String currentDay = "Monday";
@@ -63,9 +64,9 @@ public class MealPlannerActivity extends BaseActivity {
     private AppDatabase db;
     private ExecutorService diskExecutor;
     private final Map<String, MealPlanEntity> currentDayPlans = new HashMap<>();
+    private final MealPlannerScrollState scrollState = new MealPlannerScrollState(CANONICAL_DAYS);
     private final java.util.concurrent.atomic.AtomicInteger dayLoadGeneration =
             new java.util.concurrent.atomic.AtomicInteger();
-    private TextView tvDailyTargetProgress;
     private MealPlannerNutritionHelper.NutritionTotals lastDailyTotals =
             new MealPlannerNutritionHelper.NutritionTotals(0, 0, 0, 0, 0);
 
@@ -86,6 +87,9 @@ public class MealPlannerActivity extends BaseActivity {
         String savedDay = savedInstanceState != null
                 ? savedInstanceState.getString(STATE_CURRENT_DAY) : null;
         currentDay = isCanonicalDay(savedDay) ? savedDay : getTodayCanonicalDay();
+        if (savedInstanceState != null) {
+            scrollState.restorePositions(savedInstanceState.getIntArray(STATE_SCROLL_POSITIONS));
+        }
         applyAdaptivePlannerLayout();
         binding.tvSelectedDayHeader.setText(getString(R.string.day_meal_schedule, localizeDay(currentDay)));
         selectChipForDay(binding.cgDaysOfWeek, currentDay);
@@ -180,6 +184,8 @@ public class MealPlannerActivity extends BaseActivity {
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_CURRENT_DAY, currentDay);
+        scrollState.remember(currentDay, binding.mealPlannerScroll.getScrollY());
+        outState.putIntArray(STATE_SCROLL_POSITIONS, scrollState.snapshot());
     }
 
     private static boolean isCanonicalDay(String day) {
@@ -278,13 +284,20 @@ public class MealPlannerActivity extends BaseActivity {
 
         cgDaysOfWeek.setOnCheckedStateChangeListener((group, checkedIds) -> {
             int checkedId = checkedIds.isEmpty() ? View.NO_ID : checkedIds.get(0);
-            if (checkedId == R.id.chipMonday) currentDay = "Monday";
-            else if (checkedId == R.id.chipTuesday) currentDay = "Tuesday";
-            else if (checkedId == R.id.chipWednesday) currentDay = "Wednesday";
-            else if (checkedId == R.id.chipThursday) currentDay = "Thursday";
-            else if (checkedId == R.id.chipFriday) currentDay = "Friday";
-            else if (checkedId == R.id.chipSaturday) currentDay = "Saturday";
-            else if (checkedId == R.id.chipSunday) currentDay = "Sunday";
+            final String selectedDay;
+            if (checkedId == R.id.chipMonday) selectedDay = "Monday";
+            else if (checkedId == R.id.chipTuesday) selectedDay = "Tuesday";
+            else if (checkedId == R.id.chipWednesday) selectedDay = "Wednesday";
+            else if (checkedId == R.id.chipThursday) selectedDay = "Thursday";
+            else if (checkedId == R.id.chipFriday) selectedDay = "Friday";
+            else if (checkedId == R.id.chipSaturday) selectedDay = "Saturday";
+            else if (checkedId == R.id.chipSunday) selectedDay = "Sunday";
+            else return;
+
+            if (selectedDay.equals(currentDay)) return;
+            scrollState.remember(currentDay, binding.mealPlannerScroll.getScrollY());
+            scrollState.beginRestore();
+            currentDay = selectedDay;
 
             binding.tvSelectedDayHeader.setText(getString(R.string.day_meal_schedule, localizeDay(currentDay)));
             AccessibilityUtils.announce(binding.getRoot(), getString(
@@ -379,7 +392,7 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private void showDayOverflowMenu(View anchor) {
-        PopupMenu menu = new PopupMenu(this, anchor);
+        PopupMenu menu = DialogUi.popupMenu(this, anchor);
         menu.getMenu().add(R.string.action_clear_day);
         menu.setOnMenuItemClickListener(item -> {
             confirmClearDay(currentDay);
@@ -545,8 +558,22 @@ public class MealPlannerActivity extends BaseActivity {
                 lastDailyTotals = dailyTotals;
                 updateDailyTargetProgress();
                 updateMealSlotPacingUi(pacing);
+                restoreDayScrollAfterLayout(requestedDay, targetWeek, generation);
             });
         });
+    }
+
+    private void restoreDayScrollAfterLayout(String day, String week, int generation) {
+        if (!scrollState.needsRestore(day)) return;
+        // Wait for remeasured recipe cards; restoring earlier may clamp against the old content.
+        OneShotPreDrawListener.add(binding.mealPlannerScroll, () -> {
+            if (isFinishing() || isDestroyed() || generation != dayLoadGeneration.get()
+                    || !day.equals(currentDay) || !week.equals(weekStartDate)
+                    || !scrollState.needsRestore(day)) return;
+            binding.mealPlannerScroll.scrollTo(0, scrollState.positionFor(day));
+            scrollState.markRestored(day);
+        });
+        binding.mealPlannerScroll.postInvalidateOnAnimation();
     }
 
     private void updateMealSlotPacingUi(SmartPairingAndSwapUtil.MealSlotPacing pacing) {
@@ -691,7 +718,7 @@ public class MealPlannerActivity extends BaseActivity {
                 }
 
                 float density = getResources().getDisplayMetrics().density;
-                int pad = (int) (16 * density);
+                int pad = (int) (24 * density);
 
                 LinearLayout container = new LinearLayout(this);
                 container.setOrientation(LinearLayout.VERTICAL);
@@ -1207,7 +1234,7 @@ public class MealPlannerActivity extends BaseActivity {
                     Toast.makeText(this,
                             getString(R.string.toast_meal_planned, recipe.getName(), localizeDay(day), localizeMealType(mealType)),
                             Toast.LENGTH_SHORT).show();
-                    loadMealPlansForDay(day);
+                    loadMealPlansForDay(currentDay);
                 }
             });
         });
@@ -1221,7 +1248,7 @@ public class MealPlannerActivity extends BaseActivity {
             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
             runOnUiThread(() -> {
                 if (!isFinishing() && !isDestroyed()) {
-                    loadMealPlansForDay(day);
+                    loadMealPlansForDay(currentDay);
                     if (removedPlan != null && removedPlan.getRecipeId() > 0) {
                         Snackbar.make(
                                 binding.getRoot(),
@@ -1232,7 +1259,7 @@ public class MealPlannerActivity extends BaseActivity {
                             TodayMealWidgetProvider.sendRefreshBroadcast(getApplicationContext());
                             runOnUiThread(() -> {
                                 if (!isFinishing() && !isDestroyed()) {
-                                    loadMealPlansForDay(day);
+                                    loadMealPlansForDay(currentDay);
                                 }
                             });
                         })).show();
@@ -1252,65 +1279,47 @@ public class MealPlannerActivity extends BaseActivity {
      * the layout file stays untouched.
      */
     private void setupDailyTargetsCard() {
-        if (!(binding.cardDailyNutrition.getChildAt(0) instanceof LinearLayout)) return;
-        LinearLayout cardBody = (LinearLayout) binding.cardDailyNutrition.getChildAt(0);
-        float density = getResources().getDisplayMetrics().density;
-
-        tvDailyTargetProgress = new TextView(this);
-        tvDailyTargetProgress.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
-        tvDailyTargetProgress.setTextColor(
-                ThemeHelper.resolveColorAttr(this, R.attr.kitchenOnPrimaryContainer));
-        LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        progressParams.topMargin = (int) (6 * density);
-        cardBody.addView(tvDailyTargetProgress, progressParams);
-
-        MaterialButton btnSetTargets = new MaterialButton(
-                this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle);
-        btnSetTargets.setText(R.string.planner_targets_set_button);
-        btnSetTargets.setMinHeight((int) (48 * density));
-        btnSetTargets.setOnClickListener(v -> showDailyTargetsDialog());
-        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        buttonParams.topMargin = (int) (8 * density);
-        buttonParams.gravity = Gravity.START;
-        cardBody.addView(btnSetTargets, buttonParams);
-
+        binding.btnSetDailyTargets.setOnClickListener(v -> showDailyTargetsDialog());
         updateDailyTargetProgress();
     }
 
     private void updateDailyTargetProgress() {
-        if (tvDailyTargetProgress == null) return;
         MealPlannerNutritionHelper.DailyTargets targets =
                 MealPlannerNutritionHelper.loadTargets(this);
         MealPlannerNutritionHelper.NutritionTotals totals = lastDailyTotals;
-        String text = getString(R.string.planner_targets_progress_format,
-                Math.round(totals.calories), targets.calories,
-                MealPlannerNutritionHelper.percentOf(totals.calories, targets.calories),
-                Math.round(totals.protein), targets.protein,
-                MealPlannerNutritionHelper.percentOf(totals.protein, targets.protein),
-                Math.round(totals.carbs), targets.carbs,
-                MealPlannerNutritionHelper.percentOf(totals.carbs, targets.carbs),
-                Math.round(totals.fats), targets.fats,
-                MealPlannerNutritionHelper.percentOf(totals.fats, targets.fats),
-                Math.round(totals.fiber), targets.fiber,
-                MealPlannerNutritionHelper.percentOf(totals.fiber, targets.fiber));
-        tvDailyTargetProgress.setText(text);
-        tvDailyTargetProgress.setContentDescription(text);
+
+        int calPct = MealPlannerNutritionHelper.percentOf(totals.calories, targets.calories);
+        int proPct = MealPlannerNutritionHelper.percentOf(totals.protein, targets.protein);
+        int carbPct = MealPlannerNutritionHelper.percentOf(totals.carbs, targets.carbs);
+        int fatPct = MealPlannerNutritionHelper.percentOf(totals.fats, targets.fats);
+        int fibPct = MealPlannerNutritionHelper.percentOf(totals.fiber, targets.fiber);
+
+        String caloriesText = getString(R.string.planner_calories_format,
+                Math.round(totals.calories), targets.calories, calPct);
+        binding.tvDailyNutritionSummary.setText(caloriesText);
+
+        String macrosText = getString(R.string.planner_macros_format,
+                Math.round(totals.protein), targets.protein, proPct,
+                Math.round(totals.carbs), targets.carbs, carbPct,
+                Math.round(totals.fats), targets.fats, fatPct,
+                Math.round(totals.fiber), targets.fiber, fibPct);
+
+        binding.tvDailyTargetProgress.setText(macrosText);
+        binding.tvDailyTargetProgress.setContentDescription(caloriesText + " " + macrosText);
     }
 
     private void showDailyTargetsDialog() {
         MealPlannerNutritionHelper.DailyTargets current =
                 MealPlannerNutritionHelper.loadTargets(this);
         float density = getResources().getDisplayMetrics().density;
-        int pad = (int) (16 * density);
+        int pad = (int) (24 * density);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(pad, pad / 2, pad, 0);
+        box.setPadding(pad, (int) (8 * density), pad, (int) (8 * density));
 
         TextView message = new TextView(this);
         message.setText(R.string.planner_targets_message);
-        message.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        androidx.core.widget.TextViewCompat.setTextAppearance(message, R.style.TextAppearance_Annapurna_DialogBody);
         message.setPadding(0, 0, 0, pad / 2);
         box.addView(message);
 
@@ -1319,11 +1328,11 @@ public class MealPlannerActivity extends BaseActivity {
         EditText edtCarbs = makeTargetInput(R.string.planner_target_carbs_hint, current.carbs);
         EditText edtFats = makeTargetInput(R.string.planner_target_fats_hint, current.fats);
         EditText edtFiber = makeTargetInput(R.string.planner_target_fiber_hint, current.fiber);
-        box.addView(edtCalories);
-        box.addView(edtProtein);
-        box.addView(edtCarbs);
-        box.addView(edtFats);
-        box.addView(edtFiber);
+        box.addView(DialogUi.label(this, getString(R.string.planner_target_calories_hint))); box.addView(edtCalories);
+        box.addView(DialogUi.label(this, getString(R.string.planner_target_protein_hint))); box.addView(edtProtein);
+        box.addView(DialogUi.label(this, getString(R.string.planner_target_carbs_hint))); box.addView(edtCarbs);
+        box.addView(DialogUi.label(this, getString(R.string.planner_target_fats_hint))); box.addView(edtFats);
+        box.addView(DialogUi.label(this, getString(R.string.planner_target_fiber_hint))); box.addView(edtFiber);
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(box);
@@ -1359,7 +1368,7 @@ public class MealPlannerActivity extends BaseActivity {
     }
 
     private EditText makeTargetInput(int hintRes, int value) {
-        EditText edit = new EditText(this);
+        EditText edit = DialogUi.input(this, getString(hintRes), String.valueOf(value), InputType.TYPE_CLASS_NUMBER);
         edit.setInputType(InputType.TYPE_CLASS_NUMBER);
         edit.setHint(hintRes);
         edit.setText(String.valueOf(value));
@@ -1634,17 +1643,7 @@ public class MealPlannerActivity extends BaseActivity {
                 getString(R.string.option_share_full_week)
         };
 
-        new MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.dialog_share_meal_plan_title)
-                .setItems(options, (dialog, which) -> {
-                    if (which == 0) {
-                        shareSelectedDayMealPlan();
-                    } else {
-                        shareWeeklyMealPlan();
-                    }
-                })
-                .setNegativeButton(R.string.action_cancel, null)
-                .show();
+        DialogUi.showOptions(this, getString(R.string.dialog_share_meal_plan_title), options, which -> { if (which == 0) { shareSelectedDayMealPlan(); } else { shareWeeklyMealPlan(); } });
     }
 
     private final MealPlanFormatterUtil.LocalizationProvider shareLocalizer =
