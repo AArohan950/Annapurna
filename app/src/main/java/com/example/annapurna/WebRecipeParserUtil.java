@@ -5,7 +5,7 @@ package com.example.annapurna;
 
 import org.json.JSONObject;
 
-import java.util.Locale;
+import java.util.*;import java.util.regex.*;
 
 /**
  * Parses Schema.org JSON-LD Recipe metadata, YouTube oEmbed/watch metadata,
@@ -15,7 +15,7 @@ import java.util.Locale;
  * {@link SchemaOrgRecipeExtractor}, {@link HtmlTextSanitizer},
  * {@link SocialCaptionParser}, and {@link VideoDescriptionRecipeExtractor}.
  */
-public class WebRecipeParserUtil {
+public class WebRecipeParserUtil {     static final int MODE_NONE = 0;     static final int MODE_INGREDIENTS = 1;     static final int MODE_INSTRUCTIONS = 2;     static final int MODE_NOTES = 3;     static final Map<String, Integer> SUBSECTION_WORDS = new HashMap<>();     static class SubsectionMatch { final int mode; final String remainder; SubsectionMatch(int mode, String remainder) { this.mode = mode; this.remainder = remainder; } }     static int headerModeForKey(String key) { return VideoDescriptionRecipeExtractor.headerModeForKey(key); }
 
     public static class ParsedWebRecipe {
         public String name = "";
