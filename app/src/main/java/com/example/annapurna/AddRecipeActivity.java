@@ -74,6 +74,8 @@ public class AddRecipeActivity extends BaseActivity {
     private int localVideoCopyGeneration = 0;
     private int localPhotoCopyGeneration = 0;
     private boolean isCurrentlyImporting = false;
+    private java.util.concurrent.Future<?> sharedFileFuture;
+    private java.util.concurrent.atomic.AtomicBoolean sharedFileCancelToken;
     // Schema v11 metadata carried through rotation and saved cleanly on saveRecipe()
     private String metaFiber = "";
     private String metaSugar = "";
@@ -176,10 +178,14 @@ public class AddRecipeActivity extends BaseActivity {
         observeImportViewModel();
         setupChefSuggestions();
 
-        if (getIntent() != null) {
+        if (getIntent() != null
+                && SharedIntentValidator.shouldHonorRecipeIdExtra(getIntent().getAction())) {
             recipeId = getIntent().getIntExtra(EXTRA_RECIPE_ID, -1);
             if (recipeId == -1) {
                 recipeId = getIntent().getIntExtra("EXTRA_RECIPE_ID", -1);
+            }
+            if (recipeId < 0) {
+                recipeId = -1;
             }
         }
 
@@ -216,10 +222,18 @@ public class AddRecipeActivity extends BaseActivity {
         }
 
         if (recipeId != -1) {
+            binding.btnPasteRecipeText.setVisibility(View.GONE);
             binding.txtAddRecipeTitle.setText(R.string.title_edit_recipe);
             binding.btnSaveRecipe.setText(R.string.action_update_recipe);
             loadExistingRecipe(recipeId);
-        } else if (!restoredForm) {
+        } else {
+            binding.btnPasteRecipeText.setOnClickListener(v ->
+                    RecipeTextImportDialogHelper.showInputDialog(this, (title, ingredients, instructions) -> {
+                        binding.editRecipeName.setText(title);
+                        binding.editIngredients.setText(ingredients);
+                        binding.editInstructions.setText(instructions);
+                    }));
+        }  if (recipeId == -1 && !restoredForm) {
             binding.editServings.setText(String.valueOf(RecipeScalerUtil.DEFAULT_BASE_SERVINGS));
             handleIncomingSharedText(getIntent());
             maybeOfferDraftRecovery(getIntent());
@@ -234,7 +248,7 @@ public class AddRecipeActivity extends BaseActivity {
         });
         binding.btnBack.setOnClickListener(v -> attemptExitWithUnsavedCheck());
         binding.btnSaveRecipe.setOnClickListener(v -> saveRecipe());
-        
+
         binding.btnReorderIngredients.setOnClickListener(v -> RecipeLineReorderDialog.show(
                 this, getString(R.string.recipe_reorder_ingredients), safeText(binding.editIngredients),
                 reordered -> binding.editIngredients.setText(reordered)));
@@ -971,18 +985,52 @@ public class AddRecipeActivity extends BaseActivity {
 
     private void handleIncomingSharedText(Intent intent) {
         if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
-        String type = intent.getType() != null ? intent.getType() : "";
+        String type = SharedIntentValidator.normalizeMime(intent.getType());
+        if (!SharedIntentValidator.isAddRecipeShareMime(type)) {
+            Toast.makeText(this, R.string.toast_shared_content_rejected,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        Uri streamUri = null;
+        String rawShared = null;
+        try {
+            streamUri = androidx.core.content.IntentCompat.getParcelableExtra(
+                    intent, Intent.EXTRA_STREAM, Uri.class);
+            rawShared = intent.getStringExtra(Intent.EXTRA_TEXT);
+        } catch (Exception e) {
+            // Wrong typed extras from another app must not crash the form.
+            Toast.makeText(this, R.string.toast_shared_content_rejected,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!SharedIntentValidator.isSharedTextWithinLimit(rawShared)) {
+            Toast.makeText(this, R.string.toast_shared_content_rejected,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         // Handle shared offline files (.html, .txt, .url) via EXTRA_STREAM.
-        Uri streamUri = androidx.core.content.IntentCompat.getParcelableExtra(
-                intent, Intent.EXTRA_STREAM, Uri.class);
-        if (streamUri != null && (type.contains("html") || type.contains("octet-stream")
-                || intent.getStringExtra(Intent.EXTRA_TEXT) == null)) {
-            ((AnnapurnaApp) getApplication()).getDiskIOExecutor().execute(() -> {
+        if (streamUri != null && ("text/html".equals(type)
+                || "application/octet-stream".equals(type) || rawShared == null)) {
+            if (!SharedIntentValidator.isAllowedStreamScheme(streamUri.getScheme())
+                    || !SharedIntentValidator.isSharedStreamSizeWithinLimit(
+                            SharedIntentValidator.queryStreamSizeBytes(this, streamUri))) {
+                Toast.makeText(this, R.string.toast_shared_content_rejected,
+                        Toast.LENGTH_SHORT).show();
+                return;
+            }
+            cancelSharedFileImport();
+            java.util.concurrent.atomic.AtomicBoolean cancelToken =
+                    new java.util.concurrent.atomic.AtomicBoolean(false);
+            sharedFileCancelToken = cancelToken;
+            Uri sharedFileUri = streamUri;
+            sharedFileFuture = ((AnnapurnaApp) getApplication()).getDiskIOExecutor().submit(() -> {
+                if (cancelToken.get()) return;
                 SharedFileImportHelper.SharedFileResult fileRes =
-                        SharedFileImportHelper.parseSharedFile(this, streamUri, type);
+                        SharedFileImportHelper.parseSharedFile(this, sharedFileUri, type);
                 runOnUiThread(() -> {
-                    if (isFinishing() || isDestroyed()) return;
+                    if (cancelToken.get() || isFinishing() || isDestroyed()) return;
                     if (!fileRes.extractedUrl.isEmpty()) {
                         showShareQuickSaveSheet(fileRes.extractedUrl);
                     } else if (fileRes.parsedRecipe != null) {
@@ -994,23 +1042,20 @@ public class AddRecipeActivity extends BaseActivity {
             return;
         }
 
-        if ("text/plain".equals(type)) {
-            String rawShared = intent.getStringExtra(Intent.EXTRA_TEXT);
+        if ("text/plain".equals(type) || "text/html".equals(type)) {
             String sharedText = ReliabilityAndStorageUtil.sanitizeIncomingShareText(rawShared);
             if (!sharedText.isEmpty()) {
-                if (LinkParserUtil.isUnsupportedSocialUrl(sharedText)) {
-                    binding.editVideoUrl.setText(LinkParserUtil.extractUrl(sharedText));
-                    return;
-                }
-                java.util.List<String> allUrls = LinkParserUtil.extractAllUrls(sharedText);
+                List<String> allUrls = LinkParserUtil.extractAllUrls(sharedText);
                 if (allUrls.size() >= 2) {
                     showMultiUrlPicker(allUrls, true);
+                } else if (LinkParserUtil.isUnsupportedSocialUrl(sharedText)) {
+                    binding.editVideoUrl.setText(LinkParserUtil.extractUrl(sharedText));
                 } else {
                     String extractedUrl = LinkParserUtil.normalizeWebUrl(sharedText);
                     if (extractedUrl.startsWith("https://") || extractedUrl.startsWith("http://")) {
                         showShareQuickSaveSheet(extractedUrl);
                     } else {
-                        // Treat plain multi-line OCR/recipe text directly via OcrImportHelper.
+                        // Treat plain multi line OCR or recipe text directly.
                         WebRecipeParserUtil.ParsedWebRecipe ocrParsed =
                                 OcrImportHelper.toParsedRecipe(sharedText);
                         if (ocrParsed.hasRichDetails) {
@@ -1021,6 +1066,16 @@ public class AddRecipeActivity extends BaseActivity {
                     }
                 }
             }
+        }
+    }
+
+    private void cancelSharedFileImport() {
+        if (sharedFileCancelToken != null) {
+            sharedFileCancelToken.set(true);
+        }
+        if (sharedFileFuture != null) {
+            sharedFileFuture.cancel(true);
+            sharedFileFuture = null;
         }
     }
 
@@ -1697,6 +1752,7 @@ public class AddRecipeActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        cancelSharedFileImport();
         super.onDestroy();
         AddRecipeImportHelper.setActiveStageListener(null);
         autoImportHandler.removeCallbacksAndMessages(null);

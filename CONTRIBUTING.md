@@ -28,12 +28,25 @@ cd Annapurna
 # Run local JVM unit tests
 ./gradlew testDebugUnitTest
 
+# Generate the Android coverage report and enforce the JaCoCo baseline
+./gradlew testDebugUnitTest testDebugUnitTestCoverage testDebugUnitTestCoverageVerification
+
 # Run Android Lint checks (must pass with 0 errors and 0 warnings)
 ./gradlew lintDebug
 
 # Build debug APK
 ./gradlew assembleDebug
 ```
+
+The coverage gate uses JaCoCo instruction coverage for the debug JVM test suite.
+The measured baseline at upstream commit `8d5bcc2` was 24.79% (570 passing
+tests); the minimum starts at 24% to leave a small margin and should be raised
+as coverage improves. The gate fails when execution data or compiled classes
+are missing as well as when coverage falls below the threshold. The matching
+HTML report is at
+`app/build/reports/coverage/debugUnitTest/gate/html/index.html` and XML at
+`app/build/reports/coverage/debugUnitTest/gate/jacoco.xml`. The CI workflow
+uploads the report for review.
 
 ---
 
@@ -113,3 +126,18 @@ If your change modifies any workflow under `.github/workflows/`, keep every `use
 ## AI Policy
 
 You may use AI tools to help with a contribution, but the work you submit is yours and you are responsible for every line of it. Make sure you understand your changes well enough to explain them, and test and verify them before you open a pull request. Write your issue comments and pull request descriptions in your own words. Please do not submit low effort or mass generated pull requests just to collect points. Those will be closed.
+
+
+## WOCS and SWOC
+
+Project admin for both programs in this repository is Shashank Singh, GitHub user ShashankS1011.
+
+WOCS and SWOC are separate programs here. Every issue and every pull request belongs to one program only. Credit, points, labels, and assignments never move between programs and never count for both.
+
+1. WOCS work uses the `wocs` label with one of `level 1`, `level 2`, or `level 3`.
+2. SWOC work uses the `SWoC27` label on the pull request with one of `Easy`, `Medium`, or `Hard`. The matching SWOC issue carries the same difficulty label and a SWOC title prefix.
+3. Never place WOCS labels and SWOC labels on the same issue or pull request.
+4. State the one program you are claiming in your first comment. If the program is unclear, the admin will ask before assigning or labeling.
+5. Comment with a short plan first and wait for assignment before you start. Keep at most two active assigned issues at a time across both programs. If there is no update for seven days, the admin may release the issue for someone else.
+6. The admin adds the correct program and difficulty labels before merge. Check your pull request labels before asking for a merge.
+7. Official SWOC site: https://www.swoc.in/projects . Join the SWOC Discord from that site and keep your GitHub username and Discord details correct in your SWOC profile.

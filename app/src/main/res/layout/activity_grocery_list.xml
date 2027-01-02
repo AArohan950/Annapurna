@@ -71,16 +71,6 @@
             app:tint="?attr/kitchenTextMain" />
 
         <ImageButton
-            android:id="@+id/btnGroceryOverflow"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/grocery_more_options"
-            android:padding="12dp"
-            android:src="@drawable/ic_grocery_overflow"
-            app:tint="?attr/kitchenTextMain" />
-
-        <ImageButton
             android:id="@+id/btnGroceryMore"
             android:layout_width="48dp"
             android:layout_height="48dp"
@@ -229,9 +219,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
         android:clipToPadding="false"
-        android:fadingEdgeLength="20dp"
         android:paddingHorizontal="16dp"
-        android:requiresFadingEdge="horizontal"
         android:scrollbars="none">
 
         <com.google.android.material.chip.ChipGroup
@@ -304,7 +292,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:minHeight="40dp"
+                android:minHeight="48dp"
                 android:paddingHorizontal="14dp"
                 android:text="@string/action_manage_pantry"
                 android:textColor="?attr/kitchenOnPrimaryContainer"
@@ -318,7 +306,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:minHeight="40dp"
+                android:minHeight="48dp"
                 android:paddingHorizontal="14dp"
                 android:text="@string/receipt_scan_btn_short"
                 android:textColor="?attr/kitchenOnPrimaryContainer"
@@ -332,7 +320,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:minHeight="40dp"
+                android:minHeight="48dp"
                 android:paddingHorizontal="14dp"
                 android:text="@string/action_check_pantry"
                 android:textColor="?attr/kitchenAccent"
@@ -345,7 +333,7 @@
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:minHeight="40dp"
+                android:minHeight="48dp"
                 android:paddingHorizontal="14dp"
                 android:text="@string/action_clear_all"
                 android:textColor="@color/error"
@@ -361,9 +349,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="8dp"
         android:clipToPadding="false"
-        android:fadingEdgeLength="20dp"
         android:paddingHorizontal="16dp"
-        android:requiresFadingEdge="horizontal"
         android:scrollbars="none">
 
         <com.google.android.material.chip.ChipGroup
