@@ -501,6 +501,7 @@
     <string name="action_duplicate">நகலாக்கு</string>
     <string name="duplicate_recipe_name_format">%1$s (நகல்)</string>
     <string name="toast_recipe_duplicated">நகல் உருவாக்கப்பட்டது: %1$s</string>
+  
     <string name="notification_channel_timer_name">சமையல் டைமர்கள்</string>
     <string name="notification_channel_timer_desc">சமையல் கவுண்ட்டவுன் டைமர் முடியும்போது எச்சரிக்கும்</string>
     <string name="timer_notification_title">டைமர் முடிந்தது!</string>
@@ -808,7 +809,6 @@
     <string name="import_tools_queue_copy_url">இணைப்பை நகலெடு</string>
     <string name="import_tools_queue_copied">இணைப்பு நகலெடுக்கப்பட்டது.</string>
     <string name="import_tools_queue_remove">நீக்கு</string>
-    <string name="import_tools_queue_item_meta">முயற்சி: %1$d | %2$s</string>
     <string name="import_tools_queue_status_failed">தோல்வி (%1$d): %2$s</string>
     <string name="import_tools_history_search_title">இறக்குமதி வரலாறு தேடு</string>
     <string name="import_tools_history_search_hint">பெயர் அல்லது இணைப்பால் தேடு</string>
@@ -1304,6 +1304,7 @@
     <string name="kitchen_tools_leftover_banana">பழுத்த வாழைப்பழம்</string>
     <string name="kitchen_tools_leftover_whey">புளித்த பால் / மோர்நீர்</string>
     <string name="kitchen_tools_leftover_sabzi">மீதக் கூட்டு</string>
+    <string name="label_last_updated">கடைசியாகப் புதுப்பித்தது: %1$s</string>
 
     <string name="action_paste_recipe_text">செய்முறை உரையை ஒட்டவும்</string>
     <string name="paste_recipe_text_helper">முழு செய்முறை உரையையும் ஒட்டவும். இது இணையமின்றி பகுக்கப்படும்.</string>
@@ -1699,7 +1700,8 @@
     <string name="smart_gen_349" tools:ignore="PluralsCandidate">"படி %d"</string>
     <string name="smart_gen_350" tools:ignore="PluralsCandidate">"திங்கள்"</string>
     <string name="smart_gen_351" tools:ignore="PluralsCandidate">"வெள்ளி"</string>
-    <string name="smart_gen_352" tools:ignore="PluralsCandidate">"ஞாயிறு"</string>
+    <string name="smart_gen_352" tools:ignore="PluralsCandidate">"ஞாயிறு"</string><string name="toast_recipe_duplicate_failed">Could not duplicate recipe</string>
+    <string name="desc_recipe_options">Recipe options</string>
     <string name="smart_gen_353" tools:ignore="PluralsCandidate">"இரவு உணவு"</string>
     <string name="smart_gen_354" tools:ignore="PluralsCandidate">"குறைந்த GL"</string>
     <string name="smart_gen_355" tools:ignore="PluralsCandidate">"உறுப்பினர்"</string>
@@ -1725,4 +1727,8 @@
     <string name="smart_gen_375" tools:ignore="PluralsCandidate">"சோயா"</string>
     <string name="smart_gen_376" tools:ignore="PluralsCandidate">"குறைவு"</string>
     <string name="smart_gen_377" tools:ignore="PluralsCandidate">"அணைந்தது"</string>
+    <string name="import_tools_queue_status_waiting">இறக்குமதிக்காகக் காத்திருக்கிறது</string>
+    <string name="import_tools_queue_status_retrying">மீண்டும் முயற்சிக்கிறது…</string>
+    <string name="import_tools_queue_retry_busy">இந்த இணைப்பு ஏற்கனவே மீண்டும் முயற்சிக்கப்படுகிறது.</string>
+  
 </resources>
