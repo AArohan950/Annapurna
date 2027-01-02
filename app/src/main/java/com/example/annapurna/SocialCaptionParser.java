@@ -466,7 +466,7 @@ final class SocialCaptionParser {
             WebRecipeParserUtil.extractRecipeFromVideoDescription(cleanedCaption, result, preferredLanguage);
             String firstLine = HtmlTextSanitizer.cleanImportedTitle(firstMeaningfulLine(cleanedCaption));
             if (!firstLine.isEmpty() && !isInstagramLoginNoise(firstLine)) {
-                result.name = cleanInstagramTitle(firstLine);
+                result.name = cleanInstagramTitle(firstLine).replaceAll("(?i)[ ]+(by|via)[ ]+@[A-Za-z][A-Za-z0-9_.]*", "").replaceAll("(?<![^ ])@[A-Za-z][A-Za-z0-9_.]*", "").trim();
             }
         }
 
@@ -476,7 +476,7 @@ final class SocialCaptionParser {
                     stripSuffixIgnoreCase(HtmlTextSanitizer.cleanHtmlText(ogTitle), " on Instagram"));
             if (!fallbackTitle.isEmpty() && !isInstagramLoginNoise(fallbackTitle)
                     && !fallbackTitle.equalsIgnoreCase(result.chef)) {
-                result.name = cleanInstagramTitle(fallbackTitle);
+                result.name = cleanInstagramTitle(fallbackTitle).replaceAll("(?i)[ ]+(by|via)[ ]+@[A-Za-z][A-Za-z0-9_.]*", "").replaceAll("(?<![^ ])@[A-Za-z][A-Za-z0-9_.]*", "").trim();
             }
         }
 
