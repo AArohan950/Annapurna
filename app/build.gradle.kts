@@ -170,7 +170,7 @@ configurations.configureEach {
     }
 }
 
-dependencies {    testImplementation("org.json:json:20250517")
+dependencies {    testImplementation(libs.org.json)
 
     // UI & Layout Libraries
     implementation(libs.activity.ktx)
