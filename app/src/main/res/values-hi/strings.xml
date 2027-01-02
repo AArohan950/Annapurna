@@ -501,6 +501,8 @@
     <string name="action_duplicate">प्रतिलिपि बनाएं</string>
     <string name="duplicate_recipe_name_format">%1$s (प्रतिलिपि)</string>
     <string name="toast_recipe_duplicated">प्रतिलिपि बनाई गई: %1$s</string>
+    <string name="toast_recipe_duplicate_failed">इस व्यंजन की प्रतिलिपि नहीं बनाई जा सकी। कृपया फिर से कोशिश करें।</string>
+    <string name="desc_recipe_options">%1$s के विकल्प</string>
     <string name="notification_channel_timer_name">कुकिंग टाइमर</string>
     <string name="notification_channel_timer_desc">जब किसी व्यंजन का काउंटडाउन टाइमर पूरा हो तब सूचना देता है</string>
     <string name="timer_notification_title">टाइमर पूरा हुआ!</string>
